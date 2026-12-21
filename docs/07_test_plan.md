@@ -13,3 +13,7 @@ Per gli spostamenti confrontare numero, nomi relativi, modalità e SHA dei blob.
 Provare anche discesa, ripristino esatto e sigle ambigue come D/F#m. Non inventare note per input incompleti. Verificare allineamento, spazi, righe vuote, ritornelli, accordi consecutivi e strumentali a 360, 768 e 1280 px. Provare avvio, pausa e regolazione dello scorrimento. Annotare ogni perdita di testo o accordi come blocco del collaudo.
 
 Prima dei rilasci successivi verificare rinomina con playlist, cache offline, conflitti tra dispositivi, revoca dei permessi e tentativi di scrittura fuori ruolo.
+
+## RF01
+
+npm test genera la build, esegue catalog.test.mjs e poi test.mjs. Verificare corrispondenza integrale fra registro, percorsi e indice, stabilità alla rigenerazione, metadati e ciclo di vita su file temporanei. Confrontare anche due catalog.json consecutivi byte per byte e il diff Git di songs/ con la base. Ricerca e apertura di tutti gli ID nell’interfaccia sono in #14.

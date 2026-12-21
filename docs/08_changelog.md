@@ -23,3 +23,7 @@ Aggiunto RF21 a bassa priorità per il controllo sintattico dei CRD (#12). Nessu
 ## 22 dicembre 2026 · AC00
 
 Consolidate v0.1 e v0.2 dopo la ripetizione dei test. Confermata la libreria con adattatore. Pianificate generazione e ricerca nel [piano v0.3](10_catalogo.md). Nessuna pubblicazione.
+
+## 22 dicembre 2026 · AC01
+
+RF01 (#4) genera il catalogo locale con registro di UUID, metadati condivisi e test. Nessun CRD modificato. [Passaggio ad AC03](03_data_model.md) per #14.

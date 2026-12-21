@@ -1,11 +1,39 @@
-# 03 · Dati
+# 03 · Dati locali v0.3
 
-Proposta da collaudare. Un registro associa ID permanenti ai percorsi in songs/. Il catalogo generato espone ID, percorso, titolo e, quando disponibili, artista e tonalità. Usare il nome del file senza estensione se manca il titolo. Aggiornare il registro durante una rinomina senza cambiare ID. Segnalare riferimenti mancanti.
+## Contratto AC01 → AC03
 
-Esempio di playlist JSON con ordine esplicito
+`npm run build` produce `dist/catalog.json`, un array ordinato per percorso (ordine delle stringhe JavaScript). Vite espone lo stesso array tramite `SONG_CATALOG`. Esempio sintetico escluso dall’indice reale
 
 ```json
-{"id":"p01","name":"Prova","songs":["s03","s01"]}
+[
+  {"id":"ab8e89d2-8cf0-4c65-a7a2-cab467ad896c","path":"songs/L'alba.crd","title":"L'alba","artist":"Esempio","key":"F#m"},
+  {"id":"d3471753-ddbe-432c-9633-19ee93ed03ae","path":"songs/Alba II.crd","title":"L'alba"}
+]
 ```
 
-Tenere le preferenze di tonalità separate dalle liste e indicizzate per utente e ID brano. La persistenza privata sincronizzata resta da progettare. Evitare dati personali nel catalogo pubblico.
+- `id` è una stringa opaca permanente. Copie e omonimi hanno ID distinti. Non usare posizione, titolo, nome file o hash come chiave.
+- `path` è il percorso esatto relativo alla radice, con separatore / e senza ./ iniziale. Per la ricerca ricavare il nome dal segmento finale. Normalizzare solo le chiavi di ricerca.
+- `title` usa l’ultimo titolo non vuoto (title o t, anche senza graffa finale), altrimenti il nome del file senza estensione. Il lettore condivide readTitle e conserva il testo successivo alla direttiva.
+- `artist` e `key` sono stringhe assenti se manca la direttiva autonoma corrispondente. Vale l’ultimo valore non vuoto. Nessuna deduzione da accordi, commenti o nomi. Visualizzare i valori come testo.
+
+In main.ts per #14
+
+```ts
+import type { Song } from './metadata'
+declare const SONG_CATALOG: readonly Song[]
+const byId = new Map(SONG_CATALOG.map(song => [song.id, song]))
+```
+
+Usare byId.get(id) e segnalare undefined senza sostituzioni. Il catalogo non contiene testi. Per l’HTML autonomo #14 dovrà incorporare le sorgenti, ad esempio estendendo in vite.config.mjs la mappa attuale ai percorsi del catalogo e usando la chiave './' + song.path. Oggi SAMPLE_CRDS copre solo i 12 esempi. Mantenere sample.json per la regressione. Usare song.title come titolo iniziale anche per gli omonimi.
+
+## Registro versionato song-ids.json
+
+Ogni coppia contiene UUID e percorso oppure null per gli ID ritirati. Non rigenerare il registro. Controllare il diff insieme a songs/ in ogni PR. La scansione ricorsiva legge .crd anche maiuscolo in UTF-8 all’avvio di Vite e in build. Riavviare dev dopo cambi all’archivio.
+
+1. Per aggiungere, copiare il file in songs/ e lanciare `npm run build`. Versionare insieme CRD e registro aggiornato. L’UUID è casuale solo alla prima registrazione. Due copie di lavoro devono condividere il registro aggiornato prima di usare i nuovi ID.
+2. Per modificare lo stesso brano lasciare invariata la coppia. Per rinominare, spostare il file e cambiare solo il percorso della coppia esistente prima della build. Aggiornare anche sample.json se coinvolto. Nessuna corrispondenza automatica per somiglianza.
+3. Per un ritiro autorizzato sostituire il percorso con null senza cancellare la coppia. Un altro brano allo stesso percorso riceverà un nuovo UUID. Anche per una sostituzione diretta ritirare prima il vecchio ID, poiché a percorso invariato la build presume continuità.
+4. Percorsi mancanti, associazioni doppie o ID ripetuti bloccano la build. Correggere il registro confrontandolo con Git prima di riprovare. Un percorso mancante nel campione richiede anche la revisione del campione.
+5. Con Node 24 eseguire `npm ci` e `npm test` con CHROMIUM impostato sul browser disponibile. Non versionare dist/.
+
+Le playlist conservano la sequenza di ID in songs, anche ripetuti. Le tonalità preferite restano separate per utente e ID. La sincronizzazione privata è futura. Il catalogo locale contiene percorsi potenzialmente personali e non va pubblicato.

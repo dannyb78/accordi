@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
 import paths from './sample.json'
@@ -60,11 +61,12 @@ function render(){
   const warnings = new Set<string>()
   raw.split(/\r\n?|\n/).forEach((source, index) => {
     if (source.startsWith('#')) return
-    const heading = source.match(/^\{title:([^{}]+)(\})?\s*$/i)
+    const heading = readTitle(source)
     if (heading) {
-      title = heading[1].trim()
-      if (!heading[2]) warnings.add('titolo incompleto, riga ' + (index+1))
-      return
+      title = heading.text || title
+      if (heading.incomplete) warnings.add('titolo incompleto, riga ' + (index+1))
+      if (!heading.rest) return
+      source = heading.rest
     }
     if (/^\{(end_of_verse|eov|start_of_verse|sov|verse: *|start_of_verse: *label="")\}\s*$/i.test(source)) return
     const row = span(article,'line' + (chorus ? ' chorus' : ''))

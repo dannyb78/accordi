@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
+import {readTitle} from './metadata.ts'
 import {parseLine,restore,shift} from './music.ts'
 
 const paths = JSON.parse(fs.readFileSync('sample.json'))
@@ -32,20 +33,37 @@ const sources = paths.map(path=>{
     .map(l=>l.replace(/\{[^}]*\}/g,''))
 })
 console.log({count,fallback,segments,alternative})
+import {buildFixture,checkFixture,checkCatalog} from './viewer.test.mjs'
+const catalog=JSON.parse(fs.readFileSync('dist/catalog.json'))
+buildFixture()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
 try{
  for(const width of [360,768,1280]){
   const page=await browser.newPage({viewport:{width,height:width===768?1024:800},isMobile:width<1000,hasTouch:width<1000})
   page.on('pageerror',err=>{throw err})
-  await page.goto(new URL('./dist/ChordsViewer.html',import.meta.url).href)
-  for(const [index,path] of [...paths,'demo'].entries()){
-    await page.selectOption('select',path)
+  const requests=[]
+  page.on('request',r=>requests.push(r.url()))
+  await page.context().setOffline(true)
+  const url=new URL('./dist/ChordsViewer.html',import.meta.url).href
+  await page.goto(url)
+  await checkCatalog(page,catalog)
+  await page.screenshot({path:'dist/catalog-'+width+'.png'})
+  const open = async path=>{
+    const song=catalog.find(s=>s.path===path)
+    assert.ok(song)
+    await page.evaluate(id=>{
+      if(!document.querySelector('header').hidden)document.querySelector('#back').click()
+      Array.from(document.querySelectorAll('#results button')).find(b=>b.value===id).click()
+    },song.id)
+  }
+  for(const [index,path] of paths.entries()){
+    await open(path)
     assert.equal(await page.locator('article').getByText(/^verse:/i).count(),0)
-    if(path.includes('Hark!'))assert.ok((await page.locator('.note').allTextContents()).includes('Intro'))
-    if(path==='songs/Altissimo.crd'){
-      assert.ok((await page.locator('h1').innerText()).startsWith('ALTISSIMO ('))
+    const original=fs.readFileSync(path,'utf8')
+    for(const match of original.matchAll(/\{verse:([^}]+)\}/gi))
+      assert.ok((await page.locator('.note').allTextContents()).includes(match[1].trim()))
+    if(original.split(/\r\n?|\n/).some(l=>readTitle(l)?.incomplete))
       assert.match(await page.locator('aside').innerText(),/titolo incompleto/)
-    }
     for(const steps of [0,2,-2,0]){
       await page.evaluate(n=>{
         document.querySelector('#reset').click()
@@ -69,23 +87,17 @@ try{
           }).join('')
         })
       })
-      if(path!=='demo')assert.deepEqual(rows,sources[index].map(l=>l.replace(/\[([^\]]+)\]/g,(_,s)=>'['+(shift(s,steps)??s)+']')))
-      else {
-        assert.equal(await page.locator('article em').count(),0)
-        assert.ok(!rows.some(l=>l.includes('<em>')))
-        assert.equal(await page.locator('.note').innerText(),'Strofa')
-        assert.ok(rows.some(l=>l.includes('[D][E][F#m]')) || steps!==2)
-        if(steps===2)await page.screenshot({path:'dist/prova-'+width+'.png'})
-      }
+      assert.deepEqual(rows,sources[index].map(l=>l.replace(/\[([^\]]+)\]/g,(_,s)=>'['+(shift(s,steps)??s)+']')))
     }
   }
-  await page.selectOption('select',paths[3])
+  const longest=paths[sources.indexOf(sources.reduce((a,b)=>a.length>b.length?a:b))]
+  await open(longest)
   const distance=async()=>page.evaluate(()=>scrollY)
   await page.click('#play')
   await page.waitForTimeout(500)
   const slow=await distance()
   assert.ok(slow>0)
-  await page.locator('input').fill('90')
+  await page.locator('input[type=range]').fill('90')
   const start=await distance()
   await page.waitForTimeout(500)
   assert.ok(await distance()-start>slow)
@@ -95,7 +107,7 @@ try{
   assert.equal(await distance(),paused)
   await page.evaluate(()=>scrollTo(0,420))
   assert.ok(await distance()>=400)
-  for(const control of ['select','#down','#reset','#up','#play','input']){
+  for(const control of ['#back','#down','#reset','#up','#play','input[type=range]']){
     assert.ok(await page.locator(control).evaluate(el=>{
       const r=el.getBoundingClientRect()
       return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
@@ -108,17 +120,13 @@ try{
   await page.click('#reset')
   assert.equal(await page.textContent('#reset'),'0')
   await page.click('#down')
-  await page.selectOption('select',paths[0])
+  await open(paths.find(path=>path!==longest) ?? longest)
   await page.waitForTimeout(150)
   assert.equal(await distance(),0)
   assert.equal(await page.textContent('#play'),'Avvia')
   assert.equal(await page.textContent('#reset'),'0')
-  // Inserisce HTML letterale soltanto nella copia usata dal test.
-  const html=fs.readFileSync('dist/ChordsViewer.html','utf8')
-  await page.setContent(html.replace('Prova di lettura','<em>Testo letterale</em>'))
-  await page.selectOption('select','demo')
-  assert.equal(await page.locator('h1').innerText(),'<em>Testo letterale</em>')
-  assert.equal(await page.locator('em').count(),0)
+  assert.deepEqual(requests,[url])
+  await checkFixture(page,width)
   await page.close()
   console.log(width,'OK')
  }

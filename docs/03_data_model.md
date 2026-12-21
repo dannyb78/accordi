@@ -37,3 +37,11 @@ Ogni coppia contiene UUID e percorso oppure null per gli ID ritirati. Non rigene
 5. Con Node 24 eseguire `npm ci` e `npm test` con CHROMIUM impostato sul browser disponibile. Non versionare dist/.
 
 Le playlist conservano la sequenza di ID in songs, anche ripetuti. Le tonalità preferite restano separate per utente e ID. La sincronizzazione privata è futura. Il catalogo locale contiene percorsi potenzialmente personali e non va pubblicato.
+
+## Dalla copia di prova al repertorio definitivo
+
+La consegna di RF01 è il generatore. I 168 record descrivono solo il collaudo corrente. `dist/catalog.json` è un prodotto della build, escluso da Git. Non editarlo né importarlo come fonte. Il registro versionato è invece lo stato persistente delle identità.
+
+Prima della prima build o dell’avvio di Vite sul repertorio definitivo, preparare su branch dedicato il confronto fra i due archivi. Conservare gli ID solo per le corrispondenze confermate, aggiornando i percorsi. A parità di nome verificare comunque che sia lo stesso brano. Risolvere i dubbi con Daniele prima di assegnare le identità. Per le voci di prova escluse dal repertorio dopo approvazione, conservare l’ID con percorso null. Se i due insiemi sono del tutto indipendenti, ritirare tutte le vecchie associazioni. Non cancellare il registro.
+
+Verificare il campione di regressione con AC03. Generare l’indice, controllare che ogni CRD abbia una voce, confrontare due build e verificare i riferimenti di eventuali liste e preferenze. Versionare il registro insieme ai cambi autorizzati dell’archivio. La procedura non autorizza la rimozione dei CRD.

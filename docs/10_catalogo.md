@@ -28,3 +28,9 @@ AC00 valuterà la chiusura dopo entrambe le PR e il collaudo. Prima di proporre 
 [Contratto, esempio e procedure](03_data_model.md). Su base 3de281e verificati i 168 percorsi e SHA dei blob. 168 ID, 162 titoli distinti, 3 artisti e nessuna tonalità esplicita. Recuperato Altissimo. Titolo dal nome per deck the halls e Lodi all'Altissimo (Tu Sei). Conservate entrambe le copie identiche.
 
 Node 24.24.0, npm ci --offline, npm test con Chromium 158.0.8127.0. Tre prove dati superate e due indici identici byte per byte. Regressione su 524 righe, 9 recuperi su 340 segmenti, 360/768/1280 px superati. Resta ad AC03 #14. Nessuna prova manuale sull’intero archivio o pubblicazione.
+
+## Perimetro del collaudo
+
+Si collauda il generatore, senza fissare il repertorio. I conteggi sopra sono una fotografia della copia di prova. Per #14 usare il catalogo della build corrente senza vincoli sul numero di brani o sugli UUID del campione. Per il cambio di archivio seguire la [procedura di riconciliazione degli ID](03_data_model.md#dalla-copia-di-prova-al-repertorio-definitivo).
+
+Simulazione AC01 su dati temporanei con il registro di prova a 04f7020 superata. Una rinomina confermata ha mantenuto l’ID, un brano diverso allo stesso percorso di una voce ritirata ha ricevuto un ID nuovo e la rigenerazione ha restituito lo stesso indice. Nessuna migrazione reale.

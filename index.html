@@ -6,7 +6,12 @@
 <section id="catalog">
   <div class="searchBar">
     <div class="inner">
-      <div class="brand">CHORDS VIEWER</div>
+      <div class="topline" id="catalogTop"><div class="brand">CHORDS VIEWER</div>
+        <button id="wake" aria-pressed="false" aria-label="Mantieni schermo acceso" aria-describedby="wakeState">
+          <span>Mantieni schermo acceso</span>
+          <span id="wakeState" role="status">Disattivato</span>
+        </button>
+      </div>
       <div class="searchTools">
         <input id="query" type="search" autocomplete="off" aria-label="Cerca per titolo, file o artista" placeholder="Titolo, file o artista">
         <button id="clear">Azzera</button>
@@ -17,7 +22,7 @@
   <div id="results" class="inner"></div>
 </section>
 <header hidden><nav>
-<button id="back">‹ Catalogo</button>
+<div class="topline" id="readerTop"><button id="back">‹ Catalogo</button></div>
 <div class="controls">
 <button id="down" aria-label="Scendi di un semitono">−</button>
 <button id="reset" title="Ripristina tonalità originale">0</button>

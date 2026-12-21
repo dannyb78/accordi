@@ -1,3 +1,4 @@
+import {testWake} from './wake.test.mjs'
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -128,6 +129,7 @@ try{
   assert.deepEqual(requests,[url])
   await checkFixture(page,width)
   await page.close()
+  await testWake(browser,width,catalog.find(s=>s.path===longest).id)
   console.log(width,'OK')
  }
 } finally {await browser.close()}

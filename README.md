@@ -1,6 +1,6 @@
 # Chords Viewer
 
-Applicazione in progettazione per consultare testi e accordi durante l’esecuzione musicale. Il repository contiene un archivio di prova in [songs/](songs/) e le specifiche. Non è ancora disponibile una versione eseguibile.
+Applicazione in progettazione per consultare testi e accordi durante l’esecuzione musicale. Il repository contiene un archivio di prova in [songs/](songs/) e le specifiche. Per il prototipo locale v0.1 vedi [campione e collaudo](docs/09_poc.md).
 
 ## Da dove iniziare
 

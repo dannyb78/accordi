@@ -1,0 +1,17 @@
+{
+  "dependencies": {
+    "chordsheetjs": "18.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  },
+  "type": "module",
+  "name": "chords-viewer",
+  "scripts": {
+    "build": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck main.ts && vite build --base ./ && node inline.mjs",
+    "test": "npm run build && node test.mjs",
+    "dev": "vite"
+  }
+}

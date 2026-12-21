@@ -26,7 +26,7 @@ const sources = paths.map(path=>{
     }
     fallback+=Number(result.fallback)
   }
-  return lines.filter(l=>!/^\{(title:[^}]*|soc|eoc)\}\s*$/i.test(l))
+  return lines.filter(l=>!l.startsWith('#') && !/^\{title:/i.test(l) && !/^\{(soc|eoc)\}\s*$/i.test(l))
     .map(l=>l.replace(/\{[^}]*\}/g,''))
 })
 console.log({count,fallback,segments,alternative})
@@ -38,6 +38,12 @@ try{
   await page.goto(new URL('./dist/ChordsViewer.html',import.meta.url).href)
   for(const [index,path] of [...paths,'demo'].entries()){
     await page.selectOption('select',path)
+    assert.equal(await page.locator('article').getByText(/^verse:/i).count(),0)
+    if(path.includes('Hark!'))assert.ok((await page.locator('.note').allTextContents()).includes('Intro'))
+    if(path==='songs/Altissimo.crd'){
+      assert.ok((await page.locator('h1').innerText()).startsWith('ALTISSIMO ('))
+      assert.match(await page.locator('aside').innerText(),/titolo incompleto/)
+    }
     for(const steps of [0,2,-2,0]){
       await page.evaluate(n=>{
         document.querySelector('#reset').click()
@@ -64,7 +70,9 @@ try{
       if(path!=='demo')assert.deepEqual(rows,sources[index].map(l=>l.replace(/\[([^\]]+)\]/g,(_,s)=>'['+(shift(s,steps)??s)+']')))
       else {
         assert.equal(await page.locator('article em').count(),0)
-        assert.ok(rows.some(l=>l.includes('<em>')))
+        assert.ok(!rows.some(l=>l.includes('<em>')))
+        assert.equal(await page.locator('.note').innerText(),'Strofa')
+        assert.ok(rows.some(l=>l.includes('[D][E][F#m]')) || steps!==2)
         if(steps===2)await page.screenshot({path:'dist/prova-'+width+'.png'})
       }
     }
@@ -83,6 +91,12 @@ try{
   const paused=await distance()
   await page.waitForTimeout(200)
   assert.equal(await distance(),paused)
+  // Inserisce HTML letterale soltanto nella copia usata dal test.
+  const html=fs.readFileSync('dist/ChordsViewer.html','utf8')
+  await page.setContent(html.replace('Prova di lettura','<em>Testo letterale</em>'))
+  await page.selectOption('select','demo')
+  assert.equal(await page.locator('h1').innerText(),'<em>Testo letterale</em>')
+  assert.equal(await page.locator('em').count(),0)
   await page.close()
   console.log(width,'OK')
  }

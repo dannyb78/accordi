@@ -47,3 +47,12 @@ I cinque esempi del piano superano +2 e −2. Per i suffissi numerici si traspon
 Per ogni larghezza provati 12 CRD e sintetico a 0, +2, −2 e ripristino. Confronto di righe, spazi, ordine degli accordi, coordinate orizzontali di accordo e sillaba, colore distinto, assenza di sovrapposizioni e debordi. Avvio, aumento di velocità e pausa verificati sul brano lungo. Il testo simile a HTML rimane letterale.
 
 Proposta per AC00: mantenere la libreria con adattatore fino al collaudo fisico. Prima di distribuire verificare licenza GPL-2.0-only di ChordSheetJS e diritti sui brani. Restano da provare browser e dispositivi reali, ergonomia in esecuzione e spaziatura dei cambi ravvicinati. Attendere la valutazione di Daniele prima dell'accettazione finale v0.1 e del passaggio a v0.2.
+
+## AC03 · Revisione 0.1.1 dopo il primo collaudo di Daniele
+
+- main.ts nasconde le righe che iniziano con # senza aggiungere righe vuote. Le annotazioni {c:...} e {comment:...} restano visibili.
+- Per le strofe usare [la sintassi ChordPro](https://chordpro.org/chordpro/directives-env/) con `{start_of_verse: label="Prima strofa"}` e `{end_of_verse}` su righe autonome. Anche `{Verse:Intro}` mostra solo Intro e conserva eventuale testo sulla stessa riga.
+- Altissimo ha un titolo privo della graffa finale. Il visualizzatore recupera il titolo con avviso. Seconda schermata non disponibile per confermare la corrispondenza.
+- test.mjs verifica anche la resa letterale HTML con dati iniettati solo durante il test. Schermate sintetiche aggiornate. Test Chromium a 360, 768 e 1280 px superati.
+- Nessun CRD modificato. Per la bonifica successiva Daniele conferma D/F# al posto di D/F#m in Re di Gloria, riga 9. In Il Signore è vivo, riga 24, manca la parentesi finale in `[F#m+`. Chiarire se mantenere il +. Le sette righe GuitarTapp sono ora nascoste.
+- Nessuna pubblicazione. Resta in corso il collaudo v0.1.

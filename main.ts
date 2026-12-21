@@ -5,16 +5,15 @@ import paths from './sample.json'
 
 declare const SAMPLE_CRDS: Record<string,string>
 const demo = `{title:Prova di lettura}
-{c:Strofa}
+{start_of_verse: label="Strofa"}
 [D/F#]Una [G/B]nota sul sen[B7/D#]tiero
 [F6/9]due  [B7/4]passi nel [A]blu.
+{end_of_verse}
 
 {soc}
 [G]Ri[Am]torna il [D]sole, [G]qui con me
 [C][D][Em]   [D/F#]   [G]
-{eoc}
-
-[C]<em>Testo letterale</em>`
+{eoc}`
 const select = document.querySelector('select')!
 const article = document.querySelector('article')!
 const play = document.querySelector('#play')!
@@ -60,9 +59,15 @@ function render(){
   let chorus = false, title = select.selectedOptions[0].text
   const warnings = new Set<string>()
   raw.split(/\r\n?|\n/).forEach((source, index) => {
+    if (source.startsWith('#')) return
+    const heading = source.match(/^\{title:([^{}]+)(\})?\s*$/i)
+    if (heading) {
+      title = heading[1].trim()
+      if (!heading[2]) warnings.add('titolo incompleto, riga ' + (index+1))
+      return
+    }
+    if (/^\{(end_of_verse|eov|start_of_verse|sov|verse: *|start_of_verse: *label="")\}\s*$/i.test(source)) return
     const row = span(article,'line' + (chorus ? ' chorus' : ''))
-    const heading = source.match(/^\{title:([^}]+)\}\s*$/i)
-    if (heading) { title = heading[1]; row.remove(); return }
     if (/^\{(soc|eoc)\}\s*$/i.test(source)) {
       chorus = source.trim().toLowerCase() === '{soc}'
       row.remove()
@@ -74,7 +79,11 @@ function render(){
     for (const segment of source.split(/(\{[^}]*\})/)) {
       if (!segment) continue
       if (/^\{.*\}$/.test(segment)) {
-        span(row,'note').textContent = segment.slice(1,-1).replace(/^(comment|c):/i,'')
+        const tag = segment.slice(1,-1)
+        const verse = tag.match(/^(verse|start_of_verse|sov)\s*:\s*(.*)$/i)
+        const label = verse ? verse[2].replace(/^label\s*=\s*"([^"]*)"$/i,'$1') :
+          tag.replace(/^(comment|c):/i,'')
+        if (label) span(row,'note').textContent = label
         word = undefined
         continue
       }

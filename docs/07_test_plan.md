@@ -23,3 +23,6 @@ npm test genera la build, esegue catalog.test.mjs e poi test.mjs. Verificare cor
 Con Node 24 e CHROMIUM impostato sul binario disponibile, eseguire `npm test`. In test.mjs e viewer.test.mjs aprire il file HTML con rete disabilitata a 360, 768 e 1280 px. Verificare che l’unica richiesta sia il documento locale. Confrontare elenco e ID con l’indice generato, poi per ciascuna apertura confrontare la stringa ricevuta dal lettore prima della divisione in righe con il CRD su disco. Controllare titolo e larghezza. Provare ricerca, omonimi, zero risultati, azzeramento, ritorno alla posizione e ID mancante.
 
 Ripetere la regressione di sample.json e le prove dei comandi. Una seconda build in dist/fixture usa un registro temporaneo vuoto e due file sintetici con nome identico in cartelle diverse, artista accentato, HTML letterale e accordi ravvicinati.
+
+## RF14
+Con npm test eseguire le prove native e simulate separate in wake.test.mjs. Verificare sul dispositivo reale il superamento del timeout seguendo [la procedura RF14](11_utilizzo.md).

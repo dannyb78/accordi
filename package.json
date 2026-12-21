@@ -11,7 +11,7 @@
   "name": "chords-viewer",
   "scripts": {
     "build": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck main.ts && vite build --base ./ && node inline.mjs",
-    "test": "npm run build && node test.mjs",
+    "test": "npm run build && node --test catalog.test.mjs && node test.mjs",
     "dev": "vite"
   }
 }

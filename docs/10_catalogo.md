@@ -22,3 +22,9 @@ Apri una PR collegata a #4 e aggiorna le specifiche. Restituisci ad AC00 e AC03 
 Dopo la stabilizzazione del contratto, integra la [Issue #14](https://github.com/dannyb78/accordi/issues/14) in una PR separata. Cerca per titolo, nome file e artista disponibile. Verifica accenti, maiuscole, risultati vuoti, ripristino elenco e selezione degli omonimi. Apri per ID e verifica la corrispondenza con ciascuna sorgente. Al cambio brano ferma lo scorrimento e azzera la trasposizione. Ripeti la regressione del campione alle tre larghezze e consegna una build locale per il collaudo di Daniele.
 
 AC00 valuterà la chiusura dopo entrambe le PR e il collaudo. Prima di proporre la distribuzione verificare licenza delle dipendenze, diritti sui brani e dati personali anche nei nomi dei file. Richiedere autorizzazione separata.
+
+## Esito AC01 · 22 dicembre 2026
+
+[Contratto, esempio e procedure](03_data_model.md). Su base 3de281e verificati i 168 percorsi e SHA dei blob. 168 ID, 162 titoli distinti, 3 artisti e nessuna tonalità esplicita. Recuperato Altissimo. Titolo dal nome per deck the halls e Lodi all'Altissimo (Tu Sei). Conservate entrambe le copie identiche.
+
+Node 24.24.0, npm ci --offline, npm test con Chromium 158.0.8127.0. Tre prove dati superate e due indici identici byte per byte. Regressione su 524 righe, 9 recuperi su 340 segmenti, 360/768/1280 px superati. Resta ad AC03 #14. Nessuna prova manuale sull’intero archivio o pubblicazione.

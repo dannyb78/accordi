@@ -9,4 +9,4 @@ Applicazione in progettazione per consultare testi e accordi durante l’esecuzi
 - [Decisioni](docs/05_decisions.md), [roadmap](docs/06_roadmap.md) e [collaudo](docs/07_test_plan.md)
 - [Cronologia](docs/08_changelog.md) e [istruzioni operative](AGENTS.md)
 
-Le [Issue](https://github.com/dannyb78/accordi/issues) tracciano le attività. La prossima attività è il [catalogo automatico con ricerca](docs/10_catalogo.md). La presenza dei brani nel repository non implica una licenza di riutilizzo.
+Le [Issue](https://github.com/dannyb78/accordi/issues) tracciano le attività. Con Node 24, `npm ci` e `npm run build` generano `dist/catalog.json` e il lettore autonomo del campione. Per aggiunte e rinomine consultare il [registro](docs/03_data_model.md). Ricerca e apertura seguono nel [piano v0.3](docs/10_catalogo.md). La presenza dei brani nel repository non implica una licenza di riutilizzo.

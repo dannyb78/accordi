@@ -34,3 +34,16 @@ Node 24.24.0, npm ci --offline, npm test con Chromium 158.0.8127.0. Tre prove da
 Si collauda il generatore, senza fissare il repertorio. I conteggi sopra sono una fotografia della copia di prova. Per #14 usare il catalogo della build corrente senza vincoli sul numero di brani o sugli UUID del campione. Per il cambio di archivio seguire la [procedura di riconciliazione degli ID](03_data_model.md#dalla-copia-di-prova-al-repertorio-definitivo).
 
 Simulazione AC01 su dati temporanei con il registro di prova a 04f7020 superata. Una rinomina confermata ha mantenuto l’ID, un brano diverso allo stesso percorso di una voce ritirata ha ricevuto un ID nuovo e la rigenerazione ha restituito lo stesso indice. Nessuna migrazione reale.
+
+## AC00 · Accettazione RF01 e mandato operativo AC03 · 22 dicembre 2026
+
+Accettato il generatore della Issue #4 dopo le PR #16 e #17. Su 4c47e9f AC00 ha ripetuto due build con indice identico, tre test dati e regressione Chromium a 360, 768 e 1280 px sul campione. Confermati 168 ID distinti e albero songs/ invariato rispetto a 3de281e. La v0.3 resta aperta fino al completamento della Issue #14 e al collaudo pratico di Daniele.
+
+### Prompt di prosecuzione AC03
+
+Riprendi il visualizzatore dalla versione corrente di main. Consulta README, AGENTS, la Issue #14 e i commenti, il [contratto dati](03_data_model.md), il [piano di test](07_test_plan.md) e il [campione](09_poc.md). Lavora su un branch dedicato con PR collegata a #14.
+
+1. Usa SONG_CATALOG e il tipo Song. Incorpora tutte le sorgenti indicate dal catalogo nell’HTML autonomo, senza richieste di rete. Tieni sample.json per la sola regressione. Nessun vincolo sul numero di brani, sui nomi o sugli UUID della copia di prova.
+2. Cerca per titolo, nome file e artista facoltativo ignorando maiuscole e accenti solo nel confronto. Distingui omonimi e copie, gestisci risultati vuoti e azzeramento. Apri per ID, risolvi il percorso esatto, segnala riferimenti assenti senza sostituire il brano.
+3. Ferma lo scorrimento e ripristina la tonalità iniziale al cambio brano. Verifica automaticamente ogni apertura confrontando la sorgente associata con il CRD previsto. Ripeti i test dati e la regressione del lettore alle tre larghezze. Verifica l’apertura locale senza server.
+4. Aggiorna documentazione e Issue. Consegna a Daniele l’HTML autonomo e una breve prova guidata. Riporta ad AC00 commit, PR, copertura, esiti e limiti. Nessuna modifica ai CRD o al registro, bonifica, migrazione, pubblicazione o attivazione di servizi. Lascia ad AC00 la chiusura della milestone.

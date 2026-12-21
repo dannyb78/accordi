@@ -5,9 +5,11 @@ import {parseLine,restore,shift} from './music.ts'
 
 const paths = JSON.parse(fs.readFileSync('sample.json'))
 for(const [input,up,down] of [
+  ['Caug','Daug','Bbaug'],['C+','D+','Bb+'],['F#m+','G#m+','Em+'],['Daug/F#','Eaug/G#','Caug/E'],
   ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/E#','A7/C#'],
   ['F6/9','G6/9','Eb6/9'],['B7/4','C#7/4','A7/4'],['D/F#m',null,null]
 ]){
+  assert.equal(shift(input,0), up === null ? null : input)
   assert.equal(shift(input,2),up)
   assert.equal(shift(input,-2),down)
 }
@@ -91,6 +93,26 @@ try{
   const paused=await distance()
   await page.waitForTimeout(200)
   assert.equal(await distance(),paused)
+  await page.evaluate(()=>scrollTo(0,420))
+  assert.ok(await distance()>=400)
+  for(const control of ['select','#down','#reset','#up','#play','input']){
+    assert.ok(await page.locator(control).evaluate(el=>{
+      const r=el.getBoundingClientRect()
+      return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
+    }),control)
+  }
+  await page.click('#play')
+  await page.click('#up')
+  assert.equal(await page.textContent('#reset'),'+1')
+  assert.equal(await page.textContent('#play'),'Pausa')
+  await page.click('#reset')
+  assert.equal(await page.textContent('#reset'),'0')
+  await page.click('#down')
+  await page.selectOption('select',paths[0])
+  await page.waitForTimeout(150)
+  assert.equal(await distance(),0)
+  assert.equal(await page.textContent('#play'),'Avvia')
+  assert.equal(await page.textContent('#reset'),'0')
   // Inserisce HTML letterale soltanto nella copia usata dal test.
   const html=fs.readFileSync('dist/ChordsViewer.html','utf8')
   await page.setContent(html.replace('Prova di lettura','<em>Testo letterale</em>'))

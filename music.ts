@@ -27,7 +27,7 @@ export function parseLine(raw: string) {
 
 // Grammatica limitata alle forme verificate. Lascia intatte quelle dubbie.
 export function shift(symbol: string, steps: number) {
-  const match = /^([A-G][#b]?)((?:maj|dim|sus|m|\(no\d+\)|\d|\+)*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
+  const match = /^([A-G][#b]?)((?:maj|dim|aug|sus|m|\(no\d+\)|\d|\+)*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
   if (!match) return null
   if (!steps) return symbol
   const [, root, suffix, slash] = match

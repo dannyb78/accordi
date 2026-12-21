@@ -63,4 +63,8 @@ Base 97f8948, branch ac03/catalogo, sviluppo bd8ff30, [Issue #14](https://github
 
 Con Node 24.24.0, npm ci --offline e npm test, superati tre test dati e prove Chromium 158 a 360, 768 e 1280 px. Ogni ID ha aperto il CRD esatto a tutte le larghezze (504 aperture sul repertorio di prova). Nessuna richiesta oltre al documento locale. Confermati i controlli del campione su 524 righe, trasposizione, ripristino, scorrimento, filtro e cambio brano. Verificato anche un secondo repertorio sintetico indipendente. Due build hanno prodotto catalog.json e HTML identici byte per byte.
 
-Vite segnala un blocco JavaScript oltre 500 kB per l’inclusione di tutte le sorgenti. HTML autonomo di 533453 byte. La verifica di tutti gli ID riguarda corrispondenza delle sorgenti, titolo e larghezza. Il controllo approfondito della resa musicale resta sul campione. File solo per prova privata, con percorsi e testi reali della copia di prova. Nessuna pubblicazione. Attendere il collaudo di Daniele e la decisione AC00 sulla chiusura v0.3.
+Vite segnala un blocco JavaScript oltre 500 kB per l’inclusione di tutte le sorgenti. HTML autonomo di 533453 byte. La verifica di tutti gli ID riguarda corrispondenza delle sorgenti, titolo e larghezza. Il controllo approfondito della resa musicale resta sul campione. File solo per prova privata, con percorsi e testi reali della copia di prova. Nessuna pubblicazione.
+
+## Chiusura AC00 · 22 dicembre 2026
+
+Accettata la v0.3 locale a 567a906 (PR #19). Daniele ha confermato il collaudo positivo nella [Issue #14](https://github.com/dannyb78/accordi/issues/14) tramite AC03, senza dettaglio dei dispositivi. AC00 ha ripetuto con successo la suite e verificato che archivio, registro, campione e lockfile sono invariati rispetto a 97f8948. Nessuna autorizzazione alla pubblicazione.

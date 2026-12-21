@@ -16,3 +16,6 @@ Commenti # nascosti, etichette delle strofe, recupero titolo incompleto e prova 
 
 ### AC03 · Avvio v0.2
 Accettazione v0.1 confermata da Daniele. Supporto ad aug e test dei comandi durante la lettura (#10). [Resoconto AC00](09_poc.md).
+
+### AC03 · Backlog
+Aggiunto RF21 a bassa priorità per il controllo sintattico dei CRD (#12). Nessuna modifica alle milestone o al codice.

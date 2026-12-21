@@ -5,6 +5,8 @@
 | Essenziale | RF01 catalogo automatico, RF02 ricerca, RF03 ChordPro, RF04 impaginazione originale, RF05 allineamento sillabico, RF06 trasposizione inclusi i bassi, RF07 autoscroll regolabile, RF08 accordi colorati |
 | Alta | RF09 playlist JSON GitHub, RF10 editor playlist, RF11 navigazione, RF12 tonalità per brano sincronizzata tra dispositivi, RF13 offline, RF14 schermo acceso |
 | Media | RF15 editor testuale con salvataggio su GitHub, RF17 modalità scura |
-| Bassa | RF16 selezione notazione italiana o internazionale, RF18 diagrammi, RF19 dimensione caratteri, RF20 schermo intero |
+| Bassa | RF16 selezione notazione italiana o internazionale, RF18 diagrammi, RF19 dimensione caratteri, RF20 schermo intero, RF21 controllo sintattico dei CRD |
 
 RF10 comprende creazione, rinomina, modifica, eliminazione delle liste e selezione dal catalogo. Riordinare o rimuovere una voce deve lasciare intatto il brano. RF11 mantiene l’ordine e la posizione corrente passando da un brano all’altro senza tornare all’elenco.
+
+[RF21](https://github.com/dannyb78/accordi/issues/12) individua i CRD con errori di sintassi e indica file, riga e motivo. Distingue gli errori dalle sigle da verificare musicalmente. Il controllo è in sola lettura e non blocca la consultazione.

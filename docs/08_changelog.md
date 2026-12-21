@@ -27,3 +27,6 @@ Consolidate v0.1 e v0.2 dopo la ripetizione dei test. Confermata la libreria con
 ## 22 dicembre 2026 · AC01
 
 RF01 (#4) genera il catalogo locale con registro di UUID, metadati condivisi e test. Nessun CRD modificato. [Passaggio ad AC03](03_data_model.md) per #14.
+
+## 22 dicembre 2026 · AC03
+Integrata la ricerca locale RF02 (#14) con apertura per ID e build autonoma completa. [Esito e collaudo](10_catalogo.md#collaudo-manuale-v03). Milestone in attesa di AC00.

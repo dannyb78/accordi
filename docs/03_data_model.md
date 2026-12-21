@@ -24,7 +24,7 @@ declare const SONG_CATALOG: readonly Song[]
 const byId = new Map(SONG_CATALOG.map(song => [song.id, song]))
 ```
 
-Usare byId.get(id) e segnalare undefined senza sostituzioni. Il catalogo non contiene testi. Per l’HTML autonomo #14 dovrà incorporare le sorgenti, ad esempio estendendo in vite.config.mjs la mappa attuale ai percorsi del catalogo e usando la chiave './' + song.path. Oggi SAMPLE_CRDS copre solo i 12 esempi. Mantenere sample.json per la regressione. Usare song.title come titolo iniziale anche per gli omonimi.
+Usare byId.get(id) e segnalare undefined senza sostituzioni. Il catalogo non contiene testi. Vite incorpora ogni sorgente in SONG_CRDS sotto il percorso esatto indicato da SONG_CATALOG. Il lettore risolve ID → Song → sorgente e mostra song.title. sample.json è usato solo per la regressione.
 
 ## Registro versionato song-ids.json
 

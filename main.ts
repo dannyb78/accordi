@@ -2,26 +2,27 @@
 import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
-import paths from './sample.json'
+import type { Song } from './metadata'
 
-declare const SAMPLE_CRDS: Record<string,string>
-const demo = `{title:Prova di lettura}
-{start_of_verse: label="Strofa"}
-[D/F#]Una [G/B]nota sul sen[B7/D#]tiero
-[F6/9]due  [B7/4]passi nel [A]blu.
-{end_of_verse}
+declare const SONG_CATALOG: readonly Song[]
+declare const SONG_CRDS: Readonly<Record<string,string>>
+const sources = SONG_CRDS
+const byId = new Map(SONG_CATALOG.map(song => [song.id, song]))
+const catalog = document.querySelector<HTMLElement>('#catalog')!
+const query = document.querySelector<HTMLInputElement>('#query')!
+const clear = document.querySelector<HTMLButtonElement>('#clear')!
+const results = document.querySelector('#results')!
+const count = document.querySelector('#count')!
+const header = document.querySelector('header')!
+const reader = document.querySelector('main')!
+const back = document.querySelector('#back')!
+let current: Song | undefined
+let listPosition = 0
 
-{soc}
-[G]Ri[Am]torna il [D]sole, [G]qui con me
-[C][D][Em]   [D/F#]   [G]
-{eoc}`
-const select = document.querySelector('select')!
 const article = document.querySelector('article')!
 const play = document.querySelector('#play')!
-const speed = document.querySelector('input')!
+const speed = document.querySelector<HTMLInputElement>('input[type=range]')!
 const reset = document.querySelector('#reset')!
-for (const path of paths) select.add(new Option(path.slice(6,-4), path))
-select.add(new Option('Prova sintetica','demo'))
 let steps = 0
 let frame = 0
 
@@ -55,15 +56,15 @@ function span(parent:HTMLElement, name:string){
 }
 
 function render(){
-  const raw = select.value === 'demo' ? demo : SAMPLE_CRDS['./'+select.value]
+  if (!current) return
+  const raw = sources[current.path]
   article.replaceChildren()
-  let chorus = false, title = select.selectedOptions[0].text
+  let chorus = false, title = current.title
   const warnings = new Set<string>()
   raw.split(/\r\n?|\n/).forEach((source, index) => {
     if (source.startsWith('#')) return
     const heading = readTitle(source)
     if (heading) {
-      title = heading.text || title
       if (heading.incomplete) warnings.add('titolo incompleto, riga ' + (index+1))
       if (!heading.rest) return
       source = heading.rest
@@ -115,8 +116,76 @@ function render(){
   reset.textContent = (steps>0?'+':'') + steps
   reset.setAttribute('aria-label', steps + ' semitoni. Ripristina originale')
 }
-select.onchange = () => { stop(); steps = 0; render(); scrollTo(0,0) }
 document.querySelector('#up')!.addEventListener('click',()=>{steps=Math.min(12,steps+1);render()})
 document.querySelector('#down')!.addEventListener('click',()=>{steps=Math.max(-12,steps-1);render()})
 reset.addEventListener('click',()=>{steps=0;render()})
-render()
+
+function normalize(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+}
+
+const entries = [...byId.values()].sort((a,b) =>
+  a.title.localeCompare(b.title,'it',{sensitivity:'base',numeric:true}))
+const titles = new Map<string,number>()
+for (const song of entries) {
+  const title = normalize(song.title)
+  titles.set(title,(titles.get(title) ?? 0)+1)
+}
+
+const rows = entries.map(song => {
+  const button = document.createElement('button')
+  button.value = song.id
+  const file = song.path.split('/').pop()!
+  const origin = titles.get(normalize(song.title))! > 1 ? song.path : file
+  span(button,'name').textContent = song.title
+  span(button,'detail').textContent = [song.artist,origin].filter(Boolean).join(' · ')
+  results.append(button)
+  return {button, fields: [song.title,file,song.artist ?? ''].map(normalize)}
+})
+
+function filter(){
+  const term = normalize(query.value.trim())
+  let visible = 0
+  for (const {button,fields} of rows) {
+    button.hidden = !fields.some(field => field.includes(term))
+    if (!button.hidden) visible++
+  }
+  clear.disabled = !query.value
+  count.textContent = !rows.length ? 'Catalogo vuoto' :
+    !visible ? 'Nessun risultato. Prova un altro termine o azzera il filtro.' :
+    term ? visible + ' di ' + rows.length : rows.length + (rows.length === 1 ? ' brano' : ' brani')
+  scrollTo(0,0)
+}
+
+function openSong(id: string) {
+  const song = byId.get(id)
+  if (!song || !Object.hasOwn(sources,song.path)) {
+    count.textContent = 'Brano non disponibile. Riferimento mancante: ' + id
+    return
+  }
+  listPosition = scrollY
+  stop()
+  steps = 0
+  current = song
+  catalog.hidden = true
+  header.hidden = reader.hidden = false
+  reader.querySelector('small')!.textContent = [song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
+  render()
+  scrollTo(0,0)
+  reader.querySelector('h1')!.focus({preventScroll:true})
+}
+
+results.addEventListener('click', event => {
+  const button = (event.target as Element).closest('button')
+  if (button) openSong(button.value)
+})
+back.addEventListener('click',()=>{
+  stop()
+  header.hidden = reader.hidden = true
+  catalog.hidden = false
+  scrollTo(0,listPosition)
+  rows.find(row=>row.button.value===current?.id)?.button.focus({preventScroll:true})
+})
+query.oninput = filter
+clear.onclick = () => { query.value = ''; filter(); query.focus() }
+filter()

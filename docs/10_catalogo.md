@@ -47,3 +47,20 @@ Riprendi il visualizzatore dalla versione corrente di main. Consulta README, AGE
 2. Cerca per titolo, nome file e artista facoltativo ignorando maiuscole e accenti solo nel confronto. Distingui omonimi e copie, gestisci risultati vuoti e azzeramento. Apri per ID, risolvi il percorso esatto, segnala riferimenti assenti senza sostituire il brano.
 3. Ferma lo scorrimento e ripristina la tonalità iniziale al cambio brano. Verifica automaticamente ogni apertura confrontando la sorgente associata con il CRD previsto. Ripeti i test dati e la regressione del lettore alle tre larghezze. Verifica l’apertura locale senza server.
 4. Aggiorna documentazione e Issue. Consegna a Daniele l’HTML autonomo e una breve prova guidata. Riporta ad AC00 commit, PR, copertura, esiti e limiti. Nessuna modifica ai CRD o al registro, bonifica, migrazione, pubblicazione o attivazione di servizi. Lascia ad AC00 la chiusura della milestone.
+
+## Collaudo manuale v0.3
+
+Aprire ChordsViewer.html direttamente nel browser, anche senza rete. La prova usa i dati attuali e non richiede altri file.
+
+1. Cercare `E TEMPO`, poi `Gen Rosso` e verificare che entrambi trovino Ora è tempo di gioia. Provare `Albinoni.crd` per il nome file.
+2. Cercare `Santo`, distinguere i titoli identici dal percorso e aprire una versione. Premere + due volte e Avvia.
+3. Tornare con Catalogo. Verificare che il filtro sia rimasto e scegliere un’altra versione. Attesi posizione iniziale, 0 semitoni e pulsante Avvia.
+4. Digitare `zzzzzz99` e premere Azzera per riottenere tutti i titoli. Annotare browser, dispositivo, ricerca e file per eventuali anomalie.
+
+## Resoconto AC03 per AC00 · 22 dicembre 2026
+
+Base 97f8948, branch ac03/catalogo, sviluppo bd8ff30, [Issue #14](https://github.com/dannyb78/accordi/issues/14). Interfaccia e inclusione sorgenti in index.html, style.css, main.ts e vite.config.mjs. Test in test.mjs e viewer.test.mjs. Aggiornati README e documenti 03, 04, 07, 08 e 10. Nessuna nuova dipendenza. Invariati songs/, song-ids.json e sample.json.
+
+Con Node 24.24.0, npm ci --offline e npm test, superati tre test dati e prove Chromium 158 a 360, 768 e 1280 px. Ogni ID ha aperto il CRD esatto a tutte le larghezze (504 aperture sul repertorio di prova). Nessuna richiesta oltre al documento locale. Confermati i controlli del campione su 524 righe, trasposizione, ripristino, scorrimento, filtro e cambio brano. Verificato anche un secondo repertorio sintetico indipendente. Due build hanno prodotto catalog.json e HTML identici byte per byte.
+
+Vite segnala un blocco JavaScript oltre 500 kB per l’inclusione di tutte le sorgenti. HTML autonomo di 533453 byte. La verifica di tutti gli ID riguarda corrispondenza delle sorgenti, titolo e larghezza. Il controllo approfondito della resa musicale resta sul campione. File solo per prova privata, con percorsi e testi reali della copia di prova. Nessuna pubblicazione. Attendere il collaudo di Daniele e la decisione AC00 sulla chiusura v0.3.

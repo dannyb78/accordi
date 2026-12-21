@@ -10,3 +10,6 @@
 
 - [Prototipo locale e prove](09_poc.md) su 12 brani. Parser con recupero conservativo, trasposizione, ripristino e scorrimento regolabile.
 - Tre larghezze verificate in Chromium. Collaudo fisico in attesa. Nessuna pubblicazione.
+
+### AC03 · 0.1.1
+Commenti # nascosti, etichette delle strofe, recupero titolo incompleto e prova sintetica aggiornata. [Resoconto](09_poc.md).

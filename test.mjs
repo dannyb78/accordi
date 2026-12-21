@@ -1,0 +1,89 @@
+import { chromium } from 'playwright-core'
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import {parseLine,restore,shift} from './music.ts'
+
+const paths = JSON.parse(fs.readFileSync('sample.json'))
+for(const [input,up,down] of [
+  ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/E#','A7/C#'],
+  ['F6/9','G6/9','Eb6/9'],['B7/4','C#7/4','A7/4'],['D/F#m',null,null]
+]){
+  assert.equal(shift(input,2),up)
+  assert.equal(shift(input,-2),down)
+}
+let count=0, fallback=0, segments=0, alternative=0
+const sources = paths.map(path=>{
+  const lines=fs.readFileSync(path,'utf8').split(/\r\n?|\n/)
+  for(const line of lines){
+    const result=parseLine(line)
+    assert.equal(restore(result.pairs),line)
+    count++
+    for(const text of line.split(/\{[^}]*\}/).filter(Boolean)){
+      const part=parseLine(text)
+      assert.equal(restore(part.pairs),text)
+      segments++
+      alternative+=Number(part.fallback)
+    }
+    fallback+=Number(result.fallback)
+  }
+  return lines.filter(l=>!/^\{(title:[^}]*|soc|eoc)\}\s*$/i.test(l))
+    .map(l=>l.replace(/\{[^}]*\}/g,''))
+})
+console.log({count,fallback,segments,alternative})
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
+try{
+ for(const width of [360,768,1280]){
+  const page=await browser.newPage({viewport:{width,height:width===768?1024:800},isMobile:width<1000,hasTouch:width<1000})
+  page.on('pageerror',err=>{throw err})
+  await page.goto(new URL('./dist/ChordsViewer.html',import.meta.url).href)
+  for(const [index,path] of [...paths,'demo'].entries()){
+    await page.selectOption('select',path)
+    for(const steps of [0,2,-2,0]){
+      await page.evaluate(n=>{
+        document.querySelector('#reset').click()
+        for(let i=0;i<Math.abs(n);i++)document.querySelector(n>0?'#up':'#down').click()
+      },steps)
+      const rows=await page.evaluate(()=>{
+        if(document.documentElement.scrollWidth>innerWidth)throw Error('Overflow '+document.title)
+        return Array.from(document.querySelectorAll('.line'),line=>{
+          let right=0,top=-1
+          return Array.from(line.querySelectorAll('.part'),part=>{
+            const b=part.querySelector('b'),i=part.querySelector('i')
+            const rect=i.getBoundingClientRect()
+            if(b){
+              const chord=b.getBoundingClientRect()
+              if(chord.x!==rect.x || chord.bottom>rect.y+.1 || getComputedStyle(b).color===getComputedStyle(i).color)throw Error('Allineamento')
+            }
+            if(top===rect.y && rect.x<right-.1)throw Error('Sovrapposizione')
+            top=rect.y
+            right=part.getBoundingClientRect().right
+            return (b?'['+b.textContent+']':'')+i.textContent
+          }).join('')
+        })
+      })
+      if(path!=='demo')assert.deepEqual(rows,sources[index].map(l=>l.replace(/\[([^\]]+)\]/g,(_,s)=>'['+(shift(s,steps)??s)+']')))
+      else {
+        assert.equal(await page.locator('article em').count(),0)
+        assert.ok(rows.some(l=>l.includes('<em>')))
+        if(steps===2)await page.screenshot({path:'dist/prova-'+width+'.png'})
+      }
+    }
+  }
+  await page.selectOption('select',paths[3])
+  const distance=async()=>page.evaluate(()=>scrollY)
+  await page.click('#play')
+  await page.waitForTimeout(500)
+  const slow=await distance()
+  assert.ok(slow>0)
+  await page.locator('input').fill('90')
+  const start=await distance()
+  await page.waitForTimeout(500)
+  assert.ok(await distance()-start>slow)
+  await page.click('#play')
+  const paused=await distance()
+  await page.waitForTimeout(200)
+  assert.equal(await distance(),paused)
+  await page.close()
+  console.log(width,'OK')
+ }
+} finally {await browser.close()}

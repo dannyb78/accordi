@@ -1,0 +1,39 @@
+import { ChordProParser, ChordLyricsPair, Chord } from 'chordsheetjs'
+
+export type Pair = { chord: string, text: string }
+const parser = new ChordProParser()
+export const restore = (pairs: Pair[]) => pairs.map(p =>
+  (p.chord ? '[' + p.chord + ']' : '') + p.text).join('')
+
+export function parseLine(raw: string) {
+  try {
+    const pairs = parser.parse(raw).lines.flatMap(line => line.items)
+      .filter(item => item instanceof ChordLyricsPair)
+      .map(item => ({ chord: item.chords, text: item.lyrics ?? '' }))
+    if (restore(pairs) === raw) return { pairs, fallback: false }
+  } catch {
+    // Conserva anche le righe non conformi, comprese le parentesi aperte.
+  }
+  const pairs: Pair[] = [{ chord: '', text: '' }]
+  let end = 0
+  for (const m of raw.matchAll(/\[([^\[\]]+)\]/g)) {
+    pairs.at(-1)!.text += raw.slice(end, m.index)
+    pairs.push({ chord: m[1], text: '' })
+    end = m.index + m[0].length
+  }
+  pairs.at(-1)!.text += raw.slice(end)
+  return { pairs, fallback: true }
+}
+
+// Grammatica limitata alle forme verificate. Lascia intatte quelle dubbie.
+export function shift(symbol: string, steps: number) {
+  const match = /^([A-G][#b]?)((?:maj|dim|sus|m|\(no\d+\)|\d|\+)*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
+  if (!match) return null
+  if (!steps) return symbol
+  const [, root, suffix, slash] = match
+  const bass = slash && /^[A-G]/.test(slash)
+  const chord = Chord.parse(root + (bass ? '/' + slash : ''))
+  if (!chord) return null
+  const [note, low] = chord.transpose(steps).toString().split('/')
+  return note + suffix + (slash ? '/' + (low || slash) : '')
+}

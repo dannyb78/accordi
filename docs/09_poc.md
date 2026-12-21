@@ -18,3 +18,32 @@ Revisione 75d7f05433867a2f22e89e81deff830f3a795143, 168 CRD. Per tutti i casi co
 | songs/Hark! the Herald Angels Sing.crd | Testo dopo Verse e Brige visibile |
 
 Caso sintetico aggiuntivo per accordi adiacenti, spazi, righe vuote e testo simile a HTML.
+
+## Resoconto AC00 · 21 dicembre 2026
+
+Campione 88e9e00, codice verificato 9444bb8 (branch ac03/poc, PR collegata alle Issue #1–3). File principali: sample.json, music.ts, main.ts, index.html, style.css, configurazione Vite, inline.mjs, manifest npm con lockfile e test.mjs. Nessun CRD modificato.
+
+### Prova locale
+
+Con Node 24 eseguire `npm ci` e `npm run build`. Aprire dist/ChordsViewer.html nel browser. Il file autonomo incorpora solo i dodici CRD e un esempio sintetico. Non pubblicarlo. Per ripetere i test impostare CHROMIUM sul percorso del browser e lanciare `npm test` (predefinito /usr/bin/chromium).
+
+1. Scegliere Lodi all'Altissimo e premere due volte +. Cercare C#7/E# e C#7/4. Toccare il numero fra − e + per ripristinare. Provare anche −2.
+2. Su Il Canto dell'amore controllare le righe lunghe e gli spazi. Avviare, regolare la velocità e mettere in pausa.
+3. In Re di Gloria controllare l'avviso su D/F#m. In Il Signore è vivo controllare la riga 24.
+4. Annotare dispositivo, browser, brano e riga di ogni scostamento. Controllare soprattutto la leggibilità delle sillabe quando due accordi sono molto vicini.
+
+### Evidenze e limiti
+
+Chromium headless 158.0.8127.0, Node 24.24.0. Build e test superati. ChordSheetJS 18.0.0 fissata. Ricostruzione esatta di 524 righe incluse quelle vuote e finali. Su righe grezze 66 letture alternative, comprese direttive. Separando le direttive come nel visualizzatore, 331 segmenti su 340 letti direttamente, 9 recuperati con scansione delle parentesi. Le direttive di struttura diventano titolo, indicazioni o evidenziazione. Le sigle Si, Mm-4/7 e D/F#m rimangono invariate con avviso. Il ripristino riparte dalla sorgente.
+
+I cinque esempi del piano superano +2 e −2. Per i suffissi numerici si traspone la fondamentale conservando il suffisso. Nessuna deduzione della tonalità globale. Il controllo automatico delle altre sigle verifica la corrispondenza tra modello e pagina, senza validazione musicale indipendente di ogni grafia.
+
+| Schermata sintetica a +2 | Prova | Risultato |
+|---|---|---|
+| [360 × 800](prove/prova-360.png) | Smartphone emulato | Superata |
+| [768 × 1024](prove/prova-768.png) | Tablet emulato | Superata |
+| [1280 × 800](prove/prova-1280.png) | Desktop headless | Superata |
+
+Per ogni larghezza provati 12 CRD e sintetico a 0, +2, −2 e ripristino. Confronto di righe, spazi, ordine degli accordi, coordinate orizzontali di accordo e sillaba, colore distinto, assenza di sovrapposizioni e debordi. Avvio, aumento di velocità e pausa verificati sul brano lungo. Il testo simile a HTML rimane letterale.
+
+Proposta per AC00: mantenere la libreria con adattatore fino al collaudo fisico. Prima di distribuire verificare licenza GPL-2.0-only di ChordSheetJS e diritti sui brani. Restano da provare browser e dispositivi reali, ergonomia in esecuzione e spaziatura dei cambi ravvicinati. Attendere la valutazione di Daniele prima dell'accettazione finale v0.1 e del passaggio a v0.2.

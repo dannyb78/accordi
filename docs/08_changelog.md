@@ -5,3 +5,8 @@
 - Trasferiti 168 CRD in songs/ conservando i blob originali. Rimosso bundle.min.js nel commit 8441309.
 - Aggiunte istruzioni, specifiche e piano di verifica. Aperte le Issue da 1 a 6.
 - Nessun rilascio applicativo. Prossima tappa AC03.
+
+## 21 dicembre 2026 · AC03
+
+- [Prototipo locale e prove](09_poc.md) su 12 brani. Parser con recupero conservativo, trasposizione, ripristino e scorrimento regolabile.
+- Tre larghezze verificate in Chromium. Collaudo fisico in attesa. Nessuna pubblicazione.

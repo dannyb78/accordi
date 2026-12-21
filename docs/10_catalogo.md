@@ -1,0 +1,24 @@
+# v0.3 · Catalogo e ricerca locali
+
+## Prompt di avvio per AC01 · Archivio
+
+Opera come AC01 sotto il coordinamento AC00. Prendi in carico la [Issue #4](https://github.com/dannyb78/accordi/issues/4). Leggi README, AGENTS, docs/01–03, 05–07 e 09, verifica main e studia sample.json, vite.config.mjs, main.ts e music.ts. Preserva il lettore v0.2 e il campione di regressione.
+
+Realizza in un branch dedicato il generatore del catalogo per RF01. Integralo nella build locale senza servizi aggiuntivi. Consegna ad AC03 un esempio JSON sintetico e il contratto dei campi ID, percorso relativo, titolo, artista e tonalità facoltativi. Condividi le regole del lettore per il recupero dei titoli. Usa il nome del file senza estensione come ultima risorsa. Mantieni distinti omonimi e copie identiche.
+
+Usa un registro versionato separato dai CRD per assegnare ID persistenti. Documenta come aggiungere brani e associare esplicitamente il vecchio ID al nuovo percorso in caso di rinomina. La build deve rilevare automaticamente nuovi file e segnalare eventuali associazioni ambigue. Evita ID derivati unicamente da titolo, posizione o contenuto. Non riassegnare ID rimossi.
+
+### Criteri di accettazione di AC01
+
+- Un record per ogni CRD presente, oggi 168. Nessuna esclusione silenziosa e nessuna voce sintetica nel catalogo reale.
+- Due build sullo stesso input producono lo stesso indice. Ogni ID è unico e risolve il percorso esatto, inclusi accenti e apostrofi.
+- Verificare su dati temporanei aggiunta, modifica, rinomina, rimozione, duplicati e riferimenti mancanti. Una rinomina conserva le associazioni a playlist e preferenze.
+- Ripetere npm test e confrontare songs/ con la base. Documentare comandi ed esiti. Nessuna modifica ai brani, bonifica, attivazione di servizi o pubblicazione.
+
+Apri una PR collegata a #4 e aggiorna le specifiche. Restituisci ad AC00 e AC03 commit, PR, contratto dati, test, anomalie, limiti e istruzioni di integrazione. Lascia ad AC03 l’interfaccia di ricerca.
+
+## Consegna ad AC03
+
+Dopo la stabilizzazione del contratto, integra la [Issue #14](https://github.com/dannyb78/accordi/issues/14) in una PR separata. Cerca per titolo, nome file e artista disponibile. Verifica accenti, maiuscole, risultati vuoti, ripristino elenco e selezione degli omonimi. Apri per ID e verifica la corrispondenza con ciascuna sorgente. Al cambio brano ferma lo scorrimento e azzera la trasposizione. Ripeti la regressione del campione alle tre larghezze e consegna una build locale per il collaudo di Daniele.
+
+AC00 valuterà la chiusura dopo entrambe le PR e il collaudo. Prima di proporre la distribuzione verificare licenza delle dipendenze, diritti sui brani e dati personali anche nei nomi dei file. Richiedere autorizzazione separata.

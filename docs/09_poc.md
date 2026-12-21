@@ -56,3 +56,11 @@ Proposta per AC00: mantenere la libreria con adattatore fino al collaudo fisico.
 - test.mjs verifica anche la resa letterale HTML con dati iniettati solo durante il test. Schermate sintetiche aggiornate. Test Chromium a 360, 768 e 1280 px superati.
 - Nessun CRD modificato. Per la bonifica successiva Daniele conferma D/F# al posto di D/F#m in Re di Gloria, riga 9. In Il Signore è vivo, riga 24, manca la parentesi finale in `[F#m+`. Chiarire se mantenere il +. Le sette righe GuitarTapp sono ora nascoste.
 - Nessuna pubblicazione. Resta in corso il collaudo v0.1.
+
+## AC03 · Chiusura v0.1 e avvio v0.2 per AC00
+
+Daniele ha confermato di aver svolto le prove pratiche e dato il via libera a proseguire. Accettata la v0.1 a c780bd5 (PR #8 e #9). Dispositivi, browser e risultati individuali delle prove manuali non specificati.
+
+Prima modifica v0.2, Issue #10. music.ts riconosce anche aug. test.mjs controlla Caug, C+, F#m+ e Daug/F# a 0 e ±2, la visibilità dei comandi a pagina scorsa, trasposizione e ripristino durante lo scorrimento e arresto con azzeramento al cambio brano. Build e regressione Chromium a 360, 768 e 1280 px superate.
+
+Aggiornati roadmap, cronologia e resoconto. Nessun intervento sui CRD. Per AC01 (#6), Daniele conferma il + in [F#m+] e l'errore Mm-4/7 in Altissimo. Em4/7 resta un'ipotesi. Prima del catalogo verificare con AC00 la chiusura della v0.2. Nessun servizio attivato o rilascio pubblico.

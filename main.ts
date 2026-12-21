@@ -2,6 +2,7 @@
 import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
+import { setupWakeLock } from './wake'
 import type { Song } from './metadata'
 
 declare const SONG_CATALOG: readonly Song[]
@@ -16,6 +17,8 @@ const count = document.querySelector('#count')!
 const header = document.querySelector('header')!
 const reader = document.querySelector('main')!
 const back = document.querySelector('#back')!
+const wake = document.querySelector<HTMLButtonElement>('#wake')!
+setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: Song | undefined
 let listPosition = 0
 
@@ -167,6 +170,7 @@ function openSong(id: string) {
   stop()
   steps = 0
   current = song
+  document.querySelector('#readerTop')!.append(wake)
   catalog.hidden = true
   header.hidden = reader.hidden = false
   reader.querySelector('small')!.textContent = [song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
@@ -182,6 +186,7 @@ results.addEventListener('click', event => {
 back.addEventListener('click',()=>{
   stop()
   header.hidden = reader.hidden = true
+  document.querySelector('#catalogTop')!.append(wake)
   catalog.hidden = false
   scrollTo(0,listPosition)
   rows.find(row=>row.button.value===current?.id)?.button.focus({preventScroll:true})

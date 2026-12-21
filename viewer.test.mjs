@@ -86,7 +86,7 @@ export function buildFixture(){
   fs.mkdirSync(root+'/songs/b',{recursive:true})
   fs.mkdirSync(root+'/node_modules/chordsheetjs',{recursive:true})
   fs.copyFileSync('node_modules/chordsheetjs/LICENSE',root+'/node_modules/chordsheetjs/LICENSE')
-  for(const path of ['main.ts','metadata.ts','music.ts','index.html','style.css',
+  for(const path of ['main.ts','wake.ts','metadata.ts','music.ts','index.html','style.css',
     'vite.config.mjs','catalog.mjs','inline.mjs'])fs.copyFileSync(path,root+'/'+path)
   fs.writeFileSync(root+'/song-ids.json','[]')
   fs.writeFileSync(root+'/songs/a/Prova.CRD',`{title:Pròva di lettura}

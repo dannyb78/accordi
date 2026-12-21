@@ -9,3 +9,29 @@ Priorità alta per tutte e tre le funzioni. L’ordine segue le dipendenze.
 ## Mandato AC03
 
 Riprendi main e leggi README, AGENTS, specifiche, test e Issue #20. Su branch dedicato implementa solo RF14. Un solo tasto «Mantieni schermo acceso» disponibile nel catalogo e nel lettore. La scelta vale per tutta la sessione. Cambiare brano, cercare o tornare al catalogo non deve rilasciare il blocco né modificare la scelta. Disattivare ripristina il normale timeout. Alla nuova apertura partire disattivati. Usare Screen Wake Lock se disponibile, distinguendo la scelta dallo stato effettivo. Se il sistema sospende il blocco in background, richiederlo di nuovo al ritorno in primo piano solo se ancora selezionato. Verificare anche la disattivazione da una vista diversa da quella di attivazione. Gestisci indisponibilità e rifiuto senza interrompere la lettura. Verifica HTML autonomo e origine locale sicura, ripeti npm test e prepara HTML e prova pratica per Daniele. Aggiorna documenti e PR. Riferisci ad AC00 esiti, commit, limiti e prove ancora necessarie. Preserva dati e campione. Nessuna pubblicazione, configurazione o attivazione di servizi.
+
+## RF14 · Prova pratica di Daniele
+
+1. Aprire il file HTML in un browser. Verificare che il comando parta disattivato. Annotare dispositivo, browser, modalità di apertura e timeout abituale.
+2. Attivare «Mantieni schermo acceso» nel catalogo. Il segno di spunta indica la scelta. Solo «Attivo» conferma che il browser ha concesso la richiesta.
+3. Cercare e aprire un brano. Senza toccare lo schermo e con autoscroll fermo, attendere il timeout più almeno 30 secondi. Per un timeout di un minuto attendere almeno 90 secondi. Verificare che lo schermo rimanga acceso.
+4. Passare a un’altra app e tornare. Controllare lo stato. Provare trasposizione e autoscroll, tornare al catalogo e aprire un altro brano. La scelta deve restare attiva.
+5. Disattivare dal lettore. Senza interazioni verificare il ritorno al normale spegnimento. Ripetere attivando nel lettore e disattivando nel catalogo. Ricaricando il documento si riparte disattivati.
+6. In caso di rifiuto o indisponibilità annotare lo stato mostrato e se è attivo il risparmio energetico. La consultazione rimane utilizzabile. Per riprovare dopo un rifiuto togliere e rimettere la spunta.
+
+## Resoconto AC03 per AC00 · 22 dicembre 2026
+
+Base 2e4fdb6 dopo PR #24, branch ac03/rf14, codice 8c03960. Seguita la [Issue #20 aggiornata](https://github.com/dannyb78/accordi/issues/20) per la sessione unica tra catalogo e lettore. Comando in index.html, main.ts e style.css. Gestione in wake.ts, prove in wake.test.mjs, test.mjs e viewer.test.mjs. Nessuna dipendenza aggiunta o modifica a brani, registro, campione e lockfile.
+
+### Compatibilità e limiti
+
+La [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API) richiede una pagina visibile e attiva in un [contesto sicuro](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Secure_Contexts). Un file locale può soddisfare questo requisito, ma il browser può rifiutare comunque. Verificare il browser che apre effettivamente il file, specialmente da gestori file Android o anteprime su tablet. [Compatibilità](https://caniuse.com/wake-lock) nei browser recenti Chrome ed Edge, Firefox e Safari, compresi Chrome Android e Safari iOS/iPadOS. Supporto API e concessione della singola richiesta sono distinti.
+
+Il blocco riguarda lo spegnimento automatico durante la visibilità della pagina. Il sistema può revocarlo, ad esempio in risparmio energetico o con batteria scarica. Nessun tentativo ciclico, video o timer di mantenimento. Alla perdita di visibilità viene rilasciato il riferimento attivo. Al rientro si effettua una nuova richiesta se la scelta è ancora attiva. Le risposte tardive a richieste annullate vengono rilasciate.
+
+### Verifiche
+
+- npm test con Chromium headless 158 a 360, 768 e 1280 px superato. Regressione v0.3 con 504 aperture, tre test dati, campione di 524 righe e repertorio sintetico.
+- API nativa senza modifiche ai permessi. Sia file locale sia origine localhost intercettata da Playwright senza server risultano sicuri. Richiesta rifiutata in entrambi i casi a tutte le larghezze. Nessuna conferma fisica dello schermo acceso.
+- API e visibilità simulate separatamente. Verificati attivazione, cambio vista, disattivazione incrociata, rilascio del sistema, ripresa condizionale, risposta tardiva, rifiuto, assenza API, ricaricamento, autoscroll e trasposizione.
+- RF14 attende il collaudo fisico. Nessuna pubblicazione. RF13, RF12 e chiusura v0.4 restano fuori da questa attività.

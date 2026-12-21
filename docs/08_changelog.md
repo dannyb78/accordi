@@ -30,3 +30,6 @@ RF01 (#4) genera il catalogo locale con registro di UUID, metadati condivisi e t
 
 ## 22 dicembre 2026 · AC03
 Integrata la ricerca locale RF02 (#14) con apertura per ID e build autonoma completa. [Esito e collaudo](10_catalogo.md#collaudo-manuale-v03). Milestone in attesa di AC00.
+
+## 22 dicembre 2026 · AC03 RF14
+Comando di sessione per mantenere lo schermo acceso. [Verifiche e collaudo fisico pendente](11_utilizzo.md). v0.4 aperta.

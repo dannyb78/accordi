@@ -64,3 +64,7 @@ Daniele ha confermato di aver svolto le prove pratiche e dato il via libera a pr
 Prima modifica v0.2, Issue #10. music.ts riconosce anche aug. test.mjs controlla Caug, C+, F#m+ e Daug/F# a 0 e ±2, la visibilità dei comandi a pagina scorsa, trasposizione e ripristino durante lo scorrimento e arresto con azzeramento al cambio brano. Build e regressione Chromium a 360, 768 e 1280 px superate.
 
 Aggiornati roadmap, cronologia e resoconto. Nessun intervento sui CRD. Per AC01 (#6), Daniele conferma il + in [F#m+] e l'errore Mm-4/7 in Altissimo. Em4/7 resta un'ipotesi. Prima del catalogo verificare con AC00 la chiusura della v0.2. Nessun servizio attivato o rilascio pubblico.
+
+## Verifica conclusiva AC00 · 22 dicembre 2026
+
+Confermata l’accettazione di v0.1 a c780bd5. Su a14b57c ripetuti npm ci offline e npm test con CHROMIUM impostato sul binario disponibile. Build riuscita, 524 righe, 9 recuperi su 340 segmenti, prove a 360, 768 e 1280 px superate. Albero songs/ invariato rispetto a 75d7f05. Soddisfatti i criteri tecnici della Issue #10 integrata con PR #11. Chiusa v0.2. Non è documentata una nuova prova manuale specifica della v0.2. La copertura dell’intero archivio sarà verificata nella v0.3.

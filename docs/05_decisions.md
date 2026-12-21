@@ -9,3 +9,9 @@
 - D07 Struttura e gestione ordinaria del repository autorizzate come indicato in AGENTS.md.
 - D08 Scegliere il campione durante il prototipo. L’archivio è una copia di prova.
 - D09 Bassi alternativi essenziali. Cambio di notazione a priorità bassa. Rinviare la pulizia delle sorgenti a dopo il collaudo.
+
+## 22 dicembre 2026 · AC00
+
+- D10 Confermata v0.1 dopo le prove di Daniele. Chiusa tecnicamente v0.2 con la verifica della Issue #10. Decisioni di avanzamento senza distribuzione.
+- D11 Confermata ChordSheetJS 18.0.0 con adattatore e rendering personalizzato. Preferire per le nuove strofe `{start_of_verse: label="Nome"}` ed `{end_of_verse}`. Continuare a leggere `{Verse:Nome}`.
+- D12 Prima catalogo locale (#4), poi integrazione (#14). Bonifica (#6) rinviata. RF21 (#12) resta a bassa priorità, indipendente dalla v0.3.

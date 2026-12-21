@@ -19,3 +19,7 @@ Accettazione v0.1 confermata da Daniele. Supporto ad aug e test dei comandi dura
 
 ### AC03 · Backlog
 Aggiunto RF21 a bassa priorità per il controllo sintattico dei CRD (#12). Nessuna modifica alle milestone o al codice.
+
+## 22 dicembre 2026 · AC00
+
+Consolidate v0.1 e v0.2 dopo la ripetizione dei test. Confermata la libreria con adattatore. Pianificate generazione e ricerca nel [piano v0.3](10_catalogo.md). Nessuna pubblicazione.

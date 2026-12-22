@@ -59,7 +59,26 @@ h1:focus{outline:none}
 #catalog:has(#collectionPicker:not([hidden])) #results button{scroll-margin-top:230px}
 
 .actions,#sequence{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
-#links button{height:38px;flex:1}
+#links{display:flex;justify-content:center;position:sticky;top:0;z-index:3;background:#12353b;box-shadow:0 1px #ffffff24}
+#links button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;max-width:220px;border:0;background:transparent;border-radius:0;height:52px;font-size:15px;color:#d4e5e3}
+#links svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+#links button[aria-current]{background:#215055;color:#acf2d6;box-shadow:inset 0 -3px currentColor}
+#links button:hover{background:#306164}
+#links:not([hidden])~#catalog .searchBar{top:52px}
+body:has(main:not([hidden])) #links button{height:44px;max-width:100px}
+body:has(main:not([hidden])) #links span{display:none}
+#links:not([hidden])~header{top:44px}
+:fullscreen body:has(main:not([hidden])) #links,body:fullscreen:has(main:not([hidden])) #links{display:none}
+:fullscreen header{top:0!important}
+@media(max-width:480px){
+ #links button{flex-direction:column;gap:2px;font-size:12px;padding:0 3px}
+ #links svg{width:19px;height:19px}
+}
+dialog{border:none;border-radius:16px;max-width:min(420px,94vw);padding:20px;color:#12353b}
+dialog p{margin:0 0 16px}
+dialog::backdrop{background:#102e36aa}
+#lists .primary{background:#086655}
+#lists button,#lists input,#lists select{scroll-margin-top:62px}
 #lists{max-width:760px;overflow-wrap:anywhere;padding-bottom:15vh}
 #lists h2{font: bold 32px Georgia;margin:20px 0}
 #lists h3{margin-bottom:6px}
@@ -75,4 +94,4 @@ h1:focus{outline:none}
 #lists pre{white-space:pre-wrap;font-size:14px}
 #sequence{margin:0 auto;max-width:760px;justify-content:space-between;color:white;font-size:14px;padding:0 10px 8px}
 #sequence button{font-size:14px}
-#catalog:has(#links:not([hidden])) #results button{scroll-margin-top:290px}
+#links:not([hidden])~#catalog #results button{scroll-margin-top:290px}

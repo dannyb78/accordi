@@ -18,3 +18,7 @@ Un solo tasto passa fra catalogo e lettore. La spunta rappresenta la scelta dell
 Con una raccolta il selettore è nascosto. Con più raccolte si parte dalla prima e si può cambiare dal catalogo. Il lettore mostra il nome della raccolta sopra il titolo. Filtro e posizione verticale sono in memoria per raccolta finché il documento rimane aperto. Una raccolta vuota e una ricerca senza risultati hanno messaggi distinti.
 
 Il tasto Catalogo funziona anche nel file autonomo. Sul web Indietro e Avanti usano il riferimento composto. Se dopo Indietro si cambia raccolta e si preme Avanti, si riapre il brano nella raccolta originaria. Un riferimento scaduto mostra il catalogo con avviso. Il cambio raccolta non aggiunge passaggi alla cronologia né interrompe il Wake Lock.
+
+## M03 · Navigazione generale dopo il primo collaudo
+
+Libreria raggruppa catalogo, ricerca e selezione raccolta. Playlist comprende consultazione ed editor. Impostazioni ospita la sessione amministrativa. La barra resta in alto e indica la sezione di provenienza. Nel lettore le icone conservano nome accessibile, suggerimento e area di tocco di 44 px. La barra si nasconde durante la lettura a schermo intero tramite Fullscreen API. Nessun nuovo comando di attivazione del tutto schermo. I comandi di ritorno contestuali restano distinti dai collegamenti generali. La bozza resta recuperabile dopo il cambio di sezione.

@@ -174,3 +174,9 @@ La consultazione pubblica parte dallo snapshot. Accesso amministrativo, confront
 - API simulate con token fittizio, account estraneo, documento malformato, errori 401/403/404/409/422/429, perdita risposta dopo scrittura simulata, conflitto SHA, scadenza simulata, logout, ricarica. Sessione API simulata con worker escluso e test PWA offline separato.
 - Pacchetto locale della demo verificato e ricostruito dallo ZIP con risorse identiche. Verificati separatamente Preview dd49f32 e D18 8ca66a1 in locale, incluse cache indipendenti e rollback. Nessun confronto con il sito live o deploy.
 - M04 deve verificare insieme trasporto simulato e worker attivo, isolamento di credenziali e cache, concorrenza fra client, aggiornamento snapshot e ritorno offline, permessi e CORS nel perimetro consentito. Prove reali con PAT o scrittura e pubblicazione richiedono autorizzazioni distinte. Restano collaudo fisico di Daniele e accettazione AC00. Nessuna chiusura di #55.
+
+### M03.1 · Correzione del primo collaudo
+
+Riprodotto il mancato salvataggio con il file M03 in un iframe senza allow-modals. Il browser ignorava window.confirm e lasciava la bozza invariata. Ora nella simulazione locale Salva aggiorna direttamente la copia in memoria. Nell'editor remoto la conferma esplicita avviene in una finestra interna, come per Scarta ed Elimina. Confronta compare dopo un errore di salvataggio remoto o una variazione della revisione. Resta esclusa la scrittura automatica.
+
+Prova aggiunta in playlist-ui.test.mjs con iframe senza finestre native, creazione di quattro posizioni, salvataggio, selezione della lista e apertura della prima posizione. Superate le prove HTML, API simulate e PWA offline alle tre larghezze. Verificata anche la barra in lettura, incluso ingresso e ritorno dalla modalità Fullscreen API in Chromium. Ripetere il collaudo pratico usando il nuovo file. Nessuna pubblicazione. M04 e accettazione AC00 restano da svolgere.

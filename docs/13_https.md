@@ -2,6 +2,10 @@
 
 AC02 · 22 dicembre 2026 · [Issue #28](https://github.com/dannyb78/accordi/issues/28) · base main a7bb539. Proposta tecnica secondo [D13–D16](05_decisions.md). Nessun deploy o cambio di configurazione. Il collaudo locale resta valido nel suo perimetro.
 
+## Stato dopo M06
+
+Le PR #30–34 sono integrate in main. Il [collaudo locale](07_test_plan.md) copre i passaggi M02–M05. Il piano iniziale sotto è mantenuto come riferimento. Per i due soli esempi sintetici la build effettiva usa dati in memoria senza registro temporaneo. [Comandi e ripristino](../README.md). Nessun workflow o servizio attivato. Seguono M07 e, solo dopo autorizzazione, configurazione e rilascio.
+
 ## Fattibilità e limiti
 
 Repository pubblico. URL previsto https://dannyb78.github.io/accordi/ salvo dominio personalizzato. [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) serve file statici su GitHub Free. Usare [runner standard](https://docs.github.com/en/billing/concepts/product-billing/github-actions), senza servizi aggiuntivi. [Limiti](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) verificati il 22 dicembre 2026: sito massimo 1 GB, repository consigliato entro 1 GB, banda indicativa 100 GB/mese, deploy entro 10 minuti. La soglia ordinaria di 10 build/ora non riguarda workflow Actions personalizzati. Misurare dimensione finale e traffico per avvio prima del rilascio.
@@ -30,7 +34,7 @@ Controllare aggiornamenti all’avvio online e alla riconnessione. [Attendere la
 
 Se la release fallisce, interrompere ulteriori distribuzioni. Con autorizzazione ridistribuire l’ultimo pacchetto verificato o ricostruirlo con revert via PR e nuovo identificativo del worker allo stesso URL. Ripetere apertura online, chiusura completa e avvio offline. Se è la prima release, predisporre pagina minima senza repertorio e worker di pulizia limitato al progetto. In emergenza valutare con Daniele la sospensione. Né ritiro né rollback cancellano copie già scaricate o dispositivi disconnessi.
 
-## Accettazione ancora da eseguire
+## Criteri di accettazione
 
 - [Regressione locale](07_test_plan.md) completa, HTML autosufficiente senza richieste aggiuntive, registro e CRD invariati. Web a 360, 768 e 1280 px, confronto di tutti gli ID e testi ammessi, ricerca, ripristino tonalità, scorrimento e ritorno al catalogo.
 - RF13 web su Chrome e da icona. Caricare A online, attendere conferma, chiudere, modalità aereo e riaprire. Provare i comandi. Simulare installazione B interrotta e risorsa errata, verificare A intatta. Ripetere con B valida e due finestre, verificare passaggio integrale dopo chiusura, anche offline, poi ritorno ad A. Verificare cache estranea intatta e recupero dopo cancellazione dati.

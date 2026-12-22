@@ -12,7 +12,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 · M01 da avviare | Tonalità sincronizzate su due dispositivi, priorità alta (#22); prima architettura riservata AC02, poi dati e UI. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
+| v0.7 RF12 · M01 da avviare | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); prima riuso architettura D21 AC02, poi dati e UI. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
 | v1.0 Consolidamento | Regressione e collaudo reale |
@@ -43,3 +43,5 @@ Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
 - Suggestione, priorità molto bassa · [#77 Accordatore](https://github.com/dannyb78/accordi/issues/77).
 
 Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e RF22 visibilità degli accordi. Nessuno di questi interventi condiziona v0.7.
+
+D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione individuale da valutare successivamente, senza anticiparne lo sviluppo.

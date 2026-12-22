@@ -16,7 +16,8 @@ Prove locali di preparazione: actionlint, test web della build di rilascio, veri
 
 In Chromium a 360 px verificati disponibilità offline, apertura dei soli due esercizi, trasposizione, ripristino e scorrimento. Ripetuto dopo chiusura della scheda e riapertura senza rete con risposta del service worker. Per questa sola prova interattiva è stato necessario ignorare gli errori del certificato del proxy di laboratorio. Non modificare la sicurezza del dispositivo per il collaudo.
 
-M10 sul Motorola Edge 60 Neo. Daniele conferma il mantenimento dello schermo acceso in Chrome, invito all’installazione anche aprendo il link da ChatGPT, installazione riuscita, esito positivo riportato da Moto Secure (protezione base 6) e funzionamento offline. Restano da confermare specificamente il riacquisto del Wake Lock dopo il ritorno in primo piano e lo spegnimento normale dopo la disattivazione.
+## M10 · Collaudo superato sul Motorola Edge 60 Neo · 22 dicembre 2026
+ Daniele conferma il mantenimento dello schermo acceso in Chrome, invito all’installazione anche aprendo il link da ChatGPT, installazione riuscita, esito positivo riportato da Moto Secure (protezione base 6) e funzionamento offline. Daniele conferma che il blocco torna attivo dopo il passaggio a un’altra applicazione e il ritorno in primo piano. Disattivando manualmente «Mantieni schermo acceso», lo schermo si spegne nuovamente al normale timeout del telefono. RF13 web e RF14 superati sulla demo. Chiusura tecnica di v0.5 nel perimetro D18.
 
 ### Correzione successiva alla demo · [#46](https://github.com/dannyb78/accordi/issues/46)
 

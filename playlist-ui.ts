@@ -21,6 +21,18 @@ function bar(parent:Element) {
   row.className = 'actions'
   return row
 }
+// Le anteprime incorporate possono bloccare window.confirm.
+function ask(question:string, label:string, accept:()=>void) {
+  const box = element(document.body,'dialog')
+  box.setAttribute('aria-label',question)
+  element(box,'p',question)
+  const buttons = bar(box)
+  action(buttons,'Annulla',()=>box.close())
+  action(buttons,label,()=>{box.close(); accept()})
+  box.onclose = ()=>box.remove()
+  box.showModal()
+}
+
 function download(data:PlaylistDocument) {
   const file = document.createElement('a')
   file.href = URL.createObjectURL(new Blob([serializePlaylists(data)],{type:'application/json'}))
@@ -30,19 +42,31 @@ function download(data:PlaylistDocument) {
 }
 
 export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
-    visit:(place:Place,replace?:boolean)=>void, back:()=>void) {
+    visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled)
   let sha = '', message = '', busy = false
   let draft:Draft|undefined, place:Place|undefined
-  let editing = false
+  let editing = false, needsCheck = false
   let comparison:typeof data|undefined
   const panel = document.querySelector<HTMLElement>('#lists')!
   const sequence = document.querySelector<HTMLElement>('#sequence')!
   const links = document.querySelector<HTMLElement>('#links')!
   links.hidden = false
-  action(links,'Playlist',()=>visit({page:'lists'}))
-  action(links,'Impostazioni',()=>visit({page:'settings'}))
+  const tabs = links.querySelectorAll('button')
+  for (const tab of tabs) {
+    tab.setAttribute('aria-label',tab.title)
+    tab.onclick = ()=>{
+      if (tab.id==='library') library()
+      else visit({page:tab.id==='settings'?'settings':'lists'})
+    }
+  }
+  function highlight(id:string) {
+    for (const tab of tabs) {
+      if (tab.id===id) tab.setAttribute('aria-current','page')
+      else tab.removeAttribute('aria-current')
+    }
+  }
   let timer:HTMLElement|undefined
   const label = (ref:SongRef)=>collections.find(c=>c.collectionId===ref.collectionId)?.label
   const active = ()=>!!sha && store.remaining()>0
@@ -125,6 +149,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       copy.playlists.push(item)
     }
     editing = true
+    needsCheck = false
     draft = {data:copy,id,base:sha}
     message = ''
     draw()
@@ -133,10 +158,14 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   function editor(edit:Draft) {
     const list = edit.data.playlists.find(l=>l.id===edit.id)
     const tools = bar(panel)
-    action(tools,'Salva',()=>{
-      if (!active() || !confirm('Salvare le modifiche alle playlist pubbliche?')) return
+    function save() {
+      if (!active() || draft!==edit) return
+      scrollTo(0,0)
       run(async()=>{
+        serializePlaylists(edit.data)
+        needsCheck = true
         const revision = await store.save(edit.data,edit.base)
+        needsCheck = false
         data = revision.document
         sha = revision.sha
         draft = comparison = undefined
@@ -144,15 +173,17 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
         if (place?.page==='list' && place.id===edit.id && !data.playlists.some(l=>l.id===edit.id))
           back()
       })
-    })
-    action(tools,'Scarta',()=>{
-      if (confirm('Scartare la bozza non salvata?')) {
-        draft = comparison = undefined
-        message = ''
-        draw()
-      }
-    })
-    action(tools,'Confronta',()=>run(async()=>{
+    }
+    action(tools,'Salva',()=>{
+      if (simulation) save()
+      else ask('Salvare le modifiche alle playlist pubbliche su GitHub?', 'Conferma salvataggio', save)
+    }).className = 'primary'
+    action(tools,'Scarta',()=>ask('Scartare la bozza non salvata?', 'Scarta bozza',()=>{
+      draft = comparison = undefined
+      message = ''
+      draw()
+    }))
+    if (needsCheck || sha!==edit.base) action(tools,'Confronta',()=>run(async()=>{
       const revision = await store.read()
       data = comparison = revision.document
       sha = revision.sha
@@ -201,8 +232,10 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       if (delta) list.songs.splice(index+delta,0,ref)
     }))
     action(panel,'Elimina playlist',()=>{
-      if (confirm('Eliminare questa playlist al prossimo salvataggio?'))
+      ask('Eliminare questa playlist al prossimo salvataggio?', 'Conferma eliminazione',()=>{
         change(()=>edit.data.playlists.splice(edit.data.playlists.indexOf(list),1))
+        scrollTo(0,0)
+      })
     })
   }
 
@@ -237,12 +270,11 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     timer = undefined
     panel.replaceChildren()
     if (!place || place.index !== undefined) return
-    const parent = place.page === 'list' ? 'Playlist' : 'Catalogo'
-    action(panel,'‹ '+parent,back)
+    if (place.page==='list') action(panel,'‹ Playlist',back)
     if (simulation) element(panel,'p','Collaudo locale · le modifiche si perdono alla ricarica')
     else if (!navigator.onLine) element(panel,'p','Offline · copia disponibile in questa pagina')
     if (message) element(panel,'p',message).role = 'status'
-    if (draft && !busy) {
+    if (draft && !busy && place.page!=='settings') {
       element(panel,'p','Bozza non salvata · conservata solo in questa pagina')
       action(panel,'Esporta bozza',()=>{
         try { download(draft!.data) } catch { message = 'Controlla titolo e dimensioni'; draw() }
@@ -275,6 +307,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   function show(next?:Place,expected?:SongRef) {
     if (editing && draft && !busy) message = 'Bozza conservata fino alla chiusura o ricarica'
     editing = false
+    highlight(!next ? 'library' : next.page==='settings' ? 'settings' : 'playlists')
     place = next
     panel.hidden = !next
     sequence.hidden = true

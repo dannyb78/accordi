@@ -196,7 +196,13 @@ function selectCollection(collectionId: string) {
 let locationInLists:Place|undefined
 const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLAYLIST_SNAPSHOT,
   typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
-  typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists) : undefined
+  typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists,()=>{
+    if (!catalog.hidden) return
+    if (web) {
+      try { history.pushState(null,'') } catch { /* Navigazione locale */ }
+    }
+    showCatalog()
+  }) : undefined
 
 function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
   if (!lists) return
@@ -238,7 +244,7 @@ function openSong(ref: SongRef, fromHistory = false) {
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
     return
   }
-  back.textContent = locationInLists ? '‹ Playlist' : '‹ Catalogo'
+  back.textContent = locationInLists ? '‹ Playlist' : lists ? '‹ Libreria' : '‹ Catalogo'
   if (!locationInLists && ref.collectionId !== view.collection.collectionId) selectCollection(ref.collectionId)
   else if (!catalog.hidden) view.position = scrollY
   if (web && !fromHistory) {

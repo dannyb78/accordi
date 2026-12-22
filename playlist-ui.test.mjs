@@ -88,9 +88,13 @@ async function check(width,mode) {
   const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:mode==='api'?'block':'allow'})
   page.setDefaultTimeout(4000)
   page.on('pageerror',err=>{throw err})
-  page.on('dialog',d=>d.accept())
+  page.on('dialog',d=>d.type()==='beforeunload' ? d.accept() : d.dismiss())
   await page.addInitScript(fake)
   const click = name=>page.getByRole('button',{name,exact:true}).click()
+  const save = async()=>{
+    await click('Salva')
+    if (mode==='api') await click('Conferma salvataggio')
+  }
   const checkText = text=>page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor()
   const fit = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   const state = mode==='api' ? await mock(page) : null
@@ -134,9 +138,11 @@ async function check(width,mode) {
     await page.goForward()
     await checkText('3 / 4')
   }
+  assert.equal(await page.locator('#links button:visible').count(),3)
+  assert.equal(await page.locator('#links span:visible').count(),0)
   await page.click('#back')
   await click('‹ Playlist')
-  await click('‹ Catalogo')
+  await click('Libreria')
   await page.waitForSelector('#query')
   assert.equal(await page.inputValue('#query'),'luce')
   assert.equal(await page.getAttribute('#wake','aria-pressed'),'true')
@@ -163,7 +169,7 @@ async function check(width,mode) {
   }
   await login()
   await checkText('Sessione attiva')
-  await click('‹ Catalogo')
+  await click('Libreria')
   await click('Playlist')
   await click('Tra mare e montagna · 4')
   await click('Modifica')
@@ -180,12 +186,12 @@ async function check(width,mode) {
   await page.getByText('Rimuovi',{exact:true}).last().click()
   if (state) {
     state.reject = 409
-    await click('Salva')
+    await save()
     await checkText('Conflitto')
     state.reject = 0
     state.lost = true
   }
-  await click('Salva')
+  await save()
   await checkText('Città 🎶')
   if (state) {
     const saved = JSON.parse(state.doc).playlists[0]
@@ -197,18 +203,21 @@ async function check(width,mode) {
   }
   await click('‹ Playlist')
   await click('Nuova playlist')
+  await click('Scarta')
+  await click('Annulla')
   await page.fill('#lists input','Encore')
-  await click('Salva')
+  await save()
   await click('Encore · 0')
   await click('Modifica')
   await click('Elimina playlist')
-  await click('Salva')
+  await click('Conferma eliminazione')
+  await save()
   await checkText('Nuova playlist')
   assert.equal(await page.getByText('Encore · 0').count(),0)
   if (state) {
     await click('Nuova playlist')
     state.version++
-    await click('Salva')
+    await save()
     await checkText('Conflitto')
     assert.equal(state.puts,4)
     await click('Confronta')
@@ -221,14 +230,14 @@ async function check(width,mode) {
     await checkText('Sessione terminata')
     await checkText('Bozza non salvata')
     assert.equal(await page.locator('#lists input').count(),0)
-    await click('‹ Catalogo')
+    await click('Libreria')
     await click('Impostazioni')
     await login()
     assert.ok(!(await page.content()).includes(token))
     assert.ok(!(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,history.state]))).includes(token))
   }
   if (!state) {
-    await click('‹ Catalogo')
+    await click('Libreria')
     await click('Impostazioni')
   }
   await click('Logout')
@@ -244,7 +253,34 @@ async function check(width,mode) {
   }
   await page.close()
 }
+// Anteprima incorporata senza allow-modals. Nessun confirm nativo ammesso.
+async function embedded() {
+  const page = await browser.newPage()
+  page.setDefaultTimeout(4000)
+  await page.route('**/*',r=>r.abort())
+  await page.route(secure,r=>r.fulfill({contentType:'text/html',body:'<iframe sandbox="allow-scripts"></iframe>'}))
+  await page.goto(secure)
+  await page.locator('iframe').evaluate((frame,source)=>{frame.srcdoc=source},fs.readFileSync(new URL(html),'utf8'))
+  const frame = page.frameLocator('iframe')
+  const click = name=>frame.getByRole('button',{name,exact:true}).click()
+  await click('Impostazioni')
+  await click('Simula accesso')
+  await click('Playlist')
+  await click('Nuova playlist')
+  await frame.locator('#lists input').fill('Prova')
+  for (let i=0;i<4;i++) await click('Aggiungi brano')
+  await click('Salva')
+  await click('Prova · 4')
+  await frame.locator('#lists button').filter({hasText:'1.'}).first().click()
+  await frame.locator('#sequence').getByText('1 / 4').waitFor()
+  await click('Impostazioni')
+  await click('Libreria')
+  await frame.locator('#query').waitFor()
+  await page.close()
+  console.log('Anteprima senza finestre native OK')
+}
 try {
+  await embedded()
   for (const width of [360,768,1280]) for (const mode of ['file','api','pwa']) {
     await check(width,mode)
     console.log(width,mode,'OK')

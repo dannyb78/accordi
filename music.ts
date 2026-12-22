@@ -27,10 +27,15 @@ export function parseLine(raw: string) {
 
 // Grammatica limitata alle forme verificate. Lascia intatte quelle dubbie.
 export function shift(symbol: string, steps: number) {
-  const match = /^([A-G][#b]?)((?:maj|dim|aug|sus|m|\(no\d+\)|\d|\+)*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
+  const match = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
   if (!match) return null
-  if (!steps) return symbol
   const [, root, suffix, slash] = match
+  // Valida tutto il suffisso prima di trasporre. Una sigla incompleta resta letterale.
+  const added = /^m?add[#b]?(?:2|4|6|9|11|13)$/
+  const standard = /^(?:maj|dim|aug|sus|m|\(no\d+\)|\d|\+)*$/
+  if (!added.test(suffix) && !standard.test(suffix)) return null
+  if (suffix.indexOf('sus') !== suffix.lastIndexOf('sus')) return null
+  if (!steps) return symbol
   const bass = slash && /^[A-G]/.test(slash)
   const chord = Chord.parse(root + (bass ? '/' + slash : ''))
   if (!chord) return null

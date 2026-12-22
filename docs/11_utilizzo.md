@@ -69,3 +69,7 @@ RF13 riguarda questa copia autonoma. Non garantisce la disponibilità offline di
 Base 8375e6b. RF14 consolidato in 6796ac6. RF13 verificato con npm test e Chromium headless 158 a 360, 768 e 1280 px. Nove aperture offline su tre contesti puliti. Per ogni larghezza la sequenza di 168, 2 e 168 voci ha restituito gli ID attesi senza dati obsoleti o richieste esterne. Superate anche le 504 aperture della regressione, le prove dati, quelle del campione e le simulazioni RF14.
 
 Modificati solo test.mjs, offline.test.mjs e documentazione. HTML rigenerato identico byte per byte a ChordsViewer-0.4-RF14.html. Nessuna modifica a sorgenti musicali, UUID, campione o dipendenze. Prove RF13 automatizzate, nessuna nuova attestazione su hardware fisico. Prossimo raccordo con AC00 per AC02 #5 prima di RF12. v0.4 aperta.
+
+## AC00 · 22 dicembre 2026
+
+Accettati RF13 per HTML autonomo con conferma pratica di Daniele e RF14 sul piano tecnico. AC00 ha ripetuto npm test su 18a57e3, con nove avvii offline e 504 aperture. Wake Lock nativo rifiutato in Chromium headless, simulazioni superate. Su Android via WhatsApp osservato anche un contesto non sicuro, senza prova di un legame con la disconnessione. Nessun espediente multimediale. Restano le [prove web](07_test_plan.md) e [RF12](12_rf12.md) per cui v0.4 resta aperta.

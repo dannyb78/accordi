@@ -30,3 +30,8 @@ Con npm test eseguire le prove native e simulate separate in wake.test.mjs. Veri
 ## RF13 · File autonomo
 
 Con npm test, offline.test.mjs crea un contesto Chromium nuovo e offline per ciascuna larghezza. Copia il solo HTML in una directory temporanea, poi chiude la scheda e sostituisce il file allo stesso percorso senza svuotare il profilo. Passa dal repertorio reale alla build sintetica generata da buildFixture e infine ripristina la prima copia. Confronta gli ID visibili con l’intero indice atteso a ogni apertura. Verifica ricerca per file, titolo, azzeramento, trasposizione, testo e accordo sintetici, avvio e pausa sul brano lungo. Ammette solo la richiesta del documento locale. Elimina la directory temporanea al termine.
+
+## Futura distribuzione web · verifiche obbligatorie
+
+- RF14 su Motorola Edge 60 Neo con Chrome e Chords Viewer via HTTPS. Ripetere la [prova fisica](11_utilizzo.md) oltre il timeout, fra viste, dopo il ritorno in primo piano e dopo la disattivazione. La demo MDN non valida l’app.
+- RF13 web da implementare e verificare. Dopo il primo caricamento online chiudere il browser, disconnettere la rete e riaprire il sito. Provare ricerca, lettura, trasposizione e scorrimento. Verificare aggiornamento e coerenza di catalogo e sorgenti dopo la riconnessione.

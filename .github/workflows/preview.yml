@@ -1,5 +1,10 @@
 name: Preview HTTPS (repertorio pubblico di prova)
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'songs/**'
+      - 'song-ids.json'
   workflow_dispatch:
     inputs:
       publish:
@@ -7,7 +12,7 @@ on:
         type: boolean
         default: false
       revision:
-        description: Commit dati completo su main (vuoto = main al momento dell'avvio)
+        description: Commit dati completo su main (vuoto = main corrente, con registrazione automatica)
         type: string
         default: ''
 
@@ -17,8 +22,71 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  register:
+    # Solo gli aggiornamenti correnti scrivono il registro; mai un rollback.
+    if: github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi' && (github.event_name == 'push' || (inputs.publish && inputs.revision == ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      data_sha: ${{ steps.registry.outputs.data_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          path: project
+          persist-credentials: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dd49f32c46b8941b2da571f03b669d29a0ebbdaa
+          path: app
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Registra solo nuovi UUID con AC01
+        id: registry
+        run: |
+          cd app
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          import {loadCollections} from './collections.mjs'
+          const root = '../project'
+          assert(fs.lstatSync(root + '/collections.json').isFile())
+          assert(fs.lstatSync(root + '/song-ids.json').isFile())
+          const config = JSON.parse(fs.readFileSync(root + '/collections.json'))
+          assert(config.length === 1 && config[0].root === '.' &&
+            config[0].collectionId === 'e30de93f-54af-498e-9038-b7e550426937',
+            'La Preview ammette solo la raccolta approvata')
+          const before = JSON.parse(fs.readFileSync(root + '/song-ids.json'))
+          const collections = loadCollections(root)
+          const after = JSON.parse(fs.readFileSync(root + '/song-ids.json'))
+          assert.deepEqual(after.slice(0, before.length), before)
+          assert(after.length >= before.length)
+          assert.equal(after.filter(row => row[1] !== null).length, collections[0].catalog.length)
+          JS
+          cd ../project
+          if ! git diff --quiet -- song-ids.json; then
+            [[ "$(git status --porcelain --untracked-files=all)" == " M song-ids.json" ]]
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- song-ids.json
+            git commit -m 'AC01: registra nuovi UUID Preview (#57)'
+            # Nessun force o rebase: se main è avanzato, fallisce senza deploy.
+            git push origin HEAD:refs/heads/main
+          else
+            [[ -z "$(git status --porcelain --untracked-files=all)" ]]
+          fi
+          echo "data_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi' && inputs.publish
+    needs: register
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi' &&
+      (needs.register.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish && inputs.revision != '' && needs.register.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -29,6 +97,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ needs.register.outputs.data_sha || github.sha }}
           persist-credentials: false
           path: project
           fetch-depth: 0

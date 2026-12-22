@@ -1,0 +1,149 @@
+// M04: HTTPS loopback, worker reale, GitHub esclusivamente simulato.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import {execFileSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
+import {createServer} from 'node:https'
+import {join} from 'node:path'
+import {chromium} from 'playwright-core'
+import {serializePlaylists} from './playlists.ts'
+
+const tmp = fs.mkdtempSync('.m04-')
+const uuid = n=>'a004a004-0e61-4ba0-9c31-00000000000'+n
+const [east,west,song,list] = [1,2,3,4].map(uuid)
+const refs = [east,west,east].map(collectionId=>({collectionId,songId:song}))
+const snapshot = title=>serializePlaylists({version:1,playlists:[{id:list,title,songs:refs}]})
+const A = snapshot('Lista M04 A'), B = snapshot('Lista M04 B')
+const token = 'M04-finto-'+crypto.randomUUID()
+const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
+let browser,server,served
+try {
+  for(const name of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+    fs.cpSync(name,join(tmp,name),{recursive:true})
+  // La fixture non consente l'amministrazione se aperta altrove.
+  const store = join(tmp,'playlist-store.ts')
+  fs.writeFileSync(store,fs.readFileSync(store,'utf8').replace('enabled && location.protocol',"enabled && location.hostname==='127.0.0.1' && location.protocol"))
+  const template = fs.readFileSync('build-web.mjs','utf8')
+  const binding = /SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/
+  assert.match(template,binding)
+  function build(text,rev,changed=false) {
+    const collections = [east,west].map((collectionId,i)=>({collectionId,label:i?'Ovest':'Est',catalog:[{id:song,path:'songs/prova.crd',title:'Omonimo'}],sources:{'songs/prova.crd':`{title: Omonimo}\n[Dadd9]${i?'Ovest':changed?'EstB':'EstA'}\n`}}))
+    fs.writeFileSync(join(tmp,'build-web.mjs'),template.replace(binding,()=>`PLAYLIST_ADMIN:true, PLAYLIST_SNAPSHOT:${JSON.stringify(JSON.stringify(text))}, SONG_COLLECTIONS:${JSON.stringify(JSON.stringify(collections))}`))
+    execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,CHORDS_RELEASE:rev}})
+    const dir=join(tmp,'dist-web')
+    const files=new Map(fs.readdirSync(dir,{recursive:true}).filter(p=>fs.statSync(join(dir,p)).isFile()).map(p=>[p,fs.readFileSync(join(dir,p))]))
+    assert.equal(files.size,8)
+    assert([...files.values()].every(b=>!b.includes(token)))
+    return files
+  }
+  const versions=[build(A,'m04-a'),build(B,'m04-b',true),build(A,'m04-rollback')]
+  execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(tmp,'key.pem'),'-out',join(tmp,'cert.pem'),'-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'})
+  const mime={js:'text/javascript',html:'text/html',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
+  server=createServer({key:fs.readFileSync(join(tmp,'key.pem')),cert:fs.readFileSync(join(tmp,'cert.pem'))},(req,res)=>{
+    if(req.url==='/observer')return res.writeHead(200,{'Content-Type':'text/html'}).end('Observer')
+    if(!req.url.startsWith('/m04/'))return res.writeHead(404).end()
+    const name=req.url.slice(5)||'index.html',body=served?.get(name)
+    if(!body)return res.writeHead(404).end()
+    res.writeHead(200,{'Content-Type':mime[name.split('.').pop()],'Cache-Control':'no-store'}).end(body)
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  const origin='https://127.0.0.1:'+server.address().port,url=origin+'/m04/'
+  const pub=execFileSync('openssl',['x509','-in',join(tmp,'cert.pem'),'-pubkey','-noout'])
+  const der=execFileSync('openssl',['pkey','-pubin','-outform','DER'],{input:pub})
+  const pin=createHash('sha256').update(der).digest('base64')
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--ignore-certificate-errors-spki-list='+pin]})
+  for(const width of [360,768,1280]) {
+    served=versions[0]
+    const ctx=await browser.newContext({viewport:{width,height:800},serviceWorkers:'allow'})
+    const state={doc:A,version:1,puts:0,gets:0,wrong:false,lost:false,hold:false,error:0}
+    let release, pending
+    const sha=()=>state.version.toString(16).padStart(40,'0')
+    await ctx.route('**/*',async route=>{
+      const req=route.request(), target=req.url()
+      if(target.startsWith(origin+'/'))return route.continue()
+      assert(target==='https://api.github.com/user'||target===endpoint||target===endpoint+'?ref=main','Destinazione inattesa')
+      assert.equal(req.headers().authorization,'Bearer '+token)
+      assert.equal(req.serviceWorker(),null,'Il worker non deve inviare richieste API')
+      const reply=(json,status=200)=>route.fulfill({json,status,headers:{'Access-Control-Allow-Origin':origin}})
+      if(target.endsWith('/user'))return reply({login:state.wrong?'altro':'dannyb78'})
+      if(req.method()==='GET') {
+        state.gets++
+        if(state.error)return reply({},state.error)
+        return reply({type:'file',path:'playlists.json',encoding:'base64',sha:sha(),content:Buffer.from(state.doc).toString('base64')})
+      }
+      assert.equal(req.method(),'PUT');assert.equal(target,endpoint)
+      const body=req.postDataJSON();assert.equal(body.branch,'main');state.puts++
+      if(body.sha!==sha())return reply({},409)
+      if(state.failBefore) return route.abort()
+      state.doc=Buffer.from(body.content,'base64').toString();state.version++
+      if(state.hold){pending=true;await new Promise(r=>release=r);return route.abort().catch(()=>{})}
+      if(state.lost)return route.abort()
+      return reply({content:{path:'playlists.json',sha:sha()},commit:{sha:'a'.repeat(40)}})
+    })
+    const open=async()=>{const p=await ctx.newPage();p.setDefaultTimeout(6000);p.on('dialog',d=>d.accept());p.on('console',m=>{assert(!m.text().includes(token));});await p.goto(url);await p.getByText('Disponibile offline',{exact:true}).waitFor();await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);return p}
+    const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
+    const visible=(p,t)=>p.getByText(t,{exact:false}).filter({visible:true}).first().waitFor()
+    const login=async p=>{await click(p,'Impostazioni');await p.fill('input[type=password]',token);await click(p,'Accedi')}
+    const edit=async(p,title,newTitle)=>{await click(p,'Playlist');await click(p,title+' · 3');await click(p,'Modifica');await p.fill('#lists input',newTitle)}
+    const save=async p=>{await click(p,'Salva');await click(p,'Conferma salvataggio')}
+    const cacheCheck=async(p,files)=>{
+      const observed=await p.evaluate(async secret=>{
+        const result={};for(const name of await caches.keys()){
+          const c=await caches.open(name),entries={};for(const req of await c.keys()){
+            const res=await c.match(req);const bytes=await res.arrayBuffer();const txt=new TextDecoder().decode(bytes)
+            if(req.url.includes('api.github.com')||req.headers.has('authorization')||txt.includes(secret)||JSON.stringify([...res.headers]).includes(secret))throw Error('Dato API in cache')
+            entries[new URL(req.url).pathname.split('/m04/')[1]]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join('')
+          }result[name]=entries
+        }
+        if(JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage),history.state,document.documentElement.outerHTML]).includes(secret))throw Error('Token persistente')
+        if((await indexedDB.databases()).length)throw Error('IndexedDB inatteso')
+        return result
+      },token)
+      assert.equal(Object.keys(observed).length,1)
+      assert.deepEqual(Object.values(observed)[0],Object.fromEntries([...files].filter(([n])=>n!=='sw.js').map(([n,b])=>[n,createHash('sha256').update(b).digest('hex')])))
+    }
+    const activation=(observer,files)=>observer.waitForFunction(async({url,revision})=>{const r=await navigator.serviceWorker.getRegistration(url);const keys=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&keys.length===1&&keys[0].endsWith('|'+revision)},{url,revision:JSON.parse(files.get('sw.js').toString().match(/^const revision = (.+)$/m)[1])})
+    const p=await open(),q=await open()
+    state.wrong=true;await login(p);await visible(p,'Account non amministratore');state.wrong=false
+    await login(p);await visible(p,'Sessione attiva');await login(q);await visible(q,'Sessione attiva')
+    await edit(p,'Lista M04 A','Concorrenza A');await edit(q,'Lista M04 A','Concorrenza B')
+    state.lost=true;await save(p);await visible(p,'Salvataggio confermato');state.lost=false
+    await save(q);await visible(q,'Conflitto');await visible(q,'Bozza non salvata');assert.equal(state.puts,1)
+    // Perdita rete prima del commit: bozza intatta, un solo PUT.
+    await edit(p,'Concorrenza A','Scadenza M04');state.failBefore=true;await save(p);await visible(p,'Bozza non salvata');await visible(p,'Risposta assente');assert.equal(state.puts,2);state.failBefore=false
+    // Scadenza mentre il PUT ha già raggiunto il server; nessun retry.
+    state.hold=true;await save(p)
+    await p.waitForFunction(()=>!!document.querySelector('#lists')?.textContent.includes('Operazione in corso'))
+    for(let i=0;!pending&&i<100;i++)await new Promise(r=>setTimeout(r,20))
+    assert(pending);const gets=state.gets
+    await p.evaluate(()=>{const now=Date.now();Date.now=()=>now+8*3600000;document.dispatchEvent(new Event('visibilitychange'))})
+    release();await visible(p,'Bozza non salvata');assert.equal(state.puts,3);assert.equal(state.gets,gets)
+    await cacheCheck(p,versions[0]);await click(p,'Impostazioni');await visible(p,'Sessione inattiva')
+    // Reload dimentica credenziali e riparte dallo snapshot della build.
+    await p.reload();await login(p);await visible(p,'Sessione attiva')
+    await edit(p,'Scadenza M04','Logout M04');pending=false;await save(p)
+    for(let i=0;!pending&&i<100;i++)await new Promise(r=>setTimeout(r,20))
+    assert(pending);const beforeLogout=state.gets;await click(p,'Impostazioni');await click(p,'Logout');release();await visible(p,'Sessione inattiva');assert.equal(state.puts,4);assert.equal(state.gets,beforeLogout)
+    await click(p,'Playlist');await visible(p,'Bozza non salvata');await cacheCheck(p,versions[0])
+    await p.reload();await click(p,'Impostazioni');await visible(p,'Sessione inattiva')
+    await click(p,'Playlist');await click(p,'Lista M04 A · 3');await p.getByRole('button',{name:/^1\. Omonimo/}).click();await p.click('#up')
+    assert.equal(await p.locator('.brand:visible').count(),0,'#65')
+    assert.match(await p.textContent('article'),/EstA/)
+    await click(p,'Successivo ›');assert.match(await p.textContent('article'),/Ovest/)
+    await click(p,'Successivo ›');assert.match(await p.textContent('article'),/EstA/)
+    await p.click('#up');const reading=await p.textContent('article')
+    served=versions[1]
+    await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()})
+    await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)
+    assert.equal(await p.textContent('article'),reading)
+    const observer=await ctx.newPage();await observer.goto(origin+'/observer')
+    await q.close();await p.close()
+    await activation(observer,versions[1])
+    await ctx.setOffline(true)
+    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);await cacheCheck(b,versions[1])
+    served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
+    await activation(observer,versions[2])
+    await ctx.setOffline(true);const r=await ctx.newPage();assert((await r.goto(url)).fromServiceWorker());await click(r,'Playlist');await click(r,'Lista M04 A · 3');await r.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await r.textContent('article'),/EstA/);await cacheCheck(r,versions[2]);await ctx.close()
+    console.log(width,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
+  }
+} finally {await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})}

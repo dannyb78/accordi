@@ -35,3 +35,15 @@ Il blocco riguarda lo spegnimento automatico durante la visibilità della pagina
 - API nativa senza modifiche ai permessi. Sia file locale sia origine localhost intercettata da Playwright senza server risultano sicuri. Richiesta rifiutata in entrambi i casi a tutte le larghezze. Nessuna conferma fisica dello schermo acceso.
 - API e visibilità simulate separatamente. Verificati attivazione, cambio vista, disattivazione incrociata, rilascio del sistema, ripresa condizionale, risposta tardiva, rifiuto, assenza API, ricaricamento, autoscroll e trasposizione.
 - RF14 attende il collaudo fisico. Nessuna pubblicazione. RF13, RF12 e chiusura v0.4 restano fuori da questa attività.
+
+## RF14 · Consolidamento del collaudo
+
+Daniele ha approvato la chiusura tecnica della [Issue #20](https://github.com/dannyb78/accordi/issues/20). Nessuna modifica al codice RF14.
+
+| Prova fisica | Risultato |
+|---|---|
+| PC, Chrome, HTML scaricato e aperto direttamente | Attivazione riuscita |
+| Motorola Edge 60 Neo, Chrome, HTML aperto da WhatsApp via content: | Rifiuto in modalità mobile e desktop. Anche il test minimo riporta NotAllowedError e permesso denied |
+| Stesso telefono, [demo MDN via HTTPS](https://mdn.github.io/dom-examples/screen-wake-lock-api/) | Blocco attivo e schermo acceso oltre il timeout |
+
+Il test HTTPS conferma la capacità del dispositivo. La causa esatta del rifiuto locale resta incerta. Alla prima distribuzione HTTPS autorizzata ripetere sul Motorola il collaudo sopra con Chords Viewer, compresi ritorno in primo piano e disattivazione. Nessuna pubblicazione autorizzata da questa decisione.

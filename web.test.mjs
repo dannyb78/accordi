@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createServer } from 'node:http'
@@ -9,7 +11,7 @@ const assets = new Map()
 const html = fs.readFileSync(root+'index.html','utf8')
 const refs = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map(m=>m[1])
 assert.deepEqual(refs.map(p=>p.split('.').pop()).sort(), ['css','js'])
-refs.push('manifest.webmanifest','icon-192.png','icon-512.png')
+refs.push('offline.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png')
 for (const path of ['index.html', ...refs]) {
   const data = fs.readFileSync(root+path)
   assets.set('/accordi/'+path, [types[path.split('.').pop()],data])
@@ -21,7 +23,12 @@ const js = fs.readFileSync(root+refs.find(p=>p.endsWith('.js')),'utf8')
 assert.deepEqual([...new Set(js.match(/songs\/[^"'$\x60\n]*?\.crd/g))].sort(),
   ['songs/prova-breve.crd','songs/prova-lunga.crd'])
 
+let fault = ''
 const server = createServer((req,res)=>{
+  if (fault && req.url === '/accordi/icon-512.png') {
+    if (fault === 'interruzione') return res.destroy()
+    return res.writeHead(200,{'Content-Type':'image/png'}).end('corrotto')
+  }
   const asset = assets.get(req.url === '/accordi/' ? '/accordi/index.html' : req.url)
   if (!asset) return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':asset[0]+'; charset=utf-8'}).end(asset[1])
@@ -42,6 +49,7 @@ try {
       return route.abort()
     })
     await page.goto(url)
+    await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:8000})
     const session = await page.context().newCDPSession(page)
     const manifest = await session.send('Page.getAppManifest')
     assert.equal(manifest.url, url+'manifest.webmanifest')
@@ -88,7 +96,59 @@ try {
     await page.close()
     console.log('Demo web verificata a',width,'px')
   }
+  for (const kind of ['interruzione','corruzione']) {
+    fault = kind
+    const page = await browser.newPage()
+    await page.goto(url)
+    await page.getByText('Offline non disponibile',{exact:true}).waitFor({timeout:18000})
+    assert.deepEqual(await page.evaluate(()=>caches.keys()),[])
+    assert.equal(await page.locator('#results button').count(),2)
+    fault = ''
+    await page.reload()
+    await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:8000})
+    await page.close()
+    console.log(kind, 'rilevata, ripristino OK')
+  }
+  const profile = fs.mkdtempSync(join(tmpdir(),'accordi-web-'))
+  let context
+  try {
+    const launch = offline=>chromium.launchPersistentContext(profile,{
+      executablePath:process.env.CHROMIUM || '/usr/bin/chromium',offline,
+      viewport:{width:360,height:720}
+    })
+    context = await launch(false)
+    const online = context.pages()[0]
+    await online.goto(url)
+    await online.getByText('Disponibile offline',{exact:true}).waitFor({timeout:8000})
+    await context.close()
+    await new Promise(resolve=>server.close(resolve))
+    context = await launch(true)
+    const page = context.pages()[0]
+    for (const [width,suffix] of [[360,''],[768,'index.html'],[1280,'']]) {
+      await page.setViewportSize({width,height:720})
+      const response = await page.goto(url+suffix)
+      assert(response.fromServiceWorker())
+      await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:8000})
+      await page.fill('#query','lunga')
+      await page.click('#results button:visible')
+      assert.match(await page.innerText('article'), /Finestra\s+80/)
+      await page.click('#up')
+      assert.equal(await page.innerText('#reset'),'+1')
+      await page.click('#reset')
+      await page.click('#play')
+      await page.waitForFunction(()=>scrollY>0)
+      await page.click('#play')
+      await page.click('#back')
+    }
+    assert.equal(await page.evaluate(async()=>{
+      try { await fetch('./estraneo.txt'); return true } catch { return false }
+    }),false)
+    console.log('Riavvio Chromium offline con server spento OK')
+  } finally {
+    await context?.close()
+    fs.rmSync(profile,{recursive:true,force:true})
+  }
 } finally {
   await browser?.close()
-  server.close()
+  if (server.listening) server.close()
 }

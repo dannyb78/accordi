@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { build } from 'vite'
 import { metadata } from './metadata.ts'
@@ -23,13 +24,17 @@ await build({
   plugins: [{
     name: 'installazione-web',
     generateBundle() {
-      for (const fileName of ['manifest.webmanifest','icon-192.png','icon-512.png'])
+      for (const fileName of ['offline.js','manifest.webmanifest','icon-192.png','icon-512.png'])
         this.emitFile({ type:'asset', fileName, source:fs.readFileSync('web/'+fileName) })
     },
     transformIndexHtml(html) {
       // Il template condiviso usa un head implicito.
       if (!html.includes('</title>')) throw Error('Titolo HTML assente')
-      return html.replace('</title>', `</title>
+      const count = '<div role="status" id="count"'
+      if (!html.includes(count)) throw Error('Contatore catalogo assente')
+      return html.replace(count, '<small id="offline" role="status"></small>'+count)
+        .replace('</title>', `</title>
+<script type="module" src="./offline.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" type="image/png">
 <meta name="theme-color" content="#12353b">`)
@@ -38,3 +43,20 @@ await build({
   define: { SONG_CATALOG: JSON.stringify(catalog), SONG_CRDS: JSON.stringify(files) },
   build: { outDir: 'dist-web', emptyOutDir: true }
 })
+
+// Impronte calcolate dopo le trasformazioni di Vite.
+const digest = data => createHash('sha256').update(data).digest('base64')
+const root = 'dist-web/'
+const paths = fs.readdirSync(root,{recursive:true}).map(p=>p.replaceAll('\\','/')).sort()
+const resources = {}
+for (const path of paths) {
+  if (path === 'assets') continue
+  if (!/^(index\.html|offline\.js|manifest\.webmanifest|icon-(192|512)\.png|assets\/index-[\w-]+\.(js|css))$/.test(path))
+    throw Error('Risorsa web inattesa: '+path)
+  resources[path] = 'sha256-'+digest(fs.readFileSync(root+path))
+}
+if (Object.keys(resources).length !== 7) throw Error('Risorse incomplete')
+const worker = fs.readFileSync('web/sw.js','utf8')
+const config = JSON.stringify(resources)
+fs.writeFileSync(root+'sw.js', 'const integrity = '+config+'\nconst revision = '+
+  JSON.stringify(digest(config+worker))+'\n'+worker)

@@ -28,3 +28,13 @@ La build web aggiunge manifest.webmanifest e due PNG locali (192 e 512 px, icona
 npm run test:web verifica anche la lettura del manifest tramite Chromium, gli URL, il colore del tema e la decodifica delle icone. Superato alle tre larghezze su loopback. npm test superato, HTML autonomo invariato. Il controllo locale non dimostra l’installazione fisica.
 
 Dopo una distribuzione HTTPS autorizzata, aprire la radice del progetto in Chrome su Android, scegliere l’installazione dal menu, chiudere Chrome e avviare dall’icona. Controllare nome, icona, apertura del catalogo senza barra degli indirizzi e ritorno dal lettore. Annotare se viene offerta soltanto una scorciatoia. Prova offline rinviata al service worker (M04).
+
+## v0.5 · Offline web M04
+
+Al primo avvio online aprire la radice della demo e attendere «Disponibile offline» nel catalogo prima di disconnettersi. Se appare «Offline non disponibile», verificare la connessione e ricaricare. Il browser può liberare lo spazio locale. Dopo la cancellazione dei dati del sito serve un nuovo avvio online. Conservare anche l’HTML autonomo per emergenza.
+
+La build genera sw.js con le impronte delle sette risorse ammesse, incluso il JS con i soli brani sintetici. Il worker limita la cache alle richieste GET per gli URL elencati e tratta la radice come index.html. L’installazione usa cache.addAll con verifica di integrità. Lo stato positivo richiede un worker attivo e tutte le chiavi attese. Se manca una risorsa, il recupero dalla rete richiede la stessa impronta. Il worker attende la chiusura dei client precedenti e pulisce solo le versioni dello stesso ambito.
+
+npm run test:web su Chromium 158, profilo temporaneo persistente su loopback. Superati installazione, chiusura del browser, arresto del server, riavvio senza rete, accesso alla radice e a index.html, ricerca, lettura, trasposizione, ripristino e scorrimento a 360, 768 e 1280 px. Una richiesta estranea resta fuori cache. Simulati separatamente download interrotto e risposta corrotta dell’icona 512, cache scartata e successiva installazione riuscita. npm test superato, HTML autonomo invariato, output web identico senza archivio e registro.
+
+Restano aggiornamento tra due versioni, ripristino e prove con più finestre (M05), oltre al collaudo Android HTTPS RF13 e RF14 dopo autorizzazione.

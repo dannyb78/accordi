@@ -13,6 +13,6 @@ RF10 comprende creazione, rinomina, modifica, eliminazione delle liste e selezio
 
 RF22 consente di leggere solo il testo e ripristinare gli accordi nella trasposizione corrente senza modificare il CRD.
 
-RF23 (priorità bassa) estende RF12 con velocità autoscroll per riferimento composto, ripristinata all’apertura senza avvio automatico; Salva attivo per trasposizione o velocità modificate. All’uscita dal lettore con modifiche non salvate chiedere Salva / Non salvare / Annulla in sessione amministrativa; nessun prompt se invariato, nessuna scrittura automatica, preferenze precedenti conservate se non salva. Gestire errori/offline e navigazione playlist. Consultazione senza login, modifiche del visitatore temporanee. [#67](https://github.com/dannyb78/accordi/issues/67).
+RF23 (priorità bassa) estende RF12 con velocità autoscroll per riferimento composto, ripristinata all’apertura senza avvio automatico; Salva attivo per trasposizione o velocità modificate. Salvataggio solo esplicito dall'amministratore. L'uscita dal lettore, Indietro e navigazione playlist non mostrano conferma e non salvano: le modifiche non salvate sono temporanee. Nessun prompt in uscita, nessuna scrittura automatica; gestione errori/conflitti preserva la bozza finché resta aperta la lettura. Consultazione senza login, modifiche visitatore temporanee. [#67](https://github.com/dannyb78/accordi/issues/67).
 
 RF12/RF23: impostazioni musicali pubbliche condivise, scrittura esclusivamente amministrativa D21; personalizzazione per utente rinviata al futuro login (D22).

@@ -47,5 +47,5 @@ Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, 
 D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione individuale da valutare successivamente, senza anticiparne lo sviluppo.
 
 ## Backlog UI · non bloccante
-- Uniformità menu anche nel lettore verticale: valutare la rimozione della riduzione a sole icone, misurando lo spazio recuperato e mantenendo comandi accessibili (nuova Issue UI).
-- Controllo Wake Lock: eliminare la spunta, etichetta proposta `Always ON`, stato attivo/disattivo tramite evidenziazione e/o testo esplicito; non modificare l'API o la logica (nuova Issue UI).
+- Uniformità menu anche nel lettore verticale: valutare la rimozione della riduzione a sole icone, misurando lo spazio recuperato e mantenendo comandi accessibili ([#85](https://github.com/dannyb78/accordi/issues/85)).
+- Controllo Wake Lock: eliminare la spunta, etichetta proposta `Always ON`, stato attivo/disattivo tramite evidenziazione e/o testo esplicito; non modificare l'API o la logica ([#86](https://github.com/dannyb78/accordi/issues/86)).

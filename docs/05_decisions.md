@@ -22,3 +22,8 @@
 - D14 Solo Daniele potrà salvare modifiche tramite autenticazione semplificata da verificare. Chiunque potrà trasporre sul proprio dispositivo senza alterare sorgenti o preferenze sincronizzate.
 - D15 RF12 passa alla v0.7 con priorità alta. Chiusa v0.4 nel perimetro locale approvato.
 - D16 Anticipare HTTPS e PWA alla v0.5. Pubblicazione e configurazioni richiedono consenso separato.
+
+## AC02 · 22 dicembre 2026
+
+- D17 Approvata GPL-2.0-only per il software Chords Viewer. Ambito e componenti esclusi in [LICENSING.md](../LICENSING.md).
+- D18 Approvati esclusivamente i due esercizi sintetici per la prima distribuzione HTTPS. Attivazione, configurazioni e pubblicazione restano da autorizzare separatamente.

@@ -4,6 +4,7 @@ import { build } from 'vite'
 import { metadata } from './metadata.ts'
 
 // Dati di prova originali. Nessun accesso al registro o ai CRD locali.
+const release = process.argv.includes('--release')
 const demo = [
   ['demo-01', 'songs/prova-breve.crd',
     '{title: Passi di carta}\n{artist: Demo}\n{key: D}\n[D/F#]Quattro fogli [G]sul balcone\n'],
@@ -23,6 +24,12 @@ await build({
   base: './',
   plugins: [{
     name: 'installazione-web',
+    transform(code,id) {
+      if (release && id === '\0vite/modulepreload-polyfill.js') {
+        fs.mkdirSync('dist/m07',{recursive:true})
+        fs.writeFileSync('dist/m07/polyfill.js',code)
+      }
+    },
     generateBundle() {
       for (const fileName of ['offline.js','manifest.webmanifest','icon-192.png','icon-512.png'])
         this.emitFile({ type:'asset', fileName, source:fs.readFileSync('web/'+fileName) })
@@ -32,6 +39,15 @@ await build({
       if (!html.includes('</title>')) throw Error('Titolo HTML assente')
       const count = '<div role="status" id="count"'
       if (!html.includes(count)) throw Error('Contatore catalogo assente')
+      if (release) {
+        const list = '<div id="results" class="inner"></div>'
+        if (!html.includes(list)) throw Error('Catalogo assente')
+        html = html.replace(list,list+`<footer class="inner">
+          <small>Chords Viewer · GPL-2.0-only · Senza garanzia nei limiti di legge.
+          <a href="./avvisi.txt" download>Licenze e crediti</a> ·
+          <a href="./sorgenti.zip" download>Codice sorgente</a> (online)</small>
+        </footer>`)
+      }
       return html.replace(count, '<small id="offline" role="status"></small>'+count)
         .replace('</title>', `</title>
 <script type="module" src="./offline.js"></script>

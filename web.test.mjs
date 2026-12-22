@@ -4,11 +4,12 @@ import { createServer } from 'node:http'
 import { chromium } from 'playwright-core'
 
 const root = 'dist-web/'
-const types = {html:'text/html', js:'text/javascript', css:'text/css'}
+const types = {html:'text/html', js:'text/javascript', css:'text/css', png:'image/png', webmanifest:'application/manifest+json'}
 const assets = new Map()
 const html = fs.readFileSync(root+'index.html','utf8')
 const refs = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map(m=>m[1])
 assert.deepEqual(refs.map(p=>p.split('.').pop()).sort(), ['css','js'])
+refs.push('manifest.webmanifest','icon-192.png','icon-512.png')
 for (const path of ['index.html', ...refs]) {
   const data = fs.readFileSync(root+path)
   assets.set('/accordi/'+path, [types[path.split('.').pop()],data])
@@ -41,6 +42,30 @@ try {
       return route.abort()
     })
     await page.goto(url)
+    const session = await page.context().newCDPSession(page)
+    const manifest = await session.send('Page.getAppManifest')
+    assert.equal(manifest.url, url+'manifest.webmanifest')
+    assert.deepEqual(manifest.errors, [])
+    const app = JSON.parse(manifest.data)
+    assert.equal(app.name,'Chords Viewer')
+    assert.equal(app.short_name,'Accordi')
+    assert.equal(app.display,'standalone')
+    assert.equal(app.lang,'it')
+    for (const key of ['start_url','scope','id'])
+      assert.equal(new URL(app[key],manifest.url).href,url)
+    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),app.theme_color)
+    assert.equal(app.icons.length,2)
+    for (const size of [192,512]) {
+      const icon = app.icons.find(i=>i.sizes===size+'x'+size)
+      assert.equal(icon.src,'./icon-'+size+'.png')
+      assert.equal(icon.type,'image/png')
+      assert.deepEqual(await page.evaluate(async src=>{
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        return [image.naturalWidth,image.naturalHeight]
+      },icon.src), [size,size])
+    }
     assert.deepEqual(await page.locator('#results button').evaluateAll(bs=>bs.map(b=>b.value).sort()),
       ['demo-01','demo-02'])
     await page.fill('#query','breve')

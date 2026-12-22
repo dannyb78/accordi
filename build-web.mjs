@@ -1,3 +1,4 @@
+import fs from 'node:fs'
 import { build } from 'vite'
 import { metadata } from './metadata.ts'
 
@@ -19,6 +20,21 @@ await build({
   configFile: false, // vite.config.mjs genera l’intero repertorio locale
   publicDir: false,
   base: './',
+  plugins: [{
+    name: 'installazione-web',
+    generateBundle() {
+      for (const fileName of ['manifest.webmanifest','icon-192.png','icon-512.png'])
+        this.emitFile({ type:'asset', fileName, source:fs.readFileSync('web/'+fileName) })
+    },
+    transformIndexHtml(html) {
+      // Il template condiviso usa un head implicito.
+      if (!html.includes('</title>')) throw Error('Titolo HTML assente')
+      return html.replace('</title>', `</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<meta name="theme-color" content="#12353b">`)
+    }
+  }],
   define: { SONG_CATALOG: JSON.stringify(catalog), SONG_CRDS: JSON.stringify(files) },
   build: { outDir: 'dist-web', emptyOutDir: true }
 })

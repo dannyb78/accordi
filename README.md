@@ -4,7 +4,7 @@ Applicazione per consultare testi e accordi durante l’esecuzione musicale. Il 
 
 Per la v0.4 locale vedi [schermo acceso e lettura offline](docs/11_utilizzo.md).
 
-## v0.5 · Stato della demo
+## v0.5 · [Apri la demo HTTPS](https://dannyb78.github.io/accordi/)
 
 [Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Daniele ha autorizzato la prima pubblicazione della sola demo. [Procedura e verifiche](docs/15_pages.md).
 

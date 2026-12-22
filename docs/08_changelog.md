@@ -36,3 +36,7 @@ Comando di sessione per mantenere lo schermo acceso. [Verifiche e collaudo fisic
 
 ## 22 dicembre 2026 · AC03 RF14 e RF13
 Consolidato il collaudo RF14 con riserva Android su HTTPS. Verificate apertura, sostituzione e ripristino del file autonomo offline. [Esiti e limiti](11_utilizzo.md).
+
+## 22 dicembre 2026 · AC00
+
+Chiusa v0.4 locale per ripianificazione approvata. Anticipati HTTPS e PWA. Multiutente rinviato. Nessuna pubblicazione.

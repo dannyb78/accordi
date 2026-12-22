@@ -81,3 +81,7 @@ Daniele ha autorizzato aggiornamento applicativo, pubblicazione Preview, trigger
 Per rollback v0.6b, usare SHA dati completo con playlists.json validato, e revisione cache nuova. SHA precedenti alla presenza del JSON falliscono senza deploy; per tornare alla v0.6a, dopo sospensione delle modifiche dati e fine run concorrenti, ripristinare tramite PR il workflow precedente (pin dd49f32, senza flag e senza trigger playlist) e pubblicare lo SHA dati storico approvato. Non rinominare/eliminare CRD né riscrivere il registro. Il rollback del deploy non annulla i commit dei dati in main.
 
 Dopo il primo deploy riuscito seguire la procedura di collaudo reale in 17_playlist.md. Non creare o copiare il PAT in chat; il token va inserito solo nella Preview HTTPS autorizzata. Issue #55 resta aperta fino al collaudo.
+
+## Accettazione AC00 · Preview v0.6b
+
+Verificati run manuale 51191863405 e automatico 51195600562 (tre job success ciascuno), dati 54c299b con solo playlists.json modificato. App fissata al merge 026f1e0, D18 a 8ca66a1. Daniele conferma test di lettura dal tablet e offline, add/sus, logout e revoca del PAT. #55 chiusa; rollback reale non eseguito, simulazione positiva. Nessun nuovo deploy. Le prossime modifiche applicative o al perimetro di dati richiedono autorizzazione separata.

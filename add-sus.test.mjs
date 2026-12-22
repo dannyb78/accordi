@@ -70,6 +70,6 @@ export async function testChords(page){
       if(!steps)assert.equal(await page.locator('article').innerHTML(),original)
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
     }
-    await page.click('#back')
+    await page.click('#library')
   }
 }

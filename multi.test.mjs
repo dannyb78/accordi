@@ -65,7 +65,7 @@ export async function testMulti(browser,width){
     const pos=()=>page.evaluate(()=>scrollY)
     const open=()=>page.locator('#results button:visible').first().click()
     const back=async()=>{
-      await page.click('#back')
+      await page.click('#library')
       await page.waitForSelector('#catalog')
     }
     async function check(id,term,y){
@@ -93,6 +93,9 @@ export async function testMulti(browser,width){
     await check(hill,'vette',210)
     await search('prima')
     await open()
+    assert.equal(await page.locator('#back:visible').count(),0)
+    assert.equal(await page.locator('#links #wake:visible').count(),1)
+    assert.equal(await page.locator('#library:visible').count(),1)
     assert.match(await page.textContent('article'),/crinale/)
     assert.doesNotMatch(await page.textContent('article'),/artist:|key:/)
     assert.match(await page.textContent('main small'),/Montagna/)

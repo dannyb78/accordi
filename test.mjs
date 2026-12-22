@@ -59,7 +59,7 @@ try{
     const song=catalog.find(s=>s.path===path)
     assert.ok(song)
     await page.evaluate(id=>{
-      if(!document.querySelector('header').hidden)document.querySelector('#back').click()
+      if(!document.querySelector('header').hidden)document.querySelector('#library').click()
       Array.from(document.querySelectorAll('#results button')).find(b=>b.value===id).click()
     },song.id)
   }
@@ -114,7 +114,7 @@ try{
   assert.equal(await distance(),paused)
   await page.evaluate(()=>scrollTo(0,420))
   assert.ok(await distance()>=400)
-  for(const control of ['#back','#down','#reset','#up','#play','input[type=range]']){
+  for(const control of ['#library','#down','#reset','#up','#play','input[type=range]']){
     assert.ok(await page.locator(control).evaluate(el=>{
       const r=el.getBoundingClientRect()
       return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth

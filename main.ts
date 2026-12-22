@@ -24,7 +24,7 @@ const results = document.querySelector('#results')!
 const count = document.querySelector('#count')!
 const header = document.querySelector('header')!
 const reader = document.querySelector('main')!
-const back = document.querySelector('#back')!
+const back = document.querySelector<HTMLButtonElement>('#back')!
 const wake = document.querySelector<HTMLButtonElement>('#wake')!
 setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
@@ -198,11 +198,15 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
   typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
   typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists,()=>{
     if (!catalog.hidden) return
+    if (current && !locationInLists) return returnFromSong()
     if (web) {
       try { history.pushState(null,'') } catch { /* Navigazione locale */ }
     }
     showCatalog()
   }) : undefined
+
+// La demo senza menu mantiene il comando nella barra della vista corrente.
+if (lists) document.querySelector('#links')!.append(wake)
 
 function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
   if (!lists) return
@@ -244,7 +248,14 @@ function openSong(ref: SongRef, fromHistory = false) {
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
     return
   }
-  back.textContent = locationInLists ? '‹ Playlist' : lists ? '‹ Libreria' : '‹ Catalogo'
+  if (lists) {
+    back.hidden = !locationInLists
+    if (locationInLists) {
+      back.textContent = '‹ Lista'
+      back.setAttribute('aria-label','Torna alla playlist')
+      document.querySelector('#sequence')!.prepend(back)
+    }
+  }
   if (!locationInLists && ref.collectionId !== view.collection.collectionId) selectCollection(ref.collectionId)
   else if (!catalog.hidden) view.position = scrollY
   if (web && !fromHistory) {
@@ -257,7 +268,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   stop()
   steps = 0
   current = ref
-  document.querySelector('#readerTop')!.append(wake)
+  if (!lists) document.querySelector('#readerTop')!.append(wake)
   catalog.hidden = true
   header.hidden = reader.hidden = false
   const {song} = resolved
@@ -279,7 +290,7 @@ function showCatalog() {
   locationInLists = undefined
   stop()
   header.hidden = reader.hidden = true
-  document.querySelector('#catalogTop')!.append(wake)
+  if (!lists) document.querySelector('#catalogTop')!.append(wake)
   catalog.hidden = false
   scrollTo(0,view.position)
   const ref = current
@@ -289,7 +300,8 @@ function showCatalog() {
 }
 
 let returning = false
-back.addEventListener('click',()=>{
+back.addEventListener('click',returnFromSong)
+function returnFromSong(){
   if (locationInLists) return leaveLists()
   if (returning) return
   const ref = history.state?.chordsViewerSong
@@ -297,7 +309,7 @@ back.addEventListener('click',()=>{
     returning = true
     history.back()
   } else showCatalog()
-})
+}
 
 function restoreView() {
   returning = false

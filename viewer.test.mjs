@@ -34,7 +34,7 @@ export async function checkCatalog(page,catalog){
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   // Osserva solo nel test la sorgente consegnata al lettore prima della divisione in righe.
   const opened=await page.evaluate(()=>{
-    const back=document.querySelector('#back')
+    const back=document.querySelector('#library')
     return Array.from(document.querySelectorAll('#results button'),button=>{
       let raw
       const split=String.prototype.split
@@ -64,7 +64,7 @@ export async function checkCatalog(page,catalog){
     await page.evaluate(()=>scrollTo(0,350))
     const offset=await page.evaluate(()=>scrollY)
     await page.evaluate(()=>document.querySelector('#results button').click())
-    await page.click('#back')
+    await page.click('#library')
     assert.equal(await page.evaluate(()=>scrollY),offset)
     await page.evaluate(()=>{
       const button=document.querySelector('#results button')
@@ -118,7 +118,7 @@ export async function checkFixture(page,width){
   await page.click('#results button:visible')
   assert.equal(await page.locator('article em').count(),0)
   assert.match(await page.textContent('article'),/<em>Testo letterale<\/em>/)
-  await page.click('#back')
+  await page.click('#library')
   assert.equal(await page.inputValue('#query'),'RENEE')
   await search(page,songs,'pROVA di')
   await page.getByText('songs/a/Prova.CRD',{exact:true}).click()

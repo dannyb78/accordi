@@ -59,4 +59,4 @@ if (Object.keys(resources).length !== 7) throw Error('Risorse incomplete')
 const worker = fs.readFileSync('web/sw.js','utf8')
 const config = JSON.stringify(resources)
 fs.writeFileSync(root+'sw.js', 'const integrity = '+config+'\nconst revision = '+
-  JSON.stringify(digest(config+worker))+'\n'+worker)
+  JSON.stringify(digest(config+worker+(process.env.CHORDS_RELEASE || '')))+'\n'+worker)

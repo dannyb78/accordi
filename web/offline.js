@@ -1,5 +1,43 @@
 const status = document.querySelector('#offline')
 const unavailable = 'Offline non disponibile'
+const notice = document.createElement('small')
+notice.setAttribute('role','status')
+notice.style.display = 'block'
+status.after(notice)
+
+function monitor(registration) {
+  function show() {
+    notice.textContent = registration.waiting && registration.active
+      ? 'Aggiornamento pronto. Chiudi tutte le finestre di Chords Viewer e riapri.'
+      : ''
+  }
+  function watch() {
+    const worker = registration.installing
+    if (!worker) return
+    const upgrading = !!registration.active
+    worker.addEventListener('statechange',()=>{
+      if (worker.state === 'redundant' && !registration.waiting) {
+        if (upgrading) notice.textContent = 'Aggiornamento non riuscito. Versione attuale mantenuta.'
+        else status.textContent = unavailable
+      } else show()
+    })
+  }
+  registration.addEventListener('updatefound',watch)
+  watch()
+  show()
+  async function check() {
+    if (!registration.active || registration.installing) return
+    try {
+      await registration.update()
+      if (!registration.installing) show()
+    } catch {
+      if (!registration.waiting) notice.textContent = 'Verifica aggiornamenti non riuscita.'
+    }
+  }
+  window.addEventListener('online',check)
+  if (navigator.onLine && !registration.waiting) check()
+}
+
 async function prepare() {
   if (!window.isSecureContext || !('serviceWorker' in navigator)) {
     status.textContent = unavailable
@@ -10,12 +48,7 @@ async function prepare() {
   try {
     const registration = await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
     if (registration.scope !== new URL('./',location.href).href) throw Error('Ambito inatteso')
-    if (!registration.active && registration.installing) {
-      const worker = registration.installing
-      worker.addEventListener('statechange',()=>{
-        if (worker.state === 'redundant' && !registration.active) status.textContent = unavailable
-      })
-    }
+    monitor(registration)
     const ready = await navigator.serviceWorker.ready
     if (ready.scope !== registration.scope) throw Error('Ambito inatteso')
     const channel = new MessageChannel()

@@ -35,3 +35,7 @@ Daniele ha autorizzato la configurazione di GitHub Actions e Pages e la pubblica
 ## AC00 · Pianificazione raccolte
 
 - D19 Introdurre le raccolte per cartella in v0.6a prima delle playlist, così da definire subito i riferimenti per raccolta e UUID. Repository distinti e accesso per login restano dopo v1.0. D18 resta invariata.
+
+## AC00 · Chiusura v0.5
+
+Consolidate D17, D18 e D19. Accettata la demo dei due esercizi sintetici alla revisione pubblicata 8ca66a1 sulla base del workflow 51020025882 e del collaudo Android M10. Il consenso al primo deploy non si estende alle revisioni successive o al repertorio reale. Destinazione futura personale, familiare ed eventualmente per i musicisti del coro; una clausola informativa da sola non risolve i diritti sui brani. Il ritiro del file residuo di sincronizzazione è stato autorizzato e attuato, senza modifica della cronologia. Per uso riservato resta da valutare la separazione del codice dall’archivio, inclusi storico e cache.

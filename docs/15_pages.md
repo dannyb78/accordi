@@ -24,3 +24,7 @@ In Chromium a 360 px verificati disponibilità offline, apertura dei soli due es
 Priorità bassa. Nel lettore web e nella PWA, l’apertura del brano aggiunge una voce di cronologia senza cambiare URL. Il comando Catalogo e Indietro tornano all’elenco, interrompendo lo scorrimento. Dal catalogo resta il comportamento di sistema. HTML locale invariato nella navigazione.
 
 Prove Chromium alle tre larghezze anche offline con filtro attivo, Avanti, pulsante Catalogo e uscita verso la pagina precedente online. Verificata anche la regressione sui 167 CRD. Dopo il prossimo rilascio ripetere sul telefono con tasto o gesto Indietro. La revisione pubblicata 8ca66a1 precede questa correzione.
+
+## Accettazione AC00
+
+Connettore GitHub: run 51020025882 con build, regressione locale e web, controllo pacchetto, upload e deploy riusciti. Issue #28 chiusa, #46 aperta; PR #47 e #48 integrate. Il confronto fra 8ca66a1 e 6002283 rileva solo documenti, main.ts e web.test.mjs. Registro letto a 6002283: 167 attivi, 1 ritirato. AC00 accetta v0.5 nel perimetro M10 e D18 sulla base delle prove documentate. Non ripetuti i test locali a causa del limite del sistema di esecuzione; il controllo HTTP diretto con lo strumento di ricerca non è riuscito. Nessuna nuova pubblicazione. Al prossimo deploy autorizzato ripetere #46 sul Motorola e controllare offline, Wake Lock, versione e perimetro della demo.

@@ -44,3 +44,7 @@ Chiusa v0.4 locale per ripianificazione approvata. Anticipati HTTPS e PWA. Multi
 ## 22 dicembre 2026 · AC02 · v0.5
 
 [Demo HTTPS](15_pages.md) pubblicata alla revisione 8ca66a1. Completato il collaudo fisico di installazione, lettura offline e Wake Lock. La correzione [Indietro](https://github.com/dannyb78/accordi/issues/46) è integrata in main e resta da distribuire e verificare separatamente. Prossima tappa v0.6a, raccolte per cartella.
+
+## 22 dicembre 2026 · AC00
+
+Accettata v0.5 HTTPS/PWA per la demo D18 dopo verifica del run Actions e del collaudo M10. Correzione Indietro (#46) da collaudare alla prossima distribuzione. Avvio [v0.6a raccolte](16_raccolte.md). Nessun cambiamento operativo.

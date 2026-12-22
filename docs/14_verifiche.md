@@ -44,4 +44,4 @@ Per ogni futuro ID reale verificare in un registro riservato titolarità, eventu
 
 Prima del rilascio precisare chi gestisce il sito, contatto, trattamento applicabile e rimozione dei dati locali. La demo non richiede login e non integra analitiche. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) registra gli indirizzi IP per sicurezza. Il browser conserva risorse e brani nella cache del sito. Per rimuoverli cancellare i dati del sito nel browser, tenendo conto di altri progetti sulla stessa origine. [Minimizzazione, art. 5 GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj).
 
-M08 e M09 restano sospese fino ad autorizzazione esplicita. La v0.5 resta aperta.
+Aggiornamento dopo D17, D18 e M10: M08 e M09 sono state autorizzate ed eseguite esclusivamente per la demo. La v0.5 è accettata; vedere [15_pages.md](15_pages.md). Le verifiche sui brani reali e le autorizzazioni per distribuzioni ulteriori restano distinte.

@@ -55,3 +55,7 @@ Accettato il contratto M01 dopo PR #50 e controllo indipendente con dati sinteti
 
 ## v0.6a · AC03 M02
 Selezione, stato per raccolta, riferimenti composti nella cronologia e pacchetto sorgenti D18. [Resoconto e collaudo](16_raccolte.md#collaudo-m02). Nessuna pubblicazione.
+
+## 22 dicembre 2026 · AC00 v0.6a M02
+
+Accettata M02 (PR #52, b665433) dopo verifica del perimetro integrato e del collaudo positivo di Daniele. Avvio [M03 AC02](16_raccolte.md#m02--accettazione-ac00-e-mandato-m03) per aggiornamenti e rollback offline della PWA sintetica multiraccolta. #43 aperta; #46 in attesa di distribuzione autorizzata e collaudo Android. Nessuna pubblicazione.

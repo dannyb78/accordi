@@ -1,0 +1,122 @@
+import { playlistTarget, preparePlaylistUpdate, readPlaylistRevision, serializePlaylists,
+  type PlaylistDocument } from './playlists'
+
+type Revision = ReturnType<typeof readPlaylistRevision>
+const {repository, branch, path} = playlistTarget
+const api = 'https://api.github.com'
+const file = api + '/repos/' + repository + '/contents/' + path
+const duration = 8 * 3600_000
+const errors: Record<number,string> = {
+  401:'Token scaduto o non valido', 403:'Accesso negato o limite API',
+  404:'Risorsa non disponibile', 409:'Conflitto di revisione',
+  422:'Verifica dati e revisione', 429:'Limite API raggiunto'
+}
+
+// Un solo proprietario. Una GET del file pubblico da sola non identifica l’amministratore.
+export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, enabled: boolean) {
+  let token = '', deadline = 0, cooldown = 0
+  let controller: AbortController | undefined
+  let local = {document:snapshot, sha:'0'.repeat(40)}
+  let sequence = 0
+  const allowed = enabled && location.protocol === 'https:' && window === window.top
+
+  function logout() {
+    controller?.abort()
+    controller = undefined
+    token = ''
+    deadline = 0
+  }
+  function remaining() {
+    if (Date.now() >= deadline) logout()
+    return Math.max(0,deadline-Date.now())
+  }
+
+  async function request(url:string, body?:string) {
+    if (!allowed || !token || !remaining()) throw Error('Sessione non attiva')
+    if (!navigator.onLine) throw Error('Offline. Nessun invio in coda')
+    if (Date.now() < cooldown) throw Error('Attendi fino alle ' + new Date(cooldown).toLocaleTimeString())
+    const handle = new AbortController()
+    controller = handle
+    const timeout = setTimeout(()=>handle.abort(),20000)
+    try {
+      const response = await fetch(url,{
+        method:body ? 'PUT':'GET', body, cache:'no-store', credentials:'omit', redirect:'error',
+        referrerPolicy:'no-referrer', signal:handle.signal,
+        headers:{Authorization:'Bearer '+token, Accept:'application/vnd.github+json',
+          ...(body ? {'Content-Type':'application/json'} : {})}
+      })
+      if (controller !== handle || !remaining()) throw Error()
+      if (response.status !== 200) {
+        const status = response.status
+        if (status === 401) logout()
+        if (status === 429 || status === 403) {
+          const retry = response.headers.get('retry-after')
+          const reset = response.headers.get('x-ratelimit-remaining') === '0' &&
+            Number(response.headers.get('x-ratelimit-reset'))*1000
+          cooldown = Math.max(Number(reset)||0, Date.now() + (Number(retry)||60)*1000)
+        }
+        throw Error(errors[status] || 'Risposta GitHub inattesa')
+      }
+      const result = await response.json()
+      if (controller !== handle || !remaining()) throw Error()
+      return result
+    } catch (e) {
+      if (e instanceof Error && Object.values(errors).includes(e.message)) throw e
+      throw Error('Risposta assente o non valida')
+    } finally {
+      clearTimeout(timeout)
+      if (controller === handle) controller = undefined
+    }
+  }
+
+  async function read(): Promise<Revision> {
+    if (!remaining()) throw Error('Sessione scaduta')
+    if (simulation) return local
+    const data = await request(file+'?ref='+branch)
+    if (data?.type !== 'file' || data.path !== path || data.encoding !== 'base64' ||
+        typeof data.content !== 'string') throw Error('File inatteso')
+    try {
+      const bytes = Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
+      return readPlaylistRevision(new TextDecoder('utf-8',{fatal:true}).decode(bytes),data.sha)
+    } catch { throw Error('Documento o SHA non valido') }
+  }
+
+  async function login(value:string) {
+    logout()
+    deadline = Date.now()+duration
+    if (simulation) return local
+    try {
+      if (!allowed || !value) throw Error('Accesso non disponibile')
+      token = value
+      const user = await request(api+'/user')
+      if (user?.login !== repository.split('/')[0]) throw Error('Account non amministratore')
+      return await read()
+    } catch (e) { logout(); throw e }
+  }
+
+  async function save(draft:PlaylistDocument, base:string) {
+    const current = await read()
+    const text = serializePlaylists(draft)
+    if (serializePlaylists(current.document) === text) return current
+    const update = preparePlaylistUpdate(draft,base,current.sha)
+    if (simulation) {
+      local = readPlaylistRevision(text,(++sequence).toString(16).padStart(40,'0'))
+      return local
+    }
+    let failure = 'Esito incerto'
+    try {
+      const result = await request(file,JSON.stringify(update))
+      if (result?.content?.path === path && /^[a-f0-9]{40}$/.test(result.commit?.sha) &&
+          result.content.sha !== base) return readPlaylistRevision(text,result.content.sha)
+    } catch (e) {
+      if (e instanceof Error) failure = e.message
+    }
+    // Risposta persa o conflitto dopo il controllo. Mai ripetere il PUT.
+    let check: Revision
+    try { check = await read() }
+    catch { throw Error(failure + '. Salvataggio non confermato. Verifica prima di riprovare') }
+    if (serializePlaylists(check.document) === text) return check
+    throw Error(check.sha !== base ? 'Conflitto di revisione' : failure)
+  }
+  return {login,logout,remaining,read,save,allowed}
+}

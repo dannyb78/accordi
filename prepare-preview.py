@@ -53,6 +53,9 @@ with ZipFile(demo/'sorgenti.zip') as base, ZipFile(target/'sorgenti.zip','w',ZIP
                  'catalog.mjs collections.mjs collections.ts index.html style.css main.ts wake.ts metadata.ts '
                  'music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png').split():
         out.write(app/name,name)
+    if (app/"playlist-ui.ts").exists():
+        for name in ("playlist-ui.ts","playlists.ts","playlist-store.ts"):
+            out.write(app/name,name)
     out.write(target/'avvisi.txt','avvisi.txt')
     out.writestr('BUILD.txt',f'Node 24. npm ci. Scaricare la revisione dati https://github.com/dannyb78/accordi/tree/{revision}\n'
                  f'Eseguire node build-preview.mjs PERCORSO_DATI {revision}\n'

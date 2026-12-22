@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 
 async function verifyBack(page,filter) {
   const url = page.url()
+  assert.deepEqual(await page.evaluate(()=>history.state.chordsViewerSong),{collectionId:"5bd965e1-67ca-4944-ae2f-77edfcbee8a8",songId:"demo-02"})
   await page.goBack()
   await page.waitForSelector('#catalog')
   assert.equal(page.url(),url)
@@ -94,6 +95,8 @@ try {
     }
     assert.deepEqual(await page.locator('#results button').evaluateAll(bs=>bs.map(b=>b.value).sort()),
       ['demo-01','demo-02'])
+    assert.equal(await page.locator('#collection option').count(),1)
+    assert.ok(await page.isHidden('#collection'))
     await page.fill('#query','breve')
     assert.equal(await page.locator('#results button:visible').count(),1)
     await page.click('#results button:visible')

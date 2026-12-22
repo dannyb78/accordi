@@ -23,13 +23,14 @@ for name in ['avvisi.txt', 'sorgenti.zip']:
         raise SystemExit('Collegamento mancante')
 with ZipFile(root/'sorgenti.zip') as archive:
     names = archive.namelist()
-    if any('songs' in Path(n).parts or Path(n).name == 'song-ids.json'
+    if any('songs' in Path(n).parts or Path(n).name in {'song-ids.json','collections.json','collections.mjs','vite.config.mjs'}
            or n.lower().endswith('.crd') for n in names):
         raise SystemExit('Archivio reale non ammesso')
     if archive.read('avvisi.txt') != files['avvisi.txt']:
         raise SystemExit('Avvisi non corrispondenti')
-    if archive.read('build-web.mjs') != Path('build-web.mjs').read_bytes():
-        raise SystemExit('Sorgenti non corrispondenti')
+    for name in ['build-web.mjs','index.html','main.ts','style.css','collections.ts','metadata.ts','music.ts','wake.ts']:
+        if archive.read(name) != Path(name).read_bytes():
+            raise SystemExit('Sorgente non corrispondente: '+name)
     contents = b'\0'.join(archive.read(n) for n in names)
 for ident, path in json.loads(Path('song-ids.json').read_bytes()):
     tokens = [ident.encode()]

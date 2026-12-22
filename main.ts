@@ -3,12 +3,18 @@ import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
 import { setupWakeLock } from './wake'
-import type { Song } from './metadata'
+import { resolveSong, type Collection, type SongRef } from './collections.js'
 
-declare const SONG_CATALOG: readonly Song[]
-declare const SONG_CRDS: Readonly<Record<string,string>>
-const sources = SONG_CRDS
-const byId = new Map(SONG_CATALOG.map(song => [song.id, song]))
+declare const SONG_COLLECTIONS: readonly Collection[]
+const collections = SONG_COLLECTIONS
+const picker = document.querySelector<HTMLSelectElement>('#collection')!
+const multiple = collections.length > 1
+document.querySelector<HTMLElement>('#collectionPicker')!.hidden = !multiple
+const views = new Map(collections.map(collection => {
+  picker.add(new Option(collection.label, collection.collectionId))
+  return [collection.collectionId, {collection, filter:'', position:0}]
+}))
+let view = views.get(collections[0].collectionId)!
 const catalog = document.querySelector<HTMLElement>('#catalog')!
 const query = document.querySelector<HTMLInputElement>('#query')!
 const clear = document.querySelector<HTMLButtonElement>('#clear')!
@@ -19,8 +25,7 @@ const reader = document.querySelector('main')!
 const back = document.querySelector('#back')!
 const wake = document.querySelector<HTMLButtonElement>('#wake')!
 setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
-let current: Song | undefined
-let listPosition = 0
+let current: SongRef | undefined
 
 const article = document.querySelector('article')!
 const play = document.querySelector('#play')!
@@ -60,12 +65,17 @@ function span(parent:HTMLElement, name:string){
 
 function render(){
   if (!current) return
-  const raw = sources[current.path]
+  const resolved = resolveSong(collections,current)
+  if (!resolved) return
+  const {song,raw} = resolved
   article.replaceChildren()
-  let chorus = false, title = current.title
+  let chorus = false, title = song.title
   const warnings = new Set<string>()
   raw.split(/\r\n?|\n/).forEach((source, index) => {
     if (source.startsWith('#')) return
+    // Artista e tonalità già mostrati nell'intestazione.
+    const tag = source.match(/^\s*\{(artist|key)\s*:([^{}]+)\}\s*$/i)
+    if (tag && tag[2].trim() === song[tag[1].toLowerCase() as 'artist'|'key']) return
     const heading = readTitle(source)
     if (heading) {
       if (heading.incomplete) warnings.add('titolo incompleto, riga ' + (index+1))
@@ -127,26 +137,32 @@ function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
 }
 
-const entries = [...byId.values()].sort((a,b) =>
-  a.title.localeCompare(b.title,'it',{sensitivity:'base',numeric:true}))
-const titles = new Map<string,number>()
-for (const song of entries) {
-  const title = normalize(song.title)
-  titles.set(title,(titles.get(title) ?? 0)+1)
-}
+function buildRows(collection: Collection) {
+  results.replaceChildren()
+  const entries = [...collection.catalog].sort((a,b) =>
+    a.title.localeCompare(b.title,'it',{sensitivity:'base',numeric:true}))
+  const titles = new Map<string,number>()
+  for (const song of entries) {
+    const title = normalize(song.title)
+    titles.set(title,(titles.get(title) ?? 0)+1)
+  }
 
-const rows = entries.map(song => {
-  const button = document.createElement('button')
-  button.value = song.id
-  const file = song.path.split('/').pop()!
-  const origin = titles.get(normalize(song.title))! > 1 ? song.path : file
-  span(button,'name').textContent = song.title
-  span(button,'detail').textContent = [song.artist,origin].filter(Boolean).join(' · ')
-  results.append(button)
-  return {button, fields: [song.title,file,song.artist ?? ''].map(normalize)}
-})
+  return entries.map(song => {
+    const button = document.createElement('button')
+    button.value = song.id
+    button.dataset.collection = collection.collectionId
+    const file = song.path.split('/').pop()!
+    const origin = titles.get(normalize(song.title))! > 1 ? song.path : file
+    span(button,'name').textContent = song.title
+    span(button,'detail').textContent = [song.artist,origin].filter(Boolean).join(' · ')
+    results.append(button)
+    return {button, fields: [song.title,file,song.artist ?? ''].map(normalize)}
+  })
+}
+let rows = buildRows(view.collection)
 
 function filter(){
+  view.filter = query.value
   const term = normalize(query.value.trim())
   let visible = 0
   for (const {button,fields} of rows) {
@@ -154,7 +170,7 @@ function filter(){
     if (!button.hidden) visible++
   }
   clear.disabled = !query.value
-  count.textContent = !rows.length ? 'Catalogo vuoto' :
+  count.textContent = !rows.length ? 'Raccolta vuota' :
     !visible ? 'Nessun risultato. Prova un altro termine o azzera il filtro.' :
     term ? visible + ' di ' + rows.length : rows.length + (rows.length === 1 ? ' brano' : ' brani')
   scrollTo(0,0)
@@ -163,27 +179,43 @@ function filter(){
 const web = location.protocol === 'https:' || location.protocol === 'http:'
 if (web) history.scrollRestoration = 'manual'
 
-function openSong(id: string, fromHistory = false) {
-  const song = byId.get(id)
-  if (!song || !Object.hasOwn(sources,song.path)) {
-    count.textContent = 'Brano non disponibile. Riferimento mancante: ' + id
+function selectCollection(collectionId: string) {
+  const next = views.get(collectionId)
+  if (!next) return
+  if (!catalog.hidden) view.position = scrollY
+  view = next
+  picker.value = collectionId
+  rows = buildRows(view.collection)
+  query.value = view.filter
+  filter()
+  scrollTo(0,view.position)
+}
+
+function openSong(ref: SongRef, fromHistory = false) {
+  const resolved = resolveSong(collections,ref)
+  if (!resolved) {
+    showCatalog()
+    count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
     return
   }
+  if (ref.collectionId !== view.collection.collectionId) selectCollection(ref.collectionId)
+  else if (!catalog.hidden) view.position = scrollY
   if (web && !fromHistory) {
     try {
-      history.pushState({chordsViewerSong: id}, '')
+      history.pushState({chordsViewerSong:ref}, '')
     } catch {
       // Il comando Catalogo resta disponibile anche senza cronologia.
     }
   }
-  listPosition = scrollY
   stop()
   steps = 0
-  current = song
+  current = ref
   document.querySelector('#readerTop')!.append(wake)
   catalog.hidden = true
   header.hidden = reader.hidden = false
-  reader.querySelector('small')!.textContent = [song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
+  const {song} = resolved
+  reader.querySelector('small')!.textContent =
+    [multiple && view.collection.label,song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
   render()
   scrollTo(0,0)
   reader.querySelector('h1')!.focus({preventScroll:true})
@@ -191,21 +223,27 @@ function openSong(id: string, fromHistory = false) {
 
 results.addEventListener('click', event => {
   const button = (event.target as Element).closest('button')
-  if (button) openSong(button.value)
+  if (button && button.dataset.collection === view.collection.collectionId)
+    openSong({collectionId:button.dataset.collection,songId:button.value})
 })
+
 function showCatalog() {
   stop()
   header.hidden = reader.hidden = true
   document.querySelector('#catalogTop')!.append(wake)
   catalog.hidden = false
-  scrollTo(0,listPosition)
-  rows.find(row=>row.button.value===current?.id)?.button.focus({preventScroll:true})
+  scrollTo(0,view.position)
+  const ref = current
+  current = undefined
+  if (ref?.collectionId === view.collection.collectionId)
+    rows.find(row=>row.button.value===ref.songId)?.button.focus({preventScroll:true})
 }
 
 let returning = false
 back.addEventListener('click',()=>{
   if (returning) return
-  if (web && current && history.state?.chordsViewerSong === current.id) {
+  const ref = history.state?.chordsViewerSong
+  if (web && current && ref?.collectionId === current.collectionId && ref?.songId === current.songId) {
     returning = true
     history.back()
   } else showCatalog()
@@ -213,13 +251,28 @@ back.addEventListener('click',()=>{
 
 function restoreView() {
   returning = false
-  const id = history.state?.chordsViewerSong
-  if (typeof id === 'string' && byId.has(id)) openSong(id,true)
-  else if (!reader.hidden) showCatalog()
+  const ref = history.state?.chordsViewerSong
+  if (ref === undefined) {
+    if (!reader.hidden) showCatalog()
+    return
+  }
+  if (typeof ref?.collectionId === 'string' && typeof ref.songId === 'string' &&
+      resolveSong(collections,ref)) {
+    openSong(ref,true)
+    return
+  }
+  // Nessuna risoluzione per solo UUID, neanche per gli stati precedenti a M02.
+  if (views.has(ref?.collectionId)) selectCollection(ref.collectionId)
+  showCatalog()
+  count.textContent = 'Brano non più disponibile.'
+  history.replaceState(null,'')
 }
 
+picker.onchange = () => selectCollection(picker.value)
 query.oninput = filter
 clear.onclick = () => { query.value = ''; filter(); query.focus() }
+picker.value = view.collection.collectionId
+query.value = ''
 filter()
 if (web) {
   window.addEventListener('popstate',restoreView)

@@ -54,3 +54,6 @@ h1:focus{outline:none}
 #wake:disabled{cursor:default;color:#cadad9}
 @media(max-width:740px){#readerTop{margin-bottom:6px}}
 @media(max-width:480px){.brand{max-width:84px;margin:0}#wake{flex-shrink:0;max-width:65%}}
+#collectionPicker{display:flex;align-items:center;gap:12px;margin:0 0 10px;color:#def4ec;font-size:14px}
+#collection{flex:1;min-width:0;height:44px;padding:0 10px;border:1px solid #749999;border-radius:9px;background:#22464c;color:white;font:600 16px system-ui}
+#catalog:has(#collectionPicker:not([hidden])) #results button{scroll-margin-top:230px}

@@ -63,7 +63,9 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { SONG_CATALOG: JSON.stringify(catalog), SONG_CRDS: JSON.stringify(files) },
+  define: { SONG_COLLECTIONS: JSON.stringify([{
+    collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Demo', catalog, sources:files
+  }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }
 })
 

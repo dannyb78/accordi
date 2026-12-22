@@ -59,3 +59,7 @@ Selezione, stato per raccolta, riferimenti composti nella cronologia e pacchetto
 ## 22 dicembre 2026 · AC00 v0.6a M02
 
 Accettata M02 (PR #52, b665433) dopo verifica del perimetro integrato e del collaudo positivo di Daniele. Avvio [M03 AC02](16_raccolte.md#m02--accettazione-ac00-e-mandato-m03) per aggiornamenti e rollback offline della PWA sintetica multiraccolta. #43 aperta; #46 in attesa di distribuzione autorizzata e collaudo Android. Nessuna pubblicazione.
+
+## 22 dicembre 2026 · AC02 e AC00 v0.6a
+
+M03 superata (PR #54, 6f02484). AC00 verifica il perimetro delle modifiche, il codice delle prove e gli esiti documentati, senza rieseguire integralmente Chromium. Accettate M01–M03 e chiusa la milestone v0.6a (#43); #46 resta aperta per prossimo deploy autorizzato e collaudo Android. Avvio della progettazione #5 per la [v0.6b Playlist](17_playlist.md) (#55). Nessuna pubblicazione.

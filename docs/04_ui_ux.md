@@ -12,3 +12,9 @@ Aprendo un risultato si parte dall’inizio e dalla tonalità originale. Il puls
 
 ## RF14
 Un solo tasto passa fra catalogo e lettore. La spunta rappresenta la scelta della sessione e il testo lo stato restituito dal browser. [Prova e limiti](11_utilizzo.md).
+
+## v0.6a · Selezione della raccolta
+
+Con una raccolta il selettore è nascosto. Con più raccolte si parte dalla prima e si può cambiare dal catalogo. Il lettore mostra il nome della raccolta sopra il titolo. Filtro e posizione verticale sono in memoria per raccolta finché il documento rimane aperto. Una raccolta vuota e una ricerca senza risultati hanno messaggi distinti.
+
+Il tasto Catalogo funziona anche nel file autonomo. Sul web Indietro e Avanti usano il riferimento composto. Se dopo Indietro si cambia raccolta e si preme Avanti, si riapre il brano nella raccolta originaria. Un riferimento scaduto mostra il catalogo con avviso. Il cambio raccolta non aggiunge passaggi alla cronologia né interrompe il Wake Lock.

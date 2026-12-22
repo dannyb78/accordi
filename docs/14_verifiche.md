@@ -2,7 +2,20 @@
 
 AC02 · 22 dicembre 2026 · [Issue #28](https://github.com/dannyb78/accordi/issues/28) · base 2b06035. Analisi tecnica. Nessuna autorizzazione alla pubblicazione o concessione di licenza con questo documento.
 
-## Esito e decisioni
+## Aggiornamento D17 e D18 · 22 dicembre 2026
+
+Approvata la [licenza del software](../LICENSING.md), separata dal repertorio. Autorizzata la scelta dei due soli esercizi sintetici. Il curatore ha ricavato e adattato gli accordi dei brani di prova. Restano distinti i diritti sui testi e sulle composizioni. Nessuna autorizzazione di bonifica o pubblicazione. Conservare i crediti degli autori. Il riferimento già segnalato è un metadato di sincronizzazione distinto da un credito musicale.
+
+### Preparazione locale del pacchetto
+
+1. Node 24, Python 3.11+, npm ci. Ripetere npm test e npm run test:web prima della preparazione. npm test rigenera dist/ e può cancellare i pacchetti locali.
+2. Scaricare [l’archivio della revisione npm](https://codeload.github.com/martijnversluis/ChordSheetJS/tar.gz/445f38ee269313be8ba7bc00aa4636af277075da). Eseguire `python3 prepare-release.py /percorso/ChordSheetJS.tar.gz` dalla radice. Se cambia l’impronta dell’archivio, verificare la provenienza prima di aggiornare lo script. Usare una directory di lavoro pulita, senza precedente dist/m07/site.
+3. Il solo pacchetto candidato è dist/m07/site/. Contiene otto risorse applicative e i download online avvisi.txt e sorgenti.zip, esclusi dalla cache musicale. La procedura non pubblica nulla. Non distribuire dist/, dist-web/ o lo ZIP automatico del repository.
+4. Estrarre sorgenti.zip in una directory vuota. Seguire BUILD.txt per ricostruire gli otto file con npm ci e node build-web.mjs --release. La distribuzione della libreria usa il modulo npm fissato nel lockfile. Sono acclusi sorgenti della mappa, grammatiche e strumenti della revisione corrispondente, font di input con OFL e codice del polyfill Vite. Esclusi esempi, test e modulo PDF opzionale della libreria.
+
+Prova locale superata. Ricostruzione dell’app con npm ci --offline da cache npm, otto file identici. Nessuna corrispondenza letterale con ID, percorsi e CRD completi nei 306 elementi dello ZIP. Test web eseguiti anche sul lettore con collegamenti di rilascio. Non verificata la ricompilazione indipendente della libreria. Alla prima distribuzione verificare anche il download dal sito. Serve ancora definire la gestione del repertorio pubblico e, prima di attivare il sito, completare l’informativa applicabile.
+
+## Verifiche preliminari antecedenti a D17 e D18
 
 La demo con due esercizi sintetici è separata dai 168 CRD. Resta da completare la distribuzione delle licenze e dei sorgenti. Proposta a Daniele, previa conferma della titolarità del codice e dei contributi: GPL-2.0-only per il programma combinato, con ambito esplicito che escluda il repertorio. Documentare separatamente provenienza e riutilizzo degli esercizi e delle icone generate. Nessun brano reale è stato convalidato per distribuzione. Non serve decidere ora quali includere.
 

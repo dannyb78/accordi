@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "playlists"],
+  "properties": {
+    "version": { "const": 1 },
+    "playlists": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "songs"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$" },
+          "title": { "type": "string", "maxLength": 200, "pattern": "\\S" },
+          "songs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["collectionId", "songId"],
+              "properties": {
+                "collectionId": { "$ref": "#/$defs/key" },
+                "songId": { "$ref": "#/$defs/key" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "maxLength": 128, "pattern": "^\\S+$" }
+  }
+}

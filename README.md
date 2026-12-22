@@ -20,3 +20,11 @@ Con Node 24 e npm ci, eseguire `npm run build:web`. La directory dist-web/ viene
 build-web.mjs passa direttamente i dati in memoria a metadata e Vite. Non carica vite.config.mjs, songs/, song-ids.json o public/. Per il campione fisso non occorre generare un registro temporaneo. Mantenere separata qualsiasi futura selezione di brani autorizzati.
 
 Accettazione M02 su base a7bb539 (Issue #28): verificati tre file relativi, due ID e percorsi demo, ricerca, apertura, trasposizione e ripristino, scorrimento e assenza di richieste estranee in Chromium a 360, 768 e 1280 px. Build identica senza archivio e registro anche con file estraneo in public/. HTML autonomo invariato dopo test:web. Regressione locale superata sui 168 ID. Wake Lock nativo rifiutato nel browser di prova. Restano manifest, offline web, verifiche di distribuzione e Android HTTPS. Nessuna pubblicazione.
+
+## v0.5 · Manifest M03
+
+La build web aggiunge manifest.webmanifest e due PNG locali (192 e 512 px, icona generata per la demo). Il nome completo è Chords Viewer, quello breve Accordi. Identità, avvio e ambito relativi alla directory del manifest mantengono l’app sotto /accordi/. La modalità standalone si applica all’avvio dall’icona installata.
+
+npm run test:web verifica anche la lettura del manifest tramite Chromium, gli URL, il colore del tema e la decodifica delle icone. Superato alle tre larghezze su loopback. npm test superato, HTML autonomo invariato. Il controllo locale non dimostra l’installazione fisica.
+
+Dopo una distribuzione HTTPS autorizzata, aprire la radice del progetto in Chrome su Android, scegliere l’installazione dal menu, chiudere Chrome e avviare dall’icona. Controllare nome, icona, apertura del catalogo senza barra degli indirizzi e ritorno dal lettore. Annotare se viene offerta soltanto una scorciatoia. Prova offline rinviata al service worker (M04).

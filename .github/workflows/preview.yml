@@ -1,0 +1,102 @@
+name: Preview HTTPS (repertorio pubblico di prova)
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Autorizzo la pubblicazione pubblica del repertorio di prova
+        type: boolean
+        default: false
+      revision:
+        description: Commit dati completo su main (vuoto = main al momento dell'avvio)
+        type: string
+        default: ''
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi' && inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      CHORDS_RELEASE: preview-${{ github.run_id }}-${{ github.run_attempt }}
+      DATA_REF: ${{ inputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: project
+          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: dd49f32c46b8941b2da571f03b669d29a0ebbdaa
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8ca66a106862c1a4606820374c3f876f25933041
+          path: demo
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepara dati e sorgenti v0.6a
+        run: |
+          cp project/build-preview.mjs project/preview.test.mjs project/preview-update.test.mjs project/prepare-preview.py app/
+          cd project
+          if [ -n "$DATA_REF" ]; then
+            [[ "$DATA_REF" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$DATA_REF" HEAD
+            git checkout --detach "$DATA_REF"
+          fi
+          echo "DATA_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Riproduci la demo D18
+        working-directory: demo
+        run: |
+          unset CHORDS_RELEASE
+          npm ci --no-fund --no-audit
+          curl --fail --silent --show-error --location --retry 3 https://codeload.github.com/martijnversluis/ChordSheetJS/tar.gz/445f38ee269313be8ba7bc00aa4636af277075da -o "$RUNNER_TEMP/library.tar.gz"
+          python3 prepare-release.py "$RUNNER_TEMP/library.tar.gz"
+          python3 verify-demo.py
+      - name: Verifica il registro prima della build
+        working-directory: app
+        run: |
+          npm ci --no-fund --no-audit
+          node --input-type=module -e "import {loadCollections} from './collections.mjs'; loadCollections('../project')"
+          if ! git -C ../project diff --exit-code -- song-ids.json; then
+            echo "Committare il registro aggiornato con AC01 prima di ripetere il deploy"
+            exit 1
+          fi
+      - name: Genera e verifica la Preview
+        working-directory: app
+        run: |
+          node build-preview.mjs ../project "$DATA_SHA"
+          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --verify-live
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
+          node preview.test.mjs dist/site ../project
+          node preview-update.test.mjs ../project ../demo/dist/m07/site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: app/dist/site
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica demo invariata e Preview
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

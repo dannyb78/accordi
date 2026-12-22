@@ -40,3 +40,7 @@ Consolidato il collaudo RF14 con riserva Android su HTTPS. Verificate apertura, 
 ## 22 dicembre 2026 · AC00
 
 Chiusa v0.4 locale per ripianificazione approvata. Anticipati HTTPS e PWA. Multiutente rinviato. Nessuna pubblicazione.
+
+## 22 dicembre 2026 · AC02 · v0.5
+
+[Demo HTTPS](15_pages.md) pubblicata alla revisione 8ca66a1. Completato il collaudo fisico di installazione, lettura offline e Wake Lock. La correzione [Indietro](https://github.com/dannyb78/accordi/issues/46) è integrata in main e resta da distribuire e verificare separatamente. Prossima tappa v0.6a, raccolte per cartella.

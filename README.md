@@ -6,7 +6,7 @@ Per la v0.4 locale vedi [schermo acceso e lettura offline](docs/11_utilizzo.md).
 
 ## v0.5 · [Apri la demo HTTPS](https://dannyb78.github.io/accordi/)
 
-[Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Daniele ha autorizzato la prima pubblicazione della sola demo. [Procedura e verifiche](docs/15_pages.md).
+[Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Collaudo Android della demo completato il 22 dicembre 2026. [Procedura e verifiche](docs/15_pages.md).
 
 [Verifiche M07](docs/14_verifiche.md) · Dopo la build web, `node check-release.mjs` controlla la demo e prepara gli avvisi locali. [Licenza del software e limiti di ambito](LICENSING.md) · GPL-2.0-only. Per preparare la demo con avvisi e sorgenti seguire la procedura M07. Il repertorio reale è escluso.
 
@@ -55,4 +55,4 @@ La demo controlla gli aggiornamenti all’avvio online e al ritorno della rete. 
 
 ### Verifica locale
 
-npm run test:web include update.test.mjs. Due build sintetiche temporanee con gli stessi ID ma titolo e testo differenti. Chromium ha respinto B interrotta e B corrotta mantenendo la cache A. Due pagine aperte su A con trasposizione +1, aggiornamento alla riconnessione, verifica del lettore rimasto aperto e dell’avviso al ritorno al catalogo. Dopo chiusura completa verificati B offline, ripristino di A con nuova revisione e lettura offline. Conservata la cache di un’altra applicazione. Prove ripetute su loopback, senza distribuzione reale. Resta il collaudo fisico Android HTTPS.
+npm run test:web include update.test.mjs. Due build sintetiche temporanee con gli stessi ID ma titolo e testo differenti. Chromium ha respinto B interrotta e B corrotta mantenendo la cache A. Due pagine aperte su A con trasposizione +1, aggiornamento alla riconnessione, verifica del lettore rimasto aperto e dell’avviso al ritorno al catalogo. Dopo chiusura completa verificati B offline, ripristino di A con nuova revisione e lettura offline. Conservata la cache di un’altra applicazione. Prove ripetute su loopback, senza distribuzione reale. Per il successivo collaudo Android vedi [M10](docs/15_pages.md).

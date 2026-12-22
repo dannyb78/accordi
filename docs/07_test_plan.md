@@ -31,10 +31,10 @@ Con npm test eseguire le prove native e simulate separate in wake.test.mjs. Veri
 
 Con npm test, offline.test.mjs crea un contesto Chromium nuovo e offline per ciascuna larghezza. Copia il solo HTML in una directory temporanea, poi chiude la scheda e sostituisce il file allo stesso percorso senza svuotare il profilo. Passa dal repertorio reale alla build sintetica generata da buildFixture e infine ripristina la prima copia. Confronta gli ID visibili con l’intero indice atteso a ogni apertura. Verifica ricerca per file, titolo, azzeramento, trasposizione, testo e accordo sintetici, avvio e pausa sul brano lungo. Ammette solo la richiesta del documento locale. Elimina la directory temporanea al termine.
 
-## Futura distribuzione web · verifiche obbligatorie
+## Distribuzione web · verifiche da ripetere
 
 - RF14 su Motorola Edge 60 Neo con Chrome e Chords Viewer via HTTPS. Ripetere la [prova fisica](11_utilizzo.md) oltre il timeout, fra viste, dopo il ritorno in primo piano e dopo la disattivazione. La demo MDN non valida l’app.
-- RF13 web da confermare su Android HTTPS. Dopo il primo caricamento online chiudere il browser, disconnettere la rete e riaprire il sito. Provare ricerca, lettura, trasposizione e scorrimento. Verificare aggiornamento e coerenza di catalogo e sorgenti dopo la riconnessione.
+- RF13 web su Android HTTPS. Dopo il primo caricamento online chiudere il browser, disconnettere la rete e riaprire il sito. Provare ricerca, lettura, trasposizione e scorrimento. Verificare aggiornamento e coerenza di catalogo e sorgenti dopo la riconnessione.
 
 ## M06 · Regressione del 22 dicembre 2026
 
@@ -44,4 +44,4 @@ Base applicativa af6a1a2. Dopo i merge #30–34, bfaf580 differisce dalla revisi
 2. npm run test:web superato sotto /accordi/ su loopback. Manifest, icone, lettore, cache, errori di trasferimento e integrità, riavvio a server spento, due schede, aggiornamento alla riconnessione, rollback A/B/A e cache estranea.
 3. Ripetere npm run build:web e confrontare gli SHA-256 dei file in dist-web/. Ripetere in una directory senza songs/, song-ids.json e vite.config.mjs, copiando solo package.json, package-lock.json, web/, sorgenti TypeScript, index.html, style.css e build-web.mjs con npm ci. Entrambi i confronti hanno dato otto file identici.
 
-Nessun collaudo su Pages o Android fisico. La distribuzione e la chiusura di v0.5 restano separate dalla regressione locale.
+M06 riguardava la regressione locale. Per la distribuzione e il successivo collaudo fisico RF13 e RF14 superato su Android, vedere [M09 e M10](15_pages.md).

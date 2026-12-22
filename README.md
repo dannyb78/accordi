@@ -60,3 +60,7 @@ npm run test:web include update.test.mjs. Due build sintetiche temporanee con gl
 ## v0.6a · Raccolte locali
 
 [Configurazione e contratto M01](docs/16_raccolte.md). Il lettore mostra il selettore solo con più raccolte. Per provare Mare, Montagna e Da riempire eseguire `npm test` con Chromium e aprire `dist/multi/dist/ChordsViewer.html`. [Prova M02](docs/16_raccolte.md#collaudo-m02). La demo web resta separata e limitata ai due esercizi D18.
+
+## Playlist · v0.6b M03
+
+La build HTML locale include lo snapshot di playlists.json. Per provare l’editor senza token usare il [collaudo sintetico M03](docs/17_playlist.md#collaudo-locale). Demo e Preview pubblicate restano invariate. Verifiche M04 e accettazione finale ancora da svolgere.

@@ -11,8 +11,8 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.4 chiusa | RF13 locale e RF14 tecnico accettati. RF12 ripianificato |
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
-| v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · M01–M03 accettate | Progettazione scrittura [#5](https://github.com/dannyb78/accordi/issues/5), modello dati e interfaccia accettati. M04 AC02: integrazione API/worker, aggiornamenti snapshot, regressioni, preparazione collaudo reale previa autorizzazione. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 | Tonalità sincronizzate su due dispositivi, priorità alta (#22); predisporre estensione RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante) |
+| v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
+| v0.7 RF12 · M01 da avviare | Tonalità sincronizzate su due dispositivi, priorità alta (#22); prima architettura riservata AC02, poi dati e UI. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
 | v1.0 Consolidamento | Regressione e collaudo reale |
@@ -30,8 +30,8 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- #61 AC03 · Collaudo locale add/sus superato da Daniele. Includere il merge c3ead70 nella prossima build applicativa Preview autorizzata da AC00 e verificare Dadd9 online. Nessun rilascio dedicato. Il solo aggiornamento dei dati mantiene la revisione fissata.
-- #65 AC03: intestazione lettore, priorità molto bassa.
+- #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
+- #65 AC03: intestazione lettore rimossa funzionalmente con M03; verificata M04 e chiusa.
 - #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
 
 Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
@@ -42,4 +42,4 @@ Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
 - Priorità bassa · [#76 Importare un brano da file](https://github.com/dannyb78/accordi/issues/76).
 - Suggestione, priorità molto bassa · [#77 Accordatore](https://github.com/dannyb78/accordi/issues/77).
 
-Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e RF22 visibilità degli accordi. Nessuno di questi interventi condiziona M04.
+Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e RF22 visibilità degli accordi. Nessuno di questi interventi condiziona v0.7.

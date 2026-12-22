@@ -73,3 +73,7 @@ Corretto il riconoscimento di Dadd9 e della famiglia add. [Prove add e sus](07_t
 
 ## AC03 · Collaudo #61
 Daniele conferma il collaudo positivo della correzione add e sus (PR #69, c3ead70). Rilascio rinviato alla prossima build applicativa autorizzata. Preview fissata a dd49f32, D18 invariata. Nessun blocco per le altre attività.
+
+## 22 dicembre 2026 · AC00 v0.6b M02
+
+Accettato contratto dati playlist (PR #71, e4eb2b4). Revisione dei file e verifica indipendente Node 24 dei quattro gruppi di test sintetici: tutti superati. Controllo TypeScript e schema riportati da AC01; non ripetuta regressione completa. M03 AC03 secondo docs/17_playlist.md; #55 resta aperta fino a M04 e collaudo. Nessuna pubblicazione.

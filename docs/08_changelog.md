@@ -63,3 +63,7 @@ Accettata M02 (PR #52, b665433) dopo verifica del perimetro integrato e del coll
 ## 22 dicembre 2026 · AC02 e AC00 v0.6a
 
 M03 superata (PR #54, 6f02484). AC00 verifica il perimetro delle modifiche, il codice delle prove e gli esiti documentati, senza rieseguire integralmente Chromium. Accettate M01–M03 e chiusa la milestone v0.6a (#43); #46 resta aperta per prossimo deploy autorizzato e collaudo Android. Avvio della progettazione #5 per la [v0.6b Playlist](17_playlist.md) (#55). Nessuna pubblicazione.
+
+## 22 dicembre 2026 · AC00 Preview e v0.6b M01
+
+Accettata Preview #57: PR #62 f86a464, job register/build/deploy del run 51129462405 riusciti, collaudo Daniele acquisito. #46 chiusa dopo prova Android. D18 invariata; codice Preview fissato, automazione solo dati. Integrata PR #63 e accettata progettazione #5 (D21), senza implementazione o credenziali. Prossimo M02 AC01 #55, #61 AC03 separata; #64/#65 priorità molto bassa.

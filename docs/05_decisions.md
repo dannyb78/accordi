@@ -27,3 +27,7 @@
 
 - D17 Approvata GPL-2.0-only per il software Chords Viewer. Ambito e componenti esclusi in [LICENSING.md](../LICENSING.md).
 - D18 Approvati esclusivamente i due esercizi sintetici per la prima distribuzione HTTPS. Attivazione, configurazioni e pubblicazione restano da autorizzare separatamente.
+
+## Prima pubblicazione · 22 dicembre 2026
+
+Daniele ha autorizzato la configurazione di GitHub Actions e Pages e la pubblicazione HTTPS dei due esercizi sintetici secondo D18. Resta escluso il repertorio reale. Il consenso riguarda questa prima distribuzione.

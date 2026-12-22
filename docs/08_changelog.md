@@ -70,3 +70,6 @@ Accettata Preview #57: PR #62 f86a464, job register/build/deploy del run 5112946
 
 ## AC03 · Correzione indipendente #61
 Corretto il riconoscimento di Dadd9 e della famiglia add. [Prove add e sus](07_test_plan.md) con bassi alternativi, sigle ambigue e ripristino. Nessuna pubblicazione.
+
+## AC03 · Collaudo #61
+Daniele conferma il collaudo positivo della correzione add e sus (PR #69, c3ead70). Rilascio rinviato alla prossima build applicativa autorizzata. Preview fissata a dd49f32, D18 invariata. Nessun blocco per le altre attività.

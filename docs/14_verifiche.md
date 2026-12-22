@@ -4,7 +4,7 @@ AC02 · 22 dicembre 2026 · [Issue #28](https://github.com/dannyb78/accordi/issu
 
 ## Aggiornamento D17 e D18 · 22 dicembre 2026
 
-Approvata la [licenza del software](../LICENSING.md), separata dal repertorio. Autorizzata la scelta dei due soli esercizi sintetici. Il curatore ha ricavato e adattato gli accordi dei brani di prova. Restano distinti i diritti sui testi e sulle composizioni. Nessuna autorizzazione di bonifica o pubblicazione. Conservare i crediti degli autori. Il riferimento già segnalato è un metadato di sincronizzazione distinto da un credito musicale.
+Approvata la [licenza del software](../LICENSING.md), separata dal repertorio. Autorizzata la scelta dei due soli esercizi sintetici. Il curatore ha ricavato e adattato gli accordi dei brani di prova. Restano distinti i diritti sui testi e sulle composizioni. Successivamente Daniele ha autorizzato il ritiro della sola copia di sincronizzazione. La pubblicazione resta da autorizzare. Conservare i crediti degli autori. Il riferimento già segnalato è un metadato di sincronizzazione distinto da un credito musicale.
 
 ### Preparazione locale del pacchetto
 
@@ -38,7 +38,7 @@ Prove superate sulla demo. Nessuna corrispondenza, output identico anche senza a
 
 168 file, 167 contenuti binari distinti. Ricerca preliminare sui nomi e sui testi. Nessun riscontro per le espressioni usate per email, telefoni italiani, URL espliciti e marcatori comuni di licenza. Presenti righe con # in 45 file. Riesaminare a mano commenti, metadati e riferimenti a occasioni private. Il caso già segnalato in docs/00_project.md interessa anche il registro dei percorsi. Nessuna attestazione di assenza di dati personali.
 
-AC00 e AC01 dovrebbero trattare subito e separatamente l’esposizione esistente. Verificare in privato le occorrenze e proporre una rinomina neutra coordinata col registro preservando ID e contenuto. Controllare anche riferimenti secondari e revisioni precedenti. Un nuovo commit non elimina le copie storiche. Qualsiasi riscrittura, rimozione o cambio di visibilità richiede valutazione e consenso dedicati. [Limiti della rimozione su GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+Aggiornamento del 22 dicembre 2026. Eliminata la copia di sincronizzazione dal ramo principale e rimosso il percorso dal registro, conservando l’ID ritirato. Il riferimento storico resta nelle revisioni precedenti. Un nuovo commit non elimina le copie storiche. Qualsiasi riscrittura, rimozione o cambio di visibilità richiede valutazione e consenso dedicati. [Limiti della rimozione su GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
 Per ogni futuro ID reale verificare in un registro riservato titolarità, eventuale pubblico dominio, versione, traduzione, arrangiamento, permessi di riproduzione, diffusione web, copia offline, condizioni e prova. Escludere i casi incerti. [Direttiva 2001/29/CE, artt. 2–3](https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32001L0029).
 

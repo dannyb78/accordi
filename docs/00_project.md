@@ -16,3 +16,7 @@ Obiettivo personale di Daniele è consultare da Internet su PC, smartphone e tab
 | Verse, Brige, @00 e varianti | Verificare la resa prima di uniformare |
 
 Riesaminare dopo il prototipo. Non dedurre l’identità musicale dal titolo.
+
+## Aggiornamento del 22 dicembre 2026
+
+Su autorizzazione di Daniele è stata ritirata la sola copia di sincronizzazione indicata nella fotografia storica. L’altra versione di Popoli Tutti conserva ID e contenuto. Il registro conta ora 167 percorsi attivi e un ID ritirato.

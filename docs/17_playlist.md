@@ -60,7 +60,7 @@ Proposta semplice: unico file versionato playlists.json su main, con versione de
 
 ### Criteri di accettazione M01/M04
 
-M01: AC00 valida il contratto e Daniele sceglie PAT con rischio repository-wide oppure procedura manuale; niente credenziali o scritture reali in M01. M02 può definire schema/fixture senza dipendenze da API reali. M03 e M04 usano API simulate per:
+M01: AC00 valida il contratto; Daniele ha scelto PAT con rischio repository-wide accettato (vedi decisione sotto); niente credenziali o scritture reali in M01. M02 può definire schema/fixture senza dipendenze da API reali. M03 e M04 usano API simulate per:
 1. GET valido/malformato/404 e lista vuota; gestione omonimi e ID obsoleti; riapertura offline con catalogo/snapshot coerenti.
 2. PUT riuscito con SHA di base, Unicode, commit corretto e aggiornamento della vista; nessun altro path/metodo inviato anche con input ostile.
 3. Due editor con stesso SHA, il secondo è respinto; bozza non sovrascritta, conflitto evidente, nessun retry non autorizzato.
@@ -69,3 +69,14 @@ M01: AC00 valida il contratto e Daniele sceglie PAT con rischio repository-wide 
 6. Regressione D18, integrità worker, lettore, navigazione liste, aggiornamento e rollback; prova reale solo con autorizzazione distinta per creazione credenziale, esatto JSON e distribuzione approvata. Verificare che GitHub CORS e permessi effettivi funzionino nella PWA autorizzata.
 
 Esito M01: progettazione documentata, non implementato né collaudato codice. AC00 deve accettare #5 e consolidare la scelta prima di M02/M03. RF12 e RF15 potranno riusare l'adapter dopo decisioni specifiche, senza anticiparli.
+
+
+### Scelta di Daniele e integrazioni M01 · 22 dicembre 2026
+
+Daniele approva la soluzione fine-grained PAT con permessi limitati al repository e accetta il rischio residuo in fase di test. Richiede una durata di 8 ore per lavorare senza interruzioni inutili. Distinguere durata della sessione amministrativa (massimo 8 ore dall'immissione, controllo anche prima di ogni richiesta e al ritorno in foreground, logout anticipato possibile; refresh/chiusura dimenticano il token) da scadenza del PAT stabilita da GitHub: la documentazione PAT parla di data di scadenza, non garantisce selezione oraria; scegliere la scadenza effettiva più breve compatibile con il test e revocare manualmente a fine prova. Non confondere con gli user access token GitHub App che scadono dopo otto ore ([documentazione](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens)). Niente estensione della persistenza del segreto o introduzione di GitHub App ora. Creare PAT direttamente in GitHub quando l'editor sarà pronto per il test autorizzato; mai in chat.
+
+AC03 M03: aggiungere una voce Impostazioni dal catalogo, accessibile senza login; sezione Amministrazione con campo token mascherato, attivazione, indicazione sessione e tempo residuo, disattivazione/logout, feedback errori senza mostrare il segreto. Predisporre la struttura per future impostazioni/tasti funzione, senza introdurre altre funzioni non approvate. Nessuna esposizione di credenziali in schermata del brano. Consultazione e lettura senza login, controlli non invasivi.
+
+Mantenere e verificare la multiraccolta D19: una sola raccolta in configurazione significa selettore nascosto per progetto. La Preview corrente ammette esplicitamente solo la raccolta pubblica di prova; non estendere automaticamente tale perimetro di distribuzione. Su fixture con almeno due raccolte, verificare selettore, riferimenti (collectionId, songId), lista con brani provenienti da raccolte diverse, omonimi e ID obsoleti; non rimuovere questa funzionalità con v0.6b.
+
+Richieste ulteriori di Daniele a priorità molto bassa, separate e non bloccanti: #65 rimuovere intestazione CHORDS VIEWER dal solo lettore (AC03); #64 rilevare aggiornamento PWA anche senza refresh esplicito, in foreground/ritorno in primo piano e senza interrompere esecuzione (AC02). Nessuna nuova pubblicazione implicita. AC00 deve consolidare la scelta e accettare M01.

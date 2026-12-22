@@ -2,6 +2,8 @@
 
 Applicazione in progettazione per consultare testi e accordi durante l’esecuzione musicale. Il repository contiene un archivio di prova in [songs/](songs/) e le specifiche. Per la prova locale v0.3 vedi [catalogo e collaudo](docs/10_catalogo.md#collaudo-manuale-v03).
 
+Per la v0.4 locale vedi [schermo acceso e lettura offline](docs/11_utilizzo.md).
+
 ## Da dove iniziare
 
 - [Progetto e archivio](docs/00_project.md) e [requisiti](docs/01_requirements.md)

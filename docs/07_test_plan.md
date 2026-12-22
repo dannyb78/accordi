@@ -26,3 +26,7 @@ Ripetere la regressione di sample.json e le prove dei comandi. Una seconda build
 
 ## RF14
 Con npm test eseguire le prove native e simulate separate in wake.test.mjs. Verificare sul dispositivo reale il superamento del timeout seguendo [la procedura RF14](11_utilizzo.md).
+
+## RF13 · File autonomo
+
+Con npm test, offline.test.mjs crea un contesto Chromium nuovo e offline per ciascuna larghezza. Copia il solo HTML in una directory temporanea, poi chiude la scheda e sostituisce il file allo stesso percorso senza svuotare il profilo. Passa dal repertorio reale alla build sintetica generata da buildFixture e infine ripristina la prima copia. Confronta gli ID visibili con l’intero indice atteso a ogni apertura. Verifica ricerca per file, titolo, azzeramento, trasposizione, testo e accordo sintetici, avvio e pausa sul brano lungo. Ammette solo la richiesta del documento locale. Elimina la directory temporanea al termine.

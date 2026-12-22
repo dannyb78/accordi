@@ -142,3 +142,9 @@ Superati anche npm test e npm run test:web, verifica dei 167 CRD, HTML autonomo,
 Un dispositivo che non si riconnette può conservare la vecchia versione finché il browser mantiene la cache. Il ritiro e il rollback richiedono ricezione e attivazione di una nuova revisione. Non revocano copie già salvate. Tutte le raccolte incluse sono leggibili nel pacchetto. La separazione logica non protegge gli accessi.
 
 M03 sottoposta ad AC00 per l'accettazione complessiva v0.6a (#43). Resta aperto il collaudo Android #46 alla prossima distribuzione autorizzata.
+
+## Accettazione complessiva AC00 · 22 dicembre 2026
+
+M03 accettata alla revisione 6f02484 (PR #54). Verificati stato del merge, confronto con f60e233, protocollo, contenuto delle prove e resoconto in #43. Le differenze riguardano solo multi-web.test.mjs, verify-demo.py e due documenti; pipeline, worker, codice applicativo, CRD, registri, dipendenze e workflow invariati. Acquisiti gli esiti automatici di AC02 (due esecuzioni M03, regressioni e ricostruzione D18) senza nuova esecuzione integrale di Chromium da AC00. Il collaudo pratico HTML sintetico di Daniele è già acquisito in M02.
+
+M01, M02 e M03 accettate; v0.6a chiusa nel perimetro locale e di verifica PWA su loopback. Architettura e D19 confermate. La prova fisica Android della prossima distribuzione (incluse #46, offline e Wake Lock) rimane separata e non è stata effettuata su v0.6a. La demo pubblicata D18 resta 8ca66a1; nessuna nuova distribuzione autorizzata. Nessuna revoca di copie offline e nessuna protezione degli accessi mediante isolamento logico. Prossima tappa v0.6b (#55), subordinata alla progettazione #5.

@@ -15,3 +15,10 @@
 - D10 Confermata v0.1 dopo le prove di Daniele. Chiusa tecnicamente v0.2 con la verifica della Issue #10. Decisioni di avanzamento senza distribuzione.
 - D11 Confermata ChordSheetJS 18.0.0 con adattatore e rendering personalizzato. Preferire per le nuove strofe `{start_of_verse: label="Nome"}` ed `{end_of_verse}`. Continuare a leggere `{Verse:Nome}`.
 - D12 Prima catalogo locale (#4), poi integrazione (#14). Bonifica (#6) rinviata. RF21 (#12) resta a bassa priorità, indipendente dalla v0.3.
+
+## Prima release · 22 dicembre 2026
+
+- D13 Rinviare multiutente e ruoli. D02 resta una prospettiva futura.
+- D14 Solo Daniele potrà salvare modifiche tramite autenticazione semplificata da verificare. Chiunque potrà trasporre sul proprio dispositivo senza alterare sorgenti o preferenze sincronizzate.
+- D15 RF12 passa alla v0.7 con priorità alta. Chiusa v0.4 nel perimetro locale approvato.
+- D16 Anticipare HTTPS e PWA alla v0.5. Pubblicazione e configurazioni richiedono consenso separato.

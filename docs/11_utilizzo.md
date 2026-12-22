@@ -1,5 +1,7 @@
 # v0.4 · Utilizzo musicale
 
+> Aggiornamento [D13–D16](05_decisions.md). v0.4 chiusa, RF12 rinviato alla v0.7 per il solo amministratore. Il mandato precedente è conservato come storico. Per il piano corrente seguire la [roadmap](06_roadmap.md).
+
 Priorità alta per tutte e tre le funzioni. L’ordine segue le dipendenze.
 
 1. AC03 [RF14](https://github.com/dannyb78/accordi/issues/20). Schermo acceso con verifica su dispositivo reale oltre il timeout abituale. Indicare il supporto effettivo nella build locale.

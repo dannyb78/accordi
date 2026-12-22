@@ -47,3 +47,25 @@ Daniele ha approvato la chiusura tecnica della [Issue #20](https://github.com/da
 | Stesso telefono, [demo MDN via HTTPS](https://mdn.github.io/dom-examples/screen-wake-lock-api/) | Blocco attivo e schermo acceso oltre il timeout |
 
 Il test HTTPS conferma la capacità del dispositivo. La causa esatta del rifiuto locale resta incerta. Alla prima distribuzione HTTPS autorizzata ripetere sul Motorola il collaudo sopra con Chords Viewer, compresi ritorno in primo piano e disattivazione. Nessuna pubblicazione autorizzata da questa decisione.
+
+## RF13 · Lettura offline locale
+
+Per consultare il repertorio senza rete serve solo il file ChordsViewer.html salvato sul dispositivo. Una copia consultabile dalla chat o da un servizio cloud potrebbe richiedere rete per il download. Conservare il file localmente e aprirlo nel browser. Tutto il repertorio è incorporato in chiaro nella copia. Non distribuirla.
+
+### Prova pratica facoltativa
+
+1. Salvare il file sul dispositivo. Chiudere le schede del visualizzatore e disconnettere la rete.
+2. Aprire il file salvato, cercare un brano lungo, aprirlo e provare +, −, Avvia e Pausa.
+3. Chiudere la scheda e riaprire il file. Verificare che ricompaia il catalogo completo.
+
+### Aggiornamento
+
+Per aggiornare il repertorio procurarsi una nuova build completa. Chiudere le schede aperte, sostituire il file e riaprirlo dal dispositivo. Verificare una variazione nota nel catalogo. Non ci sono aggiornamenti automatici. Un vecchio allegato o una scheda rimasta aperta può ancora mostrare la versione precedente.
+
+RF13 riguarda questa copia autonoma. Non garantisce la disponibilità offline di un futuro sito. Nessun service worker, installazione o servizio aggiuntivo. La disponibilità del blocco schermo resta separata dalla lettura offline.
+
+### Resoconto AC03 per AC00 · 22 dicembre 2026
+
+Base 8375e6b. RF14 consolidato in 6796ac6. RF13 verificato con npm test e Chromium headless 158 a 360, 768 e 1280 px. Nove aperture offline su tre contesti puliti. Per ogni larghezza la sequenza di 168, 2 e 168 voci ha restituito gli ID attesi senza dati obsoleti o richieste esterne. Superate anche le 504 aperture della regressione, le prove dati, quelle del campione e le simulazioni RF14.
+
+Modificati solo test.mjs, offline.test.mjs e documentazione. HTML rigenerato identico byte per byte a ChordsViewer-0.4-RF14.html. Nessuna modifica a sorgenti musicali, UUID, campione o dipendenze. Prove RF13 automatizzate, nessuna nuova attestazione su hardware fisico. Prossimo raccordo con AC00 per AC02 #5 prima di RF12. v0.4 aperta.

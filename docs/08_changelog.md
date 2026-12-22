@@ -33,3 +33,6 @@ Integrata la ricerca locale RF02 (#14) con apertura per ID e build autonoma comp
 
 ## 22 dicembre 2026 · AC03 RF14
 Comando di sessione per mantenere lo schermo acceso. [Verifiche e collaudo fisico pendente](11_utilizzo.md). v0.4 aperta.
+
+## 22 dicembre 2026 · AC03 RF14 e RF13
+Consolidato il collaudo RF14 con riserva Android su HTTPS. Verificate apertura, sostituzione e ripristino del file autonomo offline. [Esiti e limiti](11_utilizzo.md).

@@ -16,3 +16,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
 | v1.0 Consolidamento | Regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
+
+## Dopo v1.0 · [Raccolte indipendenti e accessi](https://github.com/dannyb78/accordi/issues/41)
+
+AC02 approfondirà la fattibilità prima di proporre lo sviluppo. Su fc19ed8 generate(root) ha prodotto due indici separati con UUID distinti e stabili alla rigenerazione per file sintetici omonimi in radici diverse. Restano da verificare repository distinti, integrazione nella build e accesso per login. Proteggere anche sorgenti, indici e cache. Nessun impatto sulle milestone correnti.

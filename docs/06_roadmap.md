@@ -26,4 +26,12 @@ La correzione Indietro Android [#46](https://github.com/dannyb78/accordi/issues/
 
 ## Attività parallela · v0.6a Preview personale (#57) · accettata
 
-Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#57). Registro 168 attivi e un ritirato al momento dell’accettazione. Codice applicativo fissato e D18 invariata. Nessun aggiornamento applicativo automatico; per una nuova revisione occorre consenso.\n\n## Correzioni non bloccanti\n\n- #61 AC03: add/sus, da prendere in carico separatamente ora.\n- #65 AC03: intestazione lettore, priorità molto bassa.\n- #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.\n\nNessuna anticipazione delle altre funzioni o pubblicazione implicita.
+Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#57). Registro 168 attivi e un ritirato al momento dell’accettazione. Codice applicativo fissato e D18 invariata. Nessun aggiornamento applicativo automatico; per una nuova revisione occorre consenso.
+
+## Correzioni non bloccanti
+
+- #61 AC03: add/sus, da prendere in carico separatamente ora.
+- #65 AC03: intestazione lettore, priorità molto bassa.
+- #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
+
+Nessuna anticipazione delle altre funzioni o pubblicazione implicita.

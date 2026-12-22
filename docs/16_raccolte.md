@@ -124,3 +124,21 @@ AC00 accetta M02 alla revisione b665433 ([PR #52](https://github.com/dannyb78/ac
 - Verificare rollback A/B/A con revisione nuova, compresa apertura offline dopo ciascuna transizione. Controllare pulizia delle cache obsolete del solo ambito dell'app e conservazione delle cache estranee. Documentare che un client mai riconnesso mantiene la sua versione, e che l'isolamento logico non equivale a protezione degli accessi o revoca remota.
 - Ripetere npm test e npm run test:web alle tre larghezze previste. Preservare HTML autonomo, demo singola D18, riproducibilità e ricostruzione dal pacchetto sorgenti; verificare esplicitamente l'esclusione dell'archivio reale e delle fixture dalla release. Limitare modifiche applicative alle necessità riscontrate, senza nuove dipendenze non giustificate.
 - Aggiornare documentazione e Issue #43, PR dedicata, resoconto di prove e limiti per AC00. Non chiudere #43 prima dell'accettazione complessiva AC00. #46 resta aperta fino a distribuzione autorizzata e collaudo Android. Non pubblicare né modificare permessi, configurazioni o servizi. Nessuna anticipazione delle funzionalità rinviate.
+
+## M03 · Esito AC02 su base f60e233
+
+La pipeline esistente è sufficiente. In una copia temporanea di build-web.mjs il test sostituisce solo il valore di SONG_COLLECTIONS con il risultato di loadCollections. Restano invariati generazione degli asset, integrità, revisione, manifest e worker. Nessuna opzione di rilascio seleziona i dati di prova. Il sito locale /m03/ e i profili Chromium sono temporanei. La demo D18 conserva una sola raccolta.
+
+| Revisione | Ordine | Variazioni |
+| --- | --- | --- |
+| A | Est, Ovest, Sud | Orbita M03 ha UUID, percorso e titolo identici e sorgente distinta in ogni raccolta. Extra è presente in Est e Ovest. |
+| B | Ovest, Nord, Est | Ovest invariata. Nord aggiunta, Sud ritirata. In Est cambia Orbita e si ritira Extra mantenendo il suo UUID nel registro. |
+| A ripristinata | Est, Ovest, Sud | CHORDS_RELEASE=m03-ritorno. Sette risorse identiche ad A, sw.js e chiave cache nuovi. |
+
+[Protocollo M03](07_test_plan.md#m03--pwa-multiraccolta-locale) superato a 360, 768 e 1280 px. Dopo interruzione e corruzione di B rimane solo A nel proprio ambito. Con due client la lettura e la trasposizione restano stabili durante entrambe le transizioni. Alla riapertura offline ogni catalogo corrisponde alla revisione attivata. Il riferimento valido di Est apre il testo aggiornato anche dopo il riordino. I riferimenti ritirati o incompleti tornano al catalogo con avviso senza aprire omonimi. Le cache obsolete vengono eliminate e quella estranea resta intatta.
+
+Superati anche npm test e npm run test:web, verifica dei 167 CRD, HTML autonomo, verifica locale D18 e ricostruzione da sorgenti.zip con otto file identici. La copia dello ZIP contaminata per prova è stata respinta. Nessuna modifica applicativa, ai brani, agli identificativi o alla distribuzione.
+
+Un dispositivo che non si riconnette può conservare la vecchia versione finché il browser mantiene la cache. Il ritiro e il rollback richiedono ricezione e attivazione di una nuova revisione. Non revocano copie già salvate. Tutte le raccolte incluse sono leggibili nel pacchetto. La separazione logica non protegge gli accessi.
+
+M03 sottoposta ad AC00 per l'accettazione complessiva v0.6a (#43). Resta aperto il collaudo Android #46 alla prossima distribuzione autorizzata.

@@ -30,7 +30,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- #61 AC03 · add/sus corretti e verificati localmente. Aggiornamento Preview subordinato al collaudo e ad AC00.
+- #61 AC03 · Collaudo locale add/sus superato da Daniele. Includere il merge c3ead70 nella prossima build applicativa Preview autorizzata da AC00 e verificare Dadd9 online. Nessun rilascio dedicato. Il solo aggiornamento dei dati mantiene la revisione fissata.
 - #65 AC03: intestazione lettore, priorità molto bassa.
 - #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
 

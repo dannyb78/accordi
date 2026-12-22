@@ -23,3 +23,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 AC02 approfondirà la fattibilità prima di proporre lo sviluppo. Su fc19ed8 generate(root) ha prodotto due indici separati con UUID distinti e stabili alla rigenerazione per file sintetici omonimi in radici diverse. Dopo la base realizzata in v0.6a restano da verificare repository distinti e accesso per login. Proteggere anche sorgenti, indici e cache.
 
 La correzione Indietro Android [#46](https://github.com/dannyb78/accordi/issues/46) è integrata ma resta da distribuire e collaudare sul dispositivo. Prima di ogni nuovo rilascio verificare il perimetro D18, senza pubblicare l’archivio reale. Il repository con i brani reali è tuttora pubblico; la valutazione della sua separazione e riservatezza precede qualsiasi proposta di distribuzione del repertorio reale. Non anticipa lo sviluppo multiutente.
+
+## Attività parallela · v0.6a Preview personale (#57)
+
+Preparare su decisione D20 una PWA di prova riservata con il repertorio di lavoro, senza riaprire v0.6a e senza sospendere v0.6b. Verificare aggiunte/modifiche ai CRD, stabilità dei riferimenti, procedura di aggiornamento e collaudo Android (#46). [Issue #57](https://github.com/dannyb78/accordi/issues/57). La demo pubblica D18 resta invariata. Prima di ogni distribuzione verificare il perimetro di riservatezza e ottenere il consenso specifico.

@@ -72,3 +72,12 @@ Verifiche locali AC02: YAML letto e sintassi Bash degli step controllata; esegui
 ## Accettazione AC00 · Preview e automazione
 
 Verificati PR #62 (f86a464), confronto main, workflow 51129462405 con register/build/deploy success, registro corrente (168 attivi e uno ritirato), resoconto e collaudo di Daniele in #57. L’esecuzione reale verificata riguarda modifica CRD; nuova assegnazione UUID provata localmente da AC02 e repertorio cresciuto, ma non ripetuto separatamente da AC00 un run di aggiunta. #57 accettata; #46 già chiusa per collaudo Android. Non rieseguite integralmente le regressioni. D20 consolidata per Preview pubblica temporanea, D18 invariata, autorizzazione contents: write solo job register. Nessun nuovo deploy o configurazione da AC00.
+
+
+### Preview v0.6b · Attivazione autorizzata
+
+Daniele ha autorizzato aggiornamento applicativo, pubblicazione Preview, trigger playlist e collaudo reale con PAT limitato (D21). PR #80 integrata a 026f1e0. Il workflow fissa entrambe le copie app a 026f1e047f4dec1b1922702aafa12922a87de656, compresi script di build e test, preservando D18 a 8ca66a1 e i permessi esistenti. Il job read-only usa --playlists sia nella build sia nel pacchetto sorgenti; verifica sito combinato, aggiornamento dati e regressione playlist-pwa HTTPS locale con API simulate prima dell'upload. Il trigger include songs/, song-ids.json e playlists.json su main. Il commit del solo workflow non attiva deploy: primo Run workflow su main con publish selezionato e revision vuota, poi attendere register/build/deploy. Nessuna scrittura reale in questa fase. Il test di aggiornamento CRD precedente esercita ancora la variante senza flag; playlist-pwa verifica il ciclo A/B/A delle playlist con worker reale, mentre preview.test verifica il candidato pubblicabile.
+
+Per rollback v0.6b, usare SHA dati completo con playlists.json validato, e revisione cache nuova. SHA precedenti alla presenza del JSON falliscono senza deploy; per tornare alla v0.6a, dopo sospensione delle modifiche dati e fine run concorrenti, ripristinare tramite PR il workflow precedente (pin dd49f32, senza flag e senza trigger playlist) e pubblicare lo SHA dati storico approvato. Non rinominare/eliminare CRD né riscrivere il registro. Il rollback del deploy non annulla i commit dei dati in main.
+
+Dopo il primo deploy riuscito seguire la procedura di collaudo reale in 17_playlist.md. Non creare o copiare il PAT in chat; il token va inserito solo nella Preview HTTPS autorizzata. Issue #55 resta aperta fino al collaudo.

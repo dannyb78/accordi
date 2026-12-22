@@ -5,6 +5,7 @@ on:
     paths:
       - 'songs/**'
       - 'song-ids.json'
+      - 'playlists.json'
   workflow_dispatch:
     inputs:
       publish:
@@ -39,7 +40,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: dd49f32c46b8941b2da571f03b669d29a0ebbdaa
+          ref: 026f1e047f4dec1b1922702aafa12922a87de656
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -103,7 +104,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: dd49f32c46b8941b2da571f03b669d29a0ebbdaa
+          ref: 026f1e047f4dec1b1922702aafa12922a87de656
           path: app
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -115,9 +116,9 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Prepara dati e sorgenti v0.6a
+      - name: Prepara dati v0.6b
         run: |
-          cp project/build-preview.mjs project/preview.test.mjs project/preview-update.test.mjs project/prepare-preview.py app/
+          # Build e test dalla revisione applicativa fissata, non dal commit dati.
           cd project
           if [ -n "$DATA_REF" ]; then
             [[ "$DATA_REF" =~ ^[0-9a-f]{40}$ ]]
@@ -145,12 +146,13 @@ jobs:
       - name: Genera e verifica la Preview
         working-directory: app
         run: |
-          node build-preview.mjs ../project "$DATA_SHA"
-          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --verify-live
+          node build-preview.mjs ../project "$DATA_SHA" --playlists
+          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --verify-live
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
           node preview.test.mjs dist/site ../project
           node preview-update.test.mjs ../project ../demo/dist/m07/site
+          node playlist-pwa.test.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: app/dist/site

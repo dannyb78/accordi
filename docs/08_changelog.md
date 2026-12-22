@@ -81,3 +81,7 @@ Accettato contratto dati playlist (PR #71, e4eb2b4). Revisione dei file e verifi
 ## AC03 / AC00 · v0.6b M03
 
 Accettata M03 (PR #73, #74, #78; merge 2d257fa) dopo verifica del diff, del contratto, degli esiti documentati e del collaudo locale positivo di Daniele su menu/editor. Non ripetute integralmente le prove Chromium da AC00. Avvio M04 AC02; #55 aperta. #75 e #76 bassa, #77 suggestione molto bassa, fuori milestone. Nessuna credenziale reale o pubblicazione.
+
+## 23 dicembre 2026 · AC02 e AC00 v0.6b M04
+
+Accettata M04 e chiusa v0.6b (#55). PR #80 e #81 integrate; Preview v0.6b applicativa 026f1e0, dati 54c299b, run 51191863405 e 51195600562 riusciti. Collaudo Daniele: PAT, salvataggio, secondo dispositivo, offline, add/sus, logout e revoca positivi. #65 soddisfatta e chiusa. Resta distinto il collaudo simulato di durata sessione, concorrenza e rollback. AC00 verifica i job, il diff e le evidenze senza nuova esecuzione integrale. Avvio v0.7 M01 AC02 (#22; #67 non bloccante). Nessun nuovo deploy da AC00.

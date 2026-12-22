@@ -59,4 +59,4 @@ npm run test:web include update.test.mjs. Due build sintetiche temporanee con gl
 
 ## v0.6a · Raccolte locali
 
-[Configurazione e contratto M01](docs/16_raccolte.md). La build autonoma genera indici indipendenti e mantiene il lettore sulla prima raccolta fino a M02. La demo web resta separata e limitata ai due esercizi D18.
+[Configurazione e contratto M01](docs/16_raccolte.md). Il lettore mostra il selettore solo con più raccolte. Per provare Mare, Montagna e Da riempire eseguire `npm test` con Chromium e aprire `dist/multi/dist/ChordsViewer.html`. [Prova M02](docs/16_raccolte.md#collaudo-m02). La demo web resta separata e limitata ai due esercizi D18.

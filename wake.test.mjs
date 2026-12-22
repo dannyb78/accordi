@@ -12,7 +12,7 @@ const visibility=(page,visible)=>page.evaluate(value=>{
   document.dispatchEvent(new Event('visibilitychange'))
 },visible)
 
-function fake(){
+export function fake(){
   window.calls=0
   window.locks=[]
   Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{

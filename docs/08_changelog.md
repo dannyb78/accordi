@@ -52,3 +52,6 @@ Accettata v0.5 HTTPS/PWA per la demo D18 dopo verifica del run Actions e del col
 ## 22 dicembre 2026 · AC00 v0.6a
 
 Accettato il contratto M01 dopo PR #50 e controllo indipendente con dati sintetici. Avvio M02 AC03, M03 AC02 successivo. #43 aperta. Nessuna pubblicazione.
+
+## v0.6a · AC03 M02
+Selezione, stato per raccolta, riferimenti composti nella cronologia e pacchetto sorgenti D18. [Resoconto e collaudo](16_raccolte.md#collaudo-m02). Nessuna pubblicazione.

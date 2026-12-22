@@ -2,7 +2,7 @@
 
 ## Contratto AC01 → AC03
 
-`npm run build` produce `dist/catalog.json`, un array ordinato per percorso (ordine delle stringhe JavaScript). Vite espone lo stesso array tramite `SONG_CATALOG`. Esempio sintetico escluso dall’indice reale
+`npm run build` produce `dist/catalog.json`, un array ordinato per percorso (ordine delle stringhe JavaScript). Questo indice resta compatibile con la prima raccolta. Vite espone tutte le raccolte tramite `SONG_COLLECTIONS`. Esempio sintetico escluso dall’indice reale
 
 ```json
 [
@@ -16,15 +16,7 @@
 - `title` usa l’ultimo titolo non vuoto (title o t, anche senza graffa finale), altrimenti il nome del file senza estensione. Il lettore condivide readTitle e conserva il testo successivo alla direttiva.
 - `artist` e `key` sono stringhe assenti se manca la direttiva autonoma corrispondente. Vale l’ultimo valore non vuoto. Nessuna deduzione da accordi, commenti o nomi. Visualizzare i valori come testo.
 
-In main.ts per #14
-
-```ts
-import type { Song } from './metadata'
-declare const SONG_CATALOG: readonly Song[]
-const byId = new Map(SONG_CATALOG.map(song => [song.id, song]))
-```
-
-Usare byId.get(id) e segnalare undefined senza sostituzioni. Il catalogo non contiene testi. Vite incorpora ogni sorgente in SONG_CRDS sotto il percorso esatto indicato da SONG_CATALOG. Il lettore risolve ID → Song → sorgente e mostra song.title. sample.json è usato solo per la regressione.
+In main.ts si usa il [contratto delle raccolte](16_raccolte.md). La coppia `{collectionId, songId}` identifica ogni brano, anche quando il selettore è nascosto. `resolveSong` restituisce brano e sorgente nella stessa raccolta oppure undefined. Il campo path è relativo alla raccolta. Nessuna ricerca globale di riserva. sample.json serve solo alla regressione.
 
 ## Registro versionato song-ids.json
 

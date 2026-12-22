@@ -51,3 +51,9 @@ M06 riguardava la regressione locale. Per la distribuzione e il successivo colla
 Con Node 24, npm ci e CHROMIUM disponibile eseguire npm test e npm run test:web. collections.test.mjs crea due raccolte temporanee, verifica la build Vite, il riferimento composto a parità di UUID, percorso e titolo, sorgenti distinte, riordino, rinomina e cambio radice, aggiunta, ritiro, raccolta vuota e configurazioni errate. Verificare anche la corrispondenza fra manifesto e indici.
 
 Base 24223dd, Node 24.24.0, Chromium 158 su Linux. Sei test dati superati. 167 sorgenti a ciascuna larghezza (360, 768, 1280 px), offline autonomo e ripristino superati. HTML e catalogo compatibile identici alla base. Registro invariato con 167 attivi e un ritirato. Wake Lock nativo rifiutato dal browser di prova. Demo web D18, riavvio offline, aggiornamenti interrotti o corrotti e rollback superati. Otto file web identici alla base anche ricostruendo senza archivio, registri, configurazione locale e Vite del progetto. Restano M02, M03 e collaudo fisico.
+
+## v0.6a M02 · #43
+
+Con CHROMIUM disponibile eseguire npm test e npm run test:web. multi.test.mjs genera una build indipendente in dist/multi. Il file è aperto offline sia da disco sia con URL HTTP intercettato da Playwright per attivare History API. Controllare isolamento, omonimi, posizione, query, raccolta vuota, comandi, cronologia, stati obsoleti e Wake Lock simulato. La PWA D18 è verificata separatamente sul server di prova e a server spento. Vedi [esiti M02](16_raccolte.md#collaudo-m02).
+
+Dopo prepare-release.py e verify-demo.py estrarre dist/m07/site/sorgenti.zip in una directory vuota. Eseguire npm ci, poi node build-web.mjs --release con lo stesso CHORDS_RELEASE della build verificata. Confrontare ricorsivamente gli otto file dist-web. Nessun caricamento.

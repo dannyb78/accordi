@@ -54,12 +54,12 @@ La raccolta di prova esistente usa `.` con ID permanente `e30de93f-54af-498e-903
 2. Generare una sola volta l’identificativo con `node -p "crypto.randomUUID()"`. Aggiungere una voce con UUID minuscolo univoco, label leggibile e root. Non riciclare UUID. Ogni registro conserva gli UUID dei brani, anche ritirati, della sola raccolta.
 3. Per cambiare nome modificare solo label. Per spostare una raccolta trasferire insieme songs/ e registro e aggiornare root. Conservare collectionId e UUID interni. Per il singolo CRD seguire [la procedura del registro](03_data_model.md). Non scambiare registri tra raccolte.
 4. Eseguire `npm run build`, controllare gli indici e il diff dei registri prima del commit. Riavviare Vite se già in esecuzione. Le nuove associazioni vengono scritte dopo la validazione di tutte le raccolte. Le scritture sono separate per registro. In caso di errore disco controllare i diff prima di riprovare.
-5. Fino a M02 mantenere la raccolta attuale al primo posto. La UI e i test storici usano il campione attuale e la build di compatibilità. In caso di spostamento del campione rivedere anche i percorsi dei test storici.
+5. La prima raccolta è la vista iniziale. I test storici usano la prima raccolta e il campione attuale. In caso di spostamento del campione rivedere anche i percorsi dei test storici.
 
 ### Contratto AC03
 
 ```ts
-import { resolveSong, type Collection, type SongRef } from './collections'
+import { resolveSong, type Collection, type SongRef } from './collections.js'
 declare const SONG_COLLECTIONS: readonly Collection[]
 const ref: SongRef = { collectionId: selected.collectionId, songId: song.id }
 const result = resolveSong(SONG_COLLECTIONS, ref)
@@ -67,7 +67,7 @@ const result = resolveSong(SONG_COLLECTIONS, ref)
 
 - Ogni Collection contiene collectionId, label, catalog (array di Song) e sources (testi originali per percorso relativo interno). Il campo id di Song corrisponde a songId. Risultato della risoluzione { song, raw } oppure undefined se manca raccolta, brano o sorgente. Nessun ripiego su altre raccolte. I testi restano dati da visualizzare come testo.
 - L’ordine serve alla presentazione. Ricercare nel solo catalogo selezionato. Con una raccolta selezionarla implicitamente. Per riferimenti persistenti usare sempre entrambi gli ID, anche con una sola raccolta.
-- Vite espone SONG_COLLECTIONS alla build locale. M01 conserva SONG_CATALOG, SONG_CRDS e dist/catalog.json per la prima raccolta. L’HTML attuale usa ancora solo questa. Il manifesto derivato dist/collections.json contiene solo collectionId, label e index. Seguire index relativo a dist/ per trovare ciascun catalogo. Non confonderlo con collections.json di ingresso.
+- Vite espone SONG_COLLECTIONS alla build locale. M01 conserva SONG_CATALOG, SONG_CRDS e dist/catalog.json per la prima raccolta. Da M02 il lettore usa solo SONG_COLLECTIONS. Il manifesto derivato dist/collections.json contiene solo collectionId, label e index. Seguire index relativo a dist/ per trovare ciascun catalogo. Non confonderlo con collections.json di ingresso.
 
 ### Contratto AC02
 
@@ -86,3 +86,26 @@ Approvato il contratto a 8b86577 (PR #50). Il confronto con 24223dd non include 
 - Integrare entrambe le build. In build-web.mjs iniettare una sola raccolta demo in memoria con ID di raccolta stabile e i due ID brano D18 già esistenti. Non leggere collections.json o CRD locali nella pipeline di pubblicazione. Usare fixture multiraccolta esclusivamente per test locali separati, non per il pacchetto di rilascio. Se il lettore importa collections.ts, includerlo nel pacchetto sorgenti corrispondente e verificare la ricostruzione e l'esclusione dell'archivio.
 - Verificare ricerca, commutazione, collisioni di UUID/titoli/percorsi, selettore nascosto per raccolta singola, raccolta vuota, history e ritorno al filtro e posizione, scorrimento/trasposizione, modalità offline. Ripetere npm test e npm run test:web alle tre larghezze. Consegnare un HTML autonomo di prova con due raccolte sintetiche chiaramente distinguibili; nessuna distribuzione pubblica.
 - Aggiornare Issue #43, documentazione e PR; indicare ad AC02 il contratto effettivo, i cambiamenti di build, cache e pacchetto sorgenti. M03 verifica isolamento offline e aggiornamenti A/B/A su più raccolte. #46 resta in attesa di prossimo deploy e collaudo Android; nessun deploy autorizzato.
+
+## Collaudo M02
+
+La build locale generata da npm test in dist/multi/dist/ChordsViewer.html contiene esclusivamente esercizi sintetici. Mare e Montagna contengono ciascuna 21 voci. Da riempire è vuota. La demo web D18 non contiene questi dati.
+
+1. In Mare cercare Prima luce. Il testo inizia sul pontile in Do. Premere + e Avvia, tornare al catalogo e controllare il filtro.
+2. In Montagna cercare lo stesso titolo. Il testo ora inizia sul crinale in Re. Verificare 0 semitoni e Avvia. I due brani hanno UUID, titolo e percorso identici.
+3. Cercare Porto in Montagna per ottenere zero risultati. Provare Da riempire, poi tornare in Mare. Il filtro precedente deve essere ancora presente.
+4. Filtrare per Porto in Mare e per Vette in Montagna. Scorrere i due elenchi a diverse altezze e alternarli. Se il browser concede il Wake Lock, attivarlo e verificarne la continuità. Nel file usare Catalogo per tornare. La navigazione di sistema riguarda la versione web.
+
+## Resoconto AC03 per AC00 e AC02
+
+Base 0cc4470, branch ac03/m02, sviluppo 752bc8d. [Issue #43](https://github.com/dannyb78/accordi/issues/43). Nessun cambiamento a CRD, registri, sample.json, configurazione locale, dipendenze, workflow o worker. Nessuna distribuzione.
+
+- main.ts, index.html e style.css gestiscono raccolta attiva, posizione e filtro per collectionId. Le righe portano sia la raccolta sia il songId. Apertura e rendering risolvono esclusivamente tramite resolveSong. L’import collections.js viene risolto da Vite e TypeScript in collections.ts evitando l’adattatore Node collections.mjs.
+- History API conserva `{chordsViewerSong:{collectionId,songId}}` senza cambiare URL. Riferimenti assenti, non validi o precedenti con solo ID fanno tornare al catalogo con avviso. Nessuna voce aggiuntiva per il selettore. #46 resta aperta per la prova Android della prossima distribuzione autorizzata.
+- build-web.mjs inietta una sola raccolta Demo in memoria con UUID stabile 5bd965e1-67ca-4944-ae2f-77edfcbee8a8 e i due ID demo-01 e demo-02 invariati. prepare-release.py include collections.ts e verify-demo.py ne controlla la corrispondenza ed esclude configurazione e adattatori locali.
+- Prove in test.mjs, multi.test.mjs, viewer.test.mjs, wake.test.mjs, web.test.mjs e update.test.mjs. Node 24.24.0, Chromium headless 158, 360/768/1280 px. Superati i sei test dati, 501 aperture del repertorio, regressione del campione, sostituzione del file offline e prove su tre raccolte. Cronologia e cambio raccolta verificati anche dopo Indietro e Avanti. Wake Lock simulato continuo, richiesta nativa rifiutata in headless.
+- PWA singola D18 verificata online su loopback e offline a server spento. Superati errori di trasferimento, corruzione e aggiornamento con ripristino A/B/A sulla demo singola. Pacchetto locale verificato con dieci file inclusi avvisi e sorgenti. Ricostruzione dal solo ZIP senza repertorio reale identica per tutti gli otto file della build web.
+
+### Passaggio ad AC02 · M03
+
+La risorsa JS include indici e testi delle raccolte ammesse nella stessa build. La cache continua a usare le impronte delle risorse della release. Nessun indice locale esterno è richiesto a runtime. In M03 provare su PWA sintetica separata aggiornamento interrotto, modifica o ritiro di una sola raccolta, collisioni fra raccolte, vecchie voci di cronologia e rollback offline. Verificare che ogni client usi esclusivamente dati della propria versione. La prova HTTP intercettata di M02 non esercita il worker multiraccolta. M03 e accettazione AC00 restano aperte.

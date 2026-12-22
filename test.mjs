@@ -1,3 +1,4 @@
+import {buildMulti,testMulti} from './multi.test.mjs'
 import {testOffline} from './offline.test.mjs'
 import {testWake} from './wake.test.mjs'
 import { chromium } from 'playwright-core'
@@ -38,6 +39,7 @@ console.log({count,fallback,segments,alternative})
 import {buildFixture,checkFixture,checkCatalog} from './viewer.test.mjs'
 const catalog=JSON.parse(fs.readFileSync('dist/catalog.json'))
 buildFixture()
+buildMulti()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
 try{
  for(const width of [360,768,1280]){
@@ -48,6 +50,7 @@ try{
   await page.context().setOffline(true)
   const url=new URL('./dist/ChordsViewer.html',import.meta.url).href
   await page.goto(url)
+  assert.ok(await page.isHidden('#collection'))
   await checkCatalog(page,catalog)
   await page.screenshot({path:'dist/catalog-'+width+'.png'})
   const open = async path=>{
@@ -130,6 +133,7 @@ try{
   assert.deepEqual(requests,[url])
   await checkFixture(page,width)
   await page.close()
+  await testMulti(browser,width)
   await testOffline(browser,width,catalog,longest)
   await testWake(browser,width,catalog.find(s=>s.path===longest).id)
   console.log(width,'OK')

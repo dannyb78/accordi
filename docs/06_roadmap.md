@@ -10,7 +10,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.3 Catalogo · chiusa e accettata | [Ricerca e apertura](https://github.com/dannyb78/accordi/issues/14) completate e [collaudo locale di Daniele](10_catalogo.md) superato. Prima di pubblicare verificare archivio, licenze, diritti e dati personali e chiedere autorizzazione |
 | v0.4 chiusa | RF13 locale e RF14 tecnico accettati. RF12 ripianificato |
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
-| v0.6a · M01 accettato, M02 prossimo [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. [Piano operativo](16_raccolte.md) |
+| v0.6a · M01 accettato, M02 implementato, M03 e collaudo aperti [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. [Piano operativo](16_raccolte.md) |
 | v0.6b Playlist | Consultazione e editor per il solo amministratore dopo #5 |
 | v0.7 RF12 | Tonalità sincronizzate su due dispositivi, priorità alta (#22) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |

@@ -1,17 +1,14 @@
-# v0.7 · Preferenze per brano (RF12 e RF23)
+# v0.7 · Preferenze condivise per brano (RF12 e RF23)
 
-RF12 [#22](https://github.com/dannyb78/accordi/issues/22), alta: salvare e sincronizzare tonalità di Daniele fra dispositivi. RF23 [#67](https://github.com/dannyb78/accordi/issues/67), bassa: velocità autoscroll, comando Salva e richiesta di conferma all'uscita in presenza di modifiche. Sfruttare il contratto comune se semplice; RF23 non blocca RF12. Nessuna modifica alle sorgenti CRD. D03, D13–D15, D19 e D21 restano valide.
+D22 approvata da Daniele il 23 dicembre 2026. RF12 [#22](https://github.com/dannyb78/accordi/issues/22), alta: tonalità condivisa sincronizzata fra dispositivi. RF23 [#67](https://github.com/dannyb78/accordi/issues/67), bassa non bloccante: velocità autoscroll, Salva e conferma all'uscita. Lettura pubblica, scrittura solo amministratore D21; modifiche ospite temporanee. Nessuna modifica CRD. Login, ruoli e preferenze individuali rinviati.
 
-## M01 · AC02 (progettazione)
+## M01 · AC02
 
-- Valutare architettura gratuita e semplice per dati personali riservati, distinti dal repository pubblico, dalle playlist e dagli asset PWA pubblicati. Non salvare preferenze reali in accordi/main, nel catalogo o negli snapshot pubblici, nemmeno se nascoste dall'interfaccia. Un repository privato dedicato è un'opzione da confrontare, non una scelta già autorizzata. Valutare accesso autenticato, permessi effettivi e granularità PAT, eventuali token distinti, disponibilità offline locale, costo, revoca, riuso dell'adapter D21 e rischi. Non introdurre multiutente, gestione multirepository del repertorio o servizi non approvati.
-- Distinguere cache applicativa pubblica e dati personali locali. Definire lettura e sincronizzazione su due dispositivi di Daniele, stato/visibilità di sessione, lettura offline delle preferenze eventualmente già acquisite, separazione da sessioni ospiti, rimozione dei dati e logout; proporre eventuale persistenza locale dei soli valori non segreti e spiegare i rischi su dispositivi condivisi. Nessun token persistente. Nessun invio automatico in coda, gestione perdita risposta e conflitti. Per visitatori non autenticati, modifiche musicali temporanee senza scritture.
-- Definire contratto di persistenza con riferimento composto (collectionId, songId), schema e revisioni, rappresentazione dell'offset in semitoni rispetto all'originale e, se semplice, velocità autoscroll, valori assenti/reset. Considerare modifica musicale della sorgente, rinomina e ritiro senza associazioni arbitrarie. Stabilire comportamento online/offline, eventuale refresh esplicito, rischio di pubblicazione e alternative. Evitare di ricostruire o pubblicare l'app a ogni cambio di preferenza privata.
-- Proporre ad AC00 e Daniele raccomandazione, criteri di prova, costi e autorizzazioni eventualmente necessarie. Prove esclusivamente sintetiche e simulate; nessun repository nuovo, PAT, configurazione, scrittura reale o pubblicazione senza consenso. M01 non anticipa sviluppo RF15 o autenticazione multiutente.
+Verificare riuso dell'architettura playlist: documento JSON pubblico separato (preferences.json candidato), riferimento composto collectionId/songId, revisione SHA, validazione, trasporto con allowlist fissa, sessione PAT in memoria massimo 8 ore, nessun ampliamento permessi. Definire offset in semitoni, velocità, valori assenti/reset, effetti di modifiche alla sorgente, riferimenti obsoleti, conflitti, errori, perdita risposta e assenza di scritture automatiche. Definire snapshot coerente con catalogo e playlist, lettura offline, aggiornamento della sessione dopo salvataggio confermato e propagazione agli altri dispositivi dopo build/aggiornamento PWA. Proporre estensione trigger dati senza attivarla. Nessun dato personale o credenziale nel JSON. Predisporre separazione concettuale fra valori originali, condivisi, futuri individuali e temporanei senza implementare login o multiutenza. Prove sintetiche; nessun deploy, PAT reale, scrittura reale o modifica workflow senza consenso specifico. Presentare contratto e criteri ad AC00.
 
-## M02 · AC01, dopo accettazione architetturale
+## M02 · AC01
 
-Definire schema e validazione condivisa, riferimenti composti, gestione conflitti, proprietà opzionali per RF23, fixture sintetiche e contratto AC03/AC02. Nessuna preferenza reale nel Git pubblico; nessuna modifica a CRD, UUID o playlist.
+Dopo accettazione M01, definire schema, validazione condivisa, documento iniziale vuoto, fixture sintetiche e contratto AC03/AC02. Preservare CRD, UUID e playlist.
 
 ## M03 · AC03
 
@@ -19,4 +16,4 @@ Integrare nel lettore ripristino delle preferenze e salvataggio esplicito second
 
 ## M04 · AC02 e AC00
 
-Regressioni 360/768/1280, omonimi, ripetizioni, ritiri e rinomine; due dispositivi, conflitti, errori, offline, logout e protezione dati/cache. Prove sintetiche prima; collaudo reale e nuovo deploy soltanto previa autorizzazione. Preservare Preview v0.6b, D18, automazione di brani e playlist, registri e CRD. AC00 accetta #22 al termine; #67 separata finché non soddisfatta.
+Regressioni 360/768/1280, omonimi, ripetizioni, ritiri e rinomine; due dispositivi, conflitti, errori, offline, logout e isolamento credenziali e integrità dati/cache. Prove sintetiche prima; collaudo reale e nuovo deploy soltanto previa autorizzazione. Preservare Preview v0.6b, D18, automazione di brani e playlist, registri e CRD. AC00 accetta #22 al termine; #67 separata finché non soddisfatta.

@@ -70,3 +70,6 @@ Dopo npm ci eseguire npm test, npm run test:web e separatamente `node multi-web.
 6. Ripetere la verifica e ricostruzione D18 descritta sopra. verify-demo.py controlla anche i marcatori M02/M03 nel sito e nello ZIP decompresso. Aggiornare i marcatori se cambiano le fixture. Su una copia di prova, aggiungere allo ZIP un file contenente Orbita M03 e attendersi il rifiuto.
 
 Il test copre manifest e installazione del service worker. Installazione dal sistema Android e gesto Indietro sulla versione distribuita richiedono il collaudo fisico previsto da #46.
+
+## Preview #57
+La build locale separata e il pacchetto combinato sono descritti in 15_pages.md. Eseguire preview.test.mjs sulla directory combinata e sul commit dati selezionato. Aprire la demo prima della Preview e verificare controller e cache separati, tutti gli UUID e aperture offline a 360/768/1280 px. Eseguire preview-update.test.mjs con il percorso dati e la demo locale per la modifica e aggiunta sintetiche, rifiuto del registro incompleto, persistenza ID e rollback. Il dispositivo fisico verifica installazione, Wake Lock, Indietro e aggiornamenti sulla Preview pubblicata. Conservare aperte #46 e #57 fino alla verifica.

@@ -1,6 +1,11 @@
-name: Demo HTTPS
+name: Demo HTTPS (solo demo, ritira Preview)
 on:
   workflow_dispatch:
+    inputs:
+      solo_demo:
+        description: Confermo il deploy della sola demo e il ritiro della Preview
+        type: boolean
+        default: false
 
 permissions: {}
 concurrency:
@@ -9,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi'
+    if: github.ref == 'refs/heads/main' && github.repository == 'dannyb78/accordi' && inputs.solo_demo
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

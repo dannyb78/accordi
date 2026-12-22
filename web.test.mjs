@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { createServer } from 'node:http'
+import { chromium } from 'playwright-core'
+
+const root = 'dist-web/'
+const types = {html:'text/html', js:'text/javascript', css:'text/css'}
+const assets = new Map()
+const html = fs.readFileSync(root+'index.html','utf8')
+const refs = [...html.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map(m=>m[1])
+assert.deepEqual(refs.map(p=>p.split('.').pop()).sort(), ['css','js'])
+for (const path of ['index.html', ...refs]) {
+  const data = fs.readFileSync(root+path)
+  assets.set('/accordi/'+path, [types[path.split('.').pop()],data])
+}
+const entries = fs.readdirSync(root,{recursive:true}).sort()
+assert.deepEqual(entries, ['assets','index.html',...refs].sort())
+for (const path of entries) assert(!fs.lstatSync(root+path).isSymbolicLink())
+const js = fs.readFileSync(root+refs.find(p=>p.endsWith('.js')),'utf8')
+assert.deepEqual([...new Set(js.match(/songs\/[^"'$\x60\n]*?\.crd/g))].sort(),
+  ['songs/prova-breve.crd','songs/prova-lunga.crd'])
+
+const server = createServer((req,res)=>{
+  const asset = assets.get(req.url === '/accordi/' ? '/accordi/index.html' : req.url)
+  if (!asset) return res.writeHead(404).end()
+  res.writeHead(200,{'Content-Type':asset[0]+'; charset=utf-8'}).end(asset[1])
+})
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+const url = 'http://127.0.0.1:'+server.address().port+'/accordi/'
+let browser
+try {
+  browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
+  for (const width of [360,768,1280]) {
+    const page = await browser.newPage({viewport:{width,height:720}})
+    const errors = []
+    page.on('pageerror', e=>errors.push(e.message))
+    await page.route('**/*', route=>{
+      const target = route.request().url()
+      if (target === url || refs.some(path=>target === url+path)) return route.continue()
+      errors.push(target)
+      return route.abort()
+    })
+    await page.goto(url)
+    assert.deepEqual(await page.locator('#results button').evaluateAll(bs=>bs.map(b=>b.value).sort()),
+      ['demo-01','demo-02'])
+    await page.fill('#query','breve')
+    assert.equal(await page.locator('#results button:visible').count(),1)
+    await page.click('#results button:visible')
+    assert.match(await page.innerText('article'), /D\/F#/)
+    await page.click('#up')
+    assert.equal(await page.innerText('#reset'),'+1')
+    await page.click('#reset')
+    assert.match(await page.innerText('article'), /D\/F#/)
+    await page.click('#back')
+    await page.click('#clear')
+    await page.click('button[value="demo-02"]')
+    assert.equal(await page.innerText('h1'),'Città di vetro')
+    assert.match(await page.innerText('article'), /Finestra\s+80/)
+    await page.click('#play')
+    await page.waitForFunction(()=>scrollY>0)
+    await page.click('#play')
+    assert.deepEqual(errors,[])
+    await page.close()
+    console.log('Demo web verificata a',width,'px')
+  }
+} finally {
+  await browser?.close()
+  server.close()
+}

@@ -36,11 +36,11 @@ Ogni coppia contiene UUID e percorso oppure null per gli ID ritirati. Non rigene
 4. Percorsi mancanti, associazioni doppie o ID ripetuti bloccano la build. Correggere il registro confrontandolo con Git prima di riprovare. Un percorso mancante nel campione richiede anche la revisione del campione.
 5. Con Node 24 eseguire `npm ci` e `npm test` con CHROMIUM impostato sul browser disponibile. Non versionare dist/.
 
-Le playlist conservano la sequenza di ID in songs, anche ripetuti. Le tonalità preferite restano separate per utente e ID. La sincronizzazione privata è futura. Il catalogo locale contiene percorsi potenzialmente personali e non va pubblicato.
+Dalla v0.6a i riferimenti per playlist e preferenze sono coppie (collectionId, songId). Vedi [contratto M01](16_raccolte.md). La sincronizzazione privata è futura. Il catalogo locale contiene percorsi potenzialmente personali e non va pubblicato.
 
 ## Dalla copia di prova al repertorio definitivo
 
-La consegna di RF01 è il generatore. I 168 record descrivono solo il collaudo corrente. `dist/catalog.json` è un prodotto della build, escluso da Git. Non editarlo né importarlo come fonte. Il registro versionato è invece lo stato persistente delle identità.
+La consegna di RF01 è il generatore. I 168 record descrivono il collaudo iniziale v0.3. `dist/catalog.json` è un prodotto della build, escluso da Git. Non editarlo né importarlo come fonte. Il registro versionato è invece lo stato persistente delle identità.
 
 Prima della prima build o dell’avvio di Vite sul repertorio definitivo, preparare su branch dedicato il confronto fra i due archivi. Conservare gli ID solo per le corrispondenze confermate, aggiornando i percorsi. A parità di nome verificare comunque che sia lo stesso brano. Risolvere i dubbi con Daniele prima di assegnare le identità. Per le voci di prova escluse dal repertorio dopo approvazione, conservare l’ID con percorso null. Se i due insiemi sono del tutto indipendenti, ritirare tutte le vecchie associazioni. Non cancellare il registro.
 

@@ -87,7 +87,8 @@ export function buildFixture(){
   fs.mkdirSync(root+'/node_modules/chordsheetjs',{recursive:true})
   fs.copyFileSync('node_modules/chordsheetjs/LICENSE',root+'/node_modules/chordsheetjs/LICENSE')
   for(const path of ['main.ts','wake.ts','metadata.ts','music.ts','index.html','style.css',
-    'vite.config.mjs','catalog.mjs','inline.mjs'])fs.copyFileSync(path,root+'/'+path)
+    'vite.config.mjs','collections.mjs','catalog.mjs','inline.mjs'])fs.copyFileSync(path,root+'/'+path)
+  fs.writeFileSync(root+'/collections.json',JSON.stringify([{collectionId:crypto.randomUUID(),label:'Prova',root:'.'}]))
   fs.writeFileSync(root+'/song-ids.json','[]')
   fs.writeFileSync(root+'/songs/a/Prova.CRD',`{title:Pròva di lettura}
 {start_of_verse: label="Strofa"}

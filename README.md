@@ -56,3 +56,7 @@ La demo controlla gli aggiornamenti all’avvio online e al ritorno della rete. 
 ### Verifica locale
 
 npm run test:web include update.test.mjs. Due build sintetiche temporanee con gli stessi ID ma titolo e testo differenti. Chromium ha respinto B interrotta e B corrotta mantenendo la cache A. Due pagine aperte su A con trasposizione +1, aggiornamento alla riconnessione, verifica del lettore rimasto aperto e dell’avviso al ritorno al catalogo. Dopo chiusura completa verificati B offline, ripristino di A con nuova revisione e lettura offline. Conservata la cache di un’altra applicazione. Prove ripetute su loopback, senza distribuzione reale. Per il successivo collaudo Android vedi [M10](docs/15_pages.md).
+
+## v0.6a · Raccolte locali
+
+[Configurazione e contratto M01](docs/16_raccolte.md). La build autonoma genera indici indipendenti e mantiene il lettore sulla prima raccolta fino a M02. La demo web resta separata e limitata ai due esercizi D18.

@@ -57,3 +57,16 @@ Base 24223dd, Node 24.24.0, Chromium 158 su Linux. Sei test dati superati. 167 s
 Con CHROMIUM disponibile eseguire npm test e npm run test:web. multi.test.mjs genera una build indipendente in dist/multi. Il file è aperto offline sia da disco sia con URL HTTP intercettato da Playwright per attivare History API. Controllare isolamento, omonimi, posizione, query, raccolta vuota, comandi, cronologia, stati obsoleti e Wake Lock simulato. La PWA D18 è verificata separatamente sul server di prova e a server spento. Vedi [esiti M02](16_raccolte.md#collaudo-m02).
 
 Dopo prepare-release.py e verify-demo.py estrarre dist/m07/site/sorgenti.zip in una directory vuota. Eseguire npm ci, poi node build-web.mjs --release con lo stesso CHORDS_RELEASE della build verificata. Confrontare ricorsivamente gli otto file dist-web. Nessun caricamento.
+
+## M03 · PWA multiraccolta locale
+
+Dopo npm ci eseguire npm test, npm run test:web e separatamente `node multi-web.test.mjs` con CHROMIUM impostato sul binario Chromium. Il terzo comando crea tre build temporanee, ascolta solo su loopback e usa un profilo persistente nuovo per larghezza (360, 768, 1280 px). Nessun accesso a Pages. Le prove falliscono se cambiano il punto di iniezione dei dati, le risorse previste o le impronte delle copie in cache.
+
+1. Installare il worker A, verificare il manifest e riavviare Chromium offline con lo stesso profilo e il sito indisponibile. Controllare ordine, filtri, sorgenti omonime, Indietro e Avanti.
+2. Interrompere il download JS di B, poi servire byte errati con HTTP 200. Dopo ciascun errore attendere l'avviso e ripetere l'avvio offline di A.
+3. Preparare B con due pagine su raccolte diverse, entrambe trasposte di un semitono. Verificare contenuti e accordi durante l'attesa, anche dopo la chiusura della seconda pagina. Alla chiusura dell'ultima attendere attivazione e pulizia da una pagina fuori ambito.
+4. Riavviare B offline. Riprodurre con replaceState e reload i riferimenti di A, inclusi ritiri e formato storico senza raccolta. Ripetere la transizione con due pagine verso A ricostruita con revisione nuova. Controllare a freddo il ritiro del riferimento esclusivo di B.
+5. Confrontare URL e SHA-256 di tutte le risorse in ciascuna cache prevista. Conservare una sentinella di un altro ambito della stessa origine.
+6. Ripetere la verifica e ricostruzione D18 descritta sopra. verify-demo.py controlla anche i marcatori M02/M03 nel sito e nello ZIP decompresso. Aggiornare i marcatori se cambiano le fixture. Su una copia di prova, aggiungere allo ZIP un file contenente Orbita M03 e attendersi il rifiuto.
+
+Il test copre manifest e installazione del service worker. Installazione dal sistema Android e gesto Indietro sulla versione distribuita richiedono il collaudo fisico previsto da #46.

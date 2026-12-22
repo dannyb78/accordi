@@ -38,3 +38,17 @@ La build genera sw.js con le impronte delle sette risorse ammesse, incluso il JS
 npm run test:web su Chromium 158, profilo temporaneo persistente su loopback. Superati installazione, chiusura del browser, arresto del server, riavvio senza rete, accesso alla radice e a index.html, ricerca, lettura, trasposizione, ripristino e scorrimento a 360, 768 e 1280 px. Una richiesta estranea resta fuori cache. Simulati separatamente download interrotto e risposta corrotta dell’icona 512, cache scartata e successiva installazione riuscita. npm test superato, HTML autonomo invariato, output web identico senza archivio e registro.
 
 Restano aggiornamento tra due versioni, ripristino e prove con più finestre (M05), oltre al collaudo Android HTTPS RF13 e RF14 dopo autorizzazione.
+
+## v0.5 · Aggiornamento e ripristino M05
+
+La demo controlla gli aggiornamenti all’avvio online e al ritorno della rete. Il catalogo segnala quando una versione è pronta. Terminare l’esecuzione, chiudere tutte le schede e le finestre dell’app (compresa quella installata) e riaprire. Nessuna ricarica forzata. Se il download fallisce, la versione attiva rimane utilizzabile e si può riprovare riaprendo online.
+
+### Ripristino operativo dopo autorizzazione
+
+1. Identificare lo SHA funzionante, il repertorio approvato e la versione da ritirare. Sospendere ulteriori rilasci. Preparare il ripristino su branch e PR senza riscrivere main.
+2. Ricostruire la versione verificata con npm ci e npm run build:web impostando CHORDS_RELEASE a un identificativo pubblico nuovo (es. ripristino-1). L’identificativo entra nell’impronta del worker. Usarlo anche se alcuni dispositivi hanno ancora la versione da ritirare in attesa. Verificare che gli asset corrispondano alla copia buona e che sw.js abbia una revisione distinta.
+3. Dopo collaudo e autorizzazione esplicita, distribuire l’intera directory dist-web/ allo stesso percorso. Controllare online l’avviso, chiudere tutte le finestre, verificare catalogo e testo ripristinati e ripetere offline. Registrare SHA ed esito. I dispositivi disconnessi conservano la copia precedente fino alla riconnessione. Nessun comando di deploy è incluso.
+
+### Verifica locale
+
+npm run test:web include update.test.mjs. Due build sintetiche temporanee con gli stessi ID ma titolo e testo differenti. Chromium ha respinto B interrotta e B corrotta mantenendo la cache A. Due pagine aperte su A con trasposizione +1, aggiornamento alla riconnessione, verifica del lettore rimasto aperto e dell’avviso al ritorno al catalogo. Dopo chiusura completa verificati B offline, ripristino di A con nuova revisione e lettura offline. Conservata la cache di un’altra applicazione. Prove ripetute su loopback, senza distribuzione reale. Resta il collaudo fisico Android HTTPS.

@@ -84,3 +84,52 @@ Richieste ulteriori di Daniele a priorità molto bassa, separate e non bloccanti
 ## Accettazione AC00 e mandato M02
 
 PR #63 integrata; M01 accettata con D21, sulla base della progettazione documentale e della scelta di Daniele. Nessuna scrittura o credenziale reale collaudata. AC01 definisce schema definitivo del documento JSON unico, path, versione, UUID lista, voci ordinate (collectionId, songId), ripetizioni, limiti e validazione condivisa, fixture e compatibilità snapshot offline. Gestire titoli uguali e riferimenti indisponibili senza cancellazione silenziosa o ricerca di ripiego. Predisporre file iniziale vuoto se coerente con il contratto, tramite PR; nessun dato musicale reale/privato nel file. Test di validazione, round trip UTF-8, aggiunta/rinomina/riordino/rimozione e collisioni multiraccolta; documentare contratto AC03/AC02, SHA e conflitti, per mantenere separata lettura/scrittura. Nessun token, chiamata API reale, nuova UI, modifica CRD/registri, workflow o deploy. #55 aperta fino a M02–M04 e accettazione finale. #46 chiusa in Preview; restano regressioni Android per future release.
+
+## M02 · Contratto dati v1 · AC01
+
+Un solo [playlists.json](../playlists.json) su main di dannyb78/accordi, inizializzato tramite PR con `{"version":1,"playlists":[]}`. È pubblico. Usare esclusivamente dati autorizzati alla pubblicazione. [Schema JSON](../playlists.schema.json) e [modulo TypeScript](../playlists.ts). Esempio sintetico di lista mista con ripetizione
+
+```json
+{
+  "version": 1,
+  "playlists": [{
+    "id": "78198c39-fcf9-4566-ae4c-9a68d44a003e",
+    "title": "Prova",
+    "songs": [
+      {"collectionId":"gruppo-a","songId":"uno"},
+      {"collectionId":"gruppo-b","songId":"uno"},
+      {"collectionId":"gruppo-a","songId":"uno"}
+    ]
+  }]
+}
+```
+
+- Entrambi gli array sono ordinati e ammettono zero elementi. Creare con createPlaylist(title), che assegna una volta un UUID casuale in minuscolo. Conservare id durante modifica, rinomina e riordino. Per una nuova lista generare sempre un nuovo UUID. Eliminare una lista rimuove solo il suo elemento dal documento.
+- Titoli omonimi ammessi, da presentare come testo distinguendo le liste per ID. Titolo non vuoto di massimo 200 caratteri Unicode. Chiavi SongRef opache, non vuote, senza spazi, massimo 128 caratteri per compatibilità con ID sintetici. Usare le chiavi esatte delle raccolte installate. Nessun campo aggiuntivo.
+- readPlaylists(text) e serializePlaylists(document) controllano struttura e versione. Il modulo impone anche UUID lista univoci e massimo 512 KiB UTF-8 per documento in ingresso e uscita. Questi limiti tecnici contengono le dimensioni della singola scrittura. Nessun taglio silenzioso. Dati non validi o versioni future bloccano la modifica. Non sostituire un errore con un elenco vuoto.
+- RF12 e RF23 (#67) potranno usare la stessa coppia SongRef in dati privati separati. Nessuna preferenza, contenuto CRD o credenziale nel documento.
+
+### AC03 · Lettura e navigazione
+
+```ts
+const data = readPlaylists(snapshotText)
+const list = data.playlists.find(item => item.id === playlistId)
+if (list) {
+  const rows = playlistRows(list, ref => resolveSong(installedCollections, ref))
+  // Ogni riga mantiene index, ref e resolved ({ song, raw } oppure undefined).
+}
+```
+
+Passare tutte e sole le raccolte installate, anche quando il selettore è nascosto. Usare id lista e indice di occorrenza per precedente/successivo, riordino e rimozione. Distinguere le ripetizioni. Segnalare le posizioni indisponibili e consentire di proseguire senza cercare omonimi. Conservare i riferimenti durante gli altri interventi. Salvare soltanto la bozza PlaylistDocument, mai le righe risolte. Ogni apertura rilegge titolo e testo dal catalogo installato.
+
+### AC02 · Snapshot e revisione
+
+Per la futura build autorizzata validare e incorporare uno snapshot dello stesso commit del catalogo. M02 lascia invariate le build. Offline usare lo snapshot senza API, senza SHA di scrittura né coda. Eventuali letture online valide possono aggiornare la sessione. In caso di errore segnalare l’uso della copia disponibile. Nessun aggiornamento implicito della Preview o della demo D18.
+
+Per la futura sessione amministrativa HTTPS applicare D21 e M01. Il modulo non effettua richieste. Usare playlistTarget per destinazione fissa. Dopo GET riuscito decodificare base64 in UTF-8 rigoroso e passare testo e SHA del blob (40 cifre esadecimali minuscole, distinto dal commit) a readPlaylistRevision. Conservare revisione e originale, modificare una copia. Su 404 o documento invalido fermarsi.
+
+Solo dopo conferma esplicita, rileggere e validare la revisione corrente. preparePlaylistUpdate(bozza, shaIniziale, shaCorrente) rifiuta discrepanze e prepara il corpo PUT con branch, messaggio, contenuto UTF-8/base64 e SHA iniziale. Il server deve ancora verificare lo SHA per eventuali modifiche successive alla rilettura. Serializzare le operazioni. Dopo successo confermato aggiornare la sessione e usare il nuovo SHA del file. Su conflitto conservare la bozza e richiedere confronto e nuova decisione. Se si perde la risposta, rileggere prima di qualsiasi nuovo tentativo esplicito. Restano valide le regole M01 su autorizzazione, errori, cache e logout.
+
+### Verifica M02
+
+Con Node 24, npm run test:playlists esegue controllo TypeScript e quattro gruppi di test sintetici senza leggere il repertorio o le liste degli utenti. Copre modifiche, omonimi, ripetizioni, snapshot senza rete, collisioni fra raccolte, indisponibilità, validazione, Unicode e due editor simulati. I test dati sono inclusi anche in npm test. Restano M03 e M04 per UI, trasporto, cache PWA e collaudo. Nessun test remoto o rilascio.

@@ -37,3 +37,7 @@ La consegna di RF01 è il generatore. I 168 record descrivono il collaudo inizia
 Prima della prima build o dell’avvio di Vite sul repertorio definitivo, preparare su branch dedicato il confronto fra i due archivi. Conservare gli ID solo per le corrispondenze confermate, aggiornando i percorsi. A parità di nome verificare comunque che sia lo stesso brano. Risolvere i dubbi con Daniele prima di assegnare le identità. Per le voci di prova escluse dal repertorio dopo approvazione, conservare l’ID con percorso null. Se i due insiemi sono del tutto indipendenti, ritirare tutte le vecchie associazioni. Non cancellare il registro.
 
 Verificare il campione di regressione con AC03. Generare l’indice, controllare che ogni CRD abbia una voce, confrontare due build e verificare i riferimenti di eventuali liste e preferenze. Versionare il registro insieme ai cambi autorizzati dell’archivio. La procedura non autorizza la rimozione dei CRD.
+
+## v0.6b · Playlist
+
+Il [contratto M02](17_playlist.md#m02--contratto-dati-v1--ac01) usa un documento versionato pubblico con UUID delle liste e sequenze di SongRef. L’ordine e le occorrenze appartengono alla lista. Le preferenze future restano esterne.

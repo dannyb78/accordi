@@ -21,7 +21,7 @@ try {
   const collections = loadCollections(tmp)
   if (!original.equals(fs.readFileSync(join(tmp,'song-ids.json'))))
     throw Error('Registro incompleto: generare e committare song-ids.json con AC01')
-  for (const name of ['web','metadata.ts','collections.ts','music.ts','main.ts','wake.ts','style.css','index.html','package.json'])
+  for (const name of ['web','metadata.ts','collections.ts','music.ts','main.ts',...(fs.existsSync('playlist-ui.ts') ? ['playlist-ui.ts','playlists.ts','playlist-store.ts'] : []),'wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   const replace = (text,from,to)=>{
     if (!text.includes(from)) throw Error('Pipeline v0.6a inattesa')

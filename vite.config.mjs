@@ -1,9 +1,12 @@
+import fs from 'node:fs'
+import {readPlaylists,serializePlaylists} from './playlists.ts'
 import { loadCollections } from './collections.mjs'
 
 const collections = loadCollections()
 const [primary] = collections
 export default {
   define: {
+    PLAYLIST_SNAPSHOT: JSON.stringify(serializePlaylists(readPlaylists(fs.readFileSync('playlists.json','utf8')))),
     SONG_COLLECTIONS: JSON.stringify(collections),
     SONG_CRDS: JSON.stringify(primary.sources),
     SONG_CATALOG: JSON.stringify(primary.catalog)

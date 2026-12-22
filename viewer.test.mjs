@@ -101,9 +101,11 @@ export function buildFixture(){
 }
 
 export function compileFixture(root){
+  if (!fs.existsSync(root+'/playlists.json'))
+    fs.writeFileSync(root+'/playlists.json',JSON.stringify({version:1,playlists:[]}))
   fs.mkdirSync(root+'/node_modules/chordsheetjs',{recursive:true})
   fs.copyFileSync('node_modules/chordsheetjs/LICENSE',root+'/node_modules/chordsheetjs/LICENSE')
-  for(const path of ['main.ts','wake.ts','metadata.ts','collections.ts','music.ts','index.html','style.css',
+  for(const path of ['main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','wake.ts','metadata.ts','collections.ts','music.ts','index.html','style.css',
     'vite.config.mjs','collections.mjs','catalog.mjs','inline.mjs'])fs.copyFileSync(path,root+'/'+path)
   execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root})
   execFileSync(process.execPath,['inline.mjs'],{cwd:root})

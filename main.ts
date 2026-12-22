@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import {setupLists, type Place} from './playlist-ui'
+declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean
 import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
@@ -191,6 +193,44 @@ function selectCollection(collectionId: string) {
   scrollTo(0,view.position)
 }
 
+let locationInLists:Place|undefined
+const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLAYLIST_SNAPSHOT,
+  typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
+  typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists) : undefined
+
+function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
+  if (!lists) return
+  if (!catalog.hidden) view.position = scrollY
+  stop()
+  current = undefined
+  header.hidden = reader.hidden = catalog.hidden = true
+  const ref = lists.show(place,expected)
+  if (place.index !== undefined && !ref) {
+    visit({page:'list',id:place.id},true)
+    return
+  }
+  locationInLists = place
+  if (web && !restore) {
+    const state = {place, chordsViewerSong:ref}
+    try {
+      if (replace) history.replaceState(state,'')
+      else history.pushState(state,'')
+    } catch { /* Il pulsante di ritorno funziona anche senza cronologia. */ }
+  }
+  if (ref) openSong(ref,true)
+  else scrollTo(0,0)
+}
+
+function leaveLists() {
+  if (returning || !locationInLists) return
+  if (web && history.state?.place) {
+    returning = true
+    history.back()
+  } else if (locationInLists.index !== undefined) visit({page:'list',id:locationInLists.id})
+  else if (locationInLists.page === 'list') visit({page:'lists'})
+  else showCatalog()
+}
+
 function openSong(ref: SongRef, fromHistory = false) {
   const resolved = resolveSong(collections,ref)
   if (!resolved) {
@@ -198,7 +238,8 @@ function openSong(ref: SongRef, fromHistory = false) {
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
     return
   }
-  if (ref.collectionId !== view.collection.collectionId) selectCollection(ref.collectionId)
+  back.textContent = locationInLists ? '‹ Playlist' : '‹ Catalogo'
+  if (!locationInLists && ref.collectionId !== view.collection.collectionId) selectCollection(ref.collectionId)
   else if (!catalog.hidden) view.position = scrollY
   if (web && !fromHistory) {
     try {
@@ -215,7 +256,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   header.hidden = reader.hidden = false
   const {song} = resolved
   reader.querySelector('small')!.textContent =
-    [multiple && view.collection.label,song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
+    [multiple && views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
   render()
   scrollTo(0,0)
   reader.querySelector('h1')!.focus({preventScroll:true})
@@ -228,6 +269,8 @@ results.addEventListener('click', event => {
 })
 
 function showCatalog() {
+  lists?.show()
+  locationInLists = undefined
   stop()
   header.hidden = reader.hidden = true
   document.querySelector('#catalogTop')!.append(wake)
@@ -241,6 +284,7 @@ function showCatalog() {
 
 let returning = false
 back.addEventListener('click',()=>{
+  if (locationInLists) return leaveLists()
   if (returning) return
   const ref = history.state?.chordsViewerSong
   if (web && current && ref?.collectionId === current.collectionId && ref?.songId === current.songId) {
@@ -251,6 +295,11 @@ back.addEventListener('click',()=>{
 
 function restoreView() {
   returning = false
+  if (lists && history.state?.place) {
+    visit(history.state.place,false,true,history.state.chordsViewerSong)
+    return
+  }
+  if (locationInLists) showCatalog()
   const ref = history.state?.chordsViewerSong
   if (ref === undefined) {
     if (!reader.hidden) showCatalog()

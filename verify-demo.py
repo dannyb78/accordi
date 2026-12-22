@@ -28,7 +28,7 @@ with ZipFile(root/'sorgenti.zip') as archive:
         raise SystemExit('Archivio reale non ammesso')
     if archive.read('avvisi.txt') != files['avvisi.txt']:
         raise SystemExit('Avvisi non corrispondenti')
-    for name in ['build-web.mjs','index.html','main.ts','style.css','collections.ts','metadata.ts','music.ts','wake.ts']:
+    for name in ['build-web.mjs','index.html','main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','style.css','collections.ts','metadata.ts','music.ts','wake.ts']:
         if archive.read(name) != Path(name).read_bytes():
             raise SystemExit('Sorgente non corrispondente: '+name)
     contents = b'\0'.join(archive.read(n) for n in names)

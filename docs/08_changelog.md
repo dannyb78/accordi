@@ -77,3 +77,7 @@ Daniele conferma il collaudo positivo della correzione add e sus (PR #69, c3ead7
 ## 22 dicembre 2026 · AC00 v0.6b M02
 
 Accettato contratto dati playlist (PR #71, e4eb2b4). Revisione dei file e verifica indipendente Node 24 dei quattro gruppi di test sintetici: tutti superati. Controllo TypeScript e schema riportati da AC01; non ripetuta regressione completa. M03 AC03 secondo docs/17_playlist.md; #55 resta aperta fino a M04 e collaudo. Nessuna pubblicazione.
+
+## AC03 / AC00 · v0.6b M03
+
+Accettata M03 (PR #73, #74, #78; merge 2d257fa) dopo verifica del diff, del contratto, degli esiti documentati e del collaudo locale positivo di Daniele su menu/editor. Non ripetute integralmente le prove Chromium da AC00. Avvio M04 AC02; #55 aperta. #75 e #76 bassa, #77 suggestione molto bassa, fuori milestone. Nessuna credenziale reale o pubblicazione.

@@ -39,3 +39,7 @@ Daniele ha autorizzato la configurazione di GitHub Actions e Pages e la pubblica
 ## AC00 · Chiusura v0.5
 
 Consolidate D17, D18 e D19. Accettata la demo dei due esercizi sintetici alla revisione pubblicata 8ca66a1 sulla base del workflow 51020025882 e del collaudo Android M10. Il consenso al primo deploy non si estende alle revisioni successive o al repertorio reale. Destinazione futura personale, familiare ed eventualmente per i musicisti del coro; una clausola informativa da sola non risolve i diritti sui brani. Il ritiro del file residuo di sincronizzazione è stato autorizzato e attuato, senza modifica della cronologia. Per uso riservato resta da valutare la separazione del codice dall’archivio, inclusi storico e cache.
+
+## AC00 · Preview personale
+
+- D20 Daniele approva la preparazione di una PWA di prova riservata v0.6a Preview con il repertorio di lavoro, anche per collaudare aggiunte e modifiche ai CRD nel repository. Attività parallela alla v0.6b, senza modificare D18 e senza anticipare multiutente o editor. Prima verificare soluzione HTTPS riservata, persistenza degli UUID e procedura di aggiornamento. Il repository attuale è pubblico: non aggiungere contenuti privi di autorizzazione alla pubblicazione; valutare una fonte di prova riservata. Approvazione della preparazione, non di pubblicazione, attivazione di servizi, cambi di permessi/configurazioni o cronologia. [#57](https://github.com/dannyb78/accordi/issues/57).

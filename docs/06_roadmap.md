@@ -10,13 +10,14 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.3 Catalogo · chiusa e accettata | [Ricerca e apertura](https://github.com/dannyb78/accordi/issues/14) completate e [collaudo locale di Daniele](10_catalogo.md) superato. Prima di pubblicare verificare archivio, licenze, diritti e dati personali e chiedere autorizzazione |
 | v0.4 chiusa | RF13 locale e RF14 tecnico accettati. RF12 ripianificato |
 | v0.5 HTTPS e PWA | [Preparazione](https://github.com/dannyb78/accordi/issues/28), distribuzione autorizzata, offline web e verifica Android HTTPS |
-| v0.6 Playlist | Consultazione e editor per il solo amministratore dopo #5 |
+| v0.6a [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola |
+| v0.6b Playlist | Consultazione e editor per il solo amministratore dopo #5 |
 | v0.7 RF12 | Tonalità sincronizzate su due dispositivi, priorità alta (#22) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
 | v1.0 Consolidamento | Regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
-## Dopo v1.0 · [Raccolte indipendenti e accessi](https://github.com/dannyb78/accordi/issues/41)
+## Dopo v1.0 · [Repository separati e accessi](https://github.com/dannyb78/accordi/issues/41)
 
-AC02 approfondirà la fattibilità prima di proporre lo sviluppo. Su fc19ed8 generate(root) ha prodotto due indici separati con UUID distinti e stabili alla rigenerazione per file sintetici omonimi in radici diverse. Restano da verificare repository distinti, integrazione nella build e accesso per login. Proteggere anche sorgenti, indici e cache. Nessun impatto sulle milestone correnti.
+AC02 approfondirà la fattibilità prima di proporre lo sviluppo. Su fc19ed8 generate(root) ha prodotto due indici separati con UUID distinti e stabili alla rigenerazione per file sintetici omonimi in radici diverse. Dopo la base realizzata in v0.6a restano da verificare repository distinti e accesso per login. Proteggere anche sorgenti, indici e cache.

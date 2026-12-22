@@ -31,3 +31,7 @@
 ## Prima pubblicazione · 22 dicembre 2026
 
 Daniele ha autorizzato la configurazione di GitHub Actions e Pages e la pubblicazione HTTPS dei due esercizi sintetici secondo D18. Resta escluso il repertorio reale. Il consenso riguarda questa prima distribuzione.
+
+## AC00 · Pianificazione raccolte
+
+- D19 Introdurre le raccolte per cartella in v0.6a prima delle playlist, così da definire subito i riferimenti per raccolta e UUID. Repository distinti e accesso per login restano dopo v1.0. D18 resta invariata.

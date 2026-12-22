@@ -3,8 +3,10 @@ import { randomUUID } from 'node:crypto'
 import { join, relative, sep } from 'node:path'
 import { metadata } from './metadata.ts'
 
+export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
 // Ogni coppia conserva un ID anche dopo il ritiro (percorso null).
-export function generate(root = '.') {
+export function generate(root = '.', { pending, sources } = {}) {
   const registry = join(root, 'song-ids.json')
   const rows = JSON.parse(fs.readFileSync(registry, 'utf8'))
   if (!Array.isArray(rows)) throw Error('Registro non valido')
@@ -13,7 +15,7 @@ export function generate(root = '.') {
   for (const row of rows) {
     if (!Array.isArray(row) || row.length !== 2) throw Error('Voce non valida')
     const [id, path] = row
-    if (typeof id !== 'string' || !id.trim() || ids.has(id))
+    if (typeof id !== 'string' || !uuid.test(id) || ids.has(id))
       throw Error('ID non valido o duplicato: ' + id)
     ids.add(id)
     if (path === null) continue
@@ -42,13 +44,18 @@ export function generate(root = '.') {
       additions.push([id, path])
     }
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(join(root, path)))
+    if (sources) sources[path] = raw
     return { id, ...metadata(path, raw) }
   })
   if (additions.length) {
     const lines = [...rows, ...additions].map(row => '  ' + JSON.stringify(row))
-    fs.writeFileSync(registry + '.tmp', '[\n' + lines.join(',\n') + '\n]\n', { flag: 'wx' })
-    fs.renameSync(registry + '.tmp', registry)
-    console.log('Nuovi ID:', additions.length, '· includere song-ids.json nel commit')
+    const save = () => {
+      fs.writeFileSync(registry + '.tmp', '[\n' + lines.join(',\n') + '\n]\n', { flag: 'wx' })
+      fs.renameSync(registry + '.tmp', registry)
+      console.log('Nuovi ID:', additions.length, '· includere song-ids.json nel commit')
+    }
+    if (pending) pending.push(save)
+    else save()
   }
   return catalog
 }

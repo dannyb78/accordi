@@ -45,3 +45,9 @@ Base applicativa af6a1a2. Dopo i merge #30–34, bfaf580 differisce dalla revisi
 3. Ripetere npm run build:web e confrontare gli SHA-256 dei file in dist-web/. Ripetere in una directory senza songs/, song-ids.json e vite.config.mjs, copiando solo package.json, package-lock.json, web/, sorgenti TypeScript, index.html, style.css e build-web.mjs con npm ci. Entrambi i confronti hanno dato otto file identici.
 
 M06 riguardava la regressione locale. Per la distribuzione e il successivo collaudo fisico RF13 e RF14 superato su Android, vedere [M09 e M10](15_pages.md).
+
+## v0.6a M01 · #43
+
+Con Node 24, npm ci e CHROMIUM disponibile eseguire npm test e npm run test:web. collections.test.mjs crea due raccolte temporanee, verifica la build Vite, il riferimento composto a parità di UUID, percorso e titolo, sorgenti distinte, riordino, rinomina e cambio radice, aggiunta, ritiro, raccolta vuota e configurazioni errate. Verificare anche la corrispondenza fra manifesto e indici.
+
+Base 24223dd, Node 24.24.0, Chromium 158 su Linux. Sei test dati superati. 167 sorgenti a ciascuna larghezza (360, 768, 1280 px), offline autonomo e ripristino superati. HTML e catalogo compatibile identici alla base. Registro invariato con 167 attivi e un ritirato. Wake Lock nativo rifiutato dal browser di prova. Demo web D18, riavvio offline, aggiornamenti interrotti o corrotti e rollback superati. Otto file web identici alla base anche ricostruendo senza archivio, registri, configurazione locale e Vite del progetto. Restano M02, M03 e collaudo fisico.

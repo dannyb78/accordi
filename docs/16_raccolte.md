@@ -34,3 +34,41 @@ AC00 accetta v0.6a dopo i test di regressione e il collaudo di Daniele su una bu
 ## Metodo
 
 Branch dedicati e PR, piccoli interventi compatibili, aggiornamento #43 e documentazione. Resoconto a AC00 con decisioni motivate, contratto, file, commit, test ed esiti e limiti. Nessuna pubblicazione, configurazione o attivazione di servizi senza consenso specifico.
+
+## M01 · Contratto implementato da AC01
+
+La configurazione locale di build è `collections.json` alla radice del progetto. Esempio sintetico con due cartelle
+
+```json
+[
+  {"collectionId":"b3d5eb5e-3410-4dc2-a16a-f7e08aee3413","label":"Prova A","root":"."},
+  {"collectionId":"99d75333-a25b-408a-874d-bdf63d997052","label":"Prova B","root":"raccolte/b"}
+]
+```
+
+La raccolta di prova esistente usa `.` con ID permanente `e30de93f-54af-498e-9038-b7e550426937`. La build locale richiede almeno una raccolta. Una raccolta può essere vuota. Solo l’adattatore locale in collections.mjs interpreta root. La posizione fisica non entra nelle chiavi o nei dati consegnati al lettore. Per una futura origine diversa basterà fornire lo stesso contratto logico, conservando entrambe le identità. Il trasporto remoto rimane in #41.
+
+### Gestione
+
+1. Creare una cartella dedicata con sottocartella songs/ e registro song-ids.json inizialmente pari a `[]`. Usare un percorso relativo con /, senza .. o collegamenti simbolici. Non collocare raccolte sotto songs/ di un’altra, né in dist, dist-web, public, node_modules o .git. Git non conserva cartelle vuote, quindi per una songs/ vuota versionare anche un file .gitkeep.
+2. Generare una sola volta l’identificativo con `node -p "crypto.randomUUID()"`. Aggiungere una voce con UUID minuscolo univoco, label leggibile e root. Non riciclare UUID. Ogni registro conserva gli UUID dei brani, anche ritirati, della sola raccolta.
+3. Per cambiare nome modificare solo label. Per spostare una raccolta trasferire insieme songs/ e registro e aggiornare root. Conservare collectionId e UUID interni. Per il singolo CRD seguire [la procedura del registro](03_data_model.md). Non scambiare registri tra raccolte.
+4. Eseguire `npm run build`, controllare gli indici e il diff dei registri prima del commit. Riavviare Vite se già in esecuzione. Le nuove associazioni vengono scritte dopo la validazione di tutte le raccolte. Le scritture sono separate per registro. In caso di errore disco controllare i diff prima di riprovare.
+5. Fino a M02 mantenere la raccolta attuale al primo posto. La UI e i test storici usano il campione attuale e la build di compatibilità. In caso di spostamento del campione rivedere anche i percorsi dei test storici.
+
+### Contratto AC03
+
+```ts
+import { resolveSong, type Collection, type SongRef } from './collections'
+declare const SONG_COLLECTIONS: readonly Collection[]
+const ref: SongRef = { collectionId: selected.collectionId, songId: song.id }
+const result = resolveSong(SONG_COLLECTIONS, ref)
+```
+
+- Ogni Collection contiene collectionId, label, catalog (array di Song) e sources (testi originali per percorso relativo interno). Il campo id di Song corrisponde a songId. Risultato della risoluzione { song, raw } oppure undefined se manca raccolta, brano o sorgente. Nessun ripiego su altre raccolte. I testi restano dati da visualizzare come testo.
+- L’ordine serve alla presentazione. Ricercare nel solo catalogo selezionato. Con una raccolta selezionarla implicitamente. Per riferimenti persistenti usare sempre entrambi gli ID, anche con una sola raccolta.
+- Vite espone SONG_COLLECTIONS alla build locale. M01 conserva SONG_CATALOG, SONG_CRDS e dist/catalog.json per la prima raccolta. L’HTML attuale usa ancora solo questa. Il manifesto derivato dist/collections.json contiene solo collectionId, label e index. Seguire index relativo a dist/ per trovare ciascun catalogo. Non confonderlo con collections.json di ingresso.
+
+### Contratto AC02
+
+build-web.mjs continua a escludere configurazione locale, registri e repertorio. In M02 coordinare l’eventuale passaggio a SONG_COLLECTIONS in entrambe le build creando per il web una raccolta in memoria con i soli due esercizi D18 e i loro ID opachi esistenti. Nessuna lettura della configurazione locale come alternativa. M03 dovrà verificare la coerenza di più raccolte sintetiche fra versioni offline. Nessun nuovo rilascio autorizzato.

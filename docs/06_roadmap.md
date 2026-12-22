@@ -35,3 +35,11 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 - #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
 
 Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
+
+## Coda dopo il collaudo M03.1 · senza milestone assegnata
+
+- Priorità bassa · [#75 Importare una playlist o tutte le playlist](https://github.com/dannyb78/accordi/issues/75). Prevedere anche l’esportazione singola. Esporta JSON ed Esporta bozza producono oggi il documento completo.
+- Priorità bassa · [#76 Importare un brano da file](https://github.com/dannyb78/accordi/issues/76).
+- Suggestione, priorità molto bassa · [#77 Accordatore](https://github.com/dannyb78/accordi/issues/77).
+
+Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e RF22 visibilità degli accordi. Nessuno di questi interventi condiziona M04.

@@ -22,3 +22,9 @@ Il tasto Catalogo funziona anche nel file autonomo. Sul web Indietro e Avanti us
 ## M03 · Navigazione generale dopo il primo collaudo
 
 Libreria raggruppa catalogo, ricerca e selezione raccolta. Playlist comprende consultazione ed editor. Impostazioni ospita la sessione amministrativa. La barra resta in alto e indica la sezione di provenienza. Nel lettore le icone conservano nome accessibile, suggerimento e area di tocco di 44 px. La barra si nasconde durante la lettura a schermo intero tramite Fullscreen API. Nessun nuovo comando di attivazione del tutto schermo. I comandi di ritorno contestuali restano distinti dai collegamenti generali. La bozza resta recuperabile dopo il cambio di sezione.
+
+### M03.2 · Comandi del lettore
+
+Daniele ha confermato il menu e le operazioni di creazione, modifica ed eliminazione delle playlist nella M03.1. In M03.2 Schermo è l’ultimo comando a destra, con stato visibile e nome accessibile esteso. Il pulsante resta lo stesso passando tra Libreria, Playlist, Impostazioni ed editor. Nel lettore usare l’icona Libreria per tornare al catalogo. Il comando Lista torna alla playlist di provenienza, accanto ai comandi di sequenza. Trasposizione e autoscroll occupano una riga dedicata. Le build senza menu conservano i comandi precedenti.
+
+In Chromium a 360 px la testata di un brano dalla libreria passa da 156 a 100 px. Verificare anche sul dispositivo fisico. La prova automatica simula il Wake Lock, che il browser headless può rifiutare.

@@ -109,9 +109,15 @@ async function check(width,mode) {
     await page.reload()
     await checkText('Disponibile offline')
   }
+  const wakeInMenu = async()=>{
+    assert.equal(await page.locator('#links > #wake:last-child:visible').count(),1)
+    await fit()
+  }
+  await wakeInMenu()
   await page.click('#wake')
   await page.fill('#query','luce')
   await click('Playlist')
+  await wakeInMenu()
   assert.equal(await page.locator('#lists .detail').count(),2)
   await page.locator('#lists button').filter({hasText:'Prove'}).first().click()
   await checkText('Playlist vuota')
@@ -138,8 +144,8 @@ async function check(width,mode) {
     await page.goForward()
     await checkText('3 / 4')
   }
-  assert.equal(await page.locator('#links button:visible').count(),3)
-  assert.equal(await page.locator('#links span:visible').count(),0)
+  assert.equal(await page.locator('#links button:not(#wake):visible').count(),3)
+  assert.equal(await page.locator('#links button:not(#wake) span:visible').count(),0)
   await page.click('#back')
   await click('‹ Playlist')
   await click('Libreria')
@@ -147,6 +153,7 @@ async function check(width,mode) {
   assert.equal(await page.inputValue('#query'),'luce')
   assert.equal(await page.getAttribute('#wake','aria-pressed'),'true')
   await click('Impostazioni')
+  await wakeInMenu()
   const login = async()=>{
     if (!state) return click('Simula accesso')
     await page.fill('#lists input',token)
@@ -173,6 +180,7 @@ async function check(width,mode) {
   await click('Playlist')
   await click('Tra mare e montagna · 4')
   await click('Modifica')
+  await wakeInMenu()
   await page.fill('#lists input','Città 🎶')
   await click('‹ Playlist')
   await checkText('Bozza non salvata')

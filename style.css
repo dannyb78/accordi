@@ -60,18 +60,18 @@ h1:focus{outline:none}
 
 .actions,#sequence{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
 #links{display:flex;justify-content:center;position:sticky;top:0;z-index:3;background:#12353b;box-shadow:0 1px #ffffff24}
-#links button{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;max-width:220px;border:0;background:transparent;border-radius:0;height:52px;font-size:15px;color:#d4e5e3}
+#links button:not(#wake){display:flex;align-items:center;justify-content:center;gap:7px;flex:1;max-width:220px;border:0;background:transparent;border-radius:0;height:52px;font-size:15px;color:#d4e5e3}
 #links svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
 #links button[aria-current]{background:#215055;color:#acf2d6;box-shadow:inset 0 -3px currentColor}
 #links button:hover{background:#306164}
 #links:not([hidden])~#catalog .searchBar{top:52px}
-body:has(main:not([hidden])) #links button{height:44px;max-width:100px}
-body:has(main:not([hidden])) #links span{display:none}
+body:has(main:not([hidden])) #links button:not(#wake){height:44px;max-width:100px}
+body:has(main:not([hidden])) #links button:not(#wake) span{display:none}
 #links:not([hidden])~header{top:44px}
 :fullscreen body:has(main:not([hidden])) #links,body:fullscreen:has(main:not([hidden])) #links{display:none}
 :fullscreen header{top:0!important}
 @media(max-width:480px){
- #links button{flex-direction:column;gap:2px;font-size:12px;padding:0 3px}
+ #links button:not(#wake){flex-direction:column;gap:2px;font-size:12px;padding:0 3px}
  #links svg{width:19px;height:19px}
 }
 dialog{border:none;border-radius:16px;max-width:min(420px,94vw);padding:20px;color:#12353b}
@@ -95,3 +95,24 @@ dialog::backdrop{background:#102e36aa}
 #sequence{margin:0 auto;max-width:760px;justify-content:space-between;color:white;font-size:14px;padding:0 10px 8px}
 #sequence button{font-size:14px}
 #links:not([hidden])~#catalog #results button{scroll-margin-top:290px}
+
+#links #wake{margin-left:auto;margin-right:4px;width:108px;min-width:0;flex-shrink:0;align-self:center;height:44px;padding:1px 4px;gap:0 3px;font-size:12px;border:0}
+#links #wakeState{font-size:11px;line-height:1.1}
+#links:has(#wake){padding-inline:max(0px, (100% - 980px)/2)}
+#links:has(#wake)~header #readerTop{display:none}
+#links:has(#wake)~header .controls{flex:1}
+#links:has(#wake)~header nav{padding-block:6px}
+#sequence #back{margin:0}
+@media(max-width:420px){
+ #sequence{gap:3px;padding-inline:5px;font-size:12px}
+ #sequence button{padding-inline:5px;font-size:13px}
+}
+.wakeShort,#links .wakeLong{display:none}
+#links .wakeShort{display:block}
+#links #wakeState{grid-column:1/-1;text-align:center}
+#links #wake::before{grid-row:1}
+#links:has(#wake)~#catalog #catalogTop{display:none}
+@media(max-width:390px){
+ #links button:not(#wake){font-size:11px;padding:0}
+ #links #wake{width:96px}
+}

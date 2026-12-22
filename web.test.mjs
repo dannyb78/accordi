@@ -5,6 +5,22 @@ import fs from 'node:fs'
 import { createServer } from 'node:http'
 import { chromium } from 'playwright-core'
 
+async function verifyBack(page,filter) {
+  const url = page.url()
+  await page.goBack()
+  await page.waitForSelector('#catalog')
+  assert.equal(page.url(),url)
+  assert.equal(await page.inputValue('#query'),filter)
+  assert.equal(await page.textContent('#play'),'Avvia')
+  assert.equal(await page.evaluate(()=>history.state?.chordsViewerSong),undefined)
+  await page.goForward()
+  await page.waitForSelector('main:visible')
+  assert.equal(await page.innerText('h1'),'Città di vetro')
+  await page.click('#back')
+  await page.waitForSelector('#catalog')
+  assert.equal(await page.evaluate(()=>history.state?.chordsViewerSong),undefined)
+}
+
 const root = 'dist-web/'
 const types = {html:'text/html', js:'text/javascript', css:'text/css', png:'image/png', webmanifest:'application/manifest+json'}
 const assets = new Map()
@@ -42,6 +58,8 @@ try {
     const page = await browser.newPage({viewport:{width,height:720}})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))
+    const previous = 'data:text/html,Prima'
+    await page.goto(previous)
     await page.route('**/*', route=>{
       const target = route.request().url()
       if (target === url || refs.some(path=>target === url+path)) return route.continue()
@@ -91,7 +109,9 @@ try {
     assert.match(await page.innerText('article'), /Finestra\s+80/)
     await page.click('#play')
     await page.waitForFunction(()=>scrollY>0)
-    await page.click('#play')
+    await verifyBack(page,'')
+    await page.goBack()
+    assert.equal(page.url(),previous)
     assert.deepEqual(errors,[])
     await page.close()
     console.log('Demo web verificata a',width,'px')
@@ -137,8 +157,7 @@ try {
       await page.click('#reset')
       await page.click('#play')
       await page.waitForFunction(()=>scrollY>0)
-      await page.click('#play')
-      await page.click('#back')
+      await verifyBack(page,'lunga')
     }
     assert.equal(await page.evaluate(async()=>{
       try { await fetch('./estraneo.txt'); return true } catch { return false }

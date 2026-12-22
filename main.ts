@@ -160,11 +160,21 @@ function filter(){
   scrollTo(0,0)
 }
 
-function openSong(id: string) {
+const web = location.protocol === 'https:' || location.protocol === 'http:'
+if (web) history.scrollRestoration = 'manual'
+
+function openSong(id: string, fromHistory = false) {
   const song = byId.get(id)
   if (!song || !Object.hasOwn(sources,song.path)) {
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + id
     return
+  }
+  if (web && !fromHistory) {
+    try {
+      history.pushState({chordsViewerSong: id}, '')
+    } catch {
+      // Il comando Catalogo resta disponibile anche senza cronologia.
+    }
   }
   listPosition = scrollY
   stop()
@@ -183,14 +193,35 @@ results.addEventListener('click', event => {
   const button = (event.target as Element).closest('button')
   if (button) openSong(button.value)
 })
-back.addEventListener('click',()=>{
+function showCatalog() {
   stop()
   header.hidden = reader.hidden = true
   document.querySelector('#catalogTop')!.append(wake)
   catalog.hidden = false
   scrollTo(0,listPosition)
   rows.find(row=>row.button.value===current?.id)?.button.focus({preventScroll:true})
+}
+
+let returning = false
+back.addEventListener('click',()=>{
+  if (returning) return
+  if (web && current && history.state?.chordsViewerSong === current.id) {
+    returning = true
+    history.back()
+  } else showCatalog()
 })
+
+function restoreView() {
+  returning = false
+  const id = history.state?.chordsViewerSong
+  if (typeof id === 'string' && byId.has(id)) openSong(id,true)
+  else if (!reader.hidden) showCatalog()
+}
+
 query.oninput = filter
 clear.onclick = () => { query.value = ''; filter(); query.focus() }
 filter()
+if (web) {
+  window.addEventListener('popstate',restoreView)
+  restoreView()
+}

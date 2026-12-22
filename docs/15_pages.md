@@ -16,4 +16,10 @@ Prove locali di preparazione: actionlint, test web della build di rilascio, veri
 
 In Chromium a 360 px verificati disponibilità offline, apertura dei soli due esercizi, trasposizione, ripristino e scorrimento. Ripetuto dopo chiusura della scheda e riapertura senza rete con risposta del service worker. Per questa sola prova interattiva è stato necessario ignorare gli errori del certificato del proxy di laboratorio. Non modificare la sicurezza del dispositivo per il collaudo.
 
-M10 sul Motorola Edge 60 Neo ancora da eseguire. In Chrome attendere Disponibile offline, controllare installazione e apertura dall’icona, eseguire RF14 oltre il timeout e dopo ritorno in primo piano. Chiudere tutte le finestre, attivare modalità aereo e ripetere RF13 e RF14. Non chiudere la milestone prima delle prove fisiche.
+M10 sul Motorola Edge 60 Neo. Daniele conferma il mantenimento dello schermo acceso in Chrome, invito all’installazione anche aprendo il link da ChatGPT, installazione riuscita, esito positivo riportato da Moto Secure (protezione base 6) e funzionamento offline. Restano da confermare specificamente il riacquisto del Wake Lock dopo il ritorno in primo piano e lo spegnimento normale dopo la disattivazione.
+
+### Correzione successiva alla demo · [#46](https://github.com/dannyb78/accordi/issues/46)
+
+Priorità bassa. Nel lettore web e nella PWA, l’apertura del brano aggiunge una voce di cronologia senza cambiare URL. Il comando Catalogo e Indietro tornano all’elenco, interrompendo lo scorrimento. Dal catalogo resta il comportamento di sistema. HTML locale invariato nella navigazione.
+
+Prove Chromium alle tre larghezze anche offline con filtro attivo, Avanti, pulsante Catalogo e uscita verso la pagina precedente online. Verificata anche la regressione sui 167 CRD. Dopo il prossimo rilascio ripetere sul telefono con tasto o gesto Indietro. La revisione pubblicata 8ca66a1 precede questa correzione.

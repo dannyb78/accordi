@@ -1,8 +1,12 @@
 # Chords Viewer
 
-Applicazione in progettazione per consultare testi e accordi durante l’esecuzione musicale. Il repository contiene un archivio di prova in [songs/](songs/) e le specifiche. Per la prova locale v0.3 vedi [catalogo e collaudo](docs/10_catalogo.md#collaudo-manuale-v03).
+Applicazione per consultare testi e accordi durante l’esecuzione musicale. Il repository contiene un archivio di prova in [songs/](songs/) e le specifiche. Per la prova locale v0.3 vedi [catalogo e collaudo](docs/10_catalogo.md#collaudo-manuale-v03).
 
 Per la v0.4 locale vedi [schermo acceso e lettura offline](docs/11_utilizzo.md).
+
+## v0.5 · Stato della demo
+
+[Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Nessun sito pubblicato. Prima della distribuzione restano le verifiche di licenze e contenuti e le autorizzazioni di Daniele.
 
 ## Da dove iniziare
 
@@ -19,7 +23,7 @@ Con Node 24 e npm ci, eseguire `npm run build:web`. La directory dist-web/ viene
 
 build-web.mjs passa direttamente i dati in memoria a metadata e Vite. Non carica vite.config.mjs, songs/, song-ids.json o public/. Per il campione fisso non occorre generare un registro temporaneo. Mantenere separata qualsiasi futura selezione di brani autorizzati.
 
-Accettazione M02 su base a7bb539 (Issue #28): verificati tre file relativi, due ID e percorsi demo, ricerca, apertura, trasposizione e ripristino, scorrimento e assenza di richieste estranee in Chromium a 360, 768 e 1280 px. Build identica senza archivio e registro anche con file estraneo in public/. HTML autonomo invariato dopo test:web. Regressione locale superata sui 168 ID. Wake Lock nativo rifiutato nel browser di prova. Restano manifest, offline web, verifiche di distribuzione e Android HTTPS. Nessuna pubblicazione.
+Accettazione M02 su base a7bb539 (Issue #28): verificati tre file relativi, due ID e percorsi demo, ricerca, apertura, trasposizione e ripristino, scorrimento e assenza di richieste estranee in Chromium a 360, 768 e 1280 px. Build identica senza archivio e registro anche con file estraneo in public/. HTML autonomo invariato dopo test:web. Regressione locale superata sui 168 ID. Wake Lock nativo rifiutato nel browser di prova. Nessuna pubblicazione.
 
 ## v0.5 · Manifest M03
 
@@ -27,7 +31,7 @@ La build web aggiunge manifest.webmanifest e due PNG locali (192 e 512 px, icona
 
 npm run test:web verifica anche la lettura del manifest tramite Chromium, gli URL, il colore del tema e la decodifica delle icone. Superato alle tre larghezze su loopback. npm test superato, HTML autonomo invariato. Il controllo locale non dimostra l’installazione fisica.
 
-Dopo una distribuzione HTTPS autorizzata, aprire la radice del progetto in Chrome su Android, scegliere l’installazione dal menu, chiudere Chrome e avviare dall’icona. Controllare nome, icona, apertura del catalogo senza barra degli indirizzi e ritorno dal lettore. Annotare se viene offerta soltanto una scorciatoia. Prova offline rinviata al service worker (M04).
+Dopo una distribuzione HTTPS autorizzata, aprire la radice del progetto in Chrome su Android, scegliere l’installazione dal menu, chiudere Chrome e avviare dall’icona. Controllare nome, icona, apertura del catalogo senza barra degli indirizzi e ritorno dal lettore. Annotare se viene offerta soltanto una scorciatoia. Ripetere poi in modalità aereo dopo la conferma di disponibilità offline.
 
 ## v0.5 · Offline web M04
 
@@ -36,8 +40,6 @@ Al primo avvio online aprire la radice della demo e attendere «Disponibile offl
 La build genera sw.js con le impronte delle sette risorse ammesse, incluso il JS con i soli brani sintetici. Il worker limita la cache alle richieste GET per gli URL elencati e tratta la radice come index.html. L’installazione usa cache.addAll con verifica di integrità. Lo stato positivo richiede un worker attivo e tutte le chiavi attese. Se manca una risorsa, il recupero dalla rete richiede la stessa impronta. Il worker attende la chiusura dei client precedenti e pulisce solo le versioni dello stesso ambito.
 
 npm run test:web su Chromium 158, profilo temporaneo persistente su loopback. Superati installazione, chiusura del browser, arresto del server, riavvio senza rete, accesso alla radice e a index.html, ricerca, lettura, trasposizione, ripristino e scorrimento a 360, 768 e 1280 px. Una richiesta estranea resta fuori cache. Simulati separatamente download interrotto e risposta corrotta dell’icona 512, cache scartata e successiva installazione riuscita. npm test superato, HTML autonomo invariato, output web identico senza archivio e registro.
-
-Restano aggiornamento tra due versioni, ripristino e prove con più finestre (M05), oltre al collaudo Android HTTPS RF13 e RF14 dopo autorizzazione.
 
 ## v0.5 · Aggiornamento e ripristino M05
 

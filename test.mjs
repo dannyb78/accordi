@@ -1,3 +1,4 @@
+import {buildChordTest,testChords} from './add-sus.test.mjs'
 import {buildMulti,testMulti} from './multi.test.mjs'
 import {testOffline} from './offline.test.mjs'
 import {testWake} from './wake.test.mjs'
@@ -40,6 +41,7 @@ import {buildFixture,checkFixture,checkCatalog} from './viewer.test.mjs'
 const catalog=JSON.parse(fs.readFileSync('dist/catalog.json'))
 buildFixture()
 buildMulti()
+buildChordTest()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
 try{
  for(const width of [360,768,1280]){
@@ -132,6 +134,7 @@ try{
   assert.equal(await page.textContent('#reset'),'0')
   assert.deepEqual(requests,[url])
   await checkFixture(page,width)
+  await testChords(page)
   await page.close()
   await testMulti(browser,width)
   await testOffline(browser,width,catalog,longest)

@@ -11,7 +11,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.4 chiusa | RF13 locale e RF14 tecnico accettati. RF12 ripianificato |
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
-| v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · pianificata | Prima progettazione scrittura [#5](https://github.com/dannyb78/accordi/issues/5), poi contratto dati, consultazione, editor per il solo amministratore e navigazione. [Piano operativo](17_playlist.md) |
+| v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · M01 accettata | Progettazione scrittura [#5](https://github.com/dannyb78/accordi/issues/5) accettata; ora contratto dati AC01, consultazione, editor per il solo amministratore e navigazione. [Piano operativo](17_playlist.md) |
 | v0.7 RF12 | Tonalità sincronizzate su due dispositivi, priorità alta (#22) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
@@ -22,8 +22,8 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 
 AC02 approfondirà la fattibilità prima di proporre lo sviluppo. Su fc19ed8 generate(root) ha prodotto due indici separati con UUID distinti e stabili alla rigenerazione per file sintetici omonimi in radici diverse. Dopo la base realizzata in v0.6a restano da verificare repository distinti e accesso per login. Proteggere anche sorgenti, indici e cache.
 
-La correzione Indietro Android [#46](https://github.com/dannyb78/accordi/issues/46) è integrata ma resta da distribuire e collaudare sul dispositivo. Prima di ogni nuovo rilascio verificare il perimetro D18, senza pubblicare l’archivio reale. Il repository con i brani reali è tuttora pubblico; la valutazione della sua separazione e riservatezza precede qualsiasi proposta di distribuzione del repertorio reale. Non anticipa lo sviluppo multiutente.
+La correzione Indietro Android [#46](https://github.com/dannyb78/accordi/issues/46) è integrata e collaudata sul Motorola nella Preview. Issue chiusa. D18 resta invariata; il perimetro di prova pubblico D20 non equivale a protezione degli accessi. Restano da valutare separazione e riservatezza del repertorio definitivo.
 
-## Attività parallela · v0.6a Preview personale (#57)
+## Attività parallela · v0.6a Preview personale (#57) · accettata
 
-Preparare su decisione D20 una PWA di prova riservata con il repertorio di lavoro, senza riaprire v0.6a e senza sospendere v0.6b. Verificare aggiunte/modifiche ai CRD, stabilità dei riferimenti, procedura di aggiornamento e collaudo Android (#46). [Issue #57](https://github.com/dannyb78/accordi/issues/57). La demo pubblica D18 resta invariata. Prima di ogni distribuzione verificare il perimetro di riservatezza e ottenere il consenso specifico.
+Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#57). Registro 168 attivi e un ritirato al momento dell’accettazione. Codice applicativo fissato e D18 invariata. Nessun aggiornamento applicativo automatico; per una nuova revisione occorre consenso.\n\n## Correzioni non bloccanti\n\n- #61 AC03: add/sus, da prendere in carico separatamente ora.\n- #65 AC03: intestazione lettore, priorità molto bassa.\n- #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.\n\nNessuna anticipazione delle altre funzioni o pubblicazione implicita.

@@ -6,7 +6,7 @@ Per la v0.4 locale vedi [schermo acceso e lettura offline](docs/11_utilizzo.md).
 
 ## v0.5 · Stato della demo
 
-[Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Nessun sito pubblicato. Configurazione e pubblicazione richiedono autorizzazione separata.
+[Regressione M06](docs/07_test_plan.md) superata in locale. La [demo web](docs/13_https.md) include due soli brani sintetici. Il repertorio di prova completo resta nella build autonoma. Daniele ha autorizzato la prima pubblicazione della sola demo. [Procedura e verifiche](docs/15_pages.md).
 
 [Verifiche M07](docs/14_verifiche.md) · Dopo la build web, `node check-release.mjs` controlla la demo e prepara gli avvisi locali. [Licenza del software e limiti di ambito](LICENSING.md) · GPL-2.0-only. Per preparare la demo con avvisi e sorgenti seguire la procedura M07. Il repertorio reale è escluso.
 

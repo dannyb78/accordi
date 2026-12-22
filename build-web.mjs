@@ -46,6 +46,13 @@ await build({
           <small>Chords Viewer · GPL-2.0-only · Senza garanzia nei limiti di legge.
           <a href="./avvisi.txt" download>Licenze e crediti</a> ·
           <a href="./sorgenti.zip" download>Codice sorgente</a> (online)</small>
+          <details><summary>Privacy e dati locali</summary>
+          Demo di dannyb78 senza login o analitiche. GitHub Pages registra gli indirizzi IP
+          per sicurezza. Il browser salva i due esercizi e il lettore per l’uso offline.
+          Per rimuoverli cancella i dati del sito dannyb78.github.io, tenendo conto
+          che questo può interessare anche altri progetti sulla stessa origine.
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Privacy GitHub</a>
+          · <a href="https://github.com/dannyb78">Gestore</a></details>
         </footer>`)
       }
       return html.replace(count, '<small id="offline" role="status"></small>'+count)

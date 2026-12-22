@@ -72,3 +72,17 @@ const result = resolveSong(SONG_COLLECTIONS, ref)
 ### Contratto AC02
 
 build-web.mjs continua a escludere configurazione locale, registri e repertorio. In M02 coordinare l’eventuale passaggio a SONG_COLLECTIONS in entrambe le build creando per il web una raccolta in memoria con i soli due esercizi D18 e i loro ID opachi esistenti. Nessuna lettura della configurazione locale come alternativa. M03 dovrà verificare la coerenza di più raccolte sintetiche fra versioni offline. Nessun nuovo rilascio autorizzato.
+
+
+## M01 · Accettazione AC00 e mandato M02
+
+Approvato il contratto a 8b86577 (PR #50). Il confronto con 24223dd non include CRD, registro originale, lockfile, build web o workflow. Su copia dei moduli ottenuta dal connettore, AC00 ha verificato risoluzione di due sorgenti con UUID e percorso coincidenti, stabilità alla rigenerazione, cambio radice e riordino, ritiro e raccolta vuota, rifiuto di radice esterna senza aggiornare il registro. Regressioni complete riportate in #50 e #43. Non ripetuta l'intera regressione Chromium da AC00 per errore TLS durante il clone. M01 accettato tecnicamente.
+
+### Mandato AC03
+
+- Usare in main.ts il contratto Collection, SongRef e resolveSong. Selezionare per collectionId, aprire per riferimento composto, risolvere originali esclusivamente nella raccolta corretta. Eliminare dalla UI le associazioni globali per solo UUID/percorso; mantenere gli output compatibili utili ai test senza duplicare i dati nel bundle.
+- Catalogo: mostrare un semplice selettore soltanto se esistono più raccolte; mantenere ricerca/posizione in sessione per raccolta, gestire raccolta vuota, risultati vuoti e riferimenti mancanti. Ritorno da lettore alla raccolta di provenienza; al cambio brano arrestare autoscroll e ripristinare trasposizione; conservare Wake Lock.
+- PWA: conservare comportamento Indietro e Avanti, con riferimento composto anche in History API. Non aprire un brano di altra raccolta per coincidenza d'ID; gestire stati storici non risolvibili tornando in modo sicuro al catalogo. Non impedire l'uscita dal catalogo.
+- Integrare entrambe le build. In build-web.mjs iniettare una sola raccolta demo in memoria con ID di raccolta stabile e i due ID brano D18 già esistenti. Non leggere collections.json o CRD locali nella pipeline di pubblicazione. Usare fixture multiraccolta esclusivamente per test locali separati, non per il pacchetto di rilascio. Se il lettore importa collections.ts, includerlo nel pacchetto sorgenti corrispondente e verificare la ricostruzione e l'esclusione dell'archivio.
+- Verificare ricerca, commutazione, collisioni di UUID/titoli/percorsi, selettore nascosto per raccolta singola, raccolta vuota, history e ritorno al filtro e posizione, scorrimento/trasposizione, modalità offline. Ripetere npm test e npm run test:web alle tre larghezze. Consegnare un HTML autonomo di prova con due raccolte sintetiche chiaramente distinguibili; nessuna distribuzione pubblica.
+- Aggiornare Issue #43, documentazione e PR; indicare ad AC02 il contratto effettivo, i cambiamenti di build, cache e pacchetto sorgenti. M03 verifica isolamento offline e aggiornamenti A/B/A su più raccolte. #46 resta in attesa di prossimo deploy e collaudo Android; nessun deploy autorizzato.

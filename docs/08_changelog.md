@@ -48,3 +48,7 @@ Chiusa v0.4 locale per ripianificazione approvata. Anticipati HTTPS e PWA. Multi
 ## 22 dicembre 2026 · AC00
 
 Accettata v0.5 HTTPS/PWA per la demo D18 dopo verifica del run Actions e del collaudo M10. Correzione Indietro (#46) da collaudare alla prossima distribuzione. Avvio [v0.6a raccolte](16_raccolte.md). Nessun cambiamento operativo.
+
+## 22 dicembre 2026 · AC00 v0.6a
+
+Accettato il contratto M01 dopo PR #50 e controllo indipendente con dati sintetici. Avvio M02 AC03, M03 AC02 successivo. #43 aperta. Nessuna pubblicazione.

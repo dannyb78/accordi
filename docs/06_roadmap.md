@@ -30,7 +30,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- #61 AC03: add/sus, da prendere in carico separatamente ora.
+- #61 AC03 · add/sus corretti e verificati localmente. Aggiornamento Preview subordinato al collaudo e ad AC00.
 - #65 AC03: intestazione lettore, priorità molto bassa.
 - #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
 

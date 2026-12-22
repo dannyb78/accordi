@@ -67,3 +67,6 @@ M03 superata (PR #54, 6f02484). AC00 verifica il perimetro delle modifiche, il c
 ## 22 dicembre 2026 · AC00 Preview e v0.6b M01
 
 Accettata Preview #57: PR #62 f86a464, job register/build/deploy del run 51129462405 riusciti, collaudo Daniele acquisito. #46 chiusa dopo prova Android. D18 invariata; codice Preview fissato, automazione solo dati. Integrata PR #63 e accettata progettazione #5 (D21), senza implementazione o credenziali. Prossimo M02 AC01 #55, #61 AC03 separata; #64/#65 priorità molto bassa.
+
+## AC03 · Correzione indipendente #61
+Corretto il riconoscimento di Dadd9 e della famiglia add. [Prove add e sus](07_test_plan.md) con bassi alternativi, sigle ambigue e ripristino. Nessuna pubblicazione.

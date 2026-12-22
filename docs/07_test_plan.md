@@ -73,3 +73,23 @@ Il test copre manifest e installazione del service worker. Installazione dal sis
 
 ## Preview #57
 La build locale separata e il pacchetto combinato sono descritti in 15_pages.md. Eseguire preview.test.mjs sulla directory combinata e sul commit dati selezionato. Aprire la demo prima della Preview e verificare controller e cache separati, tutti gli UUID e aperture offline a 360/768/1280 px. Eseguire preview-update.test.mjs con il percorso dati e la demo locale per la modifica e aggiunta sintetiche, rifiuto del registro incompleto, persistenza ID e rollback. Il dispositivo fisico verifica installazione, Wake Lock, Indietro e aggiornamenti sulla Preview pubblicata. Conservare aperte #46 e #57 fino alla verifica.
+
+## AC03 · Correzione #61 · Accordi add e sus
+
+Base 9ab74ba, sviluppo eabbfc5. Riprodotto prima della modifica: ChordProParser estrae Dadd9 e Chord.parse traspone Dadd9/F# in Eadd9/G#. Era shift in music.ts a restituire null già a zero semitoni. La grammatica locale ora ammette add con grado 2, 4, 6, 9, 11 o 13, eventuale alterazione e prefisso minore. Conserva le forme sus preesistenti, scarta la ripetizione del marcatore e mantiene il suffisso originale. Parser e libreria invariati.
+
+Con CHROMIUM impostato eseguire npm test. add-sus.test.mjs genera un HTML sintetico separato in dist/add-sus/dist/ChordsViewer.html. Aprire il primo esercizio, verificare assenza di avvisi e provare 0, +2, ripristino, −2, ripristino. Nel secondo le sigle dubbie devono restare letterali con avviso.
+
+| Originale | +2 | −2 |
+|---|---|---|
+| Dadd9 | Eadd9 | Cadd9 |
+| Cadd2 | Dadd2 | Bbadd2 |
+| Cadd11 | Dadd11 | Bbadd11 |
+| Dsus | Esus | Csus |
+| Dsus2 | Esus2 | Csus2 |
+| Dsus4 | Esus4 | Csus4 |
+| D7sus4 | E7sus4 | C7sus4 |
+| Dadd9/F# | Eadd9/G# | Cadd9/E |
+| Dsus4/F# | Esus4/G# | Csus4/E |
+
+Superati 16 casi validi e 7 ambigui o incompleti con confronto DOM dopo ripristino. Verificato separatamente Pellegrini di speranza in dist/ChordsViewer.html: tutte le quattro occorrenze Dadd9 trasposte nelle due direzioni e contenuto iniziale ripristinato. Chromium headless 158 a 360, 768 e 1280 px. Superati npm test (504 aperture sul repertorio corrente), npm run test:web e node multi-web.test.mjs, inclusi offline e rollback. Wake Lock simulato superato, richiesta nativa rifiutata in headless come in precedenza. Nessuna prova fisica di questa correzione. Nessuna modifica alla revisione applicativa della Preview, ai workflow, al repertorio o alla demo pubblicata.

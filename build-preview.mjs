@@ -1,4 +1,4 @@
-// Costruisce esclusivamente una Preview in una copia temporanea del codice v0.6a.
+// Costruisce una Preview locale. Le playlist richiedono un opt-in esplicito.
 import fs from 'node:fs'
 import { join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
@@ -6,6 +6,8 @@ import { loadCollections } from './collections.mjs'
 
 const source = resolve(process.argv[2] || '.')
 const revision = process.argv[3]
+const withPlaylists = process.argv.includes('--playlists')
+if (process.argv.slice(4).some(arg=>arg!=='--playlists')) throw Error('Opzione Preview inattesa')
 if (!/^[0-9a-f]{40}$/.test(revision || '')) throw Error('Indicare il commit dati completo')
 const registry = join(source,'song-ids.json')
 const original = fs.readFileSync(registry)
@@ -31,6 +33,14 @@ try {
   const binding=/SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/
   if (!binding.test(script)) throw Error('Binding dati inatteso')
   script=script.replace(binding,()=> 'SONG_COLLECTIONS: '+JSON.stringify(JSON.stringify(collections)))
+  if (withPlaylists) {
+    // La revisione dati deve comprendere il JSON valido; mai ripiegare sul main corrente.
+    if (!fs.existsSync('playlist-store.ts') || !fs.lstatSync(join(source,'playlists.json')).isFile())
+      throw Error('Codice o snapshot playlist assenti')
+    const {readPlaylists,serializePlaylists} = await import('./playlists.ts')
+    const snapshot = serializePlaylists(readPlaylists(fs.readFileSync(join(source,'playlists.json'),'utf8')))
+    script = replace(script,'define: {','define: { PLAYLIST_ADMIN:true, PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+',')
+  }
   fs.writeFileSync(join(tmp,'build-web.mjs'),script)
   const manifest=join(tmp,'web/manifest.webmanifest')
   const m=JSON.parse(fs.readFileSync(manifest))

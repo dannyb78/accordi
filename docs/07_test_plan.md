@@ -93,3 +93,7 @@ Con CHROMIUM impostato eseguire npm test. add-sus.test.mjs genera un HTML sintet
 | Dsus4/F# | Esus4/G# | Csus4/E |
 
 Superati 16 casi validi e 7 ambigui o incompleti con confronto DOM dopo ripristino. Verificato separatamente Pellegrini di speranza in dist/ChordsViewer.html: tutte le quattro occorrenze Dadd9 trasposte nelle due direzioni e contenuto iniziale ripristinato. Chromium headless 158 a 360, 768 e 1280 px. Superati npm test (504 aperture sul repertorio corrente), npm run test:web e node multi-web.test.mjs, inclusi offline e rollback. Wake Lock simulato superato, richiesta nativa rifiutata in headless come in precedenza. Nessuna prova fisica di questa correzione. Nessuna modifica alla revisione applicativa della Preview, ai workflow, al repertorio o alla demo pubblicata.
+
+## v0.6b M04 · Playlist PWA e API
+
+Su Node 24, dopo npm ci e con CHROMIUM disponibile, ripetere npm test, npm run test:web, node multi-web.test.mjs, node playlist-ui.test.mjs e node playlist-pwa.test.mjs. L'ultimo comando richiede OpenSSL per certificato effimero e usa HTTPS loopback con eccezione SPKI del solo certificato di prova. Nessun PAT vero; intercetta richieste API e controlla worker attivo, richieste e cache, sessione durante PUT, concorrenza, perdita risposta, bozza e A/B/A offline. Non usare l'eccezione certificato in produzione. Per procedura candidata --playlists, ricostruzione e collaudo reale previa autorizzazione vedere 17_playlist.md.

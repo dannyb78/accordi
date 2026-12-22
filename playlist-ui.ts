@@ -280,7 +280,12 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
         try { download(draft!.data) } catch { message = 'Controlla titolo e dimensioni'; draw() }
       })
     }
-    if (busy) return
+    if (busy) {
+      // Permette di terminare la sessione anche durante GET/PUT. Un PUT già
+      // ricevuto dal server può essere riuscito: la bozza resta da verificare.
+      if (place.page === 'settings' && store.remaining()) action(panel,'Logout',logout)
+      return
+    }
     if (place.page === 'settings') return settings()
     if (draft && active()) {
       if (editing) return editor(draft)

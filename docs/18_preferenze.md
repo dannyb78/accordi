@@ -60,3 +60,39 @@ M01 è documentale. Le verifiche sopra sono criteri futuri, non risultati applic
 ## Accettazione AC00 · 23 dicembre 2026
 
 M01 accettata con modifiche e PR #84 integrata. Decisioni vincolanti: RF12 e RF23 nello stesso modello (RF23 bassa non bloccante), nessuna impronta obbligatoria sul contenuto CRD e nessuna sospensione per modifica testuale; Salva esplicito separato dall'uscita, senza prompt; temporaneità delle modifiche non salvate. M02 AC01 definisce schema, modulo dati, fixture e contratto senza anticipare UI, API reali o pubblicazione. Le specifiche di questa sezione prevalgono sulle proposte storiche M01 incompatibili. Menu uniforme e tasto Always ON separati nel backlog UI.
+
+## M02 · Contratto dati v1
+
+[Documento pubblico iniziale](../preferences.json) vuoto, [schema JSON](../preferences.schema.json) Draft 2020-12 e [modulo puro](../preferences.ts). Esempio sintetico
+
+```json
+{"version":1,"preferences":[
+  {"collectionId":"A","songId":"uno","transpose":-2,"scrollPxPerSecond":35},
+  {"collectionId":"B","songId":"uno","transpose":3}
+]}
+```
+
+Campi chiusi. Come nelle playlist, ID opachi da 1 a 128 caratteri Unicode senza spazi, confrontati esattamente. Almeno un valore per voce. Interi inclusivi −12…12 e 5…90 px/s, con passo unitario come nel lettore. In aggiunta allo schema, readPreferences e serializePreferences impongono unicità della coppia e massimo 512 KiB UTF-8 per documento, come limite operativo delle playlist. Nessuna conversione di stringhe o correzione silenziosa. File mancante o invalido blocca l'aggiornamento. Conservare l'ultima copia valida.
+
+### Consegna ad AC03
+
+```ts
+const data = readPreferences(snapshotText)
+const base = resolvePreferences(data, ref, r => resolveSong(installedCollections, r))
+if (base) {
+  const draft = { ...base }
+  // Dopo i comandi locali confrontare hasPreferenceChanges(base, draft).
+}
+```
+
+- Usare solo documenti validati. Passare sempre il risolutore del catalogo installato. Una coppia indisponibile restituisce undefined e rimane nel file. Un brano disponibile senza preferenza riceve originals (0, 28). Risolvere a ogni apertura, comprese le ripetizioni. Nessun confronto con titolo, percorso, testo o impronta.
+- updatePreference(data, ref, patch) restituisce una nuova copia senza mutare l’ingresso. Inviare uno o entrambi i campi. Un campo omesso conserva il valore. resetPreference(data, ref, 'transpose') o 'scrollPxPerSecond' ripristina il singolo valore. Omettendo il terzo argomento si azzerano entrambi. Valori originali espliciti sono leggibili. In aggiornamento gli originali vengono omessi nella sola coppia modificata e la voce scompare se entrambi tornano originali.
+- Aggiornare solo la coppia disponibile verificata dal lettore. Conservare la bozza separata dalla base. Il reset del lettore modifica solo la bozza. Confermare i dati in memoria soltanto dopo esito positivo. Salva esplicito D21 per differenze effettive, nessuna richiesta all’uscita, nessun avvio automatico.
+
+### Consegna ad AC02
+
+preferencesTarget fissa repository, branch e percorso. Per GET riuscita usare readPreferencesRevision(testo, shaBlob), che restituisce document e sha. Tenere separati catalogo, playlist e preferenze. Dopo confronto con la base mostrata e rilettura validata, preparePreferencesUpdate(copia, shaIniziale, shaRiletto) produce solo il corpo PUT UTF-8/base64 con SHA iniziale. Il chiamante verifica provenienza degli SHA e destinazione, autorizzazione, conflitti, risposta e riconciliazione secondo M01. Il modulo non effettua I/O. Una modifica concorrente anche a un’altra voce blocca il salvataggio. Nessun retry automatico. Gli snapshot offline non hanno una revisione amministrativa.
+
+### Esito AC01
+
+Base 563331c, Node 24.24.0. npm run test:preferences e npm run test:playlists superati (5 + 4 gruppi sintetici, TypeScript strict). Schema e documento vuoto validati. Test di lettura locale, estremi, duplicati, reset, differenze, D23, ripetizioni, collisioni multiraccolta, Unicode, SHA e conflitto. Nessuna modifica a sorgenti musicali, registri o playlist. Restano M03 e M04 per integrazione, trasporto, build, prove PWA e dispositivi. Nessun rilascio.

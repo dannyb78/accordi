@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "preferences"],
+  "properties": {
+    "version": { "const": 1 },
+    "preferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["collectionId", "songId"],
+        "anyOf": [{"required":["transpose"]}, {"required":["scrollPxPerSecond"]}],
+        "properties": {
+          "collectionId": { "$ref": "#/$defs/key" },
+          "songId": { "$ref": "#/$defs/key" },
+          "transpose": { "type": "integer", "minimum": -12, "maximum": 12 },
+          "scrollPxPerSecond": { "type": "integer", "minimum": 5, "maximum": 90 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "key": { "type": "string", "maxLength": 128, "pattern": "^\\S+$" }
+  }
+}

@@ -1,0 +1,105 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { resolveSong } from './collections.ts'
+import { playlistRows, createPlaylist } from './playlists.ts'
+import {
+  originals, preferencesTarget, readPreferences, serializePreferences, resolvePreferences,
+  updatePreference, resetPreference, hasPreferenceChanges, readPreferencesRevision, preparePreferencesUpdate
+} from './preferences.ts'
+
+const a = {collectionId:'Città-🎵',songId:'α'}
+const b = {...a,collectionId:'B'}
+const stale = {...a,songId:'ritirato'}
+const empty = {version:1,preferences:[]}
+const doc = (...preferences) => ({version:1,preferences})
+const active = () => true
+const both = {transpose:-2,scrollPxPerSecond:35}
+
+test('documento vuoto, campo singolo, estremi inclusi, lettura offline',()=>{
+  assert.deepEqual(readPreferences(serializePreferences(empty)),empty)
+  assert.deepEqual(resolvePreferences(empty,a,active),originals)
+  for(const transpose of [-12,0,12]) for(const scrollPxPerSecond of [5,28,90]) {
+    const data = updatePreference(empty,a,{transpose,scrollPxPerSecond})
+    const copy = readPreferences(serializePreferences(data))
+    assert.deepEqual(resolvePreferences(copy,a,active),{transpose,scrollPxPerSecond})
+  }
+  assert.deepEqual(resolvePreferences(doc({...a,transpose:3}),a,active),{transpose:3,scrollPxPerSecond:28})
+  assert.deepEqual(resolvePreferences(doc({...a,scrollPxPerSecond:5}),a,active),{transpose:0,scrollPxPerSecond:5})
+})
+
+test('validazione chiusa, duplicati e limiti in byte',()=>{
+  const row = {...a,...both}
+  for(const data of [null, [], {}, {...empty,version:2}, {...empty,other:1}, {version:1,preferences:{}},
+    doc(null),doc(a),doc(row,{...a,transpose:4}),doc({...row,sourceSha256:'x'}),
+    ...['',null,2,'a b','a'.repeat(129)].flatMap(id=>[doc({...row,collectionId:id}),doc({...row,songId:id})]),
+    ...[-13,13,1.5,'1',true,null].map(transpose=>doc({...row,transpose})),
+    ...[4,91,5.1,'5',false,null].map(scrollPxPerSecond=>doc({...row,scrollPxPerSecond}))]){
+    assert.throws(()=>serializePreferences(data))
+    assert.throws(()=>readPreferences(JSON.stringify(data)))
+  }
+  assert.throws(()=>readPreferences('{'))
+  assert.throws(()=>readPreferences(' '.repeat(524288)+JSON.stringify(empty)))
+  assert.throws(()=>serializePreferences(doc(...Array.from({length:8000},(_,i)=>({...row,songId:String(i)})))),/512/)
+  for(const patch of [{},{transpose:undefined},{transpose:NaN},{scrollPxPerSecond:Infinity},{other:1}])
+    assert.throws(()=>updatePreference(empty,a,patch))
+})
+
+test('aggiornamento immutabile, differenze e reset parziale e totale',()=>{
+  const data = doc({...b,transpose:2},{...a,...both},{...stale,transpose:7})
+  const original = structuredClone(data)
+  const base = resolvePreferences(data,a,active)
+  assert.equal(hasPreferenceChanges(base,both),false)
+  for(const field of Object.keys(both)){
+    const reset = resetPreference(data,a,field)
+    const current = resolvePreferences(reset,a,active)
+    assert.equal(hasPreferenceChanges(base,current),true)
+    assert.deepEqual(current,{...both,[field]:originals[field]})
+    assert.ok(!Object.hasOwn(reset.preferences[1],field))
+    assert.deepEqual(updatePreference(reset,a,{[field]:both[field]}),original)
+  }
+  assert.deepEqual(resetPreference(data,a),doc(original.preferences[0],original.preferences[2]))
+  assert.deepEqual(resetPreference(empty,a),empty)
+  assert.deepEqual(data,original)
+})
+
+test('collisioni, omonimi, ripetizioni, rinomina, cambio CRD e ritiro D23',()=>{
+  const path = 'songs/È.crd'
+  const collections = [a,b].map(ref=>({collectionId:ref.collectionId,label:'Prova',
+    catalog:[{id:ref.songId,path,title:'È'}],sources:{[path]:'Prima'}}))
+  const list = {...createPlaylist('Test'),songs:[a,b,a,stale]}
+  const registry = [[a.songId,path],[stale.songId,null]]
+  const before = structuredClone({collections,list,registry})
+  const resolve = ref=>resolveSong(collections,ref)
+  const data = updatePreference(doc({...b,transpose:9},{...stale,transpose:4}),a,both)
+  const get = ref=>resolvePreferences(data,ref,resolve)
+  assert.deepEqual(playlistRows(list,get).map(r=>r.resolved?.transpose),[-2,9,-2,undefined])
+  assert.deepEqual({collections,list,registry},before)
+  const first = collections[0]
+  first.sources[path]='Testo corretto'
+  assert.deepEqual(get(a),both)
+  first.label='Nuova'
+  first.catalog[0].path='songs/altro.crd'
+  first.sources={'songs/altro.crd':'Testo corretto'}
+  assert.deepEqual(get(a),both)
+  first.catalog[0].id='nuovo'
+  assert.equal(get(a),undefined)
+  assert.deepEqual(get({...a,songId:'nuovo'}),originals)
+  assert.deepEqual(get(b),{...originals,transpose:9})
+  assert.deepEqual(data.preferences[2],{...a,...both})
+})
+
+test('SHA separato dallo snapshot, conflitto e UTF-8/base64',()=>{
+  const sha='a'.repeat(40)
+  const revision=readPreferencesRevision(serializePreferences(empty),sha)
+  const draft=updatePreference(revision.document,a,both)
+  const request=preparePreferencesUpdate(draft,revision.sha,sha)
+  assert.deepEqual(preferencesTarget,{repository:'dannyb78/accordi',branch:'main',path:'preferences.json'})
+  assert.equal(request.sha,sha)
+  assert.equal(request.branch,'main')
+  assert.deepEqual(readPreferences(Buffer.from(request.content,'base64').toString('utf8')),draft)
+  assert.throws(()=>preparePreferencesUpdate(draft,sha,'b'.repeat(40)),/Conflitto/)
+  assert.throws(()=>readPreferencesRevision(serializePreferences(empty),'errato'),/SHA/)
+  assert.throws(()=>preparePreferencesUpdate(draft,undefined,undefined),/SHA/)
+  assert.throws(()=>preparePreferencesUpdate(doc(a),sha,sha))
+  assert.deepEqual(draft,doc({...a,...both}))
+})

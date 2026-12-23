@@ -41,3 +41,7 @@ Verificare il campione di regressione con AC03. Generare l’indice, controllare
 ## v0.6b · Playlist
 
 Il [contratto M02](17_playlist.md#m02--contratto-dati-v1--ac01) usa un documento versionato pubblico con UUID delle liste e sequenze di SongRef. L’ordine e le occorrenze appartengono alla lista. Le preferenze future restano esterne.
+
+## v0.7 · Preferenze pubbliche condivise
+
+[Contratto M02](18_preferenze.md#m02--contratto-dati-v1) per preferences.json. Identità SongRef indipendente da playlist e contenuto CRD. D22 e D23 prevalgono sulle precedenti ipotesi di riservatezza. Solo lettura pubblica e scrittura amministrativa D21.

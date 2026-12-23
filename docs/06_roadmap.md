@@ -30,7 +30,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in analisi. Ultima misura run #51422137909: 6 min 50 s end-to-end; priorità a cache versionate e misurazione prima di modificare la copertura.
+- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Baseline run #51422137909: 6 min 50 s end-to-end. Primo intervento cache npm e browser Playwright integrato con PR #115 (commit `726ad20`); test automatici superati, copertura invariata. Da misurare il risparmio con una nuova run Preview autorizzata.
 
 - #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
 - #65 AC03: intestazione lettore rimossa funzionalmente con M03; verificata M04 e chiusa.

@@ -165,3 +165,36 @@ Opt-in `--playlists --preferences --live-data` in build-preview.mjs e prepare-pr
 D24 · Distribuzione indipendente dei dati condivisi · 23 dicembre 2026
 Daniele approva la separazione di playlist e preferenze dalla build applicativa. In modalità --live-data, lettura pubblica GitHub Contents API limitata ai due JSON, scrittura D21 con SHA indipendenti, ultima copia locale validata aggiornata dopo conferma, snapshot incorporato come fallback. Nessuna credenziale persistente, nessuna scrittura automatica, nessun cambio automatico del brano o della sequenza durante la lettura. Sincronizzazione all'avvio e nelle condizioni previste, intervallo minimo cinque minuti tra tentativi automatici e comando Sincronizza ora. D24 supera la dipendenza dalla build per i due JSON, non D21–D23. M04.3 accettata tecnicamente (PR #93, ab48c86). Daniele autorizza M04.4: aggiornamento pin e workflow, pubblicazione Preview, PAT e scritture reali di prova/ripristino, rollback; mantenere i trigger JSON fino al collaudo positivo su due dispositivi, poi rimuoverli e verificare sincronizzazione senza build. Nessun nuovo permesso, costo o servizio. D18, CRD e UUID invariati. #22 e #67 aperte fino all'accettazione finale AC00.
 Verificare CORS, limiti API pubbliche, riapertura immediata online/offline, salvataggi consecutivi, conflitto M04.2 (causa ancora ignota), propagazione su due dispositivi, sincronizzazione manuale e automatica, conservazione copia valida, regressioni playlist e D18. Registrare esiti effettivi e rollback. AC00 non ha rieseguito i test sintetici AC02.
+
+
+## M04.4 · rimozione dei trigger automatici dei dati condivisi · 23 dicembre 2026
+
+### Evidenze del primo collaudo reale
+
+- Workflow manuale #12 completato con successo (circa 5 min 50 s).
+- Le run #13, #14, #15, #16 e #17 sono state tutte avviate da push con titolo `Aggiorna preferenze`: #13, #16 e #17 concluse con successo; #14 e #15 annullate mentre altre esecuzioni erano in corso. Questo conferma che il trigger su `preferences.json` è ancora attivo e provoca build non necessarie dopo un salvataggio.
+- Daniele ha verificato che una modifica salvata localmente diventa disponibile sul secondo dispositivo dopo Sincronizza ora, in pochi secondi.
+- Nella prova successiva, una seconda modifica offline ha restituito un conflitto di revisione mentre partiva una nuova azione «Aggiorna Preferenze». Il comportamento è compatibile con una competizione fra la scrittura del documento e le build concorrenti; il nesso va confermato ripetendo il caso dopo la rimozione dei trigger. La causa del conflitto M04.2 non è da considerare risolta in modo generale.
+
+### Modifica M04.4 proposta nella PR [#99](https://github.com/dannyb78/accordi/pull/99) (aperta, non ancora integrata)
+
+Rimuovere esclusivamente `playlists.json` e `preferences.json` da `push.paths` in `.github/workflows/preview.yml`. Restano invariati:
+- trigger automatici `songs/**` e `song-ids.json`;
+- `workflow_dispatch`, pubblicazione manuale e parametro `revision`;
+- registrazione AC01, pin applicativi, permessi, build live corrente e percorsi di rollback;
+- D18, CRD, UUID e contenuti dei documenti condivisi.
+
+Il commit che modifica il workflow/documentazione non corrisponde ai path di push rimasti e non deve avviare una pubblicazione automatica. Le modifiche ai due JSON continueranno a essere lette tramite GET pubblica in modalità live, senza ricostruire o aggiornare la PWA.
+
+### Verifica conclusiva richiesta dopo l'integrazione
+
+1. Ripetere sul dispositivo A due modifiche preferenze consecutive, includendo la seconda in modalità offline secondo la procedura concordata; verificare che la bozza non venga persa e che non compaia il conflitto attribuibile alla build.
+2. Verificare che nessuna run «Preview HTTPS» parta in seguito a commit che cambiano soltanto `preferences.json` o `playlists.json`.
+3. Dal dispositivo B ospite eseguire Sincronizza ora e verificare la ricezione dei valori aggiornati; ripetere riapertura online/offline e controllare che il worker e la cache degli asset non siano coinvolti.
+4. Verificare separatamente che una modifica a `songs/**` o `song-ids.json` continui ad avviare il workflow e che la pubblicazione manuale/rollback resti disponibile.
+
+M04.4 non è ancora accettata: resta da eseguire il collaudo reale dopo l'integrazione della PR e da registrare gli esiti effettivi. Le Issue #22 e #67 restano aperte fino all'accettazione AC00.
+
+### Attività tecnica separata
+
+L'ottimizzazione dei tempi della pipeline è stata registrata nell'Issue [#98](https://github.com/dannyb78/accordi/issues/98), assegnata a Daniele per coordinamento AC00. È non bloccante e fuori dal perimetro di questa PR. I tempi osservati costituiscono una baseline iniziale, non un criterio già approvato di riduzione.

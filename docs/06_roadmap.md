@@ -69,6 +69,6 @@ PR [#106](https://github.com/dannyb78/accordi/pull/106) integrata il 23 dicembre
 La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) (`ac03/rf22-hide-chords-20261223`) è stata chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), già integrata e collaudata. Nessuna modifica esclusiva del tentativo iniziale è da recuperare. L'utente ha confermato l'eliminazione del branch remoto `ac03/rf22-hide-chords-20261223`; la pulizia è completata.
 
 
-## RF19 · Dimensione caratteri nel lettore · #110 · in implementazione
+## RF19 · Dimensione caratteri nel lettore · #110 · completata e pubblicata
 
 Aggiungere nella barra strumenti del lettore i controlli A− / A+ per ridimensionare simultaneamente testo e accordi. La scelta resta temporanea per sessione della scheda (sessionStorage), con default 100%, passo 10% e limiti 70–150%. Non introdurre ora una preferenza persistente: la dimensione predefinita salvabile in Impostazioni sarà valutata successivamente. Nessuna modifica alle preferenze musicali condivise. Specifica e collaudo in [Issue #110](https://github.com/dannyb78/accordi/issues/110).

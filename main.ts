@@ -363,7 +363,7 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
       }
     }
     refreshTools()
-  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA) : undefined
+  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease) : undefined
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
 const statusIndicators = document.querySelector<HTMLElement>('#statusIndicators')!

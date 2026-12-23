@@ -3,6 +3,11 @@ name: Test automatici PR
 on:
   pull_request:
     branches: [main]
+    # PR composte solo da Markdown sotto docs/ non avviano questa workflow.
+    # Le PR miste e ogni altro file continuano ad attivare la suite completa.
+    paths-ignore:
+      - 'docs/*.md'
+      - 'docs/**/*.md'
   workflow_dispatch:
 
 permissions: {}
@@ -25,8 +30,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      # Il job/check resta sempre presente: per le PR solo Markdown in docs/ si
-      # saltano esclusivamente installazione e regressioni, evitando check pending.
+      # Se il workflow viene avviato (PR non esclusivamente documentale o dispatch),
+      # il job/check resta presente. Il controllo d'ambito è una difesa aggiuntiva.
       - name: Determina l'ambito dei test
         id: scope
         shell: bash

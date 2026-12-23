@@ -150,6 +150,17 @@ try {
     await page.close()
     console.log('Demo web verificata a',width,'px')
   }
+  const fresh = await browser.newPage({viewport:{width:360,height:720}})
+  await fresh.goto(url)
+  await fresh.waitForSelector('#results button')
+  assert.equal(await fresh.evaluate(()=>sessionStorage.getItem('chords-viewer:show-chords')),null)
+  await fresh.click('button[value="demo-01"]')
+  assert.equal(await fresh.innerText('h1'),'Passi di carta')
+  assert.equal(await fresh.getAttribute('#toggleChords','aria-pressed'),'false')
+  assert.ok(await fresh.locator('article b:visible').count()>0)
+  await fresh.close()
+  console.log('Nuova sessione: accordi visibili')
+
   for (const kind of ['interruzione','corruzione']) {
     fault = kind
     const page = await browser.newPage()

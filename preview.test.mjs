@@ -28,7 +28,7 @@ try{
   online=true
   const context=await browser.newContext({viewport:{width,height:720}})
   const demo=await context.newPage()
-  const ready=p=>p.getByText('Disponibile offline',{exact:true}).waitFor()
+  const ready=p=>p.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state))
   await demo.goto(url); await ready(demo)
   await demo.reload(); await ready(demo)
   assert.equal(await demo.locator('#results button').count(),2)

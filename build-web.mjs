@@ -9,7 +9,7 @@ const demo = [
   ['demo-01', 'songs/prova-breve.crd',
     '{title: Passi di carta}\n{artist: Demo}\n{key: D}\n[D/F#]Quattro fogli [G]sul balcone\n[A]\n[Am]Parole [E]in chiaro\n\n{comment:Nota di prova}\n'],
   ['demo-02', 'songs/prova-lunga.crd',
-    '{title: Città di vetro}\n{key: C}\n' +
+    '{title: Città di vetro}\n' +
     Array.from({length: 80}, (_, i) => '[C]Finestra ' + (i + 1) + ' [G]sulla sera\n').join('')]
 ]
 const catalog = demo.map(([id,path,raw]) => ({id, ...metadata(path,raw)}))

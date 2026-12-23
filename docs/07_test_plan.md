@@ -177,3 +177,8 @@ Il workflow `.github/workflows/test-pr.yml` si attiva su tutte le PR verso `main
 - l'avvio manuale tramite `workflow_dispatch` esegue sempre la regressione completa.
 
 La regola non usa `paths-ignore` a livello di workflow: in questo modo il job/check non scompare e non lascia un controllo richiesto in stato pending. Non vengono eliminati o ridotti test, fixture, viewport o asserzioni; nessuna pubblicazione è avviata. La PR #119 ha fornito il caso reale di PR esclusivamente Markdown: la run #51430183926 è stata annullata perché il workflow precedente installava Chromium ed eseguiva test non pertinenti. La nuova logica va verificata sia con una PR mista (suite completa) sia con una successiva PR solo documentale (suite saltata).
+
+
+### Esito implementazione D32 · PR #121 · 23 dicembre 2026
+
+PR [#121](https://github.com/dannyb78/accordi/pull/121) integrata in `main` con commit `c57ebe677c826ccf7a87d439448a0ac984c1bf57`. La PR conteneva il workflow e documentazione, quindi il filtro ha correttamente selezionato la regressione completa (`RUN_TESTS=true`). Run [#51431358107](https://github.com/dannyb78/accordi/actions/runs/51431358107) superata: `npm test` 15/15, `npm run test:web` superato con prove a 360/768/1280 px, verifica `git diff --exit-code -- songs/ song-ids.json` superata. Nessuna suite o asserzione rimossa. La prova del percorso leggero con una PR composta esclusivamente da Markdown è tracciata separatamente nella PR #122.

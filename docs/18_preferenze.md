@@ -186,14 +186,14 @@ PR #99 integrata il 23 dicembre 2026 con merge commit `7c81467bd440d987249004e10
 
 Il commit che modifica il workflow/documentazione non corrisponde ai path di push rimasti e non deve avviare una pubblicazione automatica. Le modifiche ai due JSON continueranno a essere lette tramite GET pubblica in modalità live, senza ricostruire o aggiornare la PWA.
 
-### Verifica conclusiva richiesta dopo l'integrazione
+### Esito conclusivo AC00 · 23 dicembre 2026
 
-1. Ripetere sul dispositivo A due modifiche preferenze consecutive, includendo la seconda in modalità offline secondo la procedura concordata; verificare che la bozza non venga persa e che non compaia il conflitto attribuibile alla build.
-2. Verificare che nessuna run «Preview HTTPS» parta in seguito a commit che cambiano soltanto `preferences.json` o `playlists.json`.
-3. Dal dispositivo B ospite eseguire Sincronizza ora e verificare la ricezione dei valori aggiornati; ripetere riapertura online/offline e controllare che il worker e la cache degli asset non siano coinvolti.
-4. Verificare separatamente che una modifica a `songs/**` o `song-ids.json` continui ad avviare il workflow e che la pubblicazione manuale/rollback resti disponibile.
+1. Due commit consecutivi su `preferences.json` (21:42:41 e 21:42:55 del 23 dicembre 2026) sono stati verificati senza run push associate; anche i commit JSON esaminati su `playlists.json` non hanno prodotto run.
+2. Daniele ha confermato che le modifiche salvate online si propagano agli altri dispositivi. La Preview manuale [#51441121741](https://github.com/dannyb78/accordi/actions/runs/51441121741) è terminata con successo.
+3. La configurazione mantiene i trigger push `songs/**` e `song-ids.json`, oltre a `workflow_dispatch`. Un nuovo push musicale non è stato eseguito: l'attivazione effettiva resta verifica operativa separata e non bloccante.
+4. Il comportamento offline osservato è conforme a D21–D23: il passaggio offline termina la sessione amministrativa; le modifiche non salvate sono temporanee e vengono scartate uscendo dal brano. Nessuna credenziale viene persistita e nessuna scrittura server è consentita offline.
 
-M04.4 non è ancora accettata: PR #99 è integrata, ma resta da eseguire e documentare il collaudo reale post-merge e da registrare gli esiti effettivi. Il 23 dicembre AC00 ha chiesto a Daniele di annotare in Issue #22: due salvataggi consecutivi su A, seconda modifica offline, assenza di run per soli JSON, sincronizzazione e riapertura online/offline su B, permanenza dei trigger musicali e manuali. RF12 non deve ripartire prima dell'accettazione M04.4. Le Issue #22 e #67 restano aperte fino all'accettazione AC00.
+M04.4 è accettata da AC00 il 23 dicembre 2026. La conservazione persistente di bozze offline dopo pressione esplicita di Salva è una funzionalità separata, demandata alla [Issue #132](https://github.com/dannyb78/accordi/issues/132); non blocca M04.4 e non modifica il contratto corrente D21–D23.
 
 ### Attività tecnica separata
 

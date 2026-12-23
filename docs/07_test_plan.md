@@ -216,6 +216,13 @@ Nota operativa: l'assenza di una run per PR solo documentali significa anche ass
 PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. La verifica operativa è stata completata dalla PR solo documentale [#127](https://github.com/dannyb78/accordi/pull/127): nessuna run del workflow è stata associata al commit della PR.
 
 
+## M04.4 · trigger dati condivisi e perimetro offline · accettata 23 dicembre 2026
+
+- Due commit consecutivi su `preferences.json` e i commit JSON esaminati non hanno generato run push. La sincronizzazione online tra dispositivi è stata confermata dall'utente; il workflow manuale Preview [#51441121741](https://github.com/dannyb78/accordi/actions/runs/51441121741) è riuscito.
+- Verificare staticamente che `.github/workflows/preview.yml` mantenga i trigger push `songs/**` e `song-ids.json` e `workflow_dispatch`. La prova dinamica con un nuovo push musicale resta controllo operativo non bloccante; richiede autorizzazione separata perché può avviare una pubblicazione Preview.
+- Offline: il passaggio offline termina la sessione; le modifiche non salvate restano temporanee e la navigazione fuori dal brano le scarta. Nessun token persistito e nessuna scrittura server offline.
+- La persistenza delle bozze offline dopo Salva esplicito, la conservazione multi-brano e la sincronizzazione dopo nuovo login sono demandate alla Issue [#132](https://github.com/dannyb78/accordi/issues/132), fuori dal perimetro e dai criteri di accettazione M04.4.
+
 ## Rifiniture lettore · RF19 titolo #117 e allineamento Modalità canta #128
 
 Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare ai viewport 360, 768 e 1280 px:

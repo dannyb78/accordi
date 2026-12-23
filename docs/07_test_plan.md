@@ -114,3 +114,13 @@ Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare a 360, 768 e 12
 ### Esito RF24 · 23 dicembre 2026
 
 PR #106, commit `c0cfce4af48a5e0a7fa15598b3cd4c7c1e0296ed`. Run [#51411787732](https://github.com/dannyb78/accordi/actions/runs/51411787732) verde. `npm test`: 15 test superati, 0 falliti. `npm run test:web`: superato a 360, 768 e 1280 px, inclusi nota/microfono, etichetta Traspositore, spaziatura, metadati assenti e stato/colore Avvia-Pausa. Regressioni sessione RF22 e offline superate. Verificato che il repertorio musicale non sia stato modificato. La PR non esegue deploy; resta separato il rilascio Preview.
+
+
+## RF19 · Dimensione caratteri nel lettore · #110
+
+Con Node 24, npm ci e Chromium eseguire npm test e npm run test:web. A 360, 768 e 1280 px verificare:
+1. I comandi A− e A+ compaiono solo nella barra del lettore, con nomi accessibili e focus visibile.
+2. Default 100%; ogni pressione varia del 10%. Entrambi testo e accordi cambiano nella stessa proporzione, senza alterare la trasposizione o la modalità canta.
+3. Limite minimo 70% e massimo 150%; il pulsante che porterebbe oltre il limite è disabilitato.
+4. La scala scelta resta in sessionStorage durante navigazione tra brani e catalogo e dopo reload nella stessa scheda. Una nuova sessione parte da 100%.
+5. Offline/PWA, autoscroll, ritorno al catalogo e regressioni RF22/RF24 continuano a funzionare. Nessuna modifica a CRD, UUID, playlist o preferences.json.

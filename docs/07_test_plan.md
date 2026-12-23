@@ -318,3 +318,7 @@ La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/514615716
 5. Dopo il merge, avviare manualmente Preview con `publish=true` e `revision` vuota; devono riuscire `register`, generazione e verifica demo/Preview, suite responsive/offline, test A/B/rollback, playlist, dati condivisi e infine `deploy`.
 
 La run [#51463206995](https://github.com/dannyb78/accordi/actions/runs/51463206995) è il caso negativo di riferimento: il job `build` fallisce in `prepare-preview.py:37` perché il pin demo `8ca66a1` produce uno ZIP con membri diversi dalla D18 online generata dal commit `5767ceb`; il job `deploy` viene saltato. Issue [#143](https://github.com/dannyb78/accordi/issues/143).
+
+### Esito implementazione · PR #144 · 24 dicembre 2026
+
+PR [#144](https://github.com/dannyb78/accordi/pull/144) integrata in `main` con squash commit `e43faf718566547a8b72772ebf434db40cd96d7d`; Issue [#143](https://github.com/dannyb78/accordi/issues/143) chiusa. La regressione PR [#51463739360](https://github.com/dannyb78/accordi/actions/runs/51463739360) è riuscita: regressione applicativa, web/PWA e controllo d'integrità del repertorio tutti verdi. Il workflow Preview non è stato avviato dal merge perché i trigger push restano limitati a `songs/**` e `song-ids.json`. **Resta la verifica end-to-end manuale**: avviare Preview con `publish=true` e `revision` vuota e confermare la corrispondenza ZIP D18, tutte le suite, A/B/rollback e deploy. Nessuna pubblicazione è stata avviata dalla PR.

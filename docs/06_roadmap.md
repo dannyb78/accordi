@@ -145,3 +145,8 @@ PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b7
 ## CI · Test dati condivisi e label UI · #147
 
 Preview [#32](https://github.com/dannyb78/accordi/actions/runs/51466160728) ha superato la ricostruzione e il confronto byte-per-byte dei 10 file D18 (compreso `sw.js`), la Preview con 168 brani a 360/768/1280 px, il test A/B/rollback e la suite playlist. L'ultimo step `shared-data-pwa.test.mjs` è fallito perché il selettore cercava «Sincronizza ora», nome superato dalla label accessibile «Aggiorna dati condivisi» approvata nella review #136. Correzione: allineare i due selettori del test, eseguire il test anche nella CI PR e far usare al workflow Preview lo SHA della run per entrambi i checkout app, tenendo separato `DATA_REF`. Issue [#147](https://github.com/dannyb78/accordi/issues/147). Nessuna modifica funzionale o deploy automatico.
+
+
+### Esito correzione #147 · PR #148 · 24 dicembre 2026
+
+PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c45b3d7d2b778202366897880736994c2d53eff8`; Issue #147 chiusa. CI [#51467709782](https://github.com/dannyb78/accordi/actions/runs/51467709782) completata con successo: regressione applicativa, web/PWA, nuovo test dati condivisi a 360/768/1280 px e integrità archivio. I selettori usano «Aggiorna dati condivisi»; i checkout app del workflow Preview usano la revisione della run, indipendente da `DATA_REF`. Il test dati condivisi è ora incluso nella CI PR. La pubblicazione Preview resta da eseguire manualmente dopo il deploy Demo sul medesimo commit.

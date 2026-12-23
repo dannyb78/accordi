@@ -176,7 +176,7 @@ try {
     pref.doc=music(-2);pref.n++
     state.doc=B;state.version++
     await click(q,'Impostazioni')
-    await click(q,'Sincronizza ora')
+    await click(q,'Aggiorna dati condivisi')
     await q.waitForFunction(()=>Object.values(localStorage).some(x=>x.includes('Lista M04 B')))
     await songAt(q)
     assert.equal(await q.textContent('#reset'),'-2')
@@ -185,7 +185,7 @@ try {
     // Risposta invalida conserva la copia, nessun invio.
     pref.invalid=true
     await click(q,'Impostazioni')
-    await click(q,'Sincronizza ora')
+    await click(q,'Aggiorna dati condivisi')
     await visible(q,'Aggiornamento dati non riuscito')
     await songAt(q)
     assert.equal(await q.textContent('#reset'),'-2')

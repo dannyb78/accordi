@@ -12,10 +12,10 @@ import { resolveSong, type Collection, type SongRef } from './collections.js'
 
 declare const SONG_COLLECTIONS: readonly Collection[]
 declare const APP_RELEASE: string
-const appRelease: {revision?:string,builtAt?:string} = (() => {
+const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() => {
   try {
     const value = JSON.parse(APP_RELEASE)
-    return value && typeof value === 'object' ? value as {revision?:string,builtAt?:string} : {}
+    return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
   } catch { return {} }
 })()
 const collections = SONG_COLLECTIONS

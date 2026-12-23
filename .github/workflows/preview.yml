@@ -39,7 +39,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ab48c86c4455d062dd46703f7de2c2c48d361508
+          ref: 6a9c4d1da072f05334740d4fd5a71c124d6d4d27
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce

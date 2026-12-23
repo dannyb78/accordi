@@ -36,10 +36,10 @@ function renderConnection() {
   connection.dataset.state = state
   connection.setAttribute('aria-label',label)
   connection.title = label
-  document.querySelector('#connectionSync').hidden = !['syncing','sync-error'].includes(state)
-  document.querySelector('#connectionOnline').hidden = state !== 'online'
-  document.querySelector('#connectionOffline').hidden = state !== 'offline-ready'
-  document.querySelector('#connectionUnavailable').hidden = state !== 'offline-unavailable'
+  document.querySelector('#connectionSync').toggleAttribute('hidden',!['syncing','sync-error'].includes(state))
+  document.querySelector('#connectionOnline').toggleAttribute('hidden',state !== 'online')
+  document.querySelector('#connectionOffline').toggleAttribute('hidden',state !== 'offline-ready')
+  document.querySelector('#connectionUnavailable').toggleAttribute('hidden',state !== 'offline-unavailable')
 }
 function renderUpdate() {
   const available = updateAvailable

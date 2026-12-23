@@ -65,3 +65,7 @@ Daniele approva la separazione di playlist e preferenze dalla build applicativa.
 
 ## D25 · Roadmap e priorità · 23 dicembre 2026
 Daniele approva il programma v0.8–v1.0 e successive con queste variazioni: RF20 fullscreen molto bassa; #76 importazione CRD media; #75 import/export playlist molto bassa; #95 import/export intero archivio musicale bassa e distinta dalle playlist; RF22 solo testo media. v0.8 editor/import CRD/controllo sintattico; v0.9 modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; v1.0 consolidamento, import/export playlist e aggiornamenti PWA. AC00 colloca #95 in v1.0 come pianificazione operativa, specifiche da definire. Accordatore senza milestone. Login, ruoli, accessi riservati e preferenze individuali dopo v1.0. Priorità molto basse non bloccanti. Nessuna anticipazione della v0.8 prima della chiusura v0.7.
+
+## D26 · RF22 anticipata · 23 dicembre 2026
+
+AC00 approva l'anticipazione dell'Issue #40 come attività indipendente, senza anticipare né modificare le altre milestone. Il lettore alterna accordi visibili/nascosti con icona chitarra/microfono. Stato iniziale visibile; scelta conservata in sessionStorage per la sessione della scheda, inclusi navigazione e reload. Una nuova sessione riparte con gli accordi visibili. Il comando non modifica CRD, playlist o preferenze condivise; il ripristino mostra gli accordi nella trasposizione corrente. In modalità canta non devono rimanere righe vuote o spazi verticali prodotti soltanto dagli accordi.

@@ -267,3 +267,14 @@ Con Node 24, npm ci e Chromium eseguire npm test e npm run test:web. Verificare:
 7. Integrità: nessuna modifica a CRD, UUID, songs/, song-ids.json, playlists.json o preferences.json. Nessun deploy Preview automatico. I checkout app del workflow Preview e il test Preview fissato devono puntare alle revisioni collaudate.
 
 Le Issue restano separate per tracciabilità anche se la consegna è unica. La valutazione #85 mantiene le etichette dei tab principali; la modifica icon-only riguarda soltanto i tre controlli di stato/blocco.
+### Esito collaudo automatico · PR #136 · 23 dicembre 2026
+
+Run [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657) completato con successo sulla revisione candidata `ebfc34b5fbde18de65e368f113fc64b425c12b53`.
+
+- Node.js 24, installazione dipendenze e Chromium: completati.
+- `npm test`: superato; TypeScript e build HTML autonoma riusciti, 15/15 test unitari, prove Chromium a 360/768/1280 px e regressioni playlist/UI. Verificati comando ospite/amministratore senza PUT, metadati release, Wake Lock solo icona e area tattile 44×44 px, indicatore offline-ready anche nel file HTML autonomo.
+- `npm run test:web`: superato; build PWA, quattro stati connessione, animazione sincronizzazione, controllo update al ritorno in foreground e intervallo 60 secondi, aggiornamento service worker disponibile, cache e rollback.
+- Verifica integrità repertorio: superata; nessuna modifica a CRD, UUID, songs/, song-ids.json, playlists.json o preferences.json.
+- Nessuna pubblicazione Preview o deploy avviato. Gli script di collaudo Preview sono stati aggiornati alla nuova interfaccia ma non eseguiti, perché non è stata autorizzata una pubblicazione.
+
+La PR #136 resta aperta in attesa di revisione/merge. Le Issue di implementazione restano aperte fino al merge; #85 è chiusa come non pianificata perché la valutazione ha confermato il mantenimento delle etichette dei tab principali.

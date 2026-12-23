@@ -33,6 +33,38 @@ setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
 
 const article = document.querySelector('article')!
+const fontDown = document.querySelector<HTMLButtonElement>('#fontDown')!
+const fontUp = document.querySelector<HTMLButtonElement>('#fontUp')!
+const FONT_SESSION_KEY = 'chords-viewer:font-scale'
+const FONT_MIN = 7
+const FONT_MAX = 15
+function readFontScale() {
+  try {
+    const value = Number(sessionStorage.getItem(FONT_SESSION_KEY))
+    return Number.isInteger(value) && value >= FONT_MIN && value <= FONT_MAX ? value : 10
+  } catch { return 10 }
+}
+let fontScale = readFontScale()
+function updateFontScale() {
+  article.style.fontSize = (fontScale / 10) + 'em'
+  fontDown.disabled = fontScale <= FONT_MIN
+  fontUp.disabled = fontScale >= FONT_MAX
+  fontDown.setAttribute('aria-disabled',String(fontDown.disabled))
+  fontUp.setAttribute('aria-disabled',String(fontUp.disabled))
+}
+fontDown.addEventListener('click', () => {
+  if (fontScale <= FONT_MIN) return
+  fontScale--
+  try { sessionStorage.setItem(FONT_SESSION_KEY,String(fontScale)) } catch { /* Stato temporaneo anche senza storage. */ }
+  updateFontScale()
+})
+fontUp.addEventListener('click', () => {
+  if (fontScale >= FONT_MAX) return
+  fontScale++
+  try { sessionStorage.setItem(FONT_SESSION_KEY,String(fontScale)) } catch { /* Stato temporaneo anche senza storage. */ }
+  updateFontScale()
+})
+updateFontScale()
 const chordToggle = document.querySelector<HTMLButtonElement>('#toggleChords')!
 const noteIcon = document.querySelector<SVGElement>('#chordIconNote')!
 const microphoneIcon = document.querySelector<SVGElement>('#chordIconMicrophone')!

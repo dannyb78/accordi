@@ -35,7 +35,7 @@ Daniele ha confermato il menu e le operazioni di creazione, modifica ed eliminaz
 
 In Chromium a 360 px la testata di un brano dalla libreria passa da 156 a 100 px. Verificare anche sul dispositivo fisico. La prova automatica simula il Wake Lock, che il browser headless può rifiutare.
 
-### v0.7 M03 · Menu e Always ON
+### v0.7 M03 · Menu e Wake Lock
 
 A 360, 768 e 1280 px in Chromium il menu precedente misurava 52 px in Libreria e 44 px nel lettore. Le etichette entrano nella stessa altezza di 44 px anche sullo schermo stretto. Mantenute in tutte le viste, con scomparsa durante la lettura in Fullscreen API. Collaudo locale M03 confermato da Daniele. Nessuna misura fisica aggiuntiva comunicata.
 
@@ -46,7 +46,7 @@ Il comando Schermo usa esclusivamente l'icona monitor/lucchetto, senza etichetta
 - In modalità suona, l'icona della chitarra è sostituita da una nota musicale; in modalità canta resta il microfono.
 - I controlli sono raggruppati visivamente per funzione. La dicitura piccola «Traspositore» precede i pulsanti − / 0 / +.
 - La spaziatura tra gli strumenti della barra è aumentata e verificata anche su schermi stretti.
-- Avvia/Pausa usa il colore di evidenza soltanto quando l'autoplay è attivo (Pausa), tramite lo stato effettivo `data-active` e `aria-pressed`. In pausa o a fine scorrimento torna allo stile neutro, in coerenza con Always ON, che si evidenzia soltanto con Wake Lock effettivamente acquisito.
+- Avvia/Pausa usa il colore di evidenza soltanto quando l'autoplay è attivo (Pausa), tramite lo stato effettivo `data-active` e `aria-pressed`. In pausa o a fine scorrimento torna allo stile neutro, in coerenza con il comando Wake Lock, che si evidenzia soltanto quando il blocco è effettivamente acquisito.
 - Sopra il titolo non compare un marchio sostitutivo: la riga dei metadati è nascosta quando raccolta, artista e tonalità non forniscono contenuti.
 
 

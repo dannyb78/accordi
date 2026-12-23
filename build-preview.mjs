@@ -7,7 +7,9 @@ import { loadCollections } from './collections.mjs'
 const source = resolve(process.argv[2] || '.')
 const revision = process.argv[3]
 const withPlaylists = process.argv.includes('--playlists')
-if (process.argv.slice(4).some(arg=>arg!=='--playlists')) throw Error('Opzione Preview inattesa')
+const withPreferences = process.argv.includes('--preferences')
+if (withPreferences && !withPlaylists) throw Error('Preferenze richiedono --playlists')
+if (process.argv.slice(4).some(arg=>!['--playlists','--preferences'].includes(arg))) throw Error('Opzione Preview inattesa')
 if (!/^[0-9a-f]{40}$/.test(revision || '')) throw Error('Indicare il commit dati completo')
 const registry = join(source,'song-ids.json')
 const original = fs.readFileSync(registry)
@@ -40,6 +42,13 @@ try {
     const {readPlaylists,serializePlaylists} = await import('./playlists.ts')
     const snapshot = serializePlaylists(readPlaylists(fs.readFileSync(join(source,'playlists.json'),'utf8')))
     script = replace(script,'define: {','define: { PLAYLIST_ADMIN:true, PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+',')
+  }
+  if (withPreferences) {
+    const file = join(source,'preferences.json')
+    if (!fs.lstatSync(file).isFile()) throw Error('Snapshot preferenze assente')
+    const {readPreferences,serializePreferences} = await import('./preferences.ts')
+    const music = serializePreferences(readPreferences(fs.readFileSync(file,'utf8')))
+    script = replace(script,'define: {','define: { PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+',')
   }
   fs.writeFileSync(join(tmp,'build-web.mjs'),script)
   const manifest=join(tmp,'web/manifest.webmanifest')

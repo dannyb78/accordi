@@ -307,3 +307,14 @@ La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/514615716
 ### Esito CI PR #142 · 24 dicembre 2026
 
  Esito implementazione: PR [#142](https://github.com/dannyb78/accordi/pull/142) integrata in main con squash commit `4786dd71d1e9b737cb82099be6f6794b2441a4c8`. La regressione PR [#51462446975](https://github.com/dannyb78/accordi/actions/runs/51462446975) è riuscita: installazione dipendenze/Chromium, regressione applicativa, regressione web/PWA e integrità del repertorio. La CI PR non esegue il test specifico Preview A/B/rollback; occorre confermarlo nella successiva esecuzione manuale del workflow Preview. Il test di aggiornamento/rollback con timestamp deterministico, il ripristino con timestamp reale e l'intera suite Preview restano da confermare tramite il workflow manuale; il successivo esito sarà registrato qui. Nessun deploy avviato dal merge.
+
+
+## Coerenza demo D18 nella pipeline Preview · Issue #143 · 24 dicembre 2026
+
+1. Verificare che il checkout `demo` del workflow Preview usi lo stesso commit che ha prodotto la demo D18 attualmente pubblicata; per la pubblicazione della run [#51462828669](https://github.com/dannyb78/accordi/actions/runs/51462828669), il commit è `5767ceb0b639689793f28cf6e0216a00b5e33a71`.
+2. Ricostruire la demo con `prepare-release.py` e verificare `verify-demo.py` senza modifiche a file o contenuti pubblicati.
+3. In `prepare-preview.py --verify-live`, conservare il confronto dell'elenco completo dei membri di `sorgenti.zip` e il confronto byte-per-byte del contenuto di ogni membro; nessuna esclusione o normalizzazione.
+4. Verificare l'uguaglianza degli altri file D18 con il sito online e conservare lo ZIP online identico nel sito composto.
+5. Dopo il merge, avviare manualmente Preview con `publish=true` e `revision` vuota; devono riuscire `register`, generazione e verifica demo/Preview, suite responsive/offline, test A/B/rollback, playlist, dati condivisi e infine `deploy`.
+
+La run [#51463206995](https://github.com/dannyb78/accordi/actions/runs/51463206995) è il caso negativo di riferimento: il job `build` fallisce in `prepare-preview.py:37` perché il pin demo `8ca66a1` produce uno ZIP con membri diversi dalla D18 online generata dal commit `5767ceb`; il job `deploy` viene saltato. Issue [#143](https://github.com/dannyb78/accordi/issues/143).

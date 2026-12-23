@@ -121,3 +121,8 @@ La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/514615716
 ### Esito implementazione #141 · PR #142
 
  Esito implementazione: PR [#142](https://github.com/dannyb78/accordi/pull/142) integrata in main con squash commit `4786dd71d1e9b737cb82099be6f6794b2441a4c8`. La regressione PR [#51462446975](https://github.com/dannyb78/accordi/actions/runs/51462446975) è riuscita: installazione dipendenze/Chromium, regressione applicativa, regressione web/PWA e integrità del repertorio. La CI PR non esegue il test specifico Preview A/B/rollback; occorre confermarlo nella successiva esecuzione manuale del workflow Preview. I due checkout `app` del workflow Preview sono fissati alla revisione applicativa `ff8c476e8cd925e21c9bb7979572624825f8da0f`, che contiene il timestamp configurabile e il test deterministico. La Preview non è stata avviata automaticamente.
+
+
+## CI Preview · allineamento sorgenti demo D18 · Issue #143 · 24 dicembre 2026
+
+La run Preview [#51463206995](https://github.com/dannyb78/accordi/actions/runs/51463206995) si è arrestata nella verifica dello ZIP della demo: il checkout demo era fissato a `8ca66a1`, mentre il deploy D18 appena completato [#51462828669](https://github.com/dannyb78/accordi/actions/runs/51462828669) proveniva da `5767ceb`. Il pacchetto sorgenti pubblicato include file aggiunti dopo il vecchio pin. La correzione aggiorna il solo pin demo a `5767ceb0b639689793f28cf6e0216a00b5e33a71`; la verifica online di tutti i membri e contenuti dello ZIP resta invariata. Nessuna modifica a dati, app, permessi, trigger o deploy automatico. Issue [#143](https://github.com/dannyb78/accordi/issues/143). Il workflow Preview dovrà essere riavviato manualmente dopo il merge e superare tutte le suite prima del deploy.

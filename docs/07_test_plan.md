@@ -284,3 +284,10 @@ La suite di pubblicazione deve distinguere le due interfacce senza indebolire le
 5. **Sicurezza pubblicazione:** la run di regressione PR non pubblica; il workflow Preview resta manuale e il job deploy resta subordinato al successo del job build.
 
 La run [#51459371861](https://github.com/dannyb78/accordi/actions/runs/51459371861) costituisce il caso negativo di riferimento: `register` superato, `build` fallito per selettore nullo sulla demo, `deploy` saltato. La correzione si considera verificata solo dopo una nuova esecuzione completa del workflow Preview e l'esito positivo dei tre job; nessuna distribuzione viene avviata dalla PR.
+
+
+### Esito regressione PR · correzione Preview #139 · PR #140
+
+PR [#140](https://github.com/dannyb78/accordi/pull/140) integrata in main con squash commit `7d47b3c34a400a87a958534b23eeea2af79c3685`. La run automatica [#51460715826](https://github.com/dannyb78/accordi/actions/runs/51460715826) è terminata con successo sul commit candidato: checkout, determinazione ambito, setup Node 24, installazione dipendenze e Chromium, regressione applicativa, regressione web/PWA e controllo d'integrità del repertorio tutti superati. Issue #139 chiusa.
+
+**Verifica ancora necessaria:** eseguire manualmente `Preview HTTPS (repertorio pubblico di prova)` su main con `publish=true` e `revision` vuota; controllare che `register`, `build` (incluso `node --check preview-v07.test.mjs` e l'intera suite Preview) e `deploy` terminino con successo. La PR CI non sostituisce questa verifica end-to-end e il merge non ha avviato automaticamente la pubblicazione.

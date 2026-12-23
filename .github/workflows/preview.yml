@@ -6,6 +6,7 @@ on:
       - 'songs/**'
       - 'song-ids.json'
       - 'playlists.json'
+      - 'preferences.json'
   workflow_dispatch:
     inputs:
       publish:
@@ -40,7 +41,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 026f1e047f4dec1b1922702aafa12922a87de656
+          ref: 89418793661d17da579c429cf01efca056abed05
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -104,7 +105,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 026f1e047f4dec1b1922702aafa12922a87de656
+          ref: 89418793661d17da579c429cf01efca056abed05
           path: app
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -116,7 +117,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Prepara dati v0.6b
+      - name: Prepara dati v0.7
         run: |
           # Build e test dalla revisione applicativa fissata, non dal commit dati.
           cd project
@@ -146,11 +147,13 @@ jobs:
       - name: Genera e verifica la Preview
         working-directory: app
         run: |
-          node build-preview.mjs ../project "$DATA_SHA" --playlists
-          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --verify-live
+          node build-preview.mjs ../project "$DATA_SHA" --playlists --preferences
+          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences --verify-live
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
-          node preview.test.mjs dist/site ../project
+          # Test isolato e fissato, senza eseguire codice dalla revisione dati.
+          git -C ../project show 990d8e9a426c719e7746fe40ecea3816a5db484b:preview.test.mjs > preview-v07.test.mjs
+          node preview-v07.test.mjs dist/site ../project --preferences
           node preview-update.test.mjs ../project ../demo/dist/m07/site
           node playlist-pwa.test.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf

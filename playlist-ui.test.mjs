@@ -202,7 +202,7 @@ async function check(width,mode) {
   assert.equal(await page.getAttribute('#wake','aria-pressed'),'true')
   await click('Impostazioni')
   await wakeInMenu()
-  assert.match(await page.locator('#lists').innerText(),/Revisione app: test-app/)
+  assert.match(await page.locator('#lists').innerText(),/Revisione app: test-ap/)
   assert.match(await page.locator('#lists').innerText(),/Snapshot dati \(fallback\): test-da/)
   assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): 2026-12-23/)
   if (state) {

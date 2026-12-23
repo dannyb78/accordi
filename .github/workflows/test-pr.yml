@@ -1,0 +1,58 @@
+name: Test automatici PR
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: test-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    if: github.repository == 'dannyb78/accordi'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout del codice candidato
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configura Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Installa dipendenze e Chromium
+        run: |
+          npm ci --no-fund --no-audit
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          echo "CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
+
+      - name: Regressione applicativa
+        run: npm test
+
+      - name: Regressione web e PWA
+        run: npm run test:web
+
+      - name: Verifica che il repertorio non sia stato modificato
+        run: git diff --exit-code -- songs/ song-ids.json
+
+      - name: Riepilogo
+        if: always()
+        run: |
+          {
+            echo "## Test automatici PR"
+            echo "- Node.js: $(node --version 2>/dev/null || echo non disponibile)"
+            echo "- npm test: completato se lo step precedente è verde"
+            echo "- npm run test:web: completato se lo step precedente è verde"
+            echo "- Pubblicazione: nessuna"
+            echo "- Permessi: contents: read"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -30,7 +30,8 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Baseline run #51422137909: 6 min 50 s end-to-end. Primo intervento cache npm e browser Playwright integrato con PR #115 (commit `726ad20`); test automatici superati, copertura invariata. Da misurare il risparmio con una nuova run Preview autorizzata.
+- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Baseline run #51422137909: 6 min 50 s. Dopo l'integrazione delle cache npm/Playwright (PR #115), run #51425958385 completata in 5 min 38 s (−1 min 12 s, −17,6%), ma con cache miss iniziale; le cache sono state popolate e il prossimo run dovrà misurare il beneficio del ripristino. Copertura invariata.
+- [#117 RF19 · Includere il titolo del brano nel ridimensionamento](https://github.com/dannyb78/accordi/issues/117): rifinitura aperta; A−/A+ dovrà ridimensionare anche il titolo, mantenendo la gerarchia tipografica rispetto a testo e accordi.
 
 - #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
 - #65 AC03: intestazione lettore rimossa funzionalmente con M03; verificata M04 e chiusa.

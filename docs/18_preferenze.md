@@ -176,7 +176,7 @@ Verificare CORS, limiti API pubbliche, riapertura immediata online/offline, salv
 - Daniele ha verificato che una modifica salvata localmente diventa disponibile sul secondo dispositivo dopo Sincronizza ora, in pochi secondi.
 - Nella prova successiva, una seconda modifica offline ha restituito un conflitto di revisione mentre partiva una nuova azione «Aggiorna Preferenze». Il comportamento è compatibile con una competizione fra la scrittura del documento e le build concorrenti; il nesso va confermato ripetendo il caso dopo la rimozione dei trigger. La causa del conflitto M04.2 non è da considerare risolta in modo generale.
 
-### Modifica M04.4 proposta in PR
+### Modifica M04.4 proposta nella PR [#99](https://github.com/dannyb78/accordi/pull/99) (aperta, non ancora integrata)
 
 Rimuovere esclusivamente `playlists.json` e `preferences.json` da `push.paths` in `.github/workflows/preview.yml`. Restano invariati:
 - trigger automatici `songs/**` e `song-ids.json`;

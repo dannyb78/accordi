@@ -110,3 +110,7 @@ Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare a 360, 768 e 12
 3. Pulsante Avvia neutro con `aria-pressed=false` e `data-active=false`; passando a Pausa diventa evidenziato con entrambi gli stati true. Premendo di nuovo o fermandosi a fine scorrimento torna neutro.
 4. Metadati (artista/tonalità/raccolta) mostrati quando disponibili; nessuna scritta «CHORDS VIEWER» e nessuna riga vuota sopra il titolo quando sono assenti.
 5. Le regressioni RF22 su accordi, righe chord-only, persistenza sessione, navigazione, trasposizione e offline continuano a passare. Nessuna modifica a CRD, UUID, playlist, preferenze condivise o workflow di pubblicazione.
+
+### Esito RF24 · 23 dicembre 2026
+
+PR #106, commit `c0cfce4af48a5e0a7fa15598b3cd4c7c1e0296ed`. Run [#51411787732](https://github.com/dannyb78/accordi/actions/runs/51411787732) verde. `npm test`: 15 test superati, 0 falliti. `npm run test:web`: superato a 360, 768 e 1280 px, inclusi nota/microfono, etichetta Traspositore, spaziatura, metadati assenti e stato/colore Avvia-Pausa. Regressioni sessione RF22 e offline superate. Verificato che il repertorio musicale non sia stato modificato. La PR non esegue deploy; resta separato il rilascio Preview.

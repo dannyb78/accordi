@@ -39,7 +39,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 9deb4cfce4216006fc112575405da7a2935cb6e7
+          ref: 21f260951654ee0fae5acf3b7f096295348f9ed6
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -103,7 +103,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 9deb4cfce4216006fc112575405da7a2935cb6e7
+          ref: 21f260951654ee0fae5acf3b7f096295348f9ed6
           path: app
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

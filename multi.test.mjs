@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import {compileFixture} from './viewer.test.mjs'
 import {fake} from './wake.test.mjs'
 
-const root='dist/multi'
 const html=new URL('./dist/multi/dist/ChordsViewer.html',import.meta.url)
 const config=['Mare','Montagna','Da riempire'].map((label,i)=>({
   label,root:'set-'+i,collectionId:'ab71cb23-4aea-41f0-b938-1583b515402'+i
@@ -11,7 +10,7 @@ const config=['Mare','Montagna','Da riempire'].map((label,i)=>({
 const songId='d214bd1d-f4e2-4595-986b-277af0181386'
 const path='songs/Prima luce.crd'
 
-export function buildMulti(){
+export function buildMulti(root='dist/multi'){
   const titles=['Vento','Sentiero','Ombre','Pioggia','Riflessi','Brezza']
   const keys=['C','D','G','A','Em','Am']
   const progressions=['C G/B Am F','D A/C# Bm G','G D/F# Em C','A E/G# F#m D','Em C G D','Am F C G']

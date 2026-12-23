@@ -1,4 +1,7 @@
 /// <reference types="vite/client" />
+import {originals,readPreferences,resolvePreferences,hasPreferenceChanges,type MusicalValues} from './preferences'
+declare const PREFERENCE_SNAPSHOT:string
+const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
 import {setupLists, type Place} from './playlist-ui'
 declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean
 import { readTitle } from './metadata'
@@ -128,12 +131,83 @@ function render(){
   document.querySelector('h1')!.textContent = title
   document.querySelector('aside')!.textContent = warnings.size ?
     'Da verificare (invariati) · ' + [...warnings].join(', ') : ''
+  refreshTools()
   reset.textContent = (steps>0?'+':'') + steps
   reset.setAttribute('aria-label', steps + ' semitoni. Ripristina originale')
 }
-document.querySelector('#up')!.addEventListener('click',()=>{steps=Math.min(12,steps+1);render()})
-document.querySelector('#down')!.addEventListener('click',()=>{steps=Math.max(-12,steps-1);render()})
-reset.addEventListener('click',()=>{steps=0;render()})
+document.querySelector('#up')!.addEventListener('click',()=>{notice='';steps=Math.min(12,steps+1);render()})
+document.querySelector('#down')!.addEventListener('click',()=>{notice='';steps=Math.max(-12,steps-1);render()})
+reset.addEventListener('click',()=>{notice='';steps=originals.transpose;render()})
+
+const bar = document.querySelector<HTMLElement>('#preferenceBar')!
+const feedback = document.querySelector('#feedback')!
+const saveMusic = document.querySelector<HTMLButtonElement>('#saveMusic')!
+const speedReset = document.querySelector<HTMLButtonElement>('#speedReset')!
+const original = document.querySelector<HTMLButtonElement>('#original')!
+let base:MusicalValues = originals
+let notice = '', saving = false
+let opening = 0
+
+function shared(ref:SongRef) {
+  const data = lists?.preferences() ?? preferenceSnapshot
+  return data && resolvePreferences(data,ref,r=>resolveSong(collections,r)) || originals
+}
+function values() {
+  return {transpose:steps,scrollPxPerSecond:speed.valueAsNumber}
+}
+function refreshTools() {
+  if (!current || !preferenceSnapshot) return
+  const admin = !!lists?.active()
+  const changed = hasPreferenceChanges(base,values())
+  speedReset.hidden = false
+  speedReset.textContent = speed.value
+  speedReset.setAttribute('aria-label',speed.value+' px/s. Ripristina 28 px/s')
+  saveMusic.hidden = !admin
+  saveMusic.disabled = saving || !changed || !lists?.ready()
+  original.hidden = !admin
+  original.disabled = !hasPreferenceChanges(originals,values())
+  bar.hidden = !admin && !changed && !notice
+  feedback.textContent = saving ? 'Salvataggio…' : notice ||
+    (admin && !lists?.ready() ? 'Verifica la sessione' : changed ? (admin ? 'Modifiche locali' : 'Modifiche temporanee') : 'Condivise')
+}
+function applyValues(next:MusicalValues) {
+  steps = next.transpose
+  speed.valueAsNumber = next.scrollPxPerSecond
+}
+speed.oninput = ()=>{notice='';refreshTools()}
+speedReset.onclick = ()=>{speed.valueAsNumber=originals.scrollPxPerSecond;notice='';refreshTools()}
+original.onclick = ()=>{applyValues(originals);notice='';render()}
+saveMusic.onclick = async()=>{
+  if (!lists?.active() || !current || saving || saveMusic.disabled) return
+  const ref = current, attempt = opening, draft = values()
+  saving = true
+  notice = ''
+  refreshTools()
+  try {
+    await lists.saveMusic(ref,draft)
+    if (attempt===opening) {
+      base = draft
+      notice = hasPreferenceChanges(draft,values()) ? '' :
+        lists.simulation ? 'Salvato in memoria' : 'Salvato su GitHub'
+    } else if (current) {
+      // Un nuovo passaggio sullo stesso brano può già avere una propria bozza.
+      const untouched = !hasPreferenceChanges(base,values())
+      base = shared(current)
+      if (untouched) {
+        applyValues(base)
+        render()
+      }
+    }
+  } catch(e) {
+    if (attempt===opening) {
+      notice = e instanceof Error ? e.message : 'Salvataggio non confermato'
+      if (notice.includes('Conflitto')) notice += '. Rientra come amministratore e confronta i valori.'
+    }
+  } finally {
+    saving = false
+    refreshTools()
+  }
+}
 
 function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
@@ -203,6 +277,17 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
       try { history.pushState(null,'') } catch { /* Navigazione locale */ }
     }
     showCatalog()
+  },preferenceSnapshot,()=>{
+    if (current && !saving) {
+      const latest = shared(current)
+      const unchanged = !hasPreferenceChanges(base,values())
+      base = latest
+      if (unchanged) {
+        applyValues(latest)
+        render()
+      }
+    }
+    refreshTools()
   }) : undefined
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
@@ -212,6 +297,7 @@ function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
   if (!lists) return
   if (!catalog.hidden) view.position = scrollY
   stop()
+  opening++
   current = undefined
   header.hidden = reader.hidden = catalog.hidden = true
   const ref = lists.show(place,expected)
@@ -266,7 +352,11 @@ function openSong(ref: SongRef, fromHistory = false) {
     }
   }
   stop()
-  steps = 0
+  opening++
+  notice = ''
+  base = shared(ref)
+  if (preferenceSnapshot) applyValues(base)
+  else steps = originals.transpose
   current = ref
   if (!lists) document.querySelector('#readerTop')!.append(wake)
   catalog.hidden = true
@@ -294,6 +384,7 @@ function showCatalog() {
   catalog.hidden = false
   scrollTo(0,view.position)
   const ref = current
+  opening++
   current = undefined
   if (ref?.collectionId === view.collection.collectionId)
     rows.find(row=>row.button.value===ref.songId)?.button.focus({preventScroll:true})

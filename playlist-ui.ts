@@ -1,4 +1,5 @@
 import {resolveSong, type Collection, type SongRef} from './collections.js'
+import {updatePreference,type PreferencesDocument,type MusicalValues} from './preferences'
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
 
@@ -42,9 +43,12 @@ function download(data:PlaylistDocument) {
 }
 
 export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
-    visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void) {
+    visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
+    preferences:PreferencesDocument|undefined, onSession:()=>void) {
   let data = readPlaylists(snapshot)
-  const store = playlistStore(data,simulation,enabled)
+  const store = playlistStore(data,simulation,enabled,preferences)
+  let musicSha = ''
+  let musicData = preferences
   let sha = '', message = '', busy = false
   let draft:Draft|undefined, place:Place|undefined
   let editing = false, needsCheck = false
@@ -75,6 +79,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     const seconds = Math.ceil(store.remaining()/1000)
     if (sha && !seconds) {
       sha = ''
+      onSession()
       message = 'Sessione terminata'
       draw()
     }
@@ -86,6 +91,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   window.addEventListener('online',()=>{ if (place?.page==='settings') draw() })
   function logout() {
     store.logout()
+    onSession()
     sha = ''
     message = 'Sessione terminata'
     draw()
@@ -107,6 +113,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     } finally {
       busy = false
       if (!store.remaining()) sha = ''
+      onSession()
       draw()
     }
   }
@@ -138,6 +145,12 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       data = remote.document
       sha = remote.sha
       message = 'Accesso effettuato'
+      musicSha = ''
+      if (store.music) {
+        const revision = await store.music.read()
+        musicData = revision.document
+        musicSha = revision.sha
+      }
     })
   }
   function begin(id?:string) {
@@ -340,5 +353,21 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     step(1,'Successivo ›')
     return ref
   }
-  return {show}
+  async function saveMusic(ref:SongRef,values:MusicalValues) {
+    if (!active() || busy || !store.music || !musicData || !musicSha)
+      throw Error('Riaccedi per verificare le preferenze')
+    busy = true
+    try {
+      const copy = updatePreference(musicData,ref,values)
+      const revision = await store.music.save(copy,musicSha)
+      if (!active()) throw Error('Sessione terminata. Verifica prima di riprovare')
+      musicData = revision.document
+      musicSha = revision.sha
+    } finally {
+      busy = false
+      draw()
+      onSession()
+    }
+  }
+  return {show,active,saveMusic,simulation,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
 }

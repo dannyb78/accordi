@@ -9,6 +9,7 @@ export function setupWakeLock(button: HTMLButtonElement, status: HTMLElement) {
 
   function show(message: string) {
     button.setAttribute('aria-pressed',String(wanted))
+    button.dataset.active = String(message === 'Attivo')
     status.textContent = message
   }
   if (!window.isSecureContext || !navigator.wakeLock?.request) {

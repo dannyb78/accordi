@@ -23,7 +23,7 @@ function build(version) {
 }
 let A,B,rollback
 try {
-  for (const path of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+  for (const path of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
     fs.cpSync(path,tmp+'/'+path,{recursive:true})
   A = build('A')
   B = build('B')

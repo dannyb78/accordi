@@ -1,10 +1,11 @@
 import { playlistTarget, preparePlaylistUpdate, readPlaylistRevision, serializePlaylists,
   type PlaylistDocument } from './playlists'
 
-type Revision = ReturnType<typeof readPlaylistRevision>
-const {repository, branch, path} = playlistTarget
+import {preferencesTarget, preparePreferencesUpdate, readPreferencesRevision, serializePreferences,
+  type PreferencesDocument} from './preferences'
+const {repository, branch} = playlistTarget
 const api = 'https://api.github.com'
-const file = api + '/repos/' + repository + '/contents/' + path
+const contents = api + '/repos/' + repository + '/contents/'
 const duration = 8 * 3600_000
 const errors: Record<number,string> = {
   401:'Token scaduto o non valido', 403:'Accesso negato o limite API',
@@ -13,11 +14,9 @@ const errors: Record<number,string> = {
 }
 
 // Un solo proprietario. Una GET del file pubblico da sola non identifica l’amministratore.
-export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, enabled: boolean) {
+export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, enabled: boolean, preferences?:PreferencesDocument) {
   let token = '', deadline = 0, cooldown = 0
   let controller: AbortController | undefined
-  let local = {document:snapshot, sha:'0'.repeat(40)}
-  let sequence = 0
   const allowed = enabled && location.protocol === 'https:' && window === window.top
 
   function logout() {
@@ -69,54 +68,70 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
     }
   }
 
-  async function read(): Promise<Revision> {
-    if (!remaining()) throw Error('Sessione scaduta')
-    if (simulation) return local
-    const data = await request(file+'?ref='+branch)
-    if (data?.type !== 'file' || data.path !== path || data.encoding !== 'base64' ||
-        typeof data.content !== 'string') throw Error('File inatteso')
-    try {
-      const bytes = Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
-      return readPlaylistRevision(new TextDecoder('utf-8',{fatal:true}).decode(bytes),data.sha)
-    } catch { throw Error('Documento o SHA non valido') }
+  // Due adattatori interni. La sessione è unica, i documenti e le revisioni restano separati.
+  function documentStore<T>(initial:T, path:string, decode:(text:string,sha:string)=>{document:T,sha:string},
+      serialize:(data:T)=>string, prepare:(data:T,base:string,current:string)=>unknown) {
+    const file = contents + path
+    let sequence = 0
+    const prefix = path===preferencesTarget.path ? 'f' : '0'
+    let local = {document:initial,sha:prefix+'0'.repeat(39)}
+
+    async function read() {
+      if (!remaining()) throw Error('Sessione scaduta')
+      if (simulation) return local
+      const data = await request(file+'?ref='+branch)
+      if (data?.type !== 'file' || data.path !== path || data.encoding !== 'base64' ||
+          typeof data.content !== 'string') throw Error('File inatteso')
+      try {
+        const bytes = Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
+        return decode(new TextDecoder('utf-8',{fatal:true}).decode(bytes),data.sha)
+      } catch { throw Error('Documento o SHA non valido') }
+    }
+
+    async function save(draft:T, base:string) {
+      const current = await read()
+      const text = serialize(draft)
+      if (path===playlistTarget.path && serialize(current.document) === text) return current
+      const update = prepare(draft,base,current.sha)
+      if (simulation) {
+        local = decode(text,prefix+(++sequence).toString(16).padStart(39,'0'))
+        return local
+      }
+      let failure = 'Esito incerto'
+      try {
+        const result = await request(file,JSON.stringify(update))
+        if (result?.content?.path === path && /^[a-f0-9]{40}$/.test(result.commit?.sha) &&
+            result.content.sha !== base) return decode(text,result.content.sha)
+      } catch (e) {
+        if (e instanceof Error) failure = e.message
+        if (path===preferencesTarget.path && (failure===errors[409] || failure===errors[422]))
+          throw Error(failure)
+      }
+      // Risposta persa o conflitto dopo il controllo. Mai ripetere il PUT.
+      let check: ReturnType<typeof decode>
+      try { check = await read() }
+      catch { throw Error(failure + '. Salvataggio non confermato. Verifica prima di riprovare') }
+      if (serialize(check.document) === text) return check
+      throw Error(check.sha !== base ? 'Conflitto di revisione' : failure)
+    }
+    return {read,save}
   }
+  const playlists = documentStore(snapshot,playlistTarget.path,readPlaylistRevision,serializePlaylists,preparePlaylistUpdate)
+  const music = preferences && documentStore(preferences,preferencesTarget.path,readPreferencesRevision,
+    serializePreferences,preparePreferencesUpdate)
 
   async function login(value:string) {
     logout()
     deadline = Date.now()+duration
-    if (simulation) return local
+    if (simulation) return playlists.read()
     try {
       if (!allowed || !value) throw Error('Accesso non disponibile')
       token = value
       const user = await request(api+'/user')
       if (user?.login !== repository.split('/')[0]) throw Error('Account non amministratore')
-      return await read()
+      return await playlists.read()
     } catch (e) { logout(); throw e }
   }
 
-  async function save(draft:PlaylistDocument, base:string) {
-    const current = await read()
-    const text = serializePlaylists(draft)
-    if (serializePlaylists(current.document) === text) return current
-    const update = preparePlaylistUpdate(draft,base,current.sha)
-    if (simulation) {
-      local = readPlaylistRevision(text,(++sequence).toString(16).padStart(40,'0'))
-      return local
-    }
-    let failure = 'Esito incerto'
-    try {
-      const result = await request(file,JSON.stringify(update))
-      if (result?.content?.path === path && /^[a-f0-9]{40}$/.test(result.commit?.sha) &&
-          result.content.sha !== base) return readPlaylistRevision(text,result.content.sha)
-    } catch (e) {
-      if (e instanceof Error) failure = e.message
-    }
-    // Risposta persa o conflitto dopo il controllo. Mai ripetere il PUT.
-    let check: Revision
-    try { check = await read() }
-    catch { throw Error(failure + '. Salvataggio non confermato. Verifica prima di riprovare') }
-    if (serializePlaylists(check.document) === text) return check
-    throw Error(check.sha !== base ? 'Conflitto di revisione' : failure)
-  }
-  return {login,logout,remaining,read,save,allowed}
+  return {login,logout,remaining,...playlists,allowed,music}
 }

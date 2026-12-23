@@ -69,3 +69,11 @@ Daniele approva il programma v0.8–v1.0 e successive con queste variazioni: RF2
 ## D26 · Anticipazione operativa RF22 · 23 dicembre 2026
 
 Su richiesta dell'utente si avvia in anticipo l'implementazione dell'Issue #40 come attività indipendente, senza modificare le altre milestone. Il lettore alterna accordi visibili/nascosti con icona chitarra/microfono. Stato iniziale visibile; scelta conservata in sessionStorage per la sessione della scheda, inclusi navigazione e reload. Una nuova sessione indipendente riparte con gli accordi visibili. Il comando non modifica CRD, playlist o preferenze condivise; il ripristino mostra gli accordi nella trasposizione corrente. In modalità canta non devono rimanere righe vuote o spazi verticali prodotti soltanto dagli accordi. L'anticipazione non equivale ad accettazione finale AC00 né autorizza una nuova pubblicazione.
+
+## D27 · Accettazione RF22 e rilascio Preview · 23 dicembre 2026
+
+AC00 conferma l'accettazione di RF22 dopo la prova d'uso: l'utente riferisce che modalità canta e persistenza per sessione funzionano perfettamente. PR [#104](https://github.com/dannyb78/accordi/pull/104) integrata in `main` con `6ad42b3ae0b384e3c491948966b3d050defab5f1`. Run di regressione [#51404861255](https://github.com/dannyb78/accordi/actions/runs/51404861255) verde (`npm test`: 15/15; `npm run test:web`: superato; Chromium 360/768/1280 px e regressioni offline superate). Preview pubblicata dal run [#51408408574](https://github.com/dannyb78/accordi/actions/runs/51408408574), deploy Pages riuscito: https://dannyb78.github.io/accordi/preview/. Issue #40 chiusa come completata. Le successive rifiniture estetiche sono isolate in [#105](https://github.com/dannyb78/accordi/issues/105) e non modificano la persistenza RF22.
+
+## D28 · Rifinitura visiva del lettore · 23 dicembre 2026
+
+Su richiesta AC00 si riorganizza la barra del lettore senza cambiare la logica musicale: nota al posto della chitarra per la modalità suona, spaziatura più ampia, etichetta «Traspositore», evidenza del pulsante Avvia/Pausa solo durante autoplay realmente attivo e rimozione del fallback «CHORDS VIEWER» sopra il titolo quando mancano metadati. La logica di stato del pulsante segue il medesimo principio di Always ON: colore attivo solo in presenza dello stato effettivo. Implementazione e collaudo in PR dedicata collegata a #105.

@@ -22,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -37,7 +38,12 @@ jobs:
           npm test
           npm run test:web
           git diff --exit-code --quiet -- songs/ song-ids.json
+      - name: Calcola timestamp D18 riproducibile
+        id: d18
+        run: echo "build_time=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
       - name: Prepara la sola demo e verifica il pacchetto
+        env:
+          APP_BUILD_TIME: ${{ steps.d18.outputs.build_time }}
         run: |
           curl --fail --silent --show-error --location --retry 3 https://codeload.github.com/martijnversluis/ChordSheetJS/tar.gz/445f38ee269313be8ba7bc00aa4636af277075da -o "$RUNNER_TEMP/library.tar.gz"
           python3 prepare-release.py "$RUNNER_TEMP/library.tar.gz"

@@ -322,3 +322,15 @@ La run [#51463206995](https://github.com/dannyb78/accordi/actions/runs/514632069
 ### Esito implementazione · PR #144 · 24 dicembre 2026
 
 PR [#144](https://github.com/dannyb78/accordi/pull/144) integrata in `main` con squash commit `e43faf718566547a8b72772ebf434db40cd96d7d`; Issue [#143](https://github.com/dannyb78/accordi/issues/143) chiusa. La regressione PR [#51463739360](https://github.com/dannyb78/accordi/actions/runs/51463739360) è riuscita: regressione applicativa, web/PWA e controllo d'integrità del repertorio tutti verdi. Il workflow Preview non è stato avviato dal merge perché i trigger push restano limitati a `songs/**` e `song-ids.json`. **Resta la verifica end-to-end manuale**: avviare Preview con `publish=true` e `revision` vuota e confermare la corrispondenza ZIP D18, tutte le suite, A/B/rollback e deploy. Nessuna pubblicazione è stata avviata dalla PR.
+
+
+## Riproducibilità D18 · Issue #145 · 24 dicembre 2026
+
+1. Nel workflow Demo, verificare che checkout e build siano riferiti esattamente a `github.sha`; calcolare `APP_BUILD_TIME` con `git show -s --format=%cI HEAD` e passarlo soltanto a `prepare-release.py`.
+2. Nel workflow Preview, checkout D18 sullo stesso `github.sha`; calcolare con lo stesso comando il timestamp e passarlo soltanto alla ricostruzione D18. Non propagare il timestamp della demo alla build separata della Preview.
+3. Non impostare `CHORDS_RELEASE` nella build D18: deve rimanere vuoto come nel workflow Demo. La versione e la cache della Preview continuano a usare l'identificatore del run.
+4. Dopo il deploy Demo, verificare che Preview ricostruisca identici tutti i 10 file D18, incluso `sw.js`; per `sorgenti.zip` mantenere uguaglianza dei nomi e dei byte di ogni membro. Non introdurre eccezioni o normalizzazioni.
+5. Eseguire `preview-v07.test.mjs` ai viewport 360/768/1280 px, 168 brani offline, `preview-update.test.mjs` A/B/rollback, `playlist-pwa.test.mjs` e `shared-data-pwa.test.mjs`. Verificare che il job deploy sia subordinato al successo di tutte le prove.
+6. Sequenza di pubblicazione: dopo il merge, avviare manualmente Demo; attendere il completamento verde di build e deploy. Senza commit intermedi su main, avviare manualmente Preview con `publish=true` e `revision` vuota. Nessuna PR o merge deve avviare deploy automaticamente.
+
+Caso negativo: [Preview #51464179116](https://github.com/dannyb78/accordi/actions/runs/51464179116), fallimento `prepare-preview.py:41`, `Demo D18 cambiata: sw.js`. L'esito positivo richiede il confronto completo, tutte le suite e il deploy.

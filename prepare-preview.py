@@ -14,6 +14,9 @@ revision = sys.argv[4]
 playlist_flag = ' --playlists' if '--playlists' in sys.argv else ''
 if playlist_flag:
     assert (app/'playlist-store.ts').is_file()
+if '--preferences' in sys.argv:
+    assert playlist_flag and (app/'preferences.ts').is_file()
+    playlist_flag += ' --preferences'
 preview = app/'dist/preview'
 files = {p.relative_to(demo).as_posix():p for p in demo.rglob('*') if p.is_file()}
 assert len(files) == 10 and 'sorgenti.zip' in files
@@ -66,6 +69,7 @@ with ZipFile(demo/'sorgenti.zip') as base, ZipFile(target/'sorgenti.zip','w',ZIP
                  f'Eseguire node build-preview.mjs PERCORSO_DATI {revision}{playlist_flag}\n'
                  'Il percorso contiene songs/, collections.json e song-ids.json. Repertorio escluso dalla licenza software.\n'
                  + ('Con --playlists serve anche playlists.json della medesima revisione.\n' if playlist_flag else '') +
+                 ('Con --preferences serve preferences.json della stessa revisione.\n' if '--preferences' in sys.argv else '') +
                  f'Risorse ricostruite in dist/preview/. Impostare CHORDS_RELEASE={os.getenv("CHORDS_RELEASE") or revision} prima del comando.\n')
 assert len([p for p in destination.rglob('*') if p.is_file()])==20
 print('Sito combinato verificato: 10 file D18 e 10 Preview.')

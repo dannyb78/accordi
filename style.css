@@ -153,6 +153,8 @@ article.chords-hidden .line.chord-only{display:none}
 .font-buttons button:disabled{opacity:.42;cursor:default}
 .font-buttons button:not(:disabled):hover,.font-buttons button:not(:disabled):focus-visible{background:#306164}
 @media(max-width:740px){
+ .controls{flex-wrap:wrap}
+ .controls label{flex:1 1 120px}
  .font-buttons{gap:3px}
  .font-buttons button{width:36px;min-width:36px}
 }

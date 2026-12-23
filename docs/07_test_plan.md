@@ -302,3 +302,8 @@ PR [#140](https://github.com/dannyb78/accordi/pull/140) integrata in main con sq
 5. Conservare prove di modifica testo, aggiunta/rimozione UUID, aggiornamento PWA, rollback, cache e indipendenza della demo; suite 360/768/1280 px e integrità del repertorio.
 
 La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/51461571698) è il caso negativo di riferimento: `preview.test.mjs` supera tutti i viewport e 168 brani offline; il successivo `preview-update.test.mjs` fallisce al confronto A/R per il metadato di build variabile. La correzione si considera verificata solo dopo il completamento positivo del workflow Preview con register, build, tutti i test e deploy.
+
+
+### Esito CI PR #142 · 24 dicembre 2026
+
+ Esito implementazione: PR [#142](https://github.com/dannyb78/accordi/pull/142) integrata in main con squash commit `4786dd71d1e9b737cb82099be6f6794b2441a4c8`. La regressione PR [#51462446975](https://github.com/dannyb78/accordi/actions/runs/51462446975) è riuscita: installazione dipendenze/Chromium, regressione applicativa, regressione web/PWA e integrità del repertorio. La CI PR non esegue il test specifico Preview A/B/rollback; occorre confermarlo nella successiva esecuzione manuale del workflow Preview. Il test di aggiornamento/rollback con timestamp deterministico, il ripristino con timestamp reale e l'intera suite Preview restano da confermare tramite il workflow manuale; il successivo esito sarà registrato qui. Nessun deploy avviato dal merge.

@@ -16,6 +16,8 @@ const snapshot = title=>serializePlaylists({version:1,playlists:[{id:list,title,
 const A = snapshot('Lista M04 A'), B = snapshot('Lista M04 B')
 const token = 'M04-finto-'+crypto.randomUUID()
 const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
+const prefs = endpoint.replace('playlists.json','preferences.json')
+const music = t=>JSON.stringify({version:1,preferences:[{...refs[0],transpose:t,scrollPxPerSecond:35}]})
 let browser,server,served
 try {
   for(const name of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
@@ -28,7 +30,7 @@ try {
   assert.match(template,binding)
   function build(text,rev,changed=false) {
     const collections = [east,west].map((collectionId,i)=>({collectionId,label:i?'Ovest':'Est',catalog:[{id:song,path:'songs/prova.crd',title:'Omonimo'}],sources:{'songs/prova.crd':`{title: Omonimo}\n[Dadd9]${i?'Ovest':changed?'EstB':'EstA'}\n`}}))
-    fs.writeFileSync(join(tmp,'build-web.mjs'),template.replace(binding,()=>`PLAYLIST_ADMIN:true, PLAYLIST_SNAPSHOT:${JSON.stringify(JSON.stringify(text))}, SONG_COLLECTIONS:${JSON.stringify(JSON.stringify(collections))}`))
+    fs.writeFileSync(join(tmp,'build-web.mjs'),template.replace(binding,()=>`PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:${JSON.stringify(JSON.stringify(music(changed?4:2)))}, PLAYLIST_SNAPSHOT:${JSON.stringify(JSON.stringify(text))}, SONG_COLLECTIONS:${JSON.stringify(JSON.stringify(collections))}`))
     execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,CHORDS_RELEASE:rev}})
     const dir=join(tmp,'dist-web')
     const files=new Map(fs.readdirSync(dir,{recursive:true}).filter(p=>fs.statSync(join(dir,p)).isFile()).map(p=>[p,fs.readFileSync(join(dir,p))]))
@@ -56,16 +58,39 @@ try {
     served=versions[0]
     const ctx=await browser.newContext({viewport:{width,height:800},serviceWorkers:'allow'})
     const state={doc:A,version:1,puts:0,gets:0,wrong:false,lost:false,hold:false,error:0}
+    const pref={doc:music(2),n:1,puts:0,gets:0}
+    const rev=()=>String(pref.n).padStart(40,'f')
     let release, pending
     const sha=()=>state.version.toString(16).padStart(40,'0')
     await ctx.route('**/*',async route=>{
       const req=route.request(), target=req.url()
       if(target.startsWith(origin+'/'))return route.continue()
-      assert(target==='https://api.github.com/user'||target===endpoint||target===endpoint+'?ref=main','Destinazione inattesa')
+      assert(target===prefs||target===prefs+'?ref=main'||target==='https://api.github.com/user'||target===endpoint||target===endpoint+'?ref=main','Destinazione inattesa')
       assert.equal(req.headers().authorization,'Bearer '+token)
       assert.equal(req.serviceWorker(),null,'Il worker non deve inviare richieste API')
       const reply=(json,status=200)=>route.fulfill({json,status,headers:{'Access-Control-Allow-Origin':origin}})
       if(target.endsWith('/user'))return reply({login:state.wrong?'altro':'dannyb78'})
+      if(target===prefs+'?ref=main'){
+        assert.equal(req.method(),'GET')
+        pref.gets++
+        if(pref.error)return reply({},pref.error)
+        return reply({type:'file',path:'preferences.json',encoding:'base64',sha:rev(),
+          content:Buffer.from(pref.invalid?'{}':pref.doc).toString('base64')})
+      }
+      if(target===prefs){
+        assert.equal(req.method(),'PUT')
+        const body=req.postDataJSON()
+        assert.equal(body.branch,'main')
+        assert.equal(body.sha,rev())
+        pref.puts++
+        if(pref.reject)return reply({},pref.reject)
+        if(pref.before)return route.abort()
+        pref.doc=Buffer.from(body.content,'base64').toString()
+        pref.n++
+        if(pref.hold){pending=true;await new Promise(r=>release=r);return route.abort().catch(()=>{})}
+        if(pref.lost)return route.abort()
+        return reply({content:{path:'preferences.json',sha:rev()},commit:{sha:'c'.repeat(40)}})
+      }
       if(req.method()==='GET') {
         state.gets++
         if(state.error)return reply({},state.error)
@@ -106,6 +131,79 @@ try {
     const p=await open(),q=await open()
     state.wrong=true;await login(p);await visible(p,'Account non amministratore');state.wrong=false
     await login(p);await visible(p,'Sessione attiva');await login(q);await visible(q,'Sessione attiva')
+    const songAt=async(page,index=1)=>{
+      await click(page,'Playlist')
+      await click(page,'Lista M04 A · 3')
+      await page.getByRole('button',{name:new RegExp('^'+index+'[.] Omonimo')}).click()
+    }
+    const send=async page=>{
+      await page.evaluate(()=>{const b=document.querySelector('#saveMusic');b.click();b.click()})
+      await page.waitForFunction(()=>document.querySelector('#feedback').textContent!=='Salvataggio…')
+    }
+    await songAt(p)
+    await songAt(q)
+    for(const page of [p,q])await page.click('#up')
+    await q.click('#up')
+    for(const mode of [{error:404},{invalid:true},{before:true},{reject:403},{reject:409}]){
+      Object.assign(pref,mode)
+      await send(p)
+      assert.equal(await p.textContent('#reset'),'+3')
+      assert(await p.isEnabled('#saveMusic'))
+      if(mode.reject===403)await p.evaluate(()=>{const now=Date.now();Date.now=()=>now+61000})
+      delete pref[Object.keys(mode)[0]]
+    }
+    assert.equal(pref.puts,3)
+    pref.lost=true
+    await send(p)
+    pref.lost=false
+    assert.equal(pref.puts,4)
+    assert.equal(JSON.parse(pref.doc).preferences[0].transpose,3)
+    assert(await p.isDisabled('#saveMusic'))
+    await send(q)
+    await visible(q,'Conflitto')
+    assert.equal(await q.textContent('#reset'),'+4')
+    await songAt(q,2)
+    await q.click('#up')
+    await send(q)
+    await visible(q,'Conflitto')
+    assert.equal(await q.textContent('#reset'),'+1')
+    assert.equal(pref.puts,4)
+    assert.equal(state.puts,0)
+    await songAt(p)
+    assert.equal(await p.textContent('#reset'),'+3')
+    await cacheCheck(p,versions[0])
+    await q.evaluate(()=>window.dispatchEvent(new Event('offline')))
+    assert(await q.isHidden('#saveMusic'))
+    assert.equal(await q.textContent('#reset'),'+1')
+    await q.evaluate(()=>window.dispatchEvent(new Event('online')))
+    await login(q);await visible(q,"Sessione attiva")
+    assert.equal(pref.puts,4)
+    for(const expire of [true,false]){
+      await p.click('#up')
+      pref.hold=true
+      pending=false
+      await p.click('#saveMusic')
+      for(let i=0;!pending&&i<100;i++)await new Promise(r=>setTimeout(r,20))
+      assert(pending)
+      const count=pref.gets
+      if(expire){
+        await p.evaluate(()=>{const now=Date.now();Date.now=()=>now+8*3600000;document.dispatchEvent(new Event('visibilitychange'))})
+        await p.waitForFunction(()=>document.querySelector('#saveMusic').hidden)
+        assert.equal(await p.textContent('#reset'),'+4')
+      }else{
+        await click(p,'Impostazioni')
+        await click(p,'Logout')
+      }
+      release()
+      pref.hold=false
+      await p.reload()
+      assert.equal(pref.gets,count)
+      await login(p)
+      await visible(p,'Sessione attiva')
+      await songAt(p)
+    }
+    assert.equal(pref.puts,6)
+    pending=false
     await edit(p,'Lista M04 A','Concorrenza A');await edit(q,'Lista M04 A','Concorrenza B')
     state.lost=true;await save(p);await visible(p,'Salvataggio confermato');state.lost=false
     await save(q);await visible(q,'Conflitto');await visible(q,'Bozza non salvata');assert.equal(state.puts,1)
@@ -132,6 +230,28 @@ try {
     await click(p,'Successivo ›');assert.match(await p.textContent('article'),/Ovest/)
     await click(p,'Successivo ›');assert.match(await p.textContent('article'),/EstA/)
     await p.click('#up');const reading=await p.textContent('article')
+    // Cache e lettura intatte dopo due installazioni difettose.
+    for(const corrupt of [false,true]){
+      served=new Map(versions[1])
+      if(corrupt)served.set('index.html',Buffer.from('invalido'))
+      else served.delete('index.html')
+      await p.evaluate(async()=>{
+        const reg=await navigator.serviceWorker.getRegistration()
+        await new Promise((ok,fail)=>{
+          reg.addEventListener('updatefound',()=>{
+            const w=reg.installing
+            w.onstatechange=()=>{
+              if(w.state==='redundant')ok()
+              if(w.state==='installed')fail(Error('Accettata build incompleta'))
+            }
+          },{once:true})
+          reg.update().catch(fail)
+          setTimeout(()=>fail(Error('Timeout rifiuto build')),10000)
+        })
+      })
+      await cacheCheck(p,versions[0])
+      assert.equal(await p.textContent('article'),reading)
+    }
     served=versions[1]
     await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()})
     await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)
@@ -140,10 +260,10 @@ try {
     await q.close();await p.close()
     await activation(observer,versions[1])
     await ctx.setOffline(true)
-    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);await cacheCheck(b,versions[1])
+    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);assert.equal(await b.textContent('#reset'),'+4');assert.equal(await b.inputValue('input[type=range]'),'35');await cacheCheck(b,versions[1])
     served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
     await activation(observer,versions[2])
-    await ctx.setOffline(true);const r=await ctx.newPage();assert((await r.goto(url)).fromServiceWorker());await click(r,'Playlist');await click(r,'Lista M04 A · 3');await r.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await r.textContent('article'),/EstA/);await cacheCheck(r,versions[2]);await ctx.close()
+    await ctx.setOffline(true);const r=await ctx.newPage();assert((await r.goto(url)).fromServiceWorker());await click(r,'Playlist');await click(r,'Lista M04 A · 3');await r.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await r.textContent('article'),/EstA/);assert.equal(await r.textContent('#reset'),'+2');await cacheCheck(r,versions[2]);await ctx.close()
     console.log(width,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
   }
 } finally {await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})}

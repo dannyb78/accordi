@@ -12,7 +12,8 @@ function build(version) {
     ? script.replace('Passi di carta','Passi di rame').replace('Quattro fogli','Cinque fili')
     : script)
   execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,
-    env:{...process.env,CHORDS_RELEASE:version === 'rollback' ? 'ripristino-1' : ''}})
+    env:{...process.env,CHORDS_RELEASE:version === 'rollback' ? 'ripristino-1' : '',
+      APP_REVISION:'test-revision',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
   const dir = tmp+'/dist-web/'
   const files = new Map()
   for (const path of fs.readdirSync(dir,{recursive:true})) {

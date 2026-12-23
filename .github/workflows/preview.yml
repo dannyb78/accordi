@@ -108,7 +108,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8ca66a106862c1a4606820374c3f876f25933041
+          # Stesso sorgente del deploy D18 attualmente pubblicato (run #51462828669).
+          ref: 5767ceb0b639689793f28cf6e0216a00b5e33a71
           path: demo
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

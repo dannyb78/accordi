@@ -237,7 +237,7 @@ Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano dis
 - npm test: 15 test superati, 0 falliti. Build web e npm run test:web superati.
 - Chromium: 360, 768 e 1280 px; test di scala del titolo, allineamento Modalità canta (bordo inferiore desktop e allineamento superiore mobile), overflow del titolo lungo, limiti 70–150%, sessionStorage e regressioni RF22 superati.
 - Offline/PWA: nuova sessione, precache interrotto/corrotto, ripristino, navigazione e riavvio offline superati. Integrità repertorio: nessuna modifica a songs/ o song-ids.json.
-- Nessun workflow di pubblicazione o deploy Preview avviato. PR #129 non integrata; Issue #117 e #128 restano aperte in attesa della verifica visiva e dell'accettazione AC00.
+- Nessun workflow di pubblicazione o deploy Preview avviato automaticamente. PR #129 integrata; le Issue #117 e #128 sono state chiuse come completate dopo il superamento della regressione. La pubblicazione Preview resta da avviare manualmente con `publish=true` e `revision` vuota.
 ### Pubblicazione Preview della rifinitura RF19 #117 / UI #128
 
 Dopo l'integrazione della PR #129 su main, avviare manualmente il workflow `Preview HTTPS (repertorio pubblico di prova)` con `publish=true` e `revision` vuota. Prima dell'avvio verificare che entrambi i checkout `app` in `preview.yml` puntino al commit applicativo collaudato `7f1f39114560d0c3fca17e2e22911e2dfab2e807`. Confermare esito positivo dei job `register`, `build` e `deploy`, suite di verifica della Preview superata e URL Pages prodotto dal deploy. La Preview non deve usare il precedente pin `928ada7893d21385a1472d3a1ee1baf5d1b9f909`.

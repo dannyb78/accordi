@@ -188,3 +188,8 @@ La D18 deve poter essere ricostruita byte-per-byte dalla Preview senza indebolir
 ### Esito implementazione · PR #146 · 24 dicembre 2026
 
 PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata in `main` con squash commit `b78848d9a38e76e93ec57d442255a085cbc18df0`; Issue [#145](https://github.com/dannyb78/accordi/issues/145) chiusa. La CI [#51465293457](https://github.com/dannyb78/accordi/actions/runs/51465293457) è terminata con successo: `npm test`, `npm run test:web` e controllo d'integrità del repertorio tutti verdi. Nessun deploy è stato avviato dal merge. La pubblicazione della nuova build richiede, sul medesimo commit `main` senza commit intermedi, Demo manuale e poi Preview manuale; il confronto completo D18 e la suite Preview restano da verificare end-to-end.
+
+
+## D42 · Test dati condivisi coerente con la UI · 24 dicembre 2026
+
+La label accessibile del comando manuale di sincronizzazione approvata nella review grafica #136 è «Aggiorna dati condivisi». Il test `shared-data-pwa.test.mjs` deve interagire con il nome accessibile corrente, senza ripristinare o modificare la label UI. Il test viene aggiunto alla regressione CI delle PR, oltre a rimanere nella suite Preview, così eventuali divergenze tra test e interfaccia sono intercettate prima della pubblicazione. Entrambi i checkout applicativi del workflow Preview usano `${{ github.sha }}`, cioè la revisione sorgente della run, indipendente dal commit dati eventualmente selezionato con `DATA_REF`; anche il checkout test usa la stessa revisione. Nessuna modifica alla logica di sincronizzazione, grafica, playlist, preferenze, CRD o UUID; i deploy restano manuali.

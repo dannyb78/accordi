@@ -339,3 +339,14 @@ Caso negativo: [Preview #51464179116](https://github.com/dannyb78/accordi/action
 ### Esito CI · PR #146 · 24 dicembre 2026
 
 PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b78848d9a38e76e93ec57d442255a085cbc18df0`. Run [#51465293457](https://github.com/dannyb78/accordi/actions/runs/51465293457) conclusa con successo: regressione applicativa, regressione web/PWA e verifica che songs/ e song-ids.json non siano stati modificati. La CI PR non riproduce il deploy D18 né l'intera pipeline Preview. Prova end-to-end ancora necessaria con Demo manuale e poi Preview manuale sullo stesso SHA `main`; controllare uguaglianza byte-per-byte dei 10 file D18, incluso `sw.js), membri e contenuti di `sorgenti.zip), test Preview 360/768/1280 px, 168 brani offline, A/B/rollback, playlist, dati condivisi e deploy.
+
+
+## Dati condivisi · test PWA e coerenza UI · Issue #147 · 24 dicembre 2026
+
+1. Il comando manuale di sincronizzazione va individuato tramite il nome accessibile approvato «Aggiorna dati condivisi»; verificare che entrambi i passaggi del test usino la stessa label, senza cambiare l'interfaccia.
+2. Eseguire `node shared-data-pwa.test.mjs` con Node 24, dipendenze installate e Chromium disponibile. Il test deve completare tutte le prove a 360, 768 e 1280 px: lettura e scrittura simulate dei due JSON, doppio salvataggio, ricezione su secondo dispositivo, sincronizzazione esplicita, rifiuto di dati invalidi, conservazione dell'ultima copia e riapertura offline. Nessuna richiesta GitHub reale: tutte le chiamate API sono intercettate.
+3. Il medesimo comando deve far parte della CI automatica delle PR, dopo installazione dipendenze e Chromium, non soltanto della Preview manuale.
+4. Entrambi i checkout `app` in `.github/workflows/preview.yml` devono usare `${{ github.sha }}`; il checkout `test-source` usa lo stesso SHA. Il checkout `project` può invece usare il commit dati restituito da register o `DATA_REF`. Il codice applicativo/test resta così indipendente dalla revisione dati storica.
+5. Il workflow Preview conserva il comando `node shared-data-pwa.test.mjs` e pubblica soltanto se tutte le suite terminano correttamente. La CI PR non effettua deploy.
+
+Caso negativo: Preview [#51466160728](https://github.com/dannyb78/accordi/actions/runs/51466160728), timeout Playwright in `shared-data-pwa.test.mjs:179` e `:188` perché la suite cercava il nome obsoleto «Sincronizza ora». Le verifiche precedenti, inclusi i 10 file D18, 168 brani offline, A/B/rollback e playlist, erano riuscite.

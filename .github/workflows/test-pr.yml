@@ -40,10 +40,15 @@ jobs:
             exit 0
           fi
 
-          changed_files="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          if ! changed_files="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"; then
+            echo "run_tests=true" >> "$GITHUB_OUTPUT"
+            echo "Motivo: confronto Git non disponibile; scelta prudenziale, regressione completa."
+            exit 0
+          fi
+
           if [[ -z "$changed_files" ]]; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: elenco modifiche vuoto o non determinabile; scelta prudenziale."
+            echo "Motivo: elenco modifiche vuoto; scelta prudenziale."
           elif printf '%s\n' "$changed_files" | grep -Ev '^docs/.+\.md$' | grep -q .; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
             echo "Motivo: almeno un file modificato non è Markdown sotto docs/."

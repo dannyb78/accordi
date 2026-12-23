@@ -10,6 +10,8 @@ export function setupWakeLock(button: HTMLButtonElement, status: HTMLElement) {
   function show(message: string) {
     button.setAttribute('aria-pressed',String(wanted))
     button.dataset.active = String(message === 'Attivo')
+    button.setAttribute('aria-label','Mantieni schermo acceso: '+message)
+    button.title = 'Mantieni schermo acceso: '+message
     status.textContent = message
   }
   if (!window.isSecureContext || !navigator.wakeLock?.request) {

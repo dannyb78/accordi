@@ -9,7 +9,9 @@ const revision = process.argv[3]
 const withPlaylists = process.argv.includes('--playlists')
 const withPreferences = process.argv.includes('--preferences')
 if (withPreferences && !withPlaylists) throw Error('Preferenze richiedono --playlists')
-if (process.argv.slice(4).some(arg=>!['--playlists','--preferences'].includes(arg))) throw Error('Opzione Preview inattesa')
+const liveData = process.argv.includes('--live-data')
+if (liveData && !withPreferences) throw Error('Dati live richiedono --preferences')
+if (process.argv.slice(4).some(arg=>!['--playlists','--preferences','--live-data'].includes(arg))) throw Error('Opzione Preview inattesa')
 if (!/^[0-9a-f]{40}$/.test(revision || '')) throw Error('Indicare il commit dati completo')
 const registry = join(source,'song-ids.json')
 const original = fs.readFileSync(registry)
@@ -50,6 +52,7 @@ try {
     const music = serializePreferences(readPreferences(fs.readFileSync(file,'utf8')))
     script = replace(script,'define: {','define: { PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+',')
   }
+  if (liveData) script = replace(script,'define: {','define: { LIVE_SHARED_DATA:true,')
   fs.writeFileSync(join(tmp,'build-web.mjs'),script)
   const manifest=join(tmp,'web/manifest.webmanifest')
   const m=JSON.parse(fs.readFileSync(manifest))

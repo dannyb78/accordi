@@ -192,3 +192,8 @@ La PR [#122](https://github.com/dannyb78/accordi/pull/122) contiene esclusivamen
 ### D32 · Fallback se il confronto Git fallisce
 
 Lo step di classificazione deve gestire esplicitamente un errore di `git diff`: racchiudere il comando in `if ! ...; then`, impostare `run_tests=true` e uscire dallo step con successo. È necessario perché il runner usa Bash con `-e`; senza la condizione il job terminerebbe prima di poter scegliere la regressione completa. Un elenco vuoto resta anch'esso prudenzialmente classificato come regressione completa. La modifica è inclusa nel follow-up PR #123.
+
+
+### Esito fallback prudenziale · PR #123 · 23 dicembre 2026
+
+PR [#123](https://github.com/dannyb78/accordi/pull/123) integrata con commit `331456d6041bba5b5206ea2d3e312500e9a80484`. Il confronto Git è ora protetto da `if ! ...; then`: un errore del comando imposta `run_tests=true` e consente di proseguire con la regressione completa, evitando l'interruzione anticipata causata da Bash `-e`. Run [#51432177430](https://github.com/dannyb78/accordi/actions/runs/51432177430) completata con successo; regressione applicativa, web/PWA e integrità repertorio superate. Il caso di confronto Git non disponibile è gestito in modo fail-safe; il normale percorso PR mista è stato nuovamente collaudato. La verifica del percorso solo Markdown sulla versione aggiornata è affidata alla PR #124.

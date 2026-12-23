@@ -143,6 +143,14 @@ try {
     for(let i=0;i<7;i++) await page.click('#fontUp')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.5em')
     assert.equal(await page.locator('#fontUp').isDisabled(),true)
+    const titleBeforeLongText = await page.locator('h1').textContent()
+    await page.locator('h1').evaluate(el=>{
+      el.textContent = 'TitoloDiProvaMoltoLungoSenzaSpaziPerVerificareIlRitornoACapoSuSchermiStretti'.repeat(2)
+    })
+    const longTitleBox = await page.locator('h1').evaluate(el=>({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}))
+    assert.ok(longTitleBox.scrollWidth<=longTitleBox.clientWidth+1,
+      `Titolo lungo fuori viewport a ${width}px e scala 150%: ${JSON.stringify(longTitleBox)}`)
+    await page.locator('h1').evaluate((el,title)=>{el.textContent=title},titleBeforeLongText)
     await page.click('#fontDown')
     for(let i=0;i<3;i++) await page.click('#fontDown')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.1em')

@@ -140,3 +140,8 @@ La Preview [run #51464179116](https://github.com/dannyb78/accordi/actions/runs/5
 ### Esito implementazione #145 · PR #146 · 24 dicembre 2026
 
 PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b78848d9a38e76e93ec57d442255a085cbc18df0`. CI [#51465293457](https://github.com/dannyb78/accordi/actions/runs/51465293457) verde (regressione applicativa, web/PWA e integrità archivio); Issue #145 chiusa. La soluzione è integrata ma la correzione di riproducibilità D18 non è ancora accettata end-to-end: occorre pubblicare Demo e poi Preview sul medesimo commit main, senza commit intermedi, e controllare tutte le verifiche prima del deploy Preview.
+
+
+## CI · Test dati condivisi e label UI · #147
+
+Preview [#32](https://github.com/dannyb78/accordi/actions/runs/51466160728) ha superato la ricostruzione e il confronto byte-per-byte dei 10 file D18 (compreso `sw.js`), la Preview con 168 brani a 360/768/1280 px, il test A/B/rollback e la suite playlist. L'ultimo step `shared-data-pwa.test.mjs` è fallito perché il selettore cercava «Sincronizza ora», nome superato dalla label accessibile «Aggiorna dati condivisi» approvata nella review #136. Correzione: allineare i due selettori del test, eseguire il test anche nella CI PR e far usare al workflow Preview lo SHA della run per entrambi i checkout app, tenendo separato `DATA_REF`. Issue [#147](https://github.com/dannyb78/accordi/issues/147). Nessuna modifica funzionale o deploy automatico.

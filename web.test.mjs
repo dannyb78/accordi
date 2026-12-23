@@ -59,6 +59,22 @@ try {
     const page = await browser.newPage({viewport:{width,height:720}})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))
+    await page.addInitScript(()=>{
+      window.__updateChecks = 0
+      window.__updateIntervals = []
+      const nativeInterval = window.setInterval.bind(window)
+      window.setInterval = (callback,delay,...args)=>{
+        window.__updateIntervals.push(delay)
+        return nativeInterval(callback,delay,...args)
+      }
+      if (window.ServiceWorkerRegistration?.prototype?.update) {
+        const original = window.ServiceWorkerRegistration.prototype.update
+        window.ServiceWorkerRegistration.prototype.update = function(...args){
+          window.__updateChecks++
+          return original.apply(this,args)
+        }
+      }
+    })
     const previous = 'data:text/html,Prima'
     await page.goto(previous)
     await page.route('**/*', route=>{
@@ -68,7 +84,32 @@ try {
       return route.abort()
     })
     await page.goto(url)
-    await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:8000})
+    await page.locator('#connectionState[data-state=online]').waitFor({timeout:8000})
+    assert.equal(await page.locator('#connectionOnline').isVisible(),true)
+    assert.equal(await page.locator('#updateState').getAttribute('data-available'),'false')
+    assert.equal(await page.locator('#offline').isVisible(),false)
+    assert.ok(await page.evaluate(()=>window.__updateIntervals.includes(60000)))
+    const checksBeforeForeground = await page.evaluate(()=>window.__updateChecks)
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'})
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    await page.waitForFunction(before=>window.__updateChecks>before,checksBeforeForeground,{timeout:4000})
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('accordi:data-sync',{detail:{state:'syncing'}})))
+    assert.equal(await page.locator('#connectionState').getAttribute('data-state'),'syncing')
+    assert.match(await page.locator('#connectionSync').evaluate(el=>getComputedStyle(el).animationName),/connection-spin/)
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('accordi:data-sync',{detail:{state:'synced'}})))
+    assert.equal(await page.locator('#connectionState').getAttribute('data-state'),'online')
+    await page.context().setOffline(true)
+    await page.waitForFunction(()=>document.querySelector('#connectionState').dataset.state==='offline-ready')
+    assert.equal(await page.locator('#connectionOffline').isVisible(),true)
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('accordi:offline-cache',{detail:{ready:false}})))
+    assert.equal(await page.locator('#connectionState').getAttribute('data-state'),'offline-unavailable')
+    assert.equal(await page.locator('#connectionUnavailable').isVisible(),true)
+    await page.evaluate(()=>window.dispatchEvent(new CustomEvent('accordi:offline-cache',{detail:{ready:true}})))
+    assert.equal(await page.locator('#connectionState').getAttribute('data-state'),'offline-ready')
+    await page.context().setOffline(false)
+    await page.waitForFunction(()=>document.querySelector('#connectionState').dataset.state==='online')
     const session = await page.context().newCDPSession(page)
     const manifest = await session.send('Page.getAppManifest')
     assert.equal(manifest.url, url+'manifest.webmanifest')

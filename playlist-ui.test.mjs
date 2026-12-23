@@ -37,7 +37,7 @@ fs.writeFileSync(root+'playlist-store.ts',fs.readFileSync(root+'playlist-store.t
   .replace('enabled && location.protocol', "enabled && location.origin==='https://m03.invalid' && location.protocol"))
 const script = fs.readFileSync('build-web.mjs','utf8')
   .replace(/SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/,()=>
-    'PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+', PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+
+    'LIVE_SHARED_DATA:true, PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+', PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+
     ', SONG_COLLECTIONS:'+JSON.stringify(JSON.stringify(sets)))
 fs.writeFileSync(root+'build-web.mjs',script)
 build('build-web.mjs')
@@ -72,6 +72,12 @@ async function mock(page) {
     const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
     const reply = (json,status=200)=>route.fulfill({json,status,headers:{'Access-Control-Allow-Origin':'*'}})
     if (url==='https://api.github.com/user') return reply({login:state.wrong?'altro':'dannyb78'})
+    if (!req.headers().authorization && req.method()==='GET') {
+      if (url===endpoint+'?ref=main')
+        return reply({type:'file',path:'playlists.json',encoding:'base64',sha:sha(),content:Buffer.from(state.doc).toString('base64')})
+      if (url===endpoint.replace('playlists.json','preferences.json')+'?ref=main')
+        return reply({type:'file',path:'preferences.json',encoding:'base64',sha:state.music.version.toString(16).padStart(40,'f'),content:Buffer.from(state.music.doc).toString('base64')})
+    }
     if (url.includes('/contents/preferences.json')) {
       const file = endpoint.replace('playlists.json','preferences.json')
       const pref = state.music
@@ -134,13 +140,17 @@ async function check(width,mode) {
   }
   await page.goto(state?secure:mode==='file'?html:local)
   if (mode==='pwa') {
-    await checkText('Disponibile offline')
+    await page.locator('#connectionState[data-state=online]').waitFor()
     await page.context().setOffline(true)
     await page.reload()
-    await checkText('Disponibile offline')
+    await page.locator('#connectionState[data-state=offline-ready]').waitFor()
   }
+  if (mode==='api') await page.locator('#connectionState[data-state=online]').waitFor()
   const wakeInMenu = async()=>{
     assert.equal(await page.locator('#links > #wake:last-child:visible').count(),1)
+    assert.equal(await page.locator('#wake').innerText(),'')
+    assert.equal(await page.locator('#wake svg').count(),1)
+    assert.match(await page.getAttribute('#wake','aria-label'),/^Mantieni schermo acceso:/)
     await fit()
   }
   await wakeInMenu()
@@ -189,6 +199,14 @@ async function check(width,mode) {
   assert.equal(await page.getAttribute('#wake','aria-pressed'),'true')
   await click('Impostazioni')
   await wakeInMenu()
+  assert.match(await page.locator('#lists').innerText(),/Revisione app: local/)
+  assert.match(await page.locator('#lists').innerText(),/Build \\(UTC\\): \\d{4}-\\d{2}-\\d{2}/)
+  if (state) {
+    const putsBefore = state.puts
+    await click('Aggiorna dati condivisi')
+    await checkText('Dati condivisi aggiornati · copia locale disponibile')
+    assert.equal(state.puts,putsBefore,'Aggiornamento ospite non deve inviare PUT')
+  }
   const login = async()=>{
     if (!state) return click('Simula accesso')
     await page.fill('#lists input',token)
@@ -211,6 +229,13 @@ async function check(width,mode) {
   }
   await login()
   await checkText('Sessione attiva')
+  if (state) {
+    await click('Impostazioni')
+    const putsBefore = state.puts
+    await click('Aggiorna dati condivisi')
+    await checkText('Dati condivisi aggiornati')
+    assert.equal(state.puts,putsBefore,'Aggiornamento amministratore deve soltanto rileggere')
+  }
   await click('Libreria')
   await click('Playlist')
   await click('Tra mare e montagna · 4')

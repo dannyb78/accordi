@@ -7,6 +7,7 @@ import { metadata } from './metadata.ts'
 const release = process.argv.includes('--release')
 const appRelease = {
   revision: process.env.APP_REVISION || 'local',
+  dataRevision: process.env.DATA_REVISION || '',
   builtAt: process.env.APP_BUILD_TIME || new Date().toISOString()
 }
 const demo = [

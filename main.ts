@@ -3,7 +3,7 @@ import {originals,readPreferences,resolvePreferences,hasPreferenceChanges,type M
 declare const PREFERENCE_SNAPSHOT:string
 const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
 import {setupLists, type Place} from './playlist-ui'
-declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean
+declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean, LIVE_SHARED_DATA:boolean
 import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
@@ -288,7 +288,7 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
       }
     }
     refreshTools()
-  }) : undefined
+  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA) : undefined
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
 if (lists) document.querySelector('#links')!.append(wake)

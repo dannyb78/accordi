@@ -11,7 +11,7 @@ La vista iniziale ordina i titoli in italiano. La ricerca per sottostringa confr
 Aprendo un risultato si parte dall’inizio e dalla tonalità originale. Il pulsante Catalogo ferma lo scorrimento e ripristina posizione e filtro. Un riferimento assente produce un avviso e lascia visibile l’elenco.
 
 ## RF14
-Un solo tasto passa fra catalogo e lettore. La spunta rappresenta la scelta della sessione e il testo lo stato restituito dal browser. [Prova e limiti](11_utilizzo.md).
+Un solo comando passa fra catalogo e lettore. È rappresentato da un'icona monitor/schermo con lucchetto, senza testo visibile. Tooltip e nome accessibile descrivono lo stato restituito dal browser; l'evidenziazione compare soltanto quando il Wake Lock è effettivamente acquisito. [Prova e limiti](11_utilizzo.md).
 
 ## RF22 · Modalità canta / nascondi accordi
 
@@ -31,7 +31,7 @@ Libreria raggruppa catalogo, ricerca e selezione raccolta. Playlist comprende co
 
 ### M03.2 · Comandi del lettore
 
-Daniele ha confermato il menu e le operazioni di creazione, modifica ed eliminazione delle playlist nella M03.1. In M03.2 Schermo è l’ultimo comando a destra, con stato visibile e nome accessibile esteso. Il pulsante resta lo stesso passando tra Libreria, Playlist, Impostazioni ed editor. Nel lettore usare l’icona Libreria per tornare al catalogo. Il comando Lista torna alla playlist di provenienza, accanto ai comandi di sequenza. Trasposizione e autoscroll occupano una riga dedicata. Le build senza menu conservano i comandi precedenti.
+Daniele ha confermato il menu e le operazioni di creazione, modifica ed eliminazione delle playlist nella M03.1. In M03.2 Schermo è l’ultimo comando a destra, rappresentato da una sola icona monitor/lucchetto, senza testo visibile e con nome accessibile esteso. Il pulsante resta lo stesso passando tra Libreria, Playlist, Impostazioni ed editor. Nel lettore usare l’icona Libreria per tornare al catalogo. Il comando Lista torna alla playlist di provenienza, accanto ai comandi di sequenza. Trasposizione e autoscroll occupano una riga dedicata. Le build senza menu conservano i comandi precedenti.
 
 In Chromium a 360 px la testata di un brano dalla libreria passa da 156 a 100 px. Verificare anche sul dispositivo fisico. La prova automatica simula il Wake Lock, che il browser headless può rifiutare.
 
@@ -39,7 +39,7 @@ In Chromium a 360 px la testata di un brano dalla libreria passa da 156 a 100 px
 
 A 360, 768 e 1280 px in Chromium il menu precedente misurava 52 px in Libreria e 44 px nel lettore. Le etichette entrano nella stessa altezza di 44 px anche sullo schermo stretto. Mantenute in tutte le viste, con scomparsa durante la lettura in Fullscreen API. Collaudo locale M03 confermato da Daniele. Nessuna misura fisica aggiuntiva comunicata.
 
-Always ON sostituisce Schermo nel menu. Nessuna spunta. Evidenziazione verde solo quando il blocco è effettivamente attivo. Lo stato testuale resta leggibile anche senza colore. Restano il nome accessibile esteso e la distinzione tra preferenza richiesta e blocco effettivo. Il codice di acquisizione e rilascio non cambia.
+Il comando Schermo usa esclusivamente l'icona monitor/lucchetto, senza etichetta visibile né spunta. Evidenziazione verde soltanto quando il blocco è effettivamente attivo; tooltip e nome accessibile distinguono scelta, stato attivo, sospensione, rifiuto e indisponibilità. Il codice di acquisizione e rilascio non cambia.
 
 ## RF24 · Rifinitura visiva dei comandi lettore · #105
 
@@ -57,3 +57,29 @@ I controlli A− / A+ applicano la stessa scala a titolo, testo e accordi. Il ti
 ## Rifinitura UI · Allineamento Modalità canta · #128
 
 Il pulsante Modalità canta è allineato verticalmente agli altri comandi del lettore. Su desktop la barra di navigazione si estende all'altezza dei controlli e il bordo inferiore del pulsante coincide con quello della riga dei controlli A−/A+; su viewport mobile il pulsante resta allineato in alto al comando Catalogo. La correzione riguarda esclusivamente la disposizione visiva: icone, dimensioni, stato accessibile e comportamento RF22 restano invariati. Verifica automatica Chromium a 360, 768 e 1280 px nella PR #129.
+
+## Review UI AC00 · barra globale e stato PWA · Issue #136
+
+La navigazione principale mantiene le etichette testuali dei tre tab Libreria, Playlist e Impostazioni: la valutazione #85 ha concluso che la variante solo icone recupera poco spazio e riduce l'immediatezza. I controlli di stato e blocco a destra sono invece esclusivamente iconici, senza testo visibile. Tooltip e nomi accessibili restano disponibili.
+
+Ordine da sinistra a destra nella parte destra della barra: indicatore connessione/sincronizzazione, indicatore aggiornamento, Wake Lock monitor/lucchetto all'estrema destra.
+
+### Indicatore connessione e disponibilità locale
+
+Un solo spazio iconico con quattro stati principali:
+1. **Online, sincronizzazione in corso:** frecce circolari illuminate e animate durante la sincronizzazione dei dati o l'installazione di un aggiornamento applicativo.
+2. **Online, aggiornato e sincronizzato:** Wi-Fi illuminato.
+3. **Offline, repertorio locale disponibile:** Wi-Fi barrato illuminato; l'app resta utilizzabile con la copia locale.
+4. **Offline, repertorio locale non disponibile:** Wi-Fi barrato con X, attenuato/spento.
+
+Lo stato offline dipende dalla verifica effettiva del precache PWA (tutte le risorse attese presenti), non dalla sola assenza di rete. Tooltip e nome accessibile distinguono i quattro stati. Un errore di sincronizzazione online usa le frecce statiche in ambra e comunica che è conservata l'ultima copia locale valida.
+
+### Indicatore aggiornamento PWA
+
+Icona dedicata illuminata solo quando un nuovo service worker è effettivamente disponibile in attesa; inattiva altrimenti. La verifica avviene all'avvio, al ritorno in foreground e ogni 60 secondi mentre la pagina è visibile e online. Non viene forzato alcun refresh e la lettura resta attiva fino alla normale chiusura delle finestre richiesta dal flusso PWA.
+
+### Impostazioni e release
+
+Il comando «Aggiorna dati condivisi» mantiene la rilettura pubblica per l'ospite e la rilettura autenticata dei due documenti per l'amministratore, senza PUT automatici. Le Impostazioni mostrano revisione applicativa breve, eventuale revisione dello snapshot dati di fallback (distinta dai dati live) e timestamp di build UTC. I metadati sono incorporati nella build e disponibili offline, senza telemetria o richieste aggiuntive.
+
+Verifiche responsive e funzionali a 360, 768 e 1280 px; nessun testo visibile sui tre controlli iconici; nessuna modifica a Wake Lock, CRD, UUID o dati musicali.

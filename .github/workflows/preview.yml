@@ -114,7 +114,10 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
-          package-manager-cache: false
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            demo/package-lock.json
       - name: Prepara dati v0.7
         run: |
           # Build e test dalla revisione applicativa fissata, non dal commit dati.
@@ -142,6 +145,11 @@ jobs:
             echo "Committare il registro aggiornato con AC01 prima di ripetere il deploy"
             exit 1
           fi
+      - name: Ripristina browser Playwright
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('app/package-lock.json') }}-chromium
       - name: Genera e verifica la Preview
         working-directory: app
         run: |

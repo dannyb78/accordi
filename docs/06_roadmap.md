@@ -12,7 +12,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 · M01–M04.1 accettate; M04.2 limite rilevato; M04.3 accettata; M04.4 autorizzata | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); architettura D21 approvata con D23; M02 dati AC01, M03 UI AC03, M04 AC02. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
+| v0.7 RF12 · M01–M04.1 accettate; M04.2 limite rilevato; M04.3 accettata; M04.4 integrata ma collaudo residuo pendente | PR #99 ha rimosso i trigger automatici dei due JSON; restano da collaudare salvataggi consecutivi/offline e sincronizzazione reale su due dispositivi prima dell'accettazione AC00. RF12 (#22, alta) non riparte finché M04.4 non è accettata. RF23 (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
 | v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), controllo sintattico RF21 (#12) |
 | v0.9 Interfaccia | Modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; collaudo multidispositivo |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), aggiornamenti PWA (#64), regressione e collaudo reale |
@@ -30,7 +30,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Baseline run #51422137909: 6 min 50 s. Dopo l'integrazione delle cache npm/Playwright (PR #115), run #51425958385 completata in 5 min 38 s (−1 min 12 s, −17,6%), ma con cache miss iniziale; le cache sono state popolate e il prossimo run dovrà misurare il beneficio del ripristino. Copertura invariata.
+- [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Dopo PR #115, run #51425958385 (cache miss) 5 min 38 s; run #51428640823 (cache hit npm e Playwright) 6 min 15 s, con step di generazione/verifica di 5 min 05 s. Rispetto alla baseline #51422137909 (6 min 50 s) il run cache-hit è −35 s, ma è 37 s più lento del precedente cache-miss: dati variabili, beneficio stabile non dimostrato. Copertura invariata.
 - [#117 RF19 · Includere il titolo del brano nel ridimensionamento](https://github.com/dannyb78/accordi/issues/117): rifinitura aperta; A−/A+ dovrà ridimensionare anche il titolo, mantenendo la gerarchia tipografica rispetto a testo e accordi.
 
 - #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
@@ -54,7 +54,7 @@ D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione in
 - Controllo Wake Lock: eliminare la spunta, etichetta proposta `Always ON`, stato attivo/disattivo tramite evidenziazione e/o testo esplicito; non modificare l'API o la logica ([#86](https://github.com/dannyb78/accordi/issues/86)).
 
 ## v0.7 · D24 e M04.4
-M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; conflitto reale da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4a AC02: pubblicare --live-data mantenendo i trigger, collaudare su due dispositivi. M04.4b: solo dopo esito positivo rimuovere trigger dei due JSON, verificare salvataggi e sincronizzazione senza build. #22 e #67 aperte; chiusura v0.7 dopo accettazione AC00. v0.8 invariata.
+M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; il conflitto reale resta da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4: PR [#99](https://github.com/dannyb78/accordi/pull/99) integrata il 23 dicembre 2026 con merge commit `7c81467bd440d987249004e10c14265b0df4378b`; rimossi esclusivamente i trigger push per `playlists.json` e `preferences.json`, mantenendo `songs/**`, `song-ids.json` e `workflow_dispatch`. Il collaudo reale post-merge resta pendente: salvataggi consecutivi e seconda modifica offline su A, assenza di run per soli JSON, sincronizzazione/riapertura online-offline su B e conferma dei trigger musicali/manuali. M04.4 non è ancora accettata. RF12 (#22) resta priorità alta ma non va avviata prima dell'accettazione M04.4; #67 resta bassa. v0.8 invariata.
 
 D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.
 

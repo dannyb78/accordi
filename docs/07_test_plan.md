@@ -213,4 +213,18 @@ Nota operativa: l'assenza di una run per PR solo documentali significa anche ass
 
 ### Esito D33 · PR #126 · 23 dicembre 2026
 
-PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. L'assenza di run per PR solo docs sarà verificabile osservando le successive PR documentali; non è previsto un workflow di prova dedicato, che vanificherebbe il risparmio perseguito.
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. La verifica operativa è stata completata dalla PR solo documentale [#127](https://github.com/dannyb78/accordi/pull/127): nessuna run del workflow è stata associata al commit della PR.
+
+
+## Rifiniture lettore · RF19 titolo #117 e allineamento Modalità canta #128
+
+Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare ai viewport 360, 768 e 1280 px:
+
+1. RF19: A−/A+ ridimensiona titolo, testo e accordi con lo stesso fattore; controllare almeno il passaggio 100% → 90% e la gerarchia tipografica del titolo rispetto al testo.
+2. RF19: titoli lunghi, dimensioni base responsive, scala 70–150%, passo 10%, pulsanti disabilitati ai limiti, persistenza in sessionStorage durante navigazione/reload e reset in nuova sessione.
+3. RF19: trasposizione e modalità canta RF22 restano operative a ogni scala; il titolo non si sovrappone e non provoca overflow orizzontale.
+4. Issue #128: il pulsante Modalità canta resta allineato con il pulsante Catalogo nella barra superiore; su viewport desktop il bordo inferiore coincide con quello della riga dei controlli. A 360 px verificare l'allineamento nella riga superiore e l'assenza di spostamenti o sovrapposizioni.
+5. RF22: icone nota/microfono, aria-pressed, title, sessionStorage e comportamento di nascondere/ripristinare accordi invariati.
+6. Regressioni web/offline/PWA e integrità del repertorio; nessuna modifica a CRD, UUID, playlist, preferences.json o workflow di pubblicazione.
+
+Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano distinte anche se le modifiche sono consegnate nella stessa PR.

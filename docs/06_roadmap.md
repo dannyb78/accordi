@@ -33,7 +33,8 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 - [#120 CI · Saltare la suite applicativa nelle PR esclusivamente documentali](https://github.com/dannyb78/accordi/issues/120): PR [#121](https://github.com/dannyb78/accordi/pull/121) integrata; regressione completa superata dal run [#51431358107](https://github.com/dannyb78/accordi/actions/runs/51431358107). Verificato il percorso leggero con PR [#122](https://github.com/dannyb78/accordi/pull/122) e run [#51431776192](https://github.com/dannyb78/accordi/actions/runs/51431776192): check `test` verde, installazione Node/Chromium e suite applicative saltate. PR [#123](https://github.com/dannyb78/accordi/pull/123) integrata per rendere esplicito il fallback a regressione completa se `git diff` fallisce; run [#51432177430](https://github.com/dannyb78/accordi/actions/runs/51432177430) verde. Verifica finale del percorso solo documentale sulla versione aggiornata prevista con PR #124.
 
 - [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Dopo PR #115, run #51425958385 (cache miss) 5 min 38 s; run #51428640823 (cache hit npm e Playwright) 6 min 15 s, con step di generazione/verifica di 5 min 05 s. Rispetto alla baseline #51422137909 (6 min 50 s) il run cache-hit è −35 s, ma è 37 s più lento del precedente cache-miss: dati variabili, beneficio stabile non dimostrato. Copertura invariata.
-- [#117 RF19 · Includere il titolo del brano nel ridimensionamento](https://github.com/dannyb78/accordi/issues/117): rifinitura aperta; A−/A+ dovrà ridimensionare anche il titolo, mantenendo la gerarchia tipografica rispetto a testo e accordi.
+- [#117 RF19 · Includere il titolo del brano nel ridimensionamento](https://github.com/dannyb78/accordi/issues/117): rifinitura approvata; A−/A+ ridimensiona anche il titolo mantenendo la gerarchia tipografica.
+- [#128 UI · Allineare verticalmente Modalità canta](https://github.com/dannyb78/accordi/issues/128): piccola correzione esclusivamente grafica, implementabile nella stessa PR RF19 ma tracciata separatamente.
 
 - #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
 - #65 AC03: intestazione lettore rimossa funzionalmente con M03; verificata M04 e chiusa.
@@ -86,4 +87,9 @@ D32 è stata raffinata con D33: il trigger `pull_request` di `test-pr.yml` ignor
 
 ### Esito D33 · PR #126 · 23 dicembre 2026
 
-PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` (squash `153a5716a466fad32f4d24a4826725f27e11a279`). Run completa [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) superata: regressione applicativa, web/PWA e controllo integrità repertorio. Le PR composte solo da Markdown sotto `docs/` non avviano più il workflow; le PR miste restano soggette alla suite completa. `workflow_dispatch` resta sempre completo. La prima conferma empirica di assenza di run verrà dai prossimi interventi solo documentali.
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` (squash `153a5716a466fad32f4d24a4826725f27e11a279`). Run completa [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) superata: regressione applicativa, web/PWA e controllo integrità repertorio. Le PR composte solo da Markdown sotto `docs/` non avviano più il workflow; le PR miste restano soggette alla suite completa. `workflow_dispatch` resta sempre completo. La verifica operativa è stata completata con la PR solo documentale [#127](https://github.com/dannyb78/accordi/pull/127): nessuna run del workflow è stata generata per il commit della PR.
+
+
+## Rifiniture lettore approvate · #117 e #128
+
+RF19 #117: estendere la scala temporanea A−/A+ anche al titolo del brano, mantenendo la gerarchia responsive. Issue #128: allineare verticalmente il pulsante Modalità canta agli altri comandi senza cambiare la logica RF22. Le due attività restano distinte per tracciabilità e sono accorpate in un'unica PR e un unico ciclo di regressione. Nessun deploy Preview è implicito.

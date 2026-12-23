@@ -107,6 +107,14 @@ try {
     assert.equal(await page.getByText('Traspositore',{exact:true}).isVisible(),true)
     assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).columnGap),width<=740?'10px':'16px')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1em')
+    const titleBase = await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+    const singButton = await page.locator('#toggleChords').boundingBox()
+    const backButton = await page.locator('#back').boundingBox()
+    assert.ok(Math.abs(singButton.y-backButton.y)<0.5)
+    if (width>740) {
+      const fontButton = await page.locator('#fontUp').boundingBox()
+      assert.ok(Math.abs((singButton.y+singButton.height)-(fontButton.y+fontButton.height))<0.5)
+    }
     assert.equal(await page.locator('#fontDown').isDisabled(),false)
     assert.equal(await page.locator('#fontUp').isDisabled(),false)
     const baseFonts = await page.locator('article').evaluate(el=>({
@@ -115,6 +123,8 @@ try {
     }))
     await page.click('#fontDown')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'0.9em')
+    const titleScaled = await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+    assert.ok(Math.abs(titleScaled/titleBase-0.9)<0.02)
     const scaledFonts = await page.locator('article').evaluate(el=>({
       lyric:parseFloat(getComputedStyle(el.querySelector('i')).fontSize),
       chord:parseFloat(getComputedStyle(el.querySelector('b')).fontSize)

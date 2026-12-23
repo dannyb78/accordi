@@ -48,3 +48,12 @@ Always ON sostituisce Schermo nel menu. Nessuna spunta. Evidenziazione verde sol
 - La spaziatura tra gli strumenti della barra è aumentata e verificata anche su schermi stretti.
 - Avvia/Pausa usa il colore di evidenza soltanto quando l'autoplay è attivo (Pausa), tramite lo stato effettivo `data-active` e `aria-pressed`. In pausa o a fine scorrimento torna allo stile neutro, in coerenza con Always ON, che si evidenzia soltanto con Wake Lock effettivamente acquisito.
 - Sopra il titolo non compare un marchio sostitutivo: la riga dei metadati è nascosta quando raccolta, artista e tonalità non forniscono contenuti.
+
+
+## RF19 · Ridimensionamento del titolo · #117
+
+I controlli A− / A+ applicano la stessa scala a titolo, testo e accordi. Il titolo mantiene la gerarchia tipografica ed è ridimensionato in modo proporzionale anche quando il valore base dipende dal viewport. Restano invariati scala 100%, passo 10%, limiti 70–150% e persistenza temporanea in sessionStorage. Nessuna preferenza permanente o modifica ai dati musicali.
+
+## Rifinitura UI · Allineamento Modalità canta · #128
+
+Il pulsante Modalità canta deve risultare allineato verticalmente agli altri comandi del lettore. La correzione riguarda esclusivamente la disposizione visiva: icone, dimensioni, stato accessibile e comportamento RF22 restano invariati. Verificare anche la resa responsive.

@@ -111,4 +111,13 @@ Su approvazione AC00 e con l'Issue [#125](https://github.com/dannyb78/accordi/is
 
 ### Esito D33 · PR #126 · 23 dicembre 2026
 
-PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. La regressione completa è stata superata nella run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138): installazione dipendenze/Chromium, regressione applicativa, web/PWA e integrità repertorio tutti verdi. Il filtro `paths-ignore` è quindi integrato. La verifica operativa della PR esclusivamente documentale senza avvio workflow sarà osservata sulle prossime PR docs-only; il comportamento discende dalla configurazione GitHub e non genera un run da cui ottenere un log. Issue #125 in chiusura dopo questa registrazione.
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. La regressione completa è stata superata nella run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138): installazione dipendenze/Chromium, regressione applicativa, web/PWA e integrità repertorio tutti verdi. La verifica operativa è stata completata dalla PR solo documentale [#127](https://github.com/dannyb78/accordi/pull/127): nessuna run del workflow è stata generata per il commit della PR. Issue #125 chiusa come completata.
+
+
+## D34 · RF19 · Ridimensionamento del titolo · 23 dicembre 2026
+
+Su approvazione AC00 e con l'Issue [#117](https://github.com/dannyb78/accordi/issues/117), i controlli A−/A+ applicano lo stesso fattore di scala a titolo, testo e accordi. Il titolo conserva la propria gerarchia visiva e la dimensione base responsive; restano invariati default 100%, passo 10%, limiti 70–150% e sessionStorage per la sessione della scheda. Nessuna preferenza permanente e nessuna modifica a CRD, UUID, playlist o preferences.json.
+
+## D35 · UI · Allineamento del comando Modalità canta · 23 dicembre 2026
+
+Su approvazione AC00 e con l'Issue [#128](https://github.com/dannyb78/accordi/issues/128), il comando Modalità canta viene allineato verticalmente alla riga degli altri controlli del lettore. La modifica è soltanto presentazionale: dimensioni, icone, accessibilità, stato, persistenza e logica RF22 non cambiano. La verifica responsive è inclusa nel collaudo della stessa PR della rifinitura RF19, mantenendo Issue e decisione distinte.

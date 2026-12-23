@@ -15,7 +15,7 @@ Riprendi main e leggi README, AGENTS, specifiche, test e Issue #20. Su branch de
 ## RF14 · Prova pratica di Daniele
 
 1. Aprire il file HTML in un browser. Verificare che il comando parta disattivato. Annotare dispositivo, browser, modalità di apertura e timeout abituale.
-2. Attivare «Mantieni schermo acceso» nel catalogo. Il segno di spunta indica la scelta. Solo «Attivo» conferma che il browser ha concesso la richiesta.
+2. Attivare l'icona monitor/lucchetto nel catalogo. Il tooltip e il nome accessibile descrivono lo stato; l'evidenziazione compare soltanto quando il browser ha effettivamente concesso il Wake Lock.
 3. Cercare e aprire un brano. Senza toccare lo schermo e con autoscroll fermo, attendere il timeout più almeno 30 secondi. Per un timeout di un minuto attendere almeno 90 secondi. Verificare che lo schermo rimanga acceso.
 4. Passare a un’altra app e tornare. Controllare lo stato. Provare trasposizione e autoscroll, tornare al catalogo e aprire un altro brano. La scelta deve restare attiva.
 5. Disattivare dal lettore. Senza interazioni verificare il ritorno al normale spegnimento. Ripetere attivando nel lettore e disattivando nel catalogo. Ricaricando il documento si riparte disattivati.

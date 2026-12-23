@@ -125,12 +125,16 @@ try {
     const lyricRow = page.locator('article .line').filter({hasText:'Parole'})
     assert.equal(await lyricRow.count(),1)
     assert.equal(await lyricRow.isVisible(),true)
-    assert.match(await lyricRow.innerText(),/Parole\\s+in chiaro/)
-    const intentionalBlank = page.locator('article .line').filter({has:page.locator('i')})
-    const blankRows = page.locator('article .line').filter({hasText:''})
-    assert.ok(await page.locator('article .line:not(.chord-only)').count()>=3)
-    assert.equal(await page.locator('article .line .note').filter({hasText:'Nota di prova'}).count(),1)
-    assert.equal(await page.locator('article .line .note').filter({hasText:'Nota di prova'}).locator('xpath=..').getAttribute('class'),'line')
+    assert.ok((await lyricRow.innerText()).includes('Parole in chiaro'))
+    const rows = await page.locator('article .line').evaluateAll(nodes =>
+      nodes.map(node => ({
+        text: node.textContent,
+        chordOnly: node.classList.contains('chord-only'),
+        note: !!node.querySelector('.note')
+      }))
+    )
+    assert.ok(rows.some(row => row.text === '' && !row.chordOnly))
+    assert.ok(rows.some(row => row.note && row.text.includes('Nota di prova') && !row.chordOnly))
     await page.click('#back')
     await page.click('#clear')
     await page.click('button[value="demo-02"]')

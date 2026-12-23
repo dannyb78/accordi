@@ -61,9 +61,14 @@ L'Issue [#40](https://github.com/dannyb78/accordi/issues/40) è stata accettata 
 
 ## Rifinitura lettore · #105 · implementata e collaudata
 
-PR [#106](https://github.com/dannyb78/accordi/pull/106) integrata il 23 dicembre 2026 con commit `c0cfce4af48a5e0a7fa15598b3cd4c7c1e0296ed`. Test [#51411787732](https://github.com/dannyb78/accordi/actions/runs/51411787732) superati: npm test 15/15, npm run test:web superato e verifiche Chromium a 360/768/1280 px. Issue #105 chiusa. Le cinque revisioni estetiche sono quindi integrate in main; **la nuova Preview non è ancora pubblicata**, in attesa di autorizzazione AC00 al workflow Preview.
+PR [#106](https://github.com/dannyb78/accordi/pull/106) integrata il 23 dicembre 2026 con commit `c0cfce4af48a5e0a7fa15598b3cd4c7c1e0296ed`. Test [#51411787732](https://github.com/dannyb78/accordi/actions/runs/51411787732) superati: npm test 15/15, npm run test:web superato e verifiche Chromium a 360/768/1280 px. Issue #105 chiusa. Le cinque revisioni estetiche sono integrate in main e l'utente ha confermato che la nuova Preview è stata pubblicata e che le modifiche grafiche sono visibili e corrette.
 
 
 ## Pulizia tentativo RF22 · 23 dicembre 2026
 
-La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) (`ac03/rf22-hide-chords-20261223`) è stata chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), già integrata e collaudata. Nessuna modifica esclusiva del tentativo iniziale è da recuperare. Il branch remoto `ac03/rf22-hide-chords-20261223` resta da eliminare manualmente: la connessione GitHub disponibile non espone l'operazione di cancellazione dei branch.
+La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) (`ac03/rf22-hide-chords-20261223`) è stata chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), già integrata e collaudata. Nessuna modifica esclusiva del tentativo iniziale è da recuperare. L'utente ha confermato l'eliminazione del branch remoto `ac03/rf22-hide-chords-20261223`; la pulizia è completata.
+
+
+## RF19 · Dimensione caratteri nel lettore · #110 · in implementazione
+
+Aggiungere nella barra strumenti del lettore i controlli A− / A+ per ridimensionare simultaneamente testo e accordi. La scelta resta temporanea per sessione della scheda (sessionStorage), con default 100%, passo 10% e limiti 70–150%. Non introdurre ora una preferenza persistente: la dimensione predefinita salvabile in Impostazioni sarà valutata successivamente. Nessuna modifica alle preferenze musicali condivise. Specifica e collaudo in [Issue #110](https://github.com/dannyb78/accordi/issues/110).

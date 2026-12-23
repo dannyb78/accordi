@@ -81,4 +81,9 @@ Su richiesta AC00 si riorganizza la barra del lettore senza cambiare la logica m
 
 ## D29 · Pulizia tentativo RF22 · 23 dicembre 2026
 
-La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) è chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), integrata e collaudata. La chiusura non modifica il codice in `main` e non richiede cherry-pick o recuperi. Il branch `ac03/rf22-hide-chords-20261223` è identificato come branch abbandonato da eliminare; la cancellazione remota resta un passaggio manuale in GitHub perché non disponibile tramite la connessione attuale.
+La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) è chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), integrata e collaudata. La chiusura non modifica il codice in `main` e non richiede cherry-pick o recuperi. Il branch remoto `ac03/rf22-hide-chords-20261223` è stato eliminato dall'utente. La pulizia amministrativa del tentativo iniziale è completata.
+
+
+## D30 · RF19 · Dimensione caratteri temporanea · 23 dicembre 2026
+
+Su richiesta AC00 si anticipa l'implementazione di RF19 con l'Issue [#110](https://github.com/dannyb78/accordi/issues/110). Nel lettore sono previsti due controlli A− / A+ che ridimensionano insieme testo e accordi, preservando la proporzione tra i due. La scala è temporanea per sessione della scheda e usa sessionStorage; non viene salvata nelle preferenze condivise né in modo permanente. Prima implementazione: base 100%, passo 10%, limiti 70–150%. I limiti disabilitano il rispettivo pulsante. I controlli sono collocati nella barra strumenti della visualizzazione brano. Una futura dimensione predefinita salvabile in Impostazioni resta fuori ambito e richiede valutazione separata. Nessuna modifica a CRD, UUID, playlist o preferences.json.

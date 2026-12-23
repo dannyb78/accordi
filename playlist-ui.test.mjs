@@ -40,7 +40,10 @@ const script = fs.readFileSync('build-web.mjs','utf8')
     'LIVE_SHARED_DATA:true, PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+', PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+
     ', SONG_COLLECTIONS:'+JSON.stringify(JSON.stringify(sets)))
 fs.writeFileSync(root+'build-web.mjs',script)
-build('build-web.mjs')
+execFileSync(process.execPath,['build-web.mjs'],{cwd:root,env:{
+  ...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',
+  APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'
+}})
 const assets = root+'dist-web/'
 const types = {js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',webmanifest:'application/manifest+json'}
 function resource(path){
@@ -199,8 +202,9 @@ async function check(width,mode) {
   assert.equal(await page.getAttribute('#wake','aria-pressed'),'true')
   await click('Impostazioni')
   await wakeInMenu()
-  assert.match(await page.locator('#lists').innerText(),/Revisione app: local/)
-  assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): \d{4}-\d{2}-\d{2}/)
+  assert.match(await page.locator('#lists').innerText(),/Revisione app: test-app/)
+  assert.match(await page.locator('#lists').innerText(),/Snapshot dati \(fallback\): test-da/)
+  assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): 2026-12-23/)
   if (state) {
     const putsBefore = state.puts
     await click('Aggiorna dati condivisi')

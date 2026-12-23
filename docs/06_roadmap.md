@@ -130,3 +130,8 @@ La run Preview [#51463206995](https://github.com/dannyb78/accordi/actions/runs/5
 ### Esito implementazione · PR #144 · 24 dicembre 2026
 
 PR [#144](https://github.com/dannyb78/accordi/pull/144) integrata in `main` con squash commit `e43faf718566547a8b72772ebf434db40cd96d7d`; Issue [#143](https://github.com/dannyb78/accordi/issues/143) chiusa. La regressione PR [#51463739360](https://github.com/dannyb78/accordi/actions/runs/51463739360) è riuscita: regressione applicativa, web/PWA e controllo d'integrità del repertorio tutti verdi. Il workflow Preview non è stato avviato dal merge perché i trigger push restano limitati a `songs/**` e `song-ids.json`. **Resta la verifica end-to-end manuale**: avviare Preview con `publish=true` e `revision` vuota e confermare la corrispondenza ZIP D18, tutte le suite, A/B/rollback e deploy. Nessuna pubblicazione è stata avviata dalla PR.
+
+
+## Correzione riproducibilità D18 · #145
+
+La Preview [run #51464179116](https://github.com/dannyb78/accordi/actions/runs/51464179116) ha superato la generazione dei 168 brani, ma il confronto con D18 online si è fermato su `sw.js`: il bundle incorporava `APP_BUILD_TIME` generato con `new Date()`, variabile tra ricostruzioni identiche. La correzione #145 rende il timestamp deterministico sulla data di commit e usa lo stesso `github.sha` per ricostruire D18 nei workflow Demo e Preview. I controlli integrali non vengono allentati. Dopo il merge, pubblicazione Demo manuale e poi Preview manuale sul medesimo commit; la correzione è considerata conclusa soltanto con tutte le suite Preview e il deploy riusciti.

@@ -76,16 +76,29 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
     const prefix = path===preferencesTarget.path ? 'f' : '0'
     let local = {document:initial,sha:prefix+'0'.repeat(39)}
 
-    async function read() {
-      if (!remaining()) throw Error('Sessione scaduta')
-      if (simulation) return local
-      const data = await request(file+'?ref='+branch)
+    function decodeFile(data:any) {
       if (data?.type !== 'file' || data.path !== path || data.encoding !== 'base64' ||
           typeof data.content !== 'string') throw Error('File inatteso')
       try {
         const bytes = Uint8Array.from(atob(data.content),c=>c.charCodeAt(0))
         return decode(new TextDecoder('utf-8',{fatal:true}).decode(bytes),data.sha)
       } catch { throw Error('Documento o SHA non valido') }
+    }
+
+    async function read() {
+      if (!remaining()) throw Error('Sessione scaduta')
+      if (simulation) return local
+      return decodeFile(await request(file+'?ref='+branch))
+    }
+    // Solo GET dei due documenti pubblici. Nessun token, cookie o risposta nel worker.
+    async function readPublic() {
+      if (!allowed || simulation || !navigator.onLine) throw Error('Dati pubblici non disponibili')
+      const response = await fetch(file+'?ref='+branch,{
+        cache:'no-store', credentials:'omit', redirect:'error', referrerPolicy:'no-referrer',
+        signal:AbortSignal.timeout(15000), headers:{Accept:'application/vnd.github+json'}
+      })
+      if (!response.ok) throw Error('Lettura pubblica non disponibile')
+      return decodeFile(await response.json())
     }
 
     async function save(draft:T, base:string) {
@@ -114,7 +127,7 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
       if (serialize(check.document) === text) return check
       throw Error(check.sha !== base ? 'Conflitto di revisione' : failure)
     }
-    return {read,save}
+    return {read,save,readPublic}
   }
   const playlists = documentStore(snapshot,playlistTarget.path,readPlaylistRevision,serializePlaylists,preparePlaylistUpdate)
   const music = preferences && documentStore(preferences,preferencesTarget.path,readPreferencesRevision,

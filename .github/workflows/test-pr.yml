@@ -49,60 +49,7 @@ jobs:
           if [[ -z "$changed_files" ]]; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
             echo "Motivo: elenco modifiche vuoto; scelta prudenziale."
-          elif printf '%s\n' "$changed_files" | grep -Ev '^docs/.+\.md
-            echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: almeno un file modificato non è Markdown sotto docs/."
-          else
-            echo "run_tests=false" >> "$GITHUB_OUTPUT"
-            echo "Motivo: tutti i file modificati sono Markdown sotto docs/; regressione applicativa non necessaria."
-          fi
-
-      - name: Configura Node.js 24
-        if: steps.scope.outputs.run_tests == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-          package-manager-cache: false
-
-      - name: Installa dipendenze e Chromium
-        if: steps.scope.outputs.run_tests == 'true'
-        run: |
-          npm ci --no-fund --no-audit
-          ./node_modules/.bin/playwright-core install --with-deps chromium
-          echo "CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
-
-      - name: Regressione applicativa
-        if: steps.scope.outputs.run_tests == 'true'
-        run: npm test
-
-      - name: Regressione web e PWA
-        if: steps.scope.outputs.run_tests == 'true'
-        run: npm run test:web
-
-      - name: Verifica che il repertorio non sia stato modificato
-        if: steps.scope.outputs.run_tests == 'true'
-        run: git diff --exit-code -- songs/ song-ids.json
-
-      - name: Riepilogo
-        if: always()
-        env:
-          RUN_TESTS: ${{ steps.scope.outputs.run_tests }}
-        run: |
-          {
-            echo "## Test automatici PR"
-            if [[ "$RUN_TESTS" == "true" ]]; then
-              echo "- Ambito: regressione completa"
-              echo "- Node.js: $(node --version 2>/dev/null || echo non disponibile)"
-              echo "- npm test e npm run test:web: eseguiti"
-            else
-              echo "- Ambito: soli documenti Markdown sotto docs/"
-              echo "- Regressione applicativa: saltata intenzionalmente"
-              echo "- Installazione Node.js, dipendenze e Chromium: non eseguita"
-            fi
-            echo "- Pubblicazione: nessuna"
-            echo "- Permessi: contents: read"
-          } >> "$GITHUB_STEP_SUMMARY"
- | grep -q .; then
+          elif printf '%s\\n' "$changed_files" | grep -Ev '^docs/.+\\.md$' | grep -q .; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
             echo "Motivo: almeno un file modificato non è Markdown sotto docs/."
           else

@@ -77,3 +77,8 @@ AC00 conferma l'accettazione di RF22 dopo la prova d'uso: l'utente riferisce che
 ## D28 · Rifinitura visiva del lettore · 23 dicembre 2026
 
 Su richiesta AC00 si riorganizza la barra del lettore senza cambiare la logica musicale: nota al posto della chitarra per la modalità suona, spaziatura più ampia, etichetta «Traspositore», evidenza del pulsante Avvia/Pausa solo durante autoplay realmente attivo e rimozione del fallback «CHORDS VIEWER» sopra il titolo quando mancano metadati. La logica di stato del pulsante segue il medesimo principio di Always ON: colore attivo solo in presenza dello stato effettivo. PR [#106](https://github.com/dannyb78/accordi/pull/106) integrata in main con `c0cfce4af48a5e0a7fa15598b3cd4c7c1e0296ed`; run [#51411787732](https://github.com/dannyb78/accordi/actions/runs/51411787732) verde (npm test 15/15, npm run test:web superato, verifiche responsive e offline superate). Issue #105 completata. Nessun deploy: la pubblicazione Preview resta subordinata all'autorizzazione AC00.
+
+
+## D29 · Pulizia tentativo RF22 · 23 dicembre 2026
+
+La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) è chiusa senza merge perché superata dalla PR [#104](https://github.com/dannyb78/accordi/pull/104), integrata e collaudata. La chiusura non modifica il codice in `main` e non richiede cherry-pick o recuperi. Il branch `ac03/rf22-hide-chords-20261223` è identificato come branch abbandonato da eliminare; la cancellazione remota resta un passaggio manuale in GitHub perché non disponibile tramite la connessione attuale.

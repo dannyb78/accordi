@@ -1,0 +1,47 @@
+name: Audit sintassi CRD
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Verifica branch main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Avviare il controllo selezionando il branch main."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Verifica i test del controllo
+        run: node --test scripts/audit-crd-syntax.test.mjs
+
+      - name: Analizza tutti i CRD
+        run: node scripts/audit-crd-syntax.mjs --root songs --output crd-syntax-report.md
+
+      - name: Mostra il riepilogo nella run
+        run: cat crd-syntax-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pubblica il rapporto Markdown
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rapporto-sintassi-crd-${{ github.run_number }}
+          path: crd-syntax-report.md
+          if-no-files-found: error
+          retention-days: 14

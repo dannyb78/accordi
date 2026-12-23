@@ -142,6 +142,10 @@ async function check(width,mode) {
     await page.context().setOffline(true)
   }
   await page.goto(state?secure:mode==='file'?html:local)
+  if (mode==='file') {
+    await page.locator('#connectionState[data-state=offline-ready]').waitFor()
+    assert.equal(await page.locator('#connectionOffline').isVisible(),true)
+  }
   if (mode==='pwa') {
     await page.locator('#connectionState[data-state=online]').waitFor()
     await page.context().setOffline(true)

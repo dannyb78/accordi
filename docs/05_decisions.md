@@ -193,3 +193,8 @@ PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata in `main` con 
 ## D42 · Test dati condivisi coerente con la UI · 24 dicembre 2026
 
 La label accessibile del comando manuale di sincronizzazione approvata nella review grafica #136 è «Aggiorna dati condivisi». Il test `shared-data-pwa.test.mjs` deve interagire con il nome accessibile corrente, senza ripristinare o modificare la label UI. Il test viene aggiunto alla regressione CI delle PR, oltre a rimanere nella suite Preview, così eventuali divergenze tra test e interfaccia sono intercettate prima della pubblicazione. Entrambi i checkout applicativi del workflow Preview usano `${{ github.sha }}`, cioè la revisione sorgente della run, indipendente dal commit dati eventualmente selezionato con `DATA_REF`; anche il checkout test usa la stessa revisione. Nessuna modifica alla logica di sincronizzazione, grafica, playlist, preferenze, CRD o UUID; i deploy restano manuali.
+
+
+### Esito implementazione · PR #148 · 24 dicembre 2026
+
+PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata in `main` con squash commit `c45b3d7d2b778202366897880736994c2d53eff8`; Issue [#147](https://github.com/dannyb78/accordi/issues/147) chiusa. La CI PR [#51467709782](https://github.com/dannyb78/accordi/actions/runs/51467709782) è verde: `npm test`, `npm run test:web`, `shared-data-pwa.test.mjs` e controllo integrità del repertorio. Il test dati condivisi ha superato i tre viewport 360/768/1280 px, compresi sincronizzazione esplicita, secondo dispositivo, risposta invalida e riapertura offline. La CI non effettua deploy. La verifica end-to-end Preview e la pubblicazione restano da eseguire manualmente.

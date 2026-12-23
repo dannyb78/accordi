@@ -56,4 +56,4 @@ I controlli A− / A+ applicano la stessa scala a titolo, testo e accordi. Il ti
 
 ## Rifinitura UI · Allineamento Modalità canta · #128
 
-Il pulsante Modalità canta deve risultare allineato verticalmente agli altri comandi del lettore. La correzione riguarda esclusivamente la disposizione visiva: icone, dimensioni, stato accessibile e comportamento RF22 restano invariati. Verificare anche la resa responsive.
+Il pulsante Modalità canta è allineato verticalmente agli altri comandi del lettore. Su desktop la barra di navigazione si estende all'altezza dei controlli e il bordo inferiore del pulsante coincide con quello della riga dei controlli A−/A+; su viewport mobile il pulsante resta allineato in alto al comando Catalogo. La correzione riguarda esclusivamente la disposizione visiva: icone, dimensioni, stato accessibile e comportamento RF22 restano invariati. Verifica automatica Chromium a 360, 768 e 1280 px nella PR #129.

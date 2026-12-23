@@ -92,4 +92,6 @@ PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` (squ
 
 ## Rifiniture lettore approvate · #117 e #128
 
-RF19 #117: estendere la scala temporanea A−/A+ anche al titolo del brano, mantenendo la gerarchia responsive. Issue #128: allineare verticalmente il pulsante Modalità canta agli altri comandi senza cambiare la logica RF22. Le due attività restano distinte per tracciabilità e sono accorpate in un'unica PR e un unico ciclo di regressione. Nessun deploy Preview è implicito.
+RF19 #117: estendere la scala temporanea A−/A+ anche al titolo del brano, mantenendo la gerarchia responsive. Issue #128: allineare verticalmente il pulsante Modalità canta agli altri comandi senza cambiare la logica RF22. Le due attività restano distinte per tracciabilità e sono accorpate nell'unica PR [#129](https://github.com/dannyb78/accordi/pull/129).
+
+**Esito automatico:** PR #129 ha superato la regressione completa nella run [#51437464689](https://github.com/dannyb78/accordi/actions/runs/51437464689); il controllo aggiuntivo per titoli lunghi alla scala 150% è stato aggiunto e superato nella run finale [#51437993472](https://github.com/dannyb78/accordi/actions/runs/51437993472). npm test 15/15, build web, npm run test:web, Chromium 360/768/1280 px, offline/PWA e integrità repertorio superati. La PR è ancora aperta: le Issue #117 e #128 attendono la verifica visiva/accettazione AC00. Nessun deploy Preview è stato eseguito.

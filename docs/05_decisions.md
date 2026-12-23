@@ -121,3 +121,9 @@ Su approvazione AC00 e con l'Issue [#117](https://github.com/dannyb78/accordi/is
 ## D35 · UI · Allineamento del comando Modalità canta · 23 dicembre 2026
 
 Su approvazione AC00 e con l'Issue [#128](https://github.com/dannyb78/accordi/issues/128), il comando Modalità canta viene allineato verticalmente alla riga degli altri controlli del lettore. La modifica è soltanto presentazionale: dimensioni, icone, accessibilità, stato, persistenza e logica RF22 non cambiano. La verifica responsive è inclusa nel collaudo della stessa PR della rifinitura RF19, mantenendo Issue e decisione distinte.
+
+### Esito tecnico D34/D35 · PR #129 · 23 dicembre 2026
+
+Le modifiche RF19 #117 e UI #128 sono implementate nella PR [#129](https://github.com/dannyb78/accordi/pull/129), mantenendo separate le Issue e le decisioni. La prima esecuzione [#51436025940](https://github.com/dannyb78/accordi/actions/runs/51436025940) ha correttamente rilevato il mancato allineamento desktop; l'asserzione non è stata indebolita. Dopo la correzione del layout, la regressione è passata nella run [#51437464689](https://github.com/dannyb78/accordi/actions/runs/51437464689). È stato poi aggiunto un controllo esplicito per un titolo molto lungo alla scala 150%, su tutti i viewport, superato nella run finale [#51437993472](https://github.com/dannyb78/accordi/actions/runs/51437993472).
+
+La run finale ha completato con successo npm test (15/15), build web, npm run test:web, controlli Chromium a 360/768/1280 px, nuova sessione, gestione di interruzione/corruzione del precache, riavvio offline e integrità del repertorio (songs/ e song-ids.json invariati). La scala del titolo, i limiti A−/A+, la modalità canta RF22 e il test di overflow del titolo lungo sono inclusi nella suite browser. Nessuna pubblicazione Preview è stata eseguita. PR #129 resta aperta e le Issue #117/#128 restano aperte in attesa della verifica visiva e dell'accettazione AC00.

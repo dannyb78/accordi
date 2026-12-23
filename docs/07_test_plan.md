@@ -228,3 +228,13 @@ Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare ai viewport 360
 6. Regressioni web/offline/PWA e integrità del repertorio; nessuna modifica a CRD, UUID, playlist, preferences.json o workflow di pubblicazione.
 
 Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano distinte anche se le modifiche sono consegnate nella stessa PR.
+
+### Esito collaudo automatico · PR #129 · 23 dicembre 2026
+
+- Run iniziale [#51436025940](https://github.com/dannyb78/accordi/actions/runs/51436025940): fallimento effettivo del test di allineamento desktop; mantenuta l'asserzione e corretta la disposizione CSS.
+- Run [#51437464689](https://github.com/dannyb78/accordi/actions/runs/51437464689): suite completa superata dopo la correzione del layout.
+- Run finale [#51437993472](https://github.com/dannyb78/accordi/actions/runs/51437993472): suite completa superata dopo l'aggiunta del test per titolo lungo a 150% nei tre viewport.
+- npm test: 15 test superati, 0 falliti. Build web e npm run test:web superati.
+- Chromium: 360, 768 e 1280 px; test di scala del titolo, allineamento Modalità canta (bordo inferiore desktop e allineamento superiore mobile), overflow del titolo lungo, limiti 70–150%, sessionStorage e regressioni RF22 superati.
+- Offline/PWA: nuova sessione, precache interrotto/corrotto, ripristino, navigazione e riavvio offline superati. Integrità repertorio: nessuna modifica a songs/ o song-ids.json.
+- Nessun workflow di pubblicazione o deploy Preview avviato. PR #129 non integrata; Issue #117 e #128 restano aperte in attesa della verifica visiva e dell'accettazione AC00.

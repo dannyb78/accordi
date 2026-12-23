@@ -350,3 +350,8 @@ PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b7
 5. Il workflow Preview conserva il comando `node shared-data-pwa.test.mjs` e pubblica soltanto se tutte le suite terminano correttamente. La CI PR non effettua deploy.
 
 Caso negativo: Preview [#51466160728](https://github.com/dannyb78/accordi/actions/runs/51466160728), timeout Playwright in `shared-data-pwa.test.mjs:179` e `:188` perché la suite cercava il nome obsoleto «Sincronizza ora». Le verifiche precedenti, inclusi i 10 file D18, 168 brani offline, A/B/rollback e playlist, erano riuscite.
+
+
+### Esito CI · PR #148 · 24 dicembre 2026
+
+PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c45b3d7d2b778202366897880736994c2d53eff8`. Run [#51467709782](https://github.com/dannyb78/accordi/actions/runs/51467709782) conclusa con successo: `npm test`, `npm run test:web`, `node shared-data-pwa.test.mjs` e controllo di integrità di `songs/` e `song-ids.json`. Il test dati condivisi ha confermato a 360, 768 e 1280 px doppio salvataggio, secondo dispositivo, sincronizzazione esplicita con label «Aggiorna dati condivisi», gestione risposta invalida e riapertura offline. La CI PR ora esegue stabilmente anche questa suite. Resta il collaudo end-to-end della pubblicazione: Demo manuale e poi Preview manuale sullo stesso SHA main, senza commit intermedi; nessun deploy è stato avviato dal merge.

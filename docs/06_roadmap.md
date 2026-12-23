@@ -107,3 +107,7 @@ La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in
 La Preview non è stata pubblicata: il workflow resta manuale e richiede autorizzazione esplicita. I due checkout `app` di `.github/workflows/preview.yml` sono fissati al commit applicativo verificato `f7558c90a09d9f07536c74ec13b1b991312b7810`; il test Preview è fissato al commit `a6b95880655a330a733c675966fa4f3767d2f95f`.
 
 Durante la lavorazione si sono osservate numerose attivazioni ravvicinate di `Test automatici PR`. La nuova Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta, è dedicata alla revisione della strategia dei trigger e al coordinamento delle esecuzioni. Non sono state apportate modifiche ai workflow nell'ambito della review grafica.
+
+## Correzione CI Preview · Issue #139 · 24 dicembre 2026
+
+La verifica Preview [#51459371861](https://github.com/dannyb78/accordi/actions/runs/51459371861) ha evidenziato un errore nel test di pubblicazione, non nell'app: il selettore di stato della Preview veniva applicato anche alla demo D18, che usa un indicatore testuale diverso. La correzione separa i due criteri di readiness e fa prelevare il test dalla revisione del workflow (`github.sha`), così il ref dei dati o il pin della app non possono riportare il test a uno snapshot storico. Nessuna modifica ai trigger o al processo manuale di pubblicazione; Issue #137 resta separata. Tracciamento e criteri in [Issue #139](https://github.com/dannyb78/accordi/issues/139).

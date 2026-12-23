@@ -153,6 +153,8 @@ async function check(width,mode) {
     assert.equal(await page.locator('#links > #wake:last-child:visible').count(),1)
     assert.equal(await page.locator('#wake').innerText(),'')
     assert.equal(await page.locator('#wake svg').count(),1)
+    const wakeBox = await page.locator('#wake').boundingBox()
+    assert.ok(wakeBox.width>=44 && wakeBox.height>=44,'Wake Lock deve mantenere area tattile 44×44 px')
     assert.match(await page.getAttribute('#wake','aria-label'),/^Mantieni schermo acceso:/)
     await fit()
   }

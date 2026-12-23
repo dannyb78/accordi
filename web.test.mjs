@@ -107,6 +107,17 @@ try {
     assert.equal(await page.getByText('Traspositore',{exact:true}).isVisible(),true)
     assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).columnGap),width<=740?'10px':'16px')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1em')
+    const titleBase = await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+    const singButton = await page.locator('#toggleChords').boundingBox()
+    const backButton = await page.locator('#back').boundingBox()
+    assert.ok(Math.abs(singButton.y-backButton.y)<0.5)
+    if (width>740) {
+      const fontButton = await page.locator('#fontUp').boundingBox()
+      const singBottom = singButton.y+singButton.height
+      const fontBottom = fontButton.y+fontButton.height
+      assert.ok(Math.abs(singBottom-fontBottom)<0.5,
+        `Modalità canta fuori allineamento a ${width}px: bottom ${singBottom}, controlli ${fontBottom}`)
+    }
     assert.equal(await page.locator('#fontDown').isDisabled(),false)
     assert.equal(await page.locator('#fontUp').isDisabled(),false)
     const baseFonts = await page.locator('article').evaluate(el=>({
@@ -115,6 +126,8 @@ try {
     }))
     await page.click('#fontDown')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'0.9em')
+    const titleScaled = await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+    assert.ok(Math.abs(titleScaled/titleBase-0.9)<0.02)
     const scaledFonts = await page.locator('article').evaluate(el=>({
       lyric:parseFloat(getComputedStyle(el.querySelector('i')).fontSize),
       chord:parseFloat(getComputedStyle(el.querySelector('b')).fontSize)
@@ -130,6 +143,14 @@ try {
     for(let i=0;i<7;i++) await page.click('#fontUp')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.5em')
     assert.equal(await page.locator('#fontUp').isDisabled(),true)
+    const titleBeforeLongText = await page.locator('h1').textContent()
+    await page.locator('h1').evaluate(el=>{
+      el.textContent = 'TitoloDiProvaMoltoLungoSenzaSpaziPerVerificareIlRitornoACapoSuSchermiStretti'.repeat(2)
+    })
+    const longTitleBox = await page.locator('h1').evaluate(el=>({scrollWidth:el.scrollWidth,clientWidth:el.clientWidth}))
+    assert.ok(longTitleBox.scrollWidth<=longTitleBox.clientWidth+1,
+      `Titolo lungo fuori viewport a ${width}px e scala 150%: ${JSON.stringify(longTitleBox)}`)
+    await page.locator('h1').evaluate((el,title)=>{el.textContent=title},titleBeforeLongText)
     await page.click('#fontDown')
     for(let i=0;i<3;i++) await page.click('#fontDown')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.1em')

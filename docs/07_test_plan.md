@@ -213,4 +213,31 @@ Nota operativa: l'assenza di una run per PR solo documentali significa anche ass
 
 ### Esito D33 · PR #126 · 23 dicembre 2026
 
-PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. L'assenza di run per PR solo docs sarà verificabile osservando le successive PR documentali; non è previsto un workflow di prova dedicato, che vanificherebbe il risparmio perseguito.
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. La verifica operativa è stata completata dalla PR solo documentale [#127](https://github.com/dannyb78/accordi/pull/127): nessuna run del workflow è stata associata al commit della PR.
+
+
+## Rifiniture lettore · RF19 titolo #117 e allineamento Modalità canta #128
+
+Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare ai viewport 360, 768 e 1280 px:
+
+1. RF19: A−/A+ ridimensiona titolo, testo e accordi con lo stesso fattore; controllare almeno il passaggio 100% → 90% e la gerarchia tipografica del titolo rispetto al testo.
+2. RF19: titoli lunghi, dimensioni base responsive, scala 70–150%, passo 10%, pulsanti disabilitati ai limiti, persistenza in sessionStorage durante navigazione/reload e reset in nuova sessione.
+3. RF19: trasposizione e modalità canta RF22 restano operative a ogni scala; il titolo non si sovrappone e non provoca overflow orizzontale.
+4. Issue #128: il pulsante Modalità canta resta allineato con il pulsante Catalogo nella barra superiore; su viewport desktop il bordo inferiore coincide con quello della riga dei controlli. A 360 px verificare l'allineamento nella riga superiore e l'assenza di spostamenti o sovrapposizioni.
+5. RF22: icone nota/microfono, aria-pressed, title, sessionStorage e comportamento di nascondere/ripristinare accordi invariati.
+6. Regressioni web/offline/PWA e integrità del repertorio; nessuna modifica a CRD, UUID, playlist, preferences.json o workflow di pubblicazione.
+
+Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano distinte anche se le modifiche sono consegnate nella stessa PR.
+
+### Esito collaudo automatico · PR #129 · 23 dicembre 2026
+
+- Run iniziale [#51436025940](https://github.com/dannyb78/accordi/actions/runs/51436025940): fallimento effettivo del test di allineamento desktop; mantenuta l'asserzione e corretta la disposizione CSS.
+- Run [#51437464689](https://github.com/dannyb78/accordi/actions/runs/51437464689): suite completa superata dopo la correzione del layout.
+- Run finale [#51437993472](https://github.com/dannyb78/accordi/actions/runs/51437993472): suite completa superata dopo l'aggiunta del test per titolo lungo a 150% nei tre viewport.
+- npm test: 15 test superati, 0 falliti. Build web e npm run test:web superati.
+- Chromium: 360, 768 e 1280 px; test di scala del titolo, allineamento Modalità canta (bordo inferiore desktop e allineamento superiore mobile), overflow del titolo lungo, limiti 70–150%, sessionStorage e regressioni RF22 superati.
+- Offline/PWA: nuova sessione, precache interrotto/corrotto, ripristino, navigazione e riavvio offline superati. Integrità repertorio: nessuna modifica a songs/ o song-ids.json.
+- Nessun workflow di pubblicazione o deploy Preview avviato. PR #129 non integrata; Issue #117 e #128 restano aperte in attesa della verifica visiva e dell'accettazione AC00.
+### Pubblicazione Preview della rifinitura RF19 #117 / UI #128
+
+Dopo l'integrazione della PR #129 su main, avviare manualmente il workflow `Preview HTTPS (repertorio pubblico di prova)` con `publish=true` e `revision` vuota. Prima dell'avvio verificare che entrambi i checkout `app` in `preview.yml` puntino al commit applicativo collaudato `7f1f39114560d0c3fca17e2e22911e2dfab2e807`. Confermare esito positivo dei job `register`, `build` e `deploy`, suite di verifica della Preview superata e URL Pages prodotto dal deploy. La Preview non deve usare il precedente pin `928ada7893d21385a1472d3a1ee1baf5d1b9f909`.

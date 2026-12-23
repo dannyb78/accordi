@@ -33,6 +33,7 @@ setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
 
 const article = document.querySelector('article')!
+const songHeading = document.querySelector<HTMLHeadingElement>('h1')!
 const fontDown = document.querySelector<HTMLButtonElement>('#fontDown')!
 const fontUp = document.querySelector<HTMLButtonElement>('#fontUp')!
 const FONT_SESSION_KEY = 'chords-viewer:font-scale'
@@ -46,7 +47,9 @@ function readFontScale() {
 }
 let fontScale = readFontScale()
 function updateFontScale() {
-  article.style.fontSize = (fontScale / 10) + 'em'
+  const scale = fontScale / 10
+  article.style.fontSize = scale + 'em'
+  songHeading.style.fontSize = `clamp(${28 * scale}px, ${4 * scale}vw, ${40 * scale}px)`
   fontDown.disabled = fontScale <= FONT_MIN
   fontUp.disabled = fontScale >= FONT_MAX
   fontDown.setAttribute('aria-disabled',String(fontDown.disabled))

@@ -41,7 +41,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 89418793661d17da579c429cf01efca056abed05
+          ref: ab48c86c4455d062dd46703f7de2c2c48d361508
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -105,7 +105,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 89418793661d17da579c429cf01efca056abed05
+          ref: ab48c86c4455d062dd46703f7de2c2c48d361508
           path: app
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -147,8 +147,8 @@ jobs:
       - name: Genera e verifica la Preview
         working-directory: app
         run: |
-          node build-preview.mjs ../project "$DATA_SHA" --playlists --preferences
-          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences --verify-live
+          node build-preview.mjs ../project "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data)
+          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data) --verify-live
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
           # Test isolato e fissato, senza eseguire codice dalla revisione dati.
@@ -156,6 +156,7 @@ jobs:
           node preview-v07.test.mjs dist/site ../project --preferences
           node preview-update.test.mjs ../project ../demo/dist/m07/site
           node playlist-pwa.test.mjs
+          node shared-data-pwa.test.mjs
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: app/dist/site

@@ -111,3 +111,8 @@ Durante la lavorazione si sono osservate numerose attivazioni ravvicinate di `Te
 ## Correzione CI Preview · Issue #139 · 24 dicembre 2026
 
 La verifica Preview [#51459371861](https://github.com/dannyb78/accordi/actions/runs/51459371861) ha evidenziato un errore nel test di pubblicazione, non nell'app: il selettore di stato della Preview veniva applicato anche alla demo D18, che usa un indicatore testuale diverso. La correzione separa i due criteri di readiness e fa prelevare il test dalla revisione del workflow (`github.sha`), così il ref dei dati o il pin della app non possono riportare il test a uno snapshot storico. Nessuna modifica ai trigger o al processo manuale di pubblicazione; Issue #137 resta separata. Tracciamento e criteri in [Issue #139](https://github.com/dannyb78/accordi/issues/139).
+
+
+## Preview · timestamp deterministico nel test update/rollback · Issue #141 · 24 dicembre 2026
+
+La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/51461571698) ha superato demo e Preview sui tre viewport, ma il test A/B/rollback falliva perché il timestamp release incorporato nel bundle cambiava a ogni build sintetica. La correzione mantiene intatto il confronto binario e fissa `APP_BUILD_TIME` soltanto per le build di prova; il ripristino finale e le build reali usano il timestamp corrente. Il workflow Preview punta alla nuova revisione applicativa in entrambi i checkout. Issue [#141](https://github.com/dannyb78/accordi/issues/141); il successivo workflow end-to-end deve confermare suite completa e deploy.

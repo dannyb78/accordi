@@ -17,6 +17,9 @@ if playlist_flag:
 if '--preferences' in sys.argv:
     assert playlist_flag and (app/'preferences.ts').is_file()
     playlist_flag += ' --preferences'
+if '--live-data' in sys.argv:
+    assert '--preferences' in sys.argv
+    playlist_flag += ' --live-data'
 preview = app/'dist/preview'
 files = {p.relative_to(demo).as_posix():p for p in demo.rglob('*') if p.is_file()}
 assert len(files) == 10 and 'sorgenti.zip' in files

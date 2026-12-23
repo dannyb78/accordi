@@ -125,7 +125,7 @@ try {
     const lyricRow = page.locator('article .line').filter({hasText:'Parole'})
     assert.equal(await lyricRow.count(),1)
     assert.equal(await lyricRow.isVisible(),true)
-    assert.ok((await lyricRow.innerText()).includes('Parole in chiaro'))
+    assert.match((await lyricRow.innerText()).replace(/\\s+/g,' ').trim(),/Parole in chiaro/)
     const rows = await page.locator('article .line').evaluateAll(nodes =>
       nodes.map(node => ({
         text: node.textContent,

@@ -54,3 +54,7 @@ D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione in
 M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; conflitto reale da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4a AC02: pubblicare --live-data mantenendo i trigger, collaudare su due dispositivi. M04.4b: solo dopo esito positivo rimuovere trigger dei due JSON, verificare salvataggi e sincronizzazione senza build. #22 e #67 aperte; chiusura v0.7 dopo accettazione AC00. v0.8 invariata.
 
 D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.
+
+## RF22 anticipata · attività autonoma
+
+L'Issue [#40](https://github.com/dannyb78/accordi/issues/40) è anticipata come intervento indipendente prima della milestone v0.9. La priorità e le milestone delle altre attività restano invariate; la verifica e l'accettazione restano associate alla PR dedicata.

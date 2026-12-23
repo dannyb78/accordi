@@ -108,8 +108,9 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # Stesso sorgente del deploy D18 attualmente pubblicato (run #51462828669).
-          ref: 5767ceb0b639689793f28cf6e0216a00b5e33a71
+          # Ricostruisce D18 dallo stesso commit del workflow; il timestamp deterministico
+          # evita differenze artificiali in bundle e service worker fra build identiche.
+          ref: ${{ github.sha }}
           path: demo
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -134,8 +135,14 @@ jobs:
             git checkout --detach "$DATA_REF"
           fi
           echo "DATA_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Calcola timestamp D18 riproducibile
+        id: d18
+        working-directory: demo
+        run: echo "build_time=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
       - name: Riproduci la demo D18
         working-directory: demo
+        env:
+          APP_BUILD_TIME: ${{ steps.d18.outputs.build_time }}
         run: |
           unset CHORDS_RELEASE
           npm ci --no-fund --no-audit

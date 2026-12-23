@@ -64,3 +64,7 @@ npm run test:web include update.test.mjs. Due build sintetiche temporanee con gl
 ## Playlist · v0.6b (accettata)
 
 La build HTML locale include lo snapshot di playlists.json. Per provare l’editor senza token usare il [collaudo sintetico M03](docs/17_playlist.md#collaudo-locale). La [Preview v0.6b](https://dannyb78.github.io/accordi/preview/) è pubblicata e collaudata. I salvataggi su playlists.json avviano la build automatica; gli altri dispositivi ricevono lo snapshot dopo aggiornamento. Demo D18 invariata. Preferenze musicali condivise v0.7 pianificate; personalizzazione per utente rinviata al futuro login.
+
+## v0.7 · Preferenze musicali
+
+[Prova locale M03](docs/18_preferenze.md#procedura-locale) con trasposizione e velocità condivise, navigazione senza richieste di salvataggio e sessione amministrativa simulata. La Preview pubblicata resta alla v0.6b.

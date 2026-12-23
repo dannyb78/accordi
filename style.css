@@ -60,13 +60,11 @@ h1:focus{outline:none}
 
 .actions,#sequence{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
 #links{display:flex;justify-content:center;position:sticky;top:0;z-index:3;background:#12353b;box-shadow:0 1px #ffffff24}
-#links button:not(#wake){display:flex;align-items:center;justify-content:center;gap:7px;flex:1;max-width:220px;border:0;background:transparent;border-radius:0;height:52px;font-size:15px;color:#d4e5e3}
+#links button:not(#wake){display:flex;align-items:center;justify-content:center;gap:7px;flex:1;max-width:220px;border:0;background:transparent;border-radius:0;height:44px;font-size:15px;color:#d4e5e3}
 #links svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
 #links button[aria-current]{background:#215055;color:#acf2d6;box-shadow:inset 0 -3px currentColor}
 #links button:hover{background:#306164}
-#links:not([hidden])~#catalog .searchBar{top:52px}
-body:has(main:not([hidden])) #links button:not(#wake){height:44px;max-width:100px}
-body:has(main:not([hidden])) #links button:not(#wake) span{display:none}
+#links:not([hidden])~#catalog .searchBar{top:44px}
 #links:not([hidden])~header{top:44px}
 :fullscreen body:has(main:not([hidden])) #links,body:fullscreen:has(main:not([hidden])) #links{display:none}
 :fullscreen header{top:0!important}
@@ -110,7 +108,20 @@ dialog::backdrop{background:#102e36aa}
 .wakeShort,#links .wakeLong{display:none}
 #links .wakeShort{display:block}
 #links #wakeState{grid-column:1/-1;text-align:center}
-#links #wake::before{grid-row:1}
+#links #wake::before{display:none}
+#links #wake{display:flex;flex-direction:column;justify-content:center;text-align:center}
+#links #wake[data-active=true]{background:#ace6ce;color:#103832}
+#links #wake[data-active=true] #wakeState{color:inherit;font-weight:bold}
+#preferenceBar{display:flex;align-items:center;gap:6px;max-width:980px;margin:auto;padding:0 10px 6px;color:#def4ec;font-size:13px}
+#feedback{flex:1;overflow-wrap:anywhere}
+#preferenceBar button{font-size:14px;padding:0 7px}
+#saveMusic:enabled{background:#ace6ce;color:#103832}
+#preferenceBar button:disabled{opacity:.6;cursor:default}
+#speedReset{padding:0 4px;font-variant-numeric:tabular-nums}
+@media(max-width:420px){
+ .controls:has(#speedReset:not([hidden])) #reset{min-width:44px;padding:0 5px}
+ .controls:has(#speedReset:not([hidden])) #play{min-width:60px;padding:0 5px}
+}
 #links:has(#wake)~#catalog #catalogTop{display:none}
 @media(max-width:390px){
  #links button:not(#wake){font-size:11px;padding:0}

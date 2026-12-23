@@ -18,7 +18,7 @@ const token = 'M04-finto-'+crypto.randomUUID()
 const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
 let browser,server,served
 try {
-  for(const name of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+  for(const name of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   // La fixture non consente l'amministrazione se aperta altrove.
   const store = join(tmp,'playlist-store.ts')

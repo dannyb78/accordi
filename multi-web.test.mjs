@@ -44,7 +44,7 @@ function buildAll() {
   // parametro della build pubblicabile abilita i dati multiraccolta.
   const tmp = fs.mkdtempSync('.m03-')
   try {
-    for (const p of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+    for (const p of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
       fs.cpSync(p,join(tmp,p),{recursive:true})
     const script = fs.readFileSync('build-web.mjs','utf8')
     const binding = /SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/

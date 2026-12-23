@@ -12,7 +12,7 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 · M01 accettata, M02 dati AC01 pronta per verifica | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); architettura D21 approvata con D23; M02 dati AC01, M03 UI AC03, M04 AC02. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
+| v0.7 RF12 · M01 e M02 accettate, M03 in collaudo | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); architettura D21 approvata con D23; M02 dati AC01, M03 UI AC03, M04 AC02. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
 | v0.8 Editor | Modifica CRD e gestione conflitti |
 | v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
 | v1.0 Consolidamento | Regressione e collaudo reale |

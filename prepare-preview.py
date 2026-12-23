@@ -56,6 +56,8 @@ with ZipFile(demo/'sorgenti.zip') as base, ZipFile(target/'sorgenti.zip','w',ZIP
                  'catalog.mjs collections.mjs collections.ts index.html style.css main.ts wake.ts metadata.ts '
                  'music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png').split():
         out.write(app/name,name)
+    if (app/"preferences.ts").exists():
+        out.write(app/"preferences.ts","preferences.ts")
     if (app/"playlist-ui.ts").exists():
         for name in ("playlist-ui.ts","playlists.ts","playlist-store.ts"):
             out.write(app/name,name)

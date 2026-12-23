@@ -26,7 +26,7 @@ license_file = Path('LICENSE')
 if license_file.read_bytes() != Path('node_modules/chordsheetjs/LICENSE').read_bytes():
     raise SystemExit('Verificare il testo della GPL')
 inputs = """LICENSE LICENSING.md package.json package-lock.json build-web.mjs
-check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts wake.ts metadata.ts collections.ts
+check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts
 music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png""".split()
 release = os.getenv('CHORDS_RELEASE','')
 if release and not all(c.isascii() and (c.isalnum() or c in '-._') for c in release):

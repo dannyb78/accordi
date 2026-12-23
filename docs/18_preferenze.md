@@ -96,3 +96,24 @@ preferencesTarget fissa repository, branch e percorso. Per GET riuscita usare re
 ### Esito AC01
 
 Base 563331c, Node 24.24.0. npm run test:preferences e npm run test:playlists superati (5 + 4 gruppi sintetici, TypeScript strict). Schema e documento vuoto validati. Test di lettura locale, estremi, duplicati, reset, differenze, D23, ripetizioni, collisioni multiraccolta, Unicode, SHA e conflitto. Nessuna modifica a sorgenti musicali, registri o playlist. Restano M03 e M04 per integrazione, trasporto, build, prove PWA e dispositivi. Nessun rilascio.
+
+## M03 · AC03 · Lettore e collaudo sintetico
+
+Su b7b2d62, implementazione e36681b. A ogni apertura il lettore ferma lo scorrimento e risolve nuovamente la coppia nella copia valida. Il numero dei semitoni riporta a zero, quello accanto alla velocità riporta a 28 px/s. Originali ripristina entrambi nella bozza amministrativa. Il visitatore può cambiare entrambi i valori e ripristinarli separatamente. La navigazione scarta le modifiche locali senza conferma, anche fra occorrenze della stessa playlist.
+
+Salva per tutti è disponibile solo nella sessione D21 per una differenza effettiva. Applica entrambi i valori in una sola operazione. Il cambio di brano durante un invio esplicito non trasferisce la bozza. Eventuali modifiche successive restano locali. La copia confermata aggiorna la sessione. In caso di conflitto annotare i valori prima di uscire, rifare l'accesso, confrontare con la nuova base e riapplicare manualmente. Nessuna fusione o ripetizione automatica.
+
+### Procedura locale
+
+Con Node 24 e CHROMIUM impostato eseguire npm ci, npm test e poi node playlist-ui.test.mjs. Aprire dist/preferences/dist/ChordsViewer.html. La fixture usa solo dati sintetici e salvataggi in memoria. Non inserire token. Ricaricando si torna allo snapshot.
+
+1. In Mare aprire Prima luce (−2, 35). Modificare entrambi i valori, uscire e riaprire. Si ritrovano −2 e 35, con scorrimento fermo.
+2. Nella playlist Tra mare e montagna passare da 1 a 3 a 4. La voce 2 non è disponibile. La 3 è l’omonimo di Montagna (+3, 28). La 4 ripete la prima. Provare anche Studio 01 (0, 90) e Studio 02 (0, 28) in Mare.
+3. Impostazioni → Simula accesso. Modificare e salvare. Verificare che il pulsante si disabiliti e che la riapertura mantenga i valori. Provare reset singoli e Originali, quindi salvare. Logout rimuove il comando di scrittura.
+
+### Contratto per AC02 M04
+
+- vite.config.mjs incorpora PREFERENCE_SNAPSHOT come testo validato con il modulo AC01. L’HTML ordinario è in sola lettura per i dati condivisi. La copia sintetica attiva PLAYLIST_SIMULATION. Il test web usa una copia temporanea su origine HTTPS fittizia intercettata, con PREFERENCE_SNAPSHOT, PLAYLIST_SNAPSHOT e PLAYLIST_ADMIN. Nessuna abilitazione della Preview v0.6b.
+- playlist-store.ts condivide identità, sessione volatile, errori e trasporto. I due adattatori hanno destinazioni costanti e revisioni indipendenti. playlist-ui.ts carica la base amministrativa e serializza gli invii. saveMusic usa updatePreference sulla copia e preparePreferencesUpdate dopo rilettura. Lo snapshot da solo non autorizza PUT. L’esito incerto viene confrontato con una rilettura, senza reinvio.
+- AC02 verifichi le preferenze insieme al worker attivo, due editor, logout/scadenza durante PUT, risposta persa, documento invalido, isolamento cache e aggiornamento/rollback dell’intera revisione. Aggiungere lo snapshot alla pipeline di distribuzione soltanto previa decisione separata. Il test PWA con worker e concorrenza esistente riguarda le playlist. I test delle scritture preferenze usano API simulate senza worker, con verifica offline PWA separata.
+- Superati npm test (15 gruppi dati e regressioni lettore), npm run test:web, node multi-web.test.mjs, node playlist-ui.test.mjs e node playlist-pwa.test.mjs. Chromium a 360/768/1280 px. Inclusi estremi, doppio clic, rete assente, 422, conflitto per altra voce, navigazione durante invio e perdita della risposta dopo commit simulato. Una prima esecuzione concorrente aveva condiviso la directory multiraccolta, ora separata. Una prima prova di rollback playlist a 768 px è andata in timeout, la ripetizione completa ha superato le tre larghezze. Ricostruzione locale della demo dallo ZIP identica. Nessuna prova fisica o scrittura applicativa reale. Attesi collaudo Daniele e valutazione AC00.

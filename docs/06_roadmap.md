@@ -12,10 +12,10 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 · M01–M04.4 accettate | M04.4 accettata da AC00 il 23 dicembre 2026: PR #99 rimuove i trigger push dei soli JSON; verificati due commit consecutivi su preferences.json senza workflow associati, sincronizzazione online tra dispositivi e Preview manuale riuscita. Restano configurati i trigger musicali songs/** e song-ids.json; la loro attivazione reale con un nuovo push è una verifica operativa separata e non bloccante. Il comportamento offline corrente (logout e scarto delle modifiche non salvate alla navigazione) resta invariato; la persistenza esplicita di bozze offline è demandata alla #132. RF12 (#22, alta) può essere pianificata separatamente; RF23 (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
+| v0.7 RF12 · M01–M04.4 accettate | M04.4 accettata da AC00 il 23 dicembre 2026: PR #99 rimuove i trigger push dei soli JSON; verificati due commit consecutivi su preferences.json senza workflow associati, sincronizzazione online tra dispositivi e Preview manuale riuscita. La prova dinamica songs/** è riuscita: aggiunta/rimozione di un file temporaneo hanno avviato due Preview push concluse con successo (#51448779158 e #51448975471); il file è stato rimosso. song-ids.json resta configurato ma senza prova dinamica dedicata. Il comportamento offline corrente resta invariato; la persistenza esplicita delle bozze offline è demandata alla #132. RF12 (#22) e RF23 (#67) restano pianificabili separatamente. [Piano operativo](18_preferenze.md) |
 | v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), controllo sintattico RF21 (#12) |
 | v0.9 Interfaccia | Modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; collaudo multidispositivo |
-| v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), aggiornamenti PWA (#64), regressione e collaudo reale |
+| v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
 ## Dopo v1.0 · [Repository separati e accessi](https://github.com/dannyb78/accordi/issues/41)
@@ -38,7 +38,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 - #61 AC03 · Correzione add/sus inclusa e collaudata nella Preview v0.6b; chiusa.
 - #65 AC03: intestazione lettore rimossa funzionalmente con M03; verificata M04 e chiusa.
-- #64 AC02: avviso aggiornamento senza refresh, priorità molto bassa.
+- #64 AC02: controllo periodico aggiornamenti PWA aggregato alla review grafica PR #136.
 
 Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
 
@@ -52,12 +52,11 @@ Priorità bassa: RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e [#9
 
 D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione individuale da valutare successivamente, senza anticiparne lo sviluppo.
 
-## Backlog UI · non bloccante
-- Uniformità menu anche nel lettore verticale: valutare la rimozione della riduzione a sole icone, misurando lo spazio recuperato e mantenendo comandi accessibili ([#85](https://github.com/dannyb78/accordi/issues/85)).
-- Controllo Wake Lock: eliminare la spunta, etichetta proposta `Always ON`, stato attivo/disattivo tramite evidenziazione e/o testo esplicito; non modificare l'API o la logica ([#86](https://github.com/dannyb78/accordi/issues/86)).
+## Review grafica AC00 · PR #136
+Le rifiniture in coda sono accorpate in un'unica PR, con Issue distinte: #64 controllo aggiornamenti PWA; #85 valutazione menu (etichette dei tab mantenute); #86 icona monitor/lucchetto; #100 etichetta «Aggiorna dati condivisi»; #131 informazioni release; #134 indicatori globali e barra icon-only. Decisione D37 e specifica in docs/04_ui_ux.md.
 
 ## v0.7 · D24 e M04.4
-M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; il conflitto reale resta da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4: PR [#99](https://github.com/dannyb78/accordi/pull/99) integrata il 23 dicembre 2026 con merge commit `7c81467bd440d987249004e10c14265b0df4378b`; rimossi esclusivamente i trigger push per `playlists.json` e `preferences.json`, mantenendo `songs/**`, `song-ids.json` e `workflow_dispatch`. Il collaudo reale post-merge resta pendente: salvataggi consecutivi e seconda modifica offline su A, assenza di run per soli JSON, sincronizzazione/riapertura online-offline su B e conferma dei trigger musicali/manuali. M04.4 non è ancora accettata. RF12 (#22) resta priorità alta ma non va avviata prima dell'accettazione M04.4; #67 resta bassa. v0.8 invariata.
+M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; il conflitto reale resta da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4 è stata accettata da AC00 il 23 dicembre 2026: PR [#99](https://github.com/dannyb78/accordi/pull/99) integrata con merge commit `7c81467bd440d987249004e10c14265b0df4378b`; rimossi esclusivamente i trigger push per `playlists.json` e `preferences.json`, mantenendo `songs/**`, `song-ids.json` e `workflow_dispatch`. La prova dinamica songs/** è riuscita con le Preview push #51448779158 e #51448975471; il file temporaneo è stato rimosso e verificato assente. I trigger song-ids.json e workflow_dispatch restano configurati; non è stata eseguita una prova dinamica dedicata a song-ids.json. Le bozze offline persistenti restano demandate alla #132. RF12 (#22) e #67 restano pianificabili separatamente. v0.8 invariata.
 
 D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.
 
@@ -100,3 +99,7 @@ RF19 #117: estendere la scala temporanea A−/A+ anche al titolo del brano, mant
 ## M04.4 · accettata da AC00 · 23 dicembre 2026
 
 La PR [#99](https://github.com/dannyb78/accordi/pull/99) è integrata. I commit che modificano soltanto `preferences.json` (due salvataggi consecutivi osservati) e `playlists.json` non hanno generato run push; la sincronizzazione online tra dispositivi è stata confermata e la Preview manuale [#51441121741](https://github.com/dannyb78/accordi/actions/runs/51441121741) è riuscita. I trigger musicali `songs/**` e `song-ids.json` restano configurati, ma la loro attivazione effettiva tramite push non è stata riprovata: controllo operativo non bloccante. Le bozze offline persistenti sono fuori dal perimetro M04.4 e demandate alla [#132](https://github.com/dannyb78/accordi/issues/132).
+
+### Esito review grafica · PR #136
+
+La review unifica #64, #85, #86, #100, #131 e #134. Il dettaglio delle decisioni è in D37 e la specifica in docs/04_ui_ux.md. La PR include codice, test, aggiornamento pin Preview e documentazione; nessuna pubblicazione è avviata. L'esito tecnico e la chiusura delle Issue saranno registrati dopo la regressione completa e il merge.

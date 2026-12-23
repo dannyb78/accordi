@@ -45,7 +45,7 @@ function download(data:PlaylistDocument) {
 export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
     preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
-    release:{revision?:string,builtAt?:string}={}) {
+    release:{revision?:string,dataRevision?:string,builtAt?:string}={}) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled,preferences)
   let musicSha = ''
@@ -230,6 +230,8 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     element(panel,'h3','Release applicativa')
     const revision = typeof release.revision === 'string' && release.revision ? release.revision : 'non disponibile'
     element(panel,'p','Revisione app: '+revision.slice(0,7))
+    if (typeof release.dataRevision === 'string' && release.dataRevision)
+      element(panel,'p','Snapshot dati (fallback): '+release.dataRevision.slice(0,7))
     if (typeof release.builtAt === 'string' && Number.isFinite(Date.parse(release.builtAt)))
       element(panel,'p','Build (UTC): '+release.builtAt.replace('T',' ').replace(/\.\d+Z$/,' UTC'))
     if (live) {

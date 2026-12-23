@@ -86,6 +86,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     data = copy.lists
     musicData = copy.music
     persist()
+    syncIndicator('synced')
   }
   async function refreshPublic(manual=false) {
     if (!live || !store.music || fetching || busy || draft || active() || !navigator.onLine ||
@@ -94,15 +95,19 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     fetching = true
     lastAttempt = Date.now()
     syncIndicator('syncing')
-    let syncResult:'synced'|'error' = 'synced'
+    let syncResult:'synced'|'error'|'syncing' = 'synced'
     try {
       const [lists,music] = await Promise.all([store.readPublic(),store.music.readPublic()])
-      if (generation!==epoch || busy || draft || active() || before!==cachedVersion()) return
+      if (generation!==epoch || busy || draft || active() || before!==cachedVersion()) {
+        syncResult = 'error'
+        return
+      }
       const copy = {lists:lists.document,music:music.document}
       // Non cambiare il brano o la sequenza mentre si sta leggendo.
       if (!document.querySelector('main')?.hidden) {
         pending = copy
         pendingVersion = before
+        syncResult = 'syncing'
         syncStatus = 'Dati aggiornati disponibili alla prossima navigazione'
       } else {
         applyPublic(copy)

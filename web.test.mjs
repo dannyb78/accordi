@@ -87,7 +87,7 @@ try {
     await page.locator('#connectionState[data-state=online]').waitFor({timeout:8000})
     assert.equal(await page.locator('#connectionOnline').isVisible(),true)
     assert.equal(await page.locator('#updateState').getAttribute('data-available'),'false')
-    assert.equal(await page.locator('#offline').isVisible(),false)
+    assert.equal(await page.locator('#offline').evaluate(el=>el.classList.contains('visually-hidden')),true)
     assert.ok(await page.evaluate(()=>window.__updateIntervals.includes(60000)))
     const checksBeforeForeground = await page.evaluate(()=>window.__updateChecks)
     await page.evaluate(()=>{

@@ -291,3 +291,14 @@ La run [#51459371861](https://github.com/dannyb78/accordi/actions/runs/514593718
 PR [#140](https://github.com/dannyb78/accordi/pull/140) integrata in main con squash commit `7d47b3c34a400a87a958534b23eeea2af79c3685`. La run automatica [#51460715826](https://github.com/dannyb78/accordi/actions/runs/51460715826) è terminata con successo sul commit candidato: checkout, determinazione ambito, setup Node 24, installazione dipendenze e Chromium, regressione applicativa, regressione web/PWA e controllo d'integrità del repertorio tutti superati. Issue #139 chiusa.
 
 **Verifica ancora necessaria:** eseguire manualmente `Preview HTTPS (repertorio pubblico di prova)` su main con `publish=true` e `revision` vuota; controllare che `register`, `build` (incluso `node --check preview-v07.test.mjs` e l'intera suite Preview) e `deploy` terminino con successo. La PR CI non sostituisce questa verifica end-to-end e il merge non ha avviato automaticamente la pubblicazione.
+
+
+## Timestamp release e regressione A/B/rollback Preview · Issue #141 · 24 dicembre 2026
+
+1. Eseguire i build sintetici A, B e R con lo stesso valore esplicito di `APP_BUILD_TIME`; `CHORDS_RELEASE` può variare e deve modificare il service worker/versione cache come previsto.
+2. Conservare il confronto byte-per-byte di tutti gli asset tra A e R, escluso soltanto `sw.js`; nessuna normalizzazione o esclusione dei bundle JS/HTML.
+3. Verificare che build-preview usi il timestamp esplicito soltanto quando fornito e mantenga l'ora UTC corrente come default.
+4. Nel `finally`, eliminare l'override e ripristinare `dist/preview` da sorgente con build time reale e release di pubblicazione, anche in caso di asserzione fallita.
+5. Conservare prove di modifica testo, aggiunta/rimozione UUID, aggiornamento PWA, rollback, cache e indipendenza della demo; suite 360/768/1280 px e integrità del repertorio.
+
+La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/51461571698) è il caso negativo di riferimento: `preview.test.mjs` supera tutti i viewport e 168 brani offline; il successivo `preview-update.test.mjs` fallisce al confronto A/R per il metadato di build variabile. La correzione si considera verificata solo dopo il completamento positivo del workflow Preview con register, build, tutti i test e deploy.

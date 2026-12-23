@@ -77,7 +77,8 @@ try {
     }
     const ready = registration`))
   const appRevision = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
-  const appBuildTime = new Date().toISOString()
+  // Consente timestamp fissi nei test sintetici; le build normali usano sempre l'ora reale.
+  const appBuildTime = process.env.APP_BUILD_TIME || new Date().toISOString()
   execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{
     ...process.env,
     CHORDS_RELEASE:process.env.CHORDS_RELEASE || revision,

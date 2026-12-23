@@ -13,9 +13,9 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
 | v0.7 RF12 · M01–M04.1 accettate; M04.2 limite rilevato; M04.3 accettata; M04.4 autorizzata | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); architettura D21 approvata con D23; M02 dati AC01, M03 UI AC03, M04 AC02. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
-| v0.8 Editor | Modifica CRD e gestione conflitti |
-| v0.9 Interfaccia | Affinamento e collaudo multidispositivo |
-| v1.0 Consolidamento | Regressione e collaudo reale |
+| v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), controllo sintattico RF21 (#12) |
+| v0.9 Interfaccia | Modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; collaudo multidispositivo |
+| v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), aggiornamenti PWA (#64), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
 ## Dopo v1.0 · [Repository separati e accessi](https://github.com/dannyb78/accordi/issues/41)
@@ -36,13 +36,13 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 Nessuna anticipazione delle altre funzioni o pubblicazione implicita.
 
-## Coda dopo il collaudo M03.1 · senza milestone assegnata
+## Funzionalità aggiuntive · priorità aggiornate D25
 
-- Priorità bassa · [#75 Importare una playlist o tutte le playlist](https://github.com/dannyb78/accordi/issues/75). Prevedere anche l’esportazione singola. Esporta JSON ed Esporta bozza producono oggi il documento completo.
-- Priorità bassa · [#76 Importare un brano da file](https://github.com/dannyb78/accordi/issues/76).
+- Priorità molto bassa · [#75 Importare una playlist o tutte le playlist](https://github.com/dannyb78/accordi/issues/75). Prevedere anche l’esportazione singola. Esporta JSON ed Esporta bozza producono oggi il documento completo.
+- Priorità media · [#76 Importare un brano da file](https://github.com/dannyb78/accordi/issues/76).
 - Suggestione, priorità molto bassa · [#77 Accordatore](https://github.com/dannyb78/accordi/issues/77).
 
-Restano in coda con la priorità già approvata RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e RF22 visibilità degli accordi. Nessuno di questi interventi condiziona v0.7.
+Priorità bassa: RF16 notazione, RF18 diagrammi, RF19 dimensione del testo e [#95 import/export archivio musicale](https://github.com/dannyb78/accordi/issues/95). RF22 solo testo passa a media, RF20 fullscreen a molto bassa. Nessuno di questi interventi condiziona v0.7.
 
 D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione individuale da valutare successivamente, senza anticiparne lo sviluppo.
 
@@ -52,3 +52,5 @@ D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione in
 
 ## v0.7 · D24 e M04.4
 M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; conflitto reale da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4a AC02: pubblicare --live-data mantenendo i trigger, collaudare su due dispositivi. M04.4b: solo dopo esito positivo rimuovere trigger dei due JSON, verificare salvataggi e sincronizzazione senza build. #22 e #67 aperte; chiusura v0.7 dopo accettazione AC00. v0.8 invariata.
+
+D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.

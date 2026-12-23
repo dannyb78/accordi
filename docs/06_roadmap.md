@@ -116,3 +116,8 @@ La verifica Preview [#51459371861](https://github.com/dannyb78/accordi/actions/r
 ## Preview · timestamp deterministico nel test update/rollback · Issue #141 · 24 dicembre 2026
 
 La run [#51461571698](https://github.com/dannyb78/accordi/actions/runs/51461571698) ha superato demo e Preview sui tre viewport, ma il test A/B/rollback falliva perché il timestamp release incorporato nel bundle cambiava a ogni build sintetica. La correzione mantiene intatto il confronto binario e fissa `APP_BUILD_TIME` soltanto per le build di prova; il ripristino finale e le build reali usano il timestamp corrente. Il workflow Preview punta alla nuova revisione applicativa in entrambi i checkout. Issue [#141](https://github.com/dannyb78/accordi/issues/141); il successivo workflow end-to-end deve confermare suite completa e deploy.
+
+
+### Esito implementazione #141 · PR #142
+
+ Esito implementazione: PR [#142](https://github.com/dannyb78/accordi/pull/142) integrata in main con squash commit `4786dd71d1e9b737cb82099be6f6794b2441a4c8`. La regressione PR [#51462446975](https://github.com/dannyb78/accordi/actions/runs/51462446975) è riuscita: installazione dipendenze/Chromium, regressione applicativa, regressione web/PWA e integrità del repertorio. La CI PR non esegue il test specifico Preview A/B/rollback; occorre confermarlo nella successiva esecuzione manuale del workflow Preview. I due checkout `app` del workflow Preview sono fissati alla revisione applicativa `ff8c476e8cd925e21c9bb7979572624825f8da0f`, che contiene il timestamp configurabile e il test deterministico. La Preview non è stata avviata automaticamente.

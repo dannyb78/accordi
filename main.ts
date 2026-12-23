@@ -152,7 +152,7 @@ function render(){
       }
     }
     if (row.querySelector('b') && !row.querySelector('.note') &&
-        ![...row.querySelectorAll('i')].some(lyric => lyric.textContent?.trim()))
+        !Array.from(row.querySelectorAll('i')).some(lyric => lyric.textContent?.trim()))
       row.classList.add('chord-only')
   })
   document.querySelector('h1')!.textContent = title

@@ -124,3 +124,12 @@ Con Node 24, npm ci e Chromium eseguire npm test e npm run test:web. A 360, 768 
 3. Limite minimo 70% e massimo 150%; il pulsante che porterebbe oltre il limite è disabilitato.
 4. La scala scelta resta in sessionStorage durante navigazione tra brani e catalogo e dopo reload nella stessa scheda. Una nuova sessione parte da 100%.
 5. Offline/PWA, autoscroll, ritorno al catalogo e regressioni RF22/RF24 continuano a funzionare. Nessuna modifica a CRD, UUID, playlist o preferences.json.
+
+
+### Esito RF19 e rilascio Preview · 23 dicembre 2026
+
+PR #111 integrata in main con revisione applicativa `928ada7893d21385a1472d3a1ee1baf5d1b9f909`; workflow test PR [#51419252047](https://github.com/dannyb78/accordi/actions/runs/51419252047) superato. Controlli A−/A+ verificati con scala 100%, passo 10%, limiti 70–150%, applicazione proporzionale a testo e accordi, persistenza sessionStorage durante navigazione/reload e reset in nuova sessione; responsive 360/768/1280 px, regressioni web/offline/PWA superate.
+
+PR #112 aggiorna entrambi i checkout del workflow Preview alla revisione RF19; test PR [#51420483963](https://github.com/dannyb78/accordi/actions/runs/51420483963) superato. Pubblicazione autorizzata e completata dal run [#51422137909](https://github.com/dannyb78/accordi/actions/runs/51422137909): job register, build e deploy tutti conclusi con successo. Nei log risultano superati i test della demo D18 e della Preview a 360/768/1280 px (168 brani offline), le verifiche di aggiornamento testo/nuovo UUID, rollback/cache, API+worker, concorrenza, scadenza, snapshot, dati indipendenti, doppio salvataggio, secondo dispositivo, errore e riapertura offline. Artifact Pages caricato e deployment Pages dichiarato riuscito. L'utente ha confermato il completamento del test della versione pubblicata.
+
+Nota sui log: durante la build compare un errore intenzionale della prova negativa che verifica il rifiuto di un registro incompleto; il test prosegue e stampa l'esito positivo «Aggiornamento testo/nuovo UUID, rollback e cache D18 verificati». Non è un errore del rilascio. Avviso Vite relativo a chunk superiori a 500 kB non bloccante; da valutare nell'attività separata di ottimizzazione build.

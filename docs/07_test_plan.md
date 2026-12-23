@@ -182,3 +182,8 @@ La regola non usa `paths-ignore` a livello di workflow: in questo modo il job/ch
 ### Esito implementazione D32 · PR #121 · 23 dicembre 2026
 
 PR [#121](https://github.com/dannyb78/accordi/pull/121) integrata in `main` con commit `c57ebe677c826ccf7a87d439448a0ac984c1bf57`. La PR conteneva il workflow e documentazione, quindi il filtro ha correttamente selezionato la regressione completa (`RUN_TESTS=true`). Run [#51431358107](https://github.com/dannyb78/accordi/actions/runs/51431358107) superata: `npm test` 15/15, `npm run test:web` superato con prove a 360/768/1280 px, verifica `git diff --exit-code -- songs/ song-ids.json` superata. Nessuna suite o asserzione rimossa. La prova del percorso leggero con una PR composta esclusivamente da Markdown è tracciata separatamente nella PR #122.
+
+
+### Esito percorso solo documentale · PR #122 · 23 dicembre 2026
+
+La PR [#122](https://github.com/dannyb78/accordi/pull/122) contiene esclusivamente tre file Markdown sotto `docs/`. Il run [#51431776192](https://github.com/dannyb78/accordi/actions/runs/51431776192) è terminato con successo. Il log dello step «Determina l'ambito dei test» conferma: «tutti i file modificati sono Markdown sotto docs/» e `RUN_TESTS=false`. Il job/check `test` è comunque presente e verde; configurazione Node.js, installazione dipendenze/Chromium, `npm test`, `npm run test:web` e controllo repertorio sono stati saltati intenzionalmente. Il riepilogo conferma che non è stata eseguita alcuna pubblicazione. La verifica dimostra quindi sia il percorso completo per PR miste (#121) sia quello leggero per PR esclusivamente documentali (#122).

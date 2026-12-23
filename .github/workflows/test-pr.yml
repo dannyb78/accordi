@@ -84,6 +84,10 @@ jobs:
         if: steps.scope.outputs.run_tests == 'true'
         run: npm run test:web
 
+      - name: Regressione dati condivisi e PWA
+        if: steps.scope.outputs.run_tests == 'true'
+        run: node shared-data-pwa.test.mjs
+
       - name: Verifica che il repertorio non sia stato modificato
         if: steps.scope.outputs.run_tests == 'true'
         run: git diff --exit-code -- songs/ song-ids.json
@@ -98,7 +102,7 @@ jobs:
             if [[ "$RUN_TESTS" == "true" ]]; then
               echo "- Ambito: regressione completa"
               echo "- Node.js: $(node --version 2>/dev/null || echo non disponibile)"
-              echo "- npm test e npm run test:web: eseguiti"
+              echo "- npm test, npm run test:web e shared-data-pwa.test.mjs: eseguiti"
             else
               echo "- Ambito: soli documenti Markdown sotto docs/"
               echo "- Regressione applicativa: saltata intenzionalmente"

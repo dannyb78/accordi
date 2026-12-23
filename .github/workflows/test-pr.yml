@@ -44,7 +44,7 @@ jobs:
           if [[ -z "$changed_files" ]]; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
             echo "Motivo: elenco modifiche vuoto o non determinabile; scelta prudenziale."
-          elif printf '%s\\n' "$changed_files" | grep -Ev '^docs/.+\\.md$' | grep -q .; then
+          elif printf '%s\n' "$changed_files" | grep -Ev '^docs/.+\.md$' | grep -q .; then
             echo "run_tests=true" >> "$GITHUB_OUTPUT"
             echo "Motivo: almeno un file modificato non è Markdown sotto docs/."
           else

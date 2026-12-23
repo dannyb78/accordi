@@ -367,6 +367,17 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
 const statusIndicators = document.querySelector<HTMLElement>('#statusIndicators')!
+if (location.protocol === 'file:') {
+  const connectionState = document.querySelector<HTMLElement>('#connectionState')!
+  connectionState.dataset.state = 'offline-ready'
+  connectionState.setAttribute('aria-label','Offline: repertorio locale disponibile')
+  connectionState.title = 'Offline: repertorio locale disponibile'
+  document.querySelector('#connectionSync')?.setAttribute('hidden','')
+  document.querySelector('#connectionOnline')?.setAttribute('hidden','')
+  document.querySelector('#connectionUnavailable')?.setAttribute('hidden','')
+  document.querySelector('#connectionOffline')?.removeAttribute('hidden')
+  document.querySelector('#updateState')?.setAttribute('data-available','false')
+}
 if (lists) document.querySelector('#links')!.append(wake)
 else document.querySelector('#catalogTop')!.append(statusIndicators,wake)
 

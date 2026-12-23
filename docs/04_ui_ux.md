@@ -13,6 +13,12 @@ Aprendo un risultato si parte dall’inizio e dalla tonalità originale. Il puls
 ## RF14
 Un solo tasto passa fra catalogo e lettore. La spunta rappresenta la scelta della sessione e il testo lo stato restituito dal browser. [Prova e limiti](11_utilizzo.md).
 
+## RF22 · Modalità canta / nascondi accordi
+
+Nel lettore, un pulsante alterna la visualizzazione degli accordi: chitarra quando sono visibili, microfono quando sono nascosti. Il pulsante mantiene il nome accessibile «Modalità canta» e comunica lo stato con aria-pressed; il suggerimento indica l'azione successiva. Il testo, le note, le strofe e le interruzioni restano invariati. In modalità canta gli accordi non occupano spazio verticale; le righe composte soltanto da accordi scompaiono, mentre restano le righe vuote intenzionali del testo. La trasposizione continua ad aggiornare gli accordi nascosti, che ricompaiono già trasposti al ripristino.
+
+La scelta iniziale è «accordi visibili». Si conserva in sessionStorage per la sessione della scheda, anche tra brani, catalogo, playlist e ricaricamento; una nuova sessione parte dalla modalità suona. Nessuna scrittura su CRD, playlist o preferenze condivise.
+
 ## v0.6a · Selezione della raccolta
 
 Con una raccolta il selettore è nascosto. Con più raccolte si parte dalla prima e si può cambiare dal catalogo. Il lettore mostra il nome della raccolta sopra il titolo. Filtro e posizione verticale sono in memoria per raccolta finché il documento rimane aperto. Una raccolta vuota e una ricerca senza risultati hanno messaggi distinti.

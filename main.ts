@@ -33,6 +33,29 @@ setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
 
 const article = document.querySelector('article')!
+const chordToggle = document.querySelector<HTMLButtonElement>('#toggleChords')!
+const guitarIcon = document.querySelector<SVGElement>('#chordIconGuitar')!
+const microphoneIcon = document.querySelector<SVGElement>('#chordIconMicrophone')!
+const CHORDS_SESSION_KEY = 'chords-viewer:show-chords'
+function readChordsVisibility() {
+  try { return sessionStorage.getItem(CHORDS_SESSION_KEY) !== 'hidden' }
+  catch { return true }
+}
+let chordsVisible = readChordsVisibility()
+function updateChordVisibility() {
+  article.classList.toggle('chords-hidden', !chordsVisible)
+  guitarIcon.toggleAttribute('hidden', !chordsVisible)
+  microphoneIcon.toggleAttribute('hidden', chordsVisible)
+  chordToggle.setAttribute('aria-pressed', String(!chordsVisible))
+  chordToggle.title = chordsVisible ? 'Nascondi accordi' : 'Mostra accordi'
+}
+chordToggle.addEventListener('click', () => {
+  chordsVisible = !chordsVisible
+  try { sessionStorage.setItem(CHORDS_SESSION_KEY, chordsVisible ? 'visible' : 'hidden') }
+  catch { /* La funzione resta disponibile anche se lo storage è bloccato. */ }
+  updateChordVisibility()
+})
+updateChordVisibility()
 const play = document.querySelector('#play')!
 const speed = document.querySelector<HTMLInputElement>('input[type=range]')!
 const reset = document.querySelector('#reset')!
@@ -74,6 +97,7 @@ function render(){
   if (!resolved) return
   const {song,raw} = resolved
   article.replaceChildren()
+  article.classList.toggle('chords-hidden', !chordsVisible)
   let chorus = false, title = song.title
   const warnings = new Set<string>()
   raw.split(/\r\n?|\n/).forEach((source, index) => {
@@ -127,6 +151,9 @@ function render(){
         })
       }
     }
+    if (row.querySelector('b') && !row.querySelector('.note') &&
+        !Array.from(row.querySelectorAll('i')).some(lyric => lyric.textContent?.trim()))
+      row.classList.add('chord-only')
   })
   document.querySelector('h1')!.textContent = title
   document.querySelector('aside')!.textContent = warnings.size ?

@@ -97,3 +97,7 @@ Superati 16 casi validi e 7 ambigui o incompleti con confronto DOM dopo ripristi
 ## v0.6b M04 · Playlist PWA e API
 
 Su Node 24, dopo npm ci e con CHROMIUM disponibile, ripetere npm test, npm run test:web, node multi-web.test.mjs, node playlist-ui.test.mjs e node playlist-pwa.test.mjs. L'ultimo comando richiede OpenSSL per certificato effimero e usa HTTPS loopback con eccezione SPKI del solo certificato di prova. Nessun PAT vero; intercetta richieste API e controlla worker attivo, richieste e cache, sessione durante PUT, concorrenza, perdita risposta, bozza e A/B/A offline. Non usare l'eccezione certificato in produzione. Per procedura candidata --playlists, ricostruzione e collaudo reale previa autorizzazione vedere 17_playlist.md.
+
+## RF22 · Nascondere accordi
+
+Con Node 24, npm ci e CHROMIUM disponibile eseguire npm run test:web. A 360, 768 e 1280 px verificare icona/etichette accessibili, accordi visibili di default, alternanza, testo e note conservati, righe chord-only rimosse e righe vuote intenzionali preservate. Trasporre con accordi nascosti, ripristinare e verificare che al ritorno gli accordi siano nella tonalità corrente. Navigare tra brani e catalogo senza perdere la scelta, ricaricare la pagina mantenendo lo stato sessione, poi aprire una nuova scheda/sessione e verificare il ritorno agli accordi visibili. Ripetere apertura da playlist, avvio/pausa e autoscroll. Confermare che CRD, playlist e preferences.json non cambino.

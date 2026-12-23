@@ -12,7 +12,7 @@ RF10 comprende creazione, rinomina, modifica, eliminazione delle liste e selezio
 
 [RF21](https://github.com/dannyb78/accordi/issues/12) individua i CRD con errori di sintassi e indica file, riga e motivo. Distingue gli errori dalle sigle da verificare musicalmente. Il controllo è in sola lettura e non blocca la consultazione.
 
-RF22 consente di leggere solo il testo e ripristinare gli accordi nella trasposizione corrente senza modificare il CRD.
+RF22 consente di leggere solo il testo e ripristinare gli accordi nella trasposizione corrente senza modificare il CRD. Il comando usa un'icona contestuale chitarra/microfono e mantiene la scelta in sessionStorage per la durata della sessione della scheda, anche durante navigazione e reload; una nuova sessione parte con gli accordi visibili.
 
 RF23 (priorità bassa) estende RF12 con velocità autoscroll per riferimento composto, ripristinata all’apertura senza avvio automatico; Salva attivo per trasposizione o velocità modificate. Salvataggio solo esplicito dall'amministratore. L'uscita dal lettore, Indietro e navigazione playlist non mostrano conferma e non salvano: le modifiche non salvate sono temporanee. Nessun prompt in uscita, nessuna scrittura automatica; gestione errori/conflitti preserva la bozza finché resta aperta la lettura. Consultazione senza login, modifiche visitatore temporanee. [#67](https://github.com/dannyb78/accordi/issues/67).
 

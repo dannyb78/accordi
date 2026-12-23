@@ -38,7 +38,20 @@
 </section>
 <section class="inner" id="lists" hidden></section>
 <header hidden><nav>
-<div class="topline" id="readerTop"><button id="back">‹ Catalogo</button></div>
+<div class="topline" id="readerTop">
+  <button id="back">‹ Catalogo</button>
+  <button id="toggleChords" type="button" aria-pressed="false" aria-label="Modalità canta" title="Nascondi accordi">
+    <svg id="chordIconGuitar" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="7" cy="17" r="3"/>
+      <circle cx="17" cy="7" r="3"/>
+      <path d="m9.1 14.9 5.8-5.8M5.2 14.8l3.6 3.6M14.8 5.2l3.6 3.6M18.5 4.5l2-2M19.5 8.5l2 2"/>
+    </svg>
+    <svg id="chordIconMicrophone" viewBox="0 0 24 24" aria-hidden="true" hidden>
+      <rect x="9" y="2" width="6" height="12" rx="3"/>
+      <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
+    </svg>
+  </button>
+</div>
 <div class="controls">
 <button id="down" aria-label="Scendi di un semitono">−</button>
 <button id="reset" title="Ripristina tonalità originale">0</button>

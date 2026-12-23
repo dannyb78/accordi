@@ -97,7 +97,7 @@ dialog::backdrop{background:#102e36aa}
 #links #wake{margin-left:auto;margin-right:4px;width:108px;min-width:0;flex-shrink:0;align-self:center;height:44px;padding:1px 4px;gap:0 3px;font-size:12px;border:0}
 #links #wakeState{font-size:11px;line-height:1.1}
 #links:has(#wake){padding-inline:max(0px, (100% - 980px)/2)}
-#links:has(#wake)~header #readerTop{display:none}
+#links:has(#wake)~header #readerTop{display:flex;flex:0 0 52px;min-width:52px;justify-content:flex-end}
 #links:has(#wake)~header .controls{flex:1}
 #links:has(#wake)~header nav{padding-block:6px}
 #sequence #back{margin:0}
@@ -127,3 +127,16 @@ dialog::backdrop{background:#102e36aa}
  #links button:not(#wake){font-size:11px;padding:0}
  #links #wake{width:96px}
 }
+
+#toggleChords{
+ width:44px;min-width:44px;height:44px;padding:0;
+ display:inline-flex;align-items:center;justify-content:center;
+}
+#toggleChords svg{
+ width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+#toggleChords:hover,#toggleChords:focus-visible{background:#306164}
+#toggleChords[aria-pressed=true]{color:#ace6ce}
+article.chords-hidden b{display:none}
+article.chords-hidden .line.chord-only{display:none}

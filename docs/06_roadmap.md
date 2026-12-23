@@ -77,3 +77,8 @@ La PR iniziale [#102](https://github.com/dannyb78/accordi/pull/102) (`ac03/rf22-
 ## RF19 · Dimensione caratteri nel lettore · #110 · completata e pubblicata
 
 I controlli A− / A+ sono presenti nella barra strumenti del lettore e ridimensionano insieme testo e accordi. La scelta resta temporanea per sessione della scheda (sessionStorage), con default 100%, passo 10% e limiti 70–150%. Non è stata introdotta una preferenza persistente: la dimensione predefinita salvabile in Impostazioni sarà valutata successivamente. Nessuna modifica alle preferenze musicali condivise. Specifica in [Issue #110](https://github.com/dannyb78/accordi/issues/110). PR #111 e #112 integrate; test e pubblicazione Preview completati con esito positivo (run #51422137909).
+
+
+## CI · Nessuna run per PR solo documentali · #125
+
+D32 è stata raffinata con D33: il trigger `pull_request` di `test-pr.yml` ignora i soli file Markdown in `docs/` (cartella e sottocartelle). Le PR esclusivamente documentali non generano più workflow run né log; le PR miste continuano ad attivare la regressione completa. `workflow_dispatch` resta invariato e sempre completo. Il controllo interno D32 è mantenuto come ulteriore fail-safe. Tracciamento: [Issue #125](https://github.com/dannyb78/accordi/issues/125).

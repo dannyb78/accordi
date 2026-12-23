@@ -30,7 +30,7 @@ Preview pubblica di prova autorizzata, automazione di dati e UUID collaudata (#5
 
 ## Correzioni non bloccanti
 
-- [#120 CI · Saltare la suite applicativa nelle PR esclusivamente documentali](https://github.com/dannyb78/accordi/issues/120): approvata la selezione dell'ambito nel workflow PR. Le PR composte solo da Markdown sotto `docs/` mantengono il check `test` ma saltano Node/Chromium e regressioni; modifiche miste o non documentali eseguono la suite completa. Decisione D32; implementazione e verifica da registrare con PR.
+- [#120 CI · Saltare la suite applicativa nelle PR esclusivamente documentali](https://github.com/dannyb78/accordi/issues/120): PR [#121](https://github.com/dannyb78/accordi/pull/121) integrata; regressione completa superata dal run [#51431358107](https://github.com/dannyb78/accordi/actions/runs/51431358107). In attesa della verifica reale del percorso leggero con una PR solo documentale (#122).
 
 - [#98 Ottimizzazione tempi pipeline Preview](https://github.com/dannyb78/accordi/issues/98): attività tecnica non bloccante, in corso. Dopo PR #115, run #51425958385 (cache miss) 5 min 38 s; run #51428640823 (cache hit npm e Playwright) 6 min 15 s, con step di generazione/verifica di 5 min 05 s. Rispetto alla baseline #51422137909 (6 min 50 s) il run cache-hit è −35 s, ma è 37 s più lento del precedente cache-miss: dati variabili, beneficio stabile non dimostrato. Copertura invariata.
 - [#117 RF19 · Includere il titolo del brano nel ridimensionamento](https://github.com/dannyb78/accordi/issues/117): rifinitura aperta; A−/A+ dovrà ridimensionare anche il titolo, mantenendo la gerarchia tipografica rispetto a testo e accordi.

@@ -89,3 +89,7 @@ Accettata M04 e chiusa v0.6b (#55). PR #80 e #81 integrate; Preview v0.6b applic
 ## 23 dicembre 2026 · AC00 · Review grafica UI
 
 Review aggregata PR #136: barra globale con indicatore connessione/sincronizzazione a quattro stati, indicatore aggiornamento PWA, Wake Lock monitor/lucchetto senza testo visibile; controllo update al ritorno in foreground e ogni 60 secondi online; comando «Aggiorna dati condivisi»; revisione app, snapshot dati fallback e timestamp build UTC nelle Impostazioni. Decisioni D37, specifica docs/04_ui_ux.md, roadmap e piano test aggiornati. Nessuna modifica ai dati musicali. Nessuna pubblicazione Preview implicita.
+
+## 23 dicembre 2026 · Chiusura review grafica AC00
+
+Integrata PR #136 (squash `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`) dopo regressione completa riuscita nella run #51458304657: npm test 15/15, npm run test:web, Chromium 360/768/1280 e integrità del repertorio. Completate e chiuse le Issue #64, #85, #86, #100, #131 e #134. Preview non pubblicata: resta subordinata ad autorizzazione esplicita. Aperta Issue #137 ad alta priorità per ridurre le attivazioni ripetute dei workflow osservate durante gli aggiornamenti ravvicinati della PR.

@@ -100,6 +100,10 @@ RF19 #117: estendere la scala temporanea A−/A+ anche al titolo del brano, mant
 
 La PR [#99](https://github.com/dannyb78/accordi/pull/99) è integrata. I commit che modificano soltanto `preferences.json` (due salvataggi consecutivi osservati) e `playlists.json` non hanno generato run push; la sincronizzazione online tra dispositivi è stata confermata e la Preview manuale [#51441121741](https://github.com/dannyb78/accordi/actions/runs/51441121741) è riuscita. I trigger musicali `songs/**` e `song-ids.json` restano configurati, ma la loro attivazione effettiva tramite push non è stata riprovata: controllo operativo non bloccante. Le bozze offline persistenti sono fuori dal perimetro M04.4 e demandate alla [#132](https://github.com/dannyb78/accordi/issues/132).
 
-### Esito review grafica · PR #136
+### Esito review grafica · PR #136 · completata
 
-La review unifica #64, #85, #86, #100, #131 e #134. Il dettaglio delle decisioni è in D37 e la specifica in docs/04_ui_ux.md. La PR include codice, test, aggiornamento pin Preview e documentazione; nessuna pubblicazione è avviata. L'esito tecnico e la chiusura delle Issue saranno registrati dopo la regressione completa e il merge.
+La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in main il 23 dicembre 2026 con squash commit `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`. La run finale [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657) sul commit candidato `ebfc34b5fbde18de65e368f113fc64b425c12b53` è riuscita: regressione applicativa, web/PWA, viewport 360/768/1280 px e integrità del repertorio. Tutte le sei Issue #64, #85, #86, #100, #131 e #134 sono state aggiornate e chiuse come completate.
+
+La Preview non è stata pubblicata: il workflow resta manuale e richiede autorizzazione esplicita. I due checkout `app` di `.github/workflows/preview.yml` sono fissati al commit applicativo verificato `f7558c90a09d9f07536c74ec13b1b991312b7810`; il test Preview è fissato al commit `a6b95880655a330a733c675966fa4f3767d2f95f`.
+
+Durante la lavorazione si sono osservate numerose attivazioni ravvicinate di `Test automatici PR`. La nuova Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta, è dedicata alla revisione della strategia dei trigger e al coordinamento delle esecuzioni. Non sono state apportate modifiche ai workflow nell'ambito della review grafica.

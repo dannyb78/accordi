@@ -146,3 +146,7 @@ AC00 approva di accorpare in un'unica review grafica le piccole attività UI gi�
 - **Release (#131):** incorporare revisione applicativa, eventuale revisione snapshot dati di fallback e data/ora build UTC. Non confondere snapshot e dati live; nessuna richiesta di rete o telemetria.
 
 Tutti e tre i controlli iconici non mostrano testo permanente; sono ammessi tooltip e nomi accessibili. Nessuna modifica a CRD, UUID, dati musicali, permessi o servizi. La Preview non viene pubblicata automaticamente; richiede autorizzazione esplicita separata.
+
+### Esito D37 · integrazione e tracciabilità
+
+La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in main il 23 dicembre 2026 con squash commit `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`. La regressione completa finale [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657), associata al commit candidato `ebfc34b5fbde18de65e368f113fc64b425c12b53`, è riuscita. Le Issue #64, #85, #86, #100, #131 e #134 sono state aggiornate e chiuse. Nessuna pubblicazione Preview è stata avviata; resta necessaria autorizzazione esplicita. La sequenza di attivazioni ripetute dei workflow è tracciata separatamente nella Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta, senza anticiparne l'implementazione o modificare i trigger in questa consegna.

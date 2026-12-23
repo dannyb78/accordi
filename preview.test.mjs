@@ -28,13 +28,17 @@ try{
   online=true
   const context=await browser.newContext({viewport:{width,height:720}})
   const demo=await context.newPage()
-  const ready=p=>p.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state))
-  await demo.goto(url); await ready(demo)
-  await demo.reload(); await ready(demo)
+  const demoReady=p=>p.getByText('Disponibile offline',{exact:true}).waitFor()
+  const previewReady=p=>p.waitForFunction(()=>{
+    const state=document.querySelector('#connectionState')?.dataset.state
+    return state === 'online' || state === 'offline-ready'
+  })
+  await demo.goto(url); await demoReady(demo)
+  await demo.reload(); await demoReady(demo)
   assert.equal(await demo.locator('#results button').count(),2)
   const p=await context.newPage()
-  await p.goto(url+'preview/'); await ready(p)
-  await p.reload(); await ready(p)
+  await p.goto(url+'preview/'); await previewReady(p)
+  await p.reload(); await previewReady(p)
   const manifest=await p.evaluate(async()=>await (await fetch('./manifest.webmanifest')).json())
   assert.equal(manifest.name,'Chords Viewer Preview')
   assert.equal(await p.evaluate(()=>navigator.serviceWorker.controller.scriptURL),url+'preview/sw.js')
@@ -43,7 +47,7 @@ try{
   online=false
   await context.setOffline(true)
   await p.close(); const offline=await context.newPage(); assert((await offline.goto(url+'preview/')).fromServiceWorker())
-  await ready(offline)
+  await previewReady(offline)
   for(const id of ids){
     await offline.locator('#results button[value="'+id+'"]').click()
     assert.equal(await offline.evaluate(()=>history.state.chordsViewerSong.songId),id)
@@ -58,7 +62,7 @@ try{
     assert.equal(Number(await offline.innerText('#reset')),Math.min(12,transpose+1))
     await offline.goBack(); await offline.waitForSelector('#catalog')
   }
-  assert((await demo.reload()).fromServiceWorker()); await ready(demo)
+  assert((await demo.reload()).fromServiceWorker()); await demoReady(demo)
   assert.equal(await demo.locator('#results button').count(),2)
   const keys=await offline.evaluate(()=>caches.keys())
   assert.equal(keys.length,2)

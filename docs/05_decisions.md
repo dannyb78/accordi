@@ -150,3 +150,12 @@ Tutti e tre i controlli iconici non mostrano testo permanente; sono ammessi tool
 ### Esito D37 · integrazione e tracciabilità
 
 La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in main il 23 dicembre 2026 con squash commit `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`. La regressione completa finale [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657), associata al commit candidato `ebfc34b5fbde18de65e368f113fc64b425c12b53`, è riuscita. Le Issue #64, #85, #86, #100, #131 e #134 sono state aggiornate e chiuse. Nessuna pubblicazione Preview è stata avviata; resta necessaria autorizzazione esplicita. La sequenza di attivazioni ripetute dei workflow è tracciata separatamente nella Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta, senza anticiparne l'implementazione o modificare i trigger in questa consegna.
+
+
+## D38 · Correzione del test di pubblicazione Preview · 24 dicembre 2026
+
+La run Preview [#51459371861](https://github.com/dannyb78/accordi/actions/runs/51459371861) ha completato il job `register`, ma il job `build` è fallito nel test Playwright prima del deploy. Il test applicava il selettore `#connectionState` sia alla demo D18 (`/accordi/`) sia alla nuova Preview (`/accordi/preview/`), benché la demo esponga lo stato «Disponibile offline» e la Preview esponga `#connectionState[data-state]`. Il deploy è stato correttamente saltato; il log non dimostra un difetto del codice applicativo.
+
+La correzione tracciata nella [Issue #139](https://github.com/dannyb78/accordi/issues/139) separa `demoReady` e `previewReady`, usando il testo previsto dalla demo e uno stato DOM opzionale/controllato per la Preview. Il workflow recupera `preview.test.mjs` da un checkout separato della revisione che ha avviato il workflow (`github.sha`), indipendente dal ref dati eventualmente selezionato e dal pin del codice applicativo. Viene eseguito anche `node --check` prima della suite.
+
+Restano invariati codice applicativo e demo, pin applicativi, trigger, permessi, condizioni di pubblicazione, contenuti musicali e copertura delle verifiche. La correzione non affronta né modifica la strategia di attivazione dei workflow, che resta separata nell'Issue [#137](https://github.com/dannyb78/accordi/issues/137). La pubblicazione Preview continua a richiedere l'avvio manuale già previsto.

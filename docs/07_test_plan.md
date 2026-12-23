@@ -271,3 +271,16 @@ Le Issue restano separate per tracciabilità anche se la consegna è unica. La v
 ### Esito finale · review grafica AC00 · PR #136
 
 La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in main con squash commit `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`. La run finale [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657), sul commit candidato `ebfc34b5fbde18de65e368f113fc64b425c12b53`, ha completato con successo npm test (15/15), npm run test:web, le prove Chromium a 360/768/1280 px e il controllo che songs/ e song-ids.json non siano stati modificati. Sono stati verificati indicatore connessione a quattro stati (incluso file://), aggiornamento PWA, Wake Lock icon-only, etichetta «Aggiorna dati condivisi» per ospite/amministratore senza PUT e metadati release UTC offline. Le Issue #64, #85, #86, #100, #131 e #134 sono chiuse. Nessun deploy Preview è stato eseguito; richiede autorizzazione esplicita. Le attivazioni ravvicinate dei workflow sono registrate nella Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta.
+
+
+## Correzione test Preview · Issue #139 · 24 dicembre 2026
+
+La suite di pubblicazione deve distinguere le due interfacce senza indebolire le verifiche esistenti:
+
+1. **Demo D18:** dopo apertura e reload di `/accordi/`, attendere il testo esatto «Disponibile offline»; ripetere il controllo dopo il reload offline da service worker.
+2. **Preview:** dopo apertura e reload di `/accordi/preview/`, attendere `#connectionState` soltanto quando esiste e verificare che `data-state` sia `online` o `offline-ready`; usare lo stesso helper nella sessione offline.
+3. **Indipendenza delle revisioni:** il file `preview.test.mjs` deve provenire da un checkout separato al valore `github.sha` della run, non dal ref dati `DATA_REF` né da uno SHA storico hard-coded. Verificare anche la sintassi con `node --check`.
+4. **Copertura invariata:** mantenere test di manifest, service worker indipendenti demo/Preview, elenco UUID, preferenze, navigazione brani, trasposizione, cache offline e tre viewport 360/768/1280 px.
+5. **Sicurezza pubblicazione:** la run di regressione PR non pubblica; il workflow Preview resta manuale e il job deploy resta subordinato al successo del job build.
+
+La run [#51459371861](https://github.com/dannyb78/accordi/actions/runs/51459371861) costituisce il caso negativo di riferimento: `register` superato, `build` fallito per selettore nullo sulla demo, `deploy` saltato. La correzione si considera verificata solo dopo una nuova esecuzione completa del workflow Preview e l'esito positivo dei tre job; nessuna distribuzione viene avviata dalla PR.

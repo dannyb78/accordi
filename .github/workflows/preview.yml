@@ -111,6 +111,11 @@ jobs:
           ref: 8ca66a106862c1a4606820374c3f876f25933041
           path: demo
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: test-source
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
@@ -157,8 +162,9 @@ jobs:
           python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data) --verify-live
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
-          # Test isolato e fissato, senza eseguire codice dalla revisione dati.
-          git -C ../project show a6b95880655a330a733c675966fa4f3767d2f95f:preview.test.mjs > preview-v07.test.mjs
+          # Test dalla revisione del workflow, indipendente dal ref dati e dal pin applicativo.
+          cp ../test-source/preview.test.mjs preview-v07.test.mjs
+          node --check preview-v07.test.mjs
           node preview-v07.test.mjs dist/site ../project --preferences
           node preview-update.test.mjs ../project ../demo/dist/m07/site
           node playlist-pwa.test.mjs

@@ -55,6 +55,10 @@ M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riap
 
 D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.
 
-## RF22 anticipata · attività autonoma
+## RF22 · completata e pubblicata
 
-L'Issue [#40](https://github.com/dannyb78/accordi/issues/40) è anticipata come intervento indipendente prima della milestone v0.9. La priorità e le milestone delle altre attività restano invariate; la verifica e l'accettazione restano associate alla PR dedicata.
+L'Issue [#40](https://github.com/dannyb78/accordi/issues/40) è stata accettata da AC00 il 23 dicembre 2026. PR [#104](https://github.com/dannyb78/accordi/pull/104) integrata in main; test PR #51404861255 superati; Preview pubblicata con run #51408408574 su https://dannyb78.github.io/accordi/preview/. L'utente ha verificato il funzionamento della modalità canta e la persistenza della scelta per sessione. RF22 completata senza spostare le altre milestone.
+
+## Rifinitura lettore · #105
+
+Intervento estetico richiesto da AC00 e in implementazione: nota musicale al posto della chitarra, maggiore spaziatura tra i controlli, etichetta «Traspositore», stato Avvia/Pausa evidenziato solo durante autoplay attivo e rimozione del fallback «CHORDS VIEWER» sopra il titolo. Nessuna variazione al comportamento o alla persistenza RF22.

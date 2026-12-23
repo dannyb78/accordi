@@ -41,10 +41,10 @@
 <div class="topline" id="readerTop">
   <button id="back">‹ Catalogo</button>
   <button id="toggleChords" type="button" aria-pressed="false" aria-label="Modalità canta" title="Nascondi accordi">
-    <svg id="chordIconGuitar" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="7" cy="17" r="3"/>
-      <circle cx="17" cy="7" r="3"/>
-      <path d="m9.1 14.9 5.8-5.8M5.2 14.8l3.6 3.6M14.8 5.2l3.6 3.6M18.5 4.5l2-2M19.5 8.5l2 2"/>
+    <svg id="chordIconNote" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 18V5l11-2v13"/>
+      <ellipse cx="6.5" cy="18.5" rx="3.5" ry="2.5" transform="rotate(-18 6.5 18.5)"/>
+      <ellipse cx="17.5" cy="16.5" rx="3.5" ry="2.5" transform="rotate(-18 17.5 16.5)"/>
     </svg>
     <svg id="chordIconMicrophone" viewBox="0 0 24 24" aria-hidden="true" hidden>
       <rect x="9" y="2" width="6" height="12" rx="3"/>
@@ -53,12 +53,17 @@
   </button>
 </div>
 <div class="controls">
-<button id="down" aria-label="Scendi di un semitono">−</button>
-<button id="reset" title="Ripristina tonalità originale">0</button>
-<button id="up" aria-label="Sali di un semitono">+</button>
-<button id="play">Avvia</button>
-<label>Velocità<input type="range" min="5" max="90" value="28" aria-label="Velocità in pixel al secondo"></label>
-<button hidden id="speedReset" title="Ripristina 28 px/s"></button>
+  <div class="transpose-control" role="group" aria-label="Traspositore">
+    <span class="control-caption">Traspositore</span>
+    <div class="transpose-buttons">
+      <button id="down" aria-label="Scendi di un semitono">−</button>
+      <button id="reset" title="Ripristina tonalità originale">0</button>
+      <button id="up" aria-label="Sali di un semitono">+</button>
+    </div>
+  </div>
+  <button id="play" type="button" aria-pressed="false" data-active="false">Avvia</button>
+  <label>Velocità<input type="range" min="5" max="90" value="28" aria-label="Velocità in pixel al secondo"></label>
+  <button hidden id="speedReset" title="Ripristina 28 px/s"></button>
 </div></nav>
 <div id="preferenceBar" hidden>
   <span id="feedback" role="status"></span>

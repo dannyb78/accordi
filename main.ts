@@ -34,7 +34,7 @@ let current: SongRef | undefined
 
 const article = document.querySelector('article')!
 const chordToggle = document.querySelector<HTMLButtonElement>('#toggleChords')!
-const guitarIcon = document.querySelector<SVGElement>('#chordIconGuitar')!
+const noteIcon = document.querySelector<SVGElement>('#chordIconNote')!
 const microphoneIcon = document.querySelector<SVGElement>('#chordIconMicrophone')!
 const CHORDS_SESSION_KEY = 'chords-viewer:show-chords'
 function readChordsVisibility() {
@@ -44,7 +44,7 @@ function readChordsVisibility() {
 let chordsVisible = readChordsVisibility()
 function updateChordVisibility() {
   article.classList.toggle('chords-hidden', !chordsVisible)
-  guitarIcon.toggleAttribute('hidden', !chordsVisible)
+  noteIcon.toggleAttribute('hidden', !chordsVisible)
   microphoneIcon.toggleAttribute('hidden', chordsVisible)
   chordToggle.setAttribute('aria-pressed', String(!chordsVisible))
   chordToggle.title = chordsVisible ? 'Nascondi accordi' : 'Mostra accordi'
@@ -56,16 +56,22 @@ chordToggle.addEventListener('click', () => {
   updateChordVisibility()
 })
 updateChordVisibility()
-const play = document.querySelector('#play')!
+const play = document.querySelector<HTMLButtonElement>('#play')!
 const speed = document.querySelector<HTMLInputElement>('input[type=range]')!
 const reset = document.querySelector('#reset')!
 let steps = 0
 let frame = 0
 
+function setPlayState(active:boolean) {
+  play.textContent = active ? 'Pausa' : 'Avvia'
+  play.setAttribute('aria-pressed',String(active))
+  play.dataset.active = String(active)
+}
+
 function stop(){
   cancelAnimationFrame(frame)
   frame = 0
-  play.textContent = 'Avvia'
+  setPlayState(false)
 }
 
 play.addEventListener('click', () => {
@@ -79,7 +85,7 @@ play.addEventListener('click', () => {
     if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return stop()
     frame = requestAnimationFrame(move)
   }
-  play.textContent = 'Pausa'
+  setPlayState(true)
   frame = requestAnimationFrame(move)
 })
 document.addEventListener('visibilitychange',stop)
@@ -389,8 +395,10 @@ function openSong(ref: SongRef, fromHistory = false) {
   catalog.hidden = true
   header.hidden = reader.hidden = false
   const {song} = resolved
-  reader.querySelector('small')!.textContent =
-    [multiple && views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter(Boolean).join(' · ') || 'CHORDS VIEWER'
+  const caption = [multiple && views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter(Boolean).join(' · ')
+  const metadata = reader.querySelector('small')!
+  metadata.textContent = caption
+  metadata.hidden = !caption
   render()
   scrollTo(0,0)
   reader.querySelector('h1')!.focus({preventScroll:true})

@@ -101,3 +101,12 @@ Su Node 24, dopo npm ci e con CHROMIUM disponibile, ripetere npm test, npm run t
 ## RF22 · Nascondere accordi
 
 Con Node 24, npm ci e CHROMIUM disponibile eseguire npm run test:web. A 360, 768 e 1280 px verificare icona/etichette accessibili, accordi visibili di default, alternanza, testo e note conservati, righe chord-only rimosse e righe vuote intenzionali preservate. Trasporre con accordi nascosti, ripristinare e verificare che al ritorno gli accordi siano nella tonalità corrente. Navigare tra brani e catalogo senza perdere la scelta, ricaricare la pagina mantenendo lo stato sessione, poi aprire una nuova scheda/sessione e verificare il ritorno agli accordi visibili. Ripetere apertura da playlist, avvio/pausa e autoscroll. Confermare che CRD, playlist e preferences.json non cambino.
+
+## RF24 · Rifinitura visiva del lettore · #105
+
+Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare a 360, 768 e 1280 px:
+1. Nota musicale visibile con accordi visibili e microfono con accordi nascosti; nome accessibile e `aria-pressed` del toggle RF22 invariati.
+2. «Traspositore» sopra − / 0 / +; gruppo leggibile e spaziatura tra strumenti pari ai valori responsive previsti.
+3. Pulsante Avvia neutro con `aria-pressed=false` e `data-active=false`; passando a Pausa diventa evidenziato con entrambi gli stati true. Premendo di nuovo o fermandosi a fine scorrimento torna neutro.
+4. Metadati (artista/tonalità/raccolta) mostrati quando disponibili; nessuna scritta «CHORDS VIEWER» e nessuna riga vuota sopra il titolo quando sono assenti.
+5. Le regressioni RF22 su accordi, righe chord-only, persistenza sessione, navigazione, trasposizione e offline continuano a passare. Nessuna modifica a CRD, UUID, playlist, preferenze condivise o workflow di pubblicazione.

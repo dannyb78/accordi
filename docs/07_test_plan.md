@@ -225,7 +225,7 @@ Con Node 24, `npm ci`, Chromium e `npm run test:web`, verificare ai viewport 360
 3. RF19: trasposizione e modalità canta RF22 restano operative a ogni scala; il titolo non si sovrappone e non provoca overflow orizzontale.
 4. Issue #128: il pulsante Modalità canta resta allineato con il pulsante Catalogo nella barra superiore; su viewport desktop il bordo inferiore coincide con quello della riga dei controlli. A 360 px verificare l'allineamento nella riga superiore e l'assenza di spostamenti o sovrapposizioni.
 5. RF22: icone nota/microfono, aria-pressed, title, sessionStorage e comportamento di nascondere/ripristinare accordi invariati.
-6. Regressioni web/offline/PWA e integrità del repertorio; nessuna modifica a CRD, UUID, playlist, preferences.json o workflow di pubblicazione.
+6. Regressioni web/offline/PWA e integrità del repertorio; nessuna modifica a CRD, UUID, playlist o preferences.json. Per la sola pubblicazione Preview, i checkout applicativi in preview.yml devono puntare alla revisione testata; non cambiare trigger, dati o workflow della demo.
 
 Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano distinte anche se le modifiche sono consegnate nella stessa PR.
 
@@ -237,7 +237,12 @@ Le Issue #117 (RF19) e #128 (allineamento UI) e le decisioni D34/D35 restano dis
 - npm test: 15 test superati, 0 falliti. Build web e npm run test:web superati.
 - Chromium: 360, 768 e 1280 px; test di scala del titolo, allineamento Modalità canta (bordo inferiore desktop e allineamento superiore mobile), overflow del titolo lungo, limiti 70–150%, sessionStorage e regressioni RF22 superati.
 - Offline/PWA: nuova sessione, precache interrotto/corrotto, ripristino, navigazione e riavvio offline superati. Integrità repertorio: nessuna modifica a songs/ o song-ids.json.
-- Nessun workflow di pubblicazione o deploy Preview avviato. PR #129 non integrata; Issue #117 e #128 restano aperte in attesa della verifica visiva e dell'accettazione AC00.
+- Nessun workflow di pubblicazione o deploy Preview avviato automaticamente. PR #129 integrata; le Issue #117 e #128 sono state chiuse come completate dopo il superamento della regressione. La pubblicazione Preview resta da avviare manualmente con `publish=true` e `revision` vuota.
 ### Pubblicazione Preview della rifinitura RF19 #117 / UI #128
 
 Dopo l'integrazione della PR #129 su main, avviare manualmente il workflow `Preview HTTPS (repertorio pubblico di prova)` con `publish=true` e `revision` vuota. Prima dell'avvio verificare che entrambi i checkout `app` in `preview.yml` puntino al commit applicativo collaudato `7f1f39114560d0c3fca17e2e22911e2dfab2e807`. Confermare esito positivo dei job `register`, `build` e `deploy`, suite di verifica della Preview superata e URL Pages prodotto dal deploy. La Preview non deve usare il precedente pin `928ada7893d21385a1472d3a1ee1baf5d1b9f909`.
+### Esito finale e integrazione · RF19 #117 / UI #128
+
+PR [#129](https://github.com/dannyb78/accordi/pull/129) integrata in main il 23 dicembre 2026 con squash commit `5dba2f79047cf2bf4c89e1e73c527fb5b18dea81`. La run [#51440017373](https://github.com/dannyb78/accordi/actions/runs/51440017373) è terminata con successo: setup Node 24, dipendenze/Chromium, regressione applicativa, regressione web/PWA, test Chromium 360/768/1280 px e controllo integrità archivio. npm test 15/15, titolo ridimensionato e titolo lungo al 150%, allineamento Modalità canta, RF22, sessionStorage e test offline superati.
+
+In `.github/workflows/preview.yml` entrambi i checkout `app` puntano alla revisione testata `7f1f39114560d0c3fca17e2e22911e2dfab2e807`. Il merge non ha avviato automaticamente il workflow Preview perché il trigger push è limitato a `songs/**` e `song-ids.json`. La Preview richiede un avvio manuale (`workflow_dispatch`) con `publish=true` e `revision` vuota; la pubblicazione resta in attesa di questo singolo passaggio.

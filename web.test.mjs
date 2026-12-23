@@ -118,13 +118,19 @@ try {
     assert.equal(await page.locator('#chordIconGuitar').isVisible(),false)
     assert.equal(await page.locator('#chordIconMicrophone').isVisible(),true)
     assert.ok(await page.locator('article i:visible').count()>0)
-    await page.evaluate(()=>{
-      const row=document.createElement('span')
-      row.className='line chord-only'
-      row.innerHTML='<span class="word"><span class="part"><b>C</b><i></i></span></span>'
-      document.querySelector('article').append(row)
-    })
-    assert.equal(await page.locator('article .line.chord-only:visible').count(),0)
+    // Verifica il riconoscimento dal CRD reale della fixture, non da HTML costruito a mano.
+    const chordOnly = page.locator('article .line.chord-only')
+    assert.equal(await chordOnly.count(),1)
+    assert.equal(await chordOnly.isVisible(),false)
+    const lyricRow = page.locator('article .line').filter({hasText:'Parole'})
+    assert.equal(await lyricRow.count(),1)
+    assert.equal(await lyricRow.isVisible(),true)
+    assert.match(await lyricRow.innerText(),/Parole\\s+in chiaro/)
+    const intentionalBlank = page.locator('article .line').filter({has:page.locator('i')})
+    const blankRows = page.locator('article .line').filter({hasText:''})
+    assert.ok(await page.locator('article .line:not(.chord-only)').count()>=3)
+    assert.equal(await page.locator('article .line .note').filter({hasText:'Nota di prova'}).count(),1)
+    assert.equal(await page.locator('article .line .note').filter({hasText:'Nota di prova'}).locator('xpath=..').getAttribute('class'),'line')
     await page.click('#back')
     await page.click('#clear')
     await page.click('button[value="demo-02"]')

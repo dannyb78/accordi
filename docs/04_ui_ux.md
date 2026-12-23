@@ -72,7 +72,7 @@ Un solo spazio iconico con quattro stati principali:
 3. **Offline, repertorio locale disponibile:** Wi-Fi barrato illuminato; l'app resta utilizzabile con la copia locale.
 4. **Offline, repertorio locale non disponibile:** Wi-Fi barrato con X, attenuato/spento.
 
-Lo stato offline dipende dalla verifica effettiva del precache PWA (tutte le risorse attese presenti), non dalla sola assenza di rete. Tooltip e nome accessibile distinguono i quattro stati. Un errore di sincronizzazione online usa le frecce statiche in ambra e comunica che è conservata l'ultima copia locale valida.
+Lo stato offline dipende dalla verifica effettiva del precache PWA (tutte le risorse attese presenti), non dalla sola assenza di rete. La build HTML autonoma aperta con file:// segnala repertorio locale pronto perché il catalogo è incorporato nel file stesso. Tooltip e nome accessibile distinguono i quattro stati. Un errore di sincronizzazione online usa le frecce statiche in ambra e comunica che è conservata l'ultima copia locale valida.
 
 ### Indicatore aggiornamento PWA
 

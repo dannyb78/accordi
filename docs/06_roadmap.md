@@ -82,3 +82,8 @@ I controlli A− / A+ sono presenti nella barra strumenti del lettore e ridimens
 ## CI · Nessuna run per PR solo documentali · #125
 
 D32 è stata raffinata con D33: il trigger `pull_request` di `test-pr.yml` ignora i soli file Markdown in `docs/` (cartella e sottocartelle). Le PR esclusivamente documentali non generano più workflow run né log; le PR miste continuano ad attivare la regressione completa. `workflow_dispatch` resta invariato e sempre completo. Il controllo interno D32 è mantenuto come ulteriore fail-safe. Tracciamento: [Issue #125](https://github.com/dannyb78/accordi/issues/125).
+
+
+### Esito D33 · PR #126 · 23 dicembre 2026
+
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata in `main` (squash `153a5716a466fad32f4d24a4826725f27e11a279`). Run completa [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) superata: regressione applicativa, web/PWA e controllo integrità repertorio. Le PR composte solo da Markdown sotto `docs/` non avviano più il workflow; le PR miste restano soggette alla suite completa. `workflow_dispatch` resta sempre completo. La prima conferma empirica di assenza di run verrà dai prossimi interventi solo documentali.

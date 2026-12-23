@@ -11,7 +11,8 @@ const revision='a'.repeat(40)
 const tmp=fs.mkdtempSync(join(tmpdir(),'accordi-preview-'))
 const snapshot=()=>new Map(fs.readdirSync('dist/preview',{recursive:true})
   .filter(p=>fs.statSync(join('dist/preview',p)).isFile()).map(p=>[p,fs.readFileSync(join('dist/preview',p))]))
-const build=(root,tag)=>execFileSync(process.execPath,['build-preview.mjs',root,revision],{env:{...process.env,CHORDS_RELEASE:tag}})
+const testBuildTime='2000-01-01T00:00:00.000Z'
+const build=(root,tag)=>execFileSync(process.execPath,['build-preview.mjs',root,revision],{env:{...process.env,CHORDS_RELEASE:tag,APP_BUILD_TIME:testBuildTime}})
 const registry=JSON.parse(fs.readFileSync(join(source,'song-ids.json')))
 const [id,path]=registry.find(r=>r[1])
 const demo=resolve(process.argv[3] || '../d18-work/dist/m07/site')
@@ -85,6 +86,8 @@ try {
   console.log('Aggiornamento testo/nuovo UUID, rollback e cache D18 verificati')
 } finally {
   await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})
-  // Non lasciare fixture in dist/preview. Ricostruire la build pubblicabile.
-  build(source,process.env.CHORDS_RELEASE||revision)
+  // Non lasciare fixture in dist/preview. Ripristinare una build reale, senza il timestamp sintetico.
+  const env={...process.env,CHORDS_RELEASE:process.env.CHORDS_RELEASE||revision}
+  delete env.APP_BUILD_TIME
+  execFileSync(process.execPath,['build-preview.mjs',source,revision],{env})
 }

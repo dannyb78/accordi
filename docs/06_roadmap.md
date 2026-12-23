@@ -135,3 +135,8 @@ PR [#144](https://github.com/dannyb78/accordi/pull/144) integrata in `main` con 
 ## Correzione riproducibilità D18 · #145
 
 La Preview [run #51464179116](https://github.com/dannyb78/accordi/actions/runs/51464179116) ha superato la generazione dei 168 brani, ma il confronto con D18 online si è fermato su `sw.js`: il bundle incorporava `APP_BUILD_TIME` generato con `new Date()`, variabile tra ricostruzioni identiche. La correzione #145 rende il timestamp deterministico sulla data di commit e usa lo stesso `github.sha` per ricostruire D18 nei workflow Demo e Preview. I controlli integrali non vengono allentati. Dopo il merge, pubblicazione Demo manuale e poi Preview manuale sul medesimo commit; la correzione è considerata conclusa soltanto con tutte le suite Preview e il deploy riusciti.
+
+
+### Esito implementazione #145 · PR #146 · 24 dicembre 2026
+
+PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b78848d9a38e76e93ec57d442255a085cbc18df0`. CI [#51465293457](https://github.com/dannyb78/accordi/actions/runs/51465293457) verde (regressione applicativa, web/PWA e integrità archivio); Issue #145 chiusa. La soluzione è integrata ma la correzione di riproducibilità D18 non è ancora accettata end-to-end: occorre pubblicare Demo e poi Preview sul medesimo commit main, senza commit intermedi, e controllare tutte le verifiche prima del deploy Preview.

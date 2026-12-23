@@ -226,7 +226,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     const revision = typeof release.revision === 'string' && release.revision ? release.revision : 'non disponibile'
     element(panel,'p','Revisione app: '+revision.slice(0,7))
     if (typeof release.builtAt === 'string' && Number.isFinite(Date.parse(release.builtAt)))
-      element(panel,'p','Build (UTC): '+release.builtAt.replace('T',' ').replace(/\\.\\d{3}Z$/,' UTC'))
+      element(panel,'p','Build (UTC): '+release.builtAt.replace('T',' ').replace(/\.\d+Z$/,' UTC'))
     if (live) {
       element(panel,'h3','Dati condivisi')
       element(panel,'p',syncStatus).role = 'status'

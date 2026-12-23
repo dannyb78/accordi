@@ -159,6 +159,8 @@ article.chords-hidden .line.chord-only{display:none}
  .font-buttons button{width:36px;min-width:36px}
 }
 
-/* Allinea il comando Modalità canta alla riga dei controlli del lettore. */
-#readerTop{align-self:stretch}
+/* Allinea verticalmente la riga del pulsante alle estremità dei controlli. */
+@media(min-width:741px){
+ header nav{align-items:stretch}
+}
 #readerTop.topline{align-items:flex-end}

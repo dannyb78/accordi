@@ -113,7 +113,10 @@ try {
     assert.ok(Math.abs(singButton.y-backButton.y)<0.5)
     if (width>740) {
       const fontButton = await page.locator('#fontUp').boundingBox()
-      assert.ok(Math.abs((singButton.y+singButton.height)-(fontButton.y+fontButton.height))<0.5)
+      const singBottom = singButton.y+singButton.height
+      const fontBottom = fontButton.y+fontButton.height
+      assert.ok(Math.abs(singBottom-fontBottom)<0.5,
+        `Modalità canta fuori allineamento a ${width}px: bottom ${singBottom}, controlli ${fontBottom}`)
     }
     assert.equal(await page.locator('#fontDown').isDisabled(),false)
     assert.equal(await page.locator('#fontUp').isDisabled(),false)

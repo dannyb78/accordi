@@ -82,6 +82,7 @@ try {
     ...process.env,
     CHORDS_RELEASE:process.env.CHORDS_RELEASE || revision,
     APP_REVISION:appRevision,
+    DATA_REVISION:revision,
     APP_BUILD_TIME:appBuildTime
   },stdio:'inherit'})
   fs.rmSync('dist/preview',{recursive:true,force:true})

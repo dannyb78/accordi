@@ -31,6 +31,6 @@ In Chromium a 360 px la testata di un brano dalla libreria passa da 156 a 100 px
 
 ### v0.7 M03 · Menu e Always ON
 
-A 360, 768 e 1280 px in Chromium il menu precedente misurava 52 px in Libreria e 44 px nel lettore. Le etichette entrano nella stessa altezza di 44 px anche sullo schermo stretto. Mantenute in tutte le viste, con scomparsa durante la lettura in Fullscreen API. Verificare sul dispositivo fisico.
+A 360, 768 e 1280 px in Chromium il menu precedente misurava 52 px in Libreria e 44 px nel lettore. Le etichette entrano nella stessa altezza di 44 px anche sullo schermo stretto. Mantenute in tutte le viste, con scomparsa durante la lettura in Fullscreen API. Collaudo locale M03 confermato da Daniele. Nessuna misura fisica aggiuntiva comunicata.
 
 Always ON sostituisce Schermo nel menu. Nessuna spunta. Evidenziazione verde solo quando il blocco è effettivamente attivo. Lo stato testuale resta leggibile anche senza colore. Restano il nome accessibile esteso e la distinzione tra preferenza richiesta e blocco effettivo. Il codice di acquisizione e rilascio non cambia.

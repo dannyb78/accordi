@@ -13,7 +13,9 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
 | v0.7 RF12 · M01–M04.1 accettate; M04.2 limite rilevato; M04.3 accettata; M04.4 autorizzata | Tonalità condivise sincronizzate su due dispositivi, priorità alta (#22); architettura D21 approvata con D23; M02 dati AC01, M03 UI AC03, M04 AC02. RF23 velocità e salvataggio preferenze (#67, bassa, non bloccante). [Piano operativo](18_preferenze.md) |
-| v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), controllo sintattico RF21 (#12) |
+| v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), RF21 Fase 1: rapporto manuale sintassi CRD da GitHub Actions (#12) |
+
+La Fase 2 di RF21, con elenco integrato in Impostazioni e warning contestuali nel lettore, è un obiettivo ideale ma può essere pianificata dopo v1 se l'impegno tecnico è significativo.
 | v0.9 Interfaccia | Modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; collaudo multidispositivo |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), aggiornamenti PWA (#64), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |

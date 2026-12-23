@@ -267,3 +267,7 @@ Con Node 24, npm ci e Chromium eseguire npm test e npm run test:web. Verificare:
 7. Integrità: nessuna modifica a CRD, UUID, songs/, song-ids.json, playlists.json o preferences.json. Nessun deploy Preview automatico. I checkout app del workflow Preview e il test Preview fissato devono puntare alle revisioni collaudate.
 
 Le Issue restano separate per tracciabilità anche se la consegna è unica. La valutazione #85 mantiene le etichette dei tab principali; la modifica icon-only riguarda soltanto i tre controlli di stato/blocco.
+
+### Esito finale · review grafica AC00 · PR #136
+
+La PR [#136](https://github.com/dannyb78/accordi/pull/136) è stata integrata in main con squash commit `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`. La run finale [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657), sul commit candidato `ebfc34b5fbde18de65e368f113fc64b425c12b53`, ha completato con successo npm test (15/15), npm run test:web, le prove Chromium a 360/768/1280 px e il controllo che songs/ e song-ids.json non siano stati modificati. Sono stati verificati indicatore connessione a quattro stati (incluso file://), aggiornamento PWA, Wake Lock icon-only, etichetta «Aggiorna dati condivisi» per ospite/amministratore senza PUT e metadati release UTC offline. Le Issue #64, #85, #86, #100, #131 e #134 sono chiuse. Nessun deploy Preview è stato eseguito; richiede autorizzazione esplicita. Le attivazioni ravvicinate dei workflow sono registrate nella Issue [#137](https://github.com/dannyb78/accordi/issues/137), priorità alta.

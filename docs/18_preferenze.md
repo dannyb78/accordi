@@ -59,7 +59,7 @@ M01 è documentale. Le verifiche sopra sono criteri futuri, non risultati applic
 
 ## Accettazione AC00 · 23 dicembre 2026
 
-M01 accettata con modifiche e PR #84 integrata. Decisioni vincolanti: RF12 e RF23 nello stesso modello (RF23 bassa non bloccante), nessuna impronta obbligatoria sul contenuto CRD e nessuna sospensione per modifica testuale; Salva esplicito separato dall'uscita, senza prompt; temporaneità delle modifiche non salvate. M02 AC01 definisce schema, modulo dati, fixture e contratto senza anticipare UI, API reali o pubblicazione. Le specifiche di questa sezione prevalgono sulle proposte storiche M01 incompatibili. Menu uniforme e tasto Always ON separati nel backlog UI.
+M01 accettata con modifiche e PR #84 integrata. Decisioni vincolanti: RF12 e RF23 nello stesso modello (RF23 bassa non bloccante), nessuna impronta obbligatoria sul contenuto CRD e nessuna sospensione per modifica testuale; Salva esplicito separato dall'uscita, senza prompt; temporaneità delle modifiche non salvate. M02 AC01 definisce schema, modulo dati, fixture e contratto senza anticipare UI, API reali o pubblicazione. Le specifiche di questa sezione prevalgono sulle proposte storiche M01 incompatibili. Menu uniforme e icona Wake Lock sono stati valutati e registrati nella review UI AC00 #136 (D37).
 
 ## M02 · Contratto dati v1
 

@@ -187,3 +187,8 @@ PR [#121](https://github.com/dannyb78/accordi/pull/121) integrata in `main` con 
 ### Esito percorso solo documentale · PR #122 · 23 dicembre 2026
 
 La PR [#122](https://github.com/dannyb78/accordi/pull/122) contiene esclusivamente tre file Markdown sotto `docs/`. Il run [#51431776192](https://github.com/dannyb78/accordi/actions/runs/51431776192) è terminato con successo. Il log dello step «Determina l'ambito dei test» conferma: «tutti i file modificati sono Markdown sotto docs/» e `RUN_TESTS=false`. Il job/check `test` è comunque presente e verde; configurazione Node.js, installazione dipendenze/Chromium, `npm test`, `npm run test:web` e controllo repertorio sono stati saltati intenzionalmente. Il riepilogo conferma che non è stata eseguita alcuna pubblicazione. La verifica dimostra quindi sia il percorso completo per PR miste (#121) sia quello leggero per PR esclusivamente documentali (#122).
+
+
+### D32 · Fallback se il confronto Git fallisce
+
+Lo step di classificazione deve gestire esplicitamente un errore di `git diff`: racchiudere il comando in `if ! ...; then`, impostare `run_tests=true` e uscire dallo step con successo. È necessario perché il runner usa Bash con `-e`; senza la condizione il job terminerebbe prima di poter scegliere la regressione completa. Un elenco vuoto resta anch'esso prudenzialmente classificato come regressione completa. La modifica è inclusa nel follow-up PR #123.

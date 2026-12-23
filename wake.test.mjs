@@ -41,6 +41,8 @@ export async function testWake(browser,width,longestId){
   for(const origin of [url,local]){
     await page.goto(origin)
     const secure=await page.evaluate(()=>isSecureContext)
+    assert.equal(await page.locator('#wake svg').count(),1)
+    assert.equal(await page.locator('#wake').innerText(),'')
     if(await page.isEnabled('#wake')){
       await page.click('#wake')
       await page.waitForFunction(()=>['Attivo','Richiesta rifiutata'].includes(document.querySelector('#wakeState').textContent))

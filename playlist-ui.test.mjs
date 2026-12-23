@@ -68,7 +68,6 @@ async function mock(page) {
     const req = route.request()
     const url = req.url()
     if (url.startsWith(secure)) return route.fulfill(resource(new URL(url).pathname))
-    assert.equal(req.headers().authorization,'Bearer '+token)
     const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
     const reply = (json,status=200)=>route.fulfill({json,status,headers:{'Access-Control-Allow-Origin':'*'}})
     if (url==='https://api.github.com/user') return reply({login:state.wrong?'altro':'dannyb78'})
@@ -78,6 +77,7 @@ async function mock(page) {
       if (url===endpoint.replace('playlists.json','preferences.json')+'?ref=main')
         return reply({type:'file',path:'preferences.json',encoding:'base64',sha:state.music.version.toString(16).padStart(40,'f'),content:Buffer.from(state.music.doc).toString('base64')})
     }
+    assert.equal(req.headers().authorization,'Bearer '+token)
     if (url.includes('/contents/preferences.json')) {
       const file = endpoint.replace('playlists.json','preferences.json')
       const pref = state.music
@@ -200,7 +200,7 @@ async function check(width,mode) {
   await click('Impostazioni')
   await wakeInMenu()
   assert.match(await page.locator('#lists').innerText(),/Revisione app: local/)
-  assert.match(await page.locator('#lists').innerText(),/Build \\(UTC\\): \\d{4}-\\d{2}-\\d{2}/)
+  assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): \d{4}-\d{2}-\d{2}/)
   if (state) {
     const putsBefore = state.puts
     await click('Aggiorna dati condivisi')

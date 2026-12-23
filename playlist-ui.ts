@@ -1,5 +1,5 @@
 import {resolveSong, type Collection, type SongRef} from './collections.js'
-import {updatePreference,type PreferencesDocument,type MusicalValues} from './preferences'
+import {updatePreference,readPreferences,serializePreferences,type PreferencesDocument,type MusicalValues} from './preferences'
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
 
@@ -44,11 +44,88 @@ function download(data:PlaylistDocument) {
 
 export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
-    preferences:PreferencesDocument|undefined, onSession:()=>void) {
+    preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled,preferences)
   let musicSha = ''
   let musicData = preferences
+  // Il flag è presente solo nella nuova Preview. HTML, demo e rollback a snapshot ne sono esclusi.
+  const live = independent && store.allowed && !simulation && !!preferences
+  const cacheKey = 'accordi:shared:v1:'+location.pathname.replace(/index\.html$/,'')
+  type PublicCopy = {lists:PlaylistDocument,music:PreferencesDocument}
+  let syncStatus = 'Snapshot iniziale', pending:PublicCopy|undefined, pendingVersion = '', epoch = 0, fetching = false, lastAttempt = 0
+  const keys = {lists:cacheKey+':playlists',music:cacheKey+':preferences'}
+  function cachedVersion() {
+    try { return JSON.stringify([localStorage.getItem(keys.lists),localStorage.getItem(keys.music)]) }
+    catch { return '' }
+  }
+  if (live) {
+    try {
+      const raw = localStorage.getItem(keys.lists)
+      if (raw) { data = readPlaylists(raw); syncStatus = 'Ultima copia locale' }
+    } catch { syncStatus = 'Copia playlist non disponibile · snapshot iniziale' }
+    try {
+      const raw = localStorage.getItem(keys.music)
+      if (raw) { musicData = readPreferences(raw); syncStatus = 'Ultima copia locale' }
+    } catch { syncStatus = 'Copia preferenze non disponibile · snapshot iniziale' }
+  }
+  function persist(which:'both'|'lists'|'music'='both') {
+    if (!live || !musicData) return
+    try {
+      // Soltanto JSON musicali validati, mai SHA amministrativi, token o risposte API.
+      if (which!=='music') localStorage.setItem(keys.lists,serializePlaylists(data))
+      if (which!=='lists') localStorage.setItem(keys.music,serializePreferences(musicData))
+      syncStatus = 'Dati condivisi aggiornati · copia locale disponibile'
+    } catch { syncStatus = 'Dati in memoria · copia locale non disponibile' }
+  }
+  function applyPublic(copy:PublicCopy) {
+    data = copy.lists
+    musicData = copy.music
+    persist()
+  }
+  async function refreshPublic(manual=false) {
+    if (!live || !store.music || fetching || busy || draft || active() || !navigator.onLine ||
+        (!manual && Date.now()-lastAttempt<300000)) return
+    const generation = epoch, before = cachedVersion()
+    fetching = true
+    lastAttempt = Date.now()
+    try {
+      const [lists,music] = await Promise.all([store.readPublic(),store.music.readPublic()])
+      if (generation!==epoch || busy || draft || active() || before!==cachedVersion()) return
+      const copy = {lists:lists.document,music:music.document}
+      // Non cambiare il brano o la sequenza mentre si sta leggendo.
+      if (!document.querySelector('main')?.hidden) {
+        pending = copy
+        pendingVersion = before
+        syncStatus = 'Dati aggiornati disponibili alla prossima navigazione'
+      } else {
+        applyPublic(copy)
+        pending = undefined
+        if (manual || place?.page!=='settings') draw()
+      }
+    } catch { syncStatus = 'Aggiornamento dati non riuscito · ultima copia conservata' }
+    finally {
+      fetching = false
+      if (manual && place?.page==='settings') draw()
+    }
+  }
+  function syncNow() {
+    if (busy || draft || fetching || !navigator.onLine) return
+    if (!active()) { void refreshPublic(true); return }
+    run(async()=>{
+      if (!store.music) return
+      const lists = await store.read()
+      const music = await store.music.read()
+      if (!active()) throw Error('Sessione terminata')
+      data = lists.document
+      sha = lists.sha
+      musicData = music.document
+      musicSha = music.sha
+      persist()
+      message = 'Dati sincronizzati'
+    })
+  }
+
   let sha = '', message = '', busy = false
   let draft:Draft|undefined, place:Place|undefined
   let editing = false, needsCheck = false
@@ -88,11 +165,20 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   }
   setInterval(tick,1000)
   document.addEventListener('visibilitychange',tick)
-  window.addEventListener('online',()=>{ if (place?.page==='settings') draw() })
+  window.addEventListener('online',()=>{ if (place?.page==='settings') draw(); void refreshPublic() })
+  if (live) {
+    queueMicrotask(()=>void refreshPublic())
+    document.addEventListener('visibilitychange',()=>{
+      if (!document.hidden && document.querySelector('main')?.hidden) void refreshPublic()
+    })
+  }
   function logout() {
+    epoch++
+    pending = undefined
     store.logout()
-    onSession()
     sha = ''
+    musicSha = ''
+    onSession()
     message = 'Sessione terminata'
     draw()
   }
@@ -104,6 +190,8 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
 
   async function run(task:()=>Promise<void>) {
     if (busy) return
+    epoch++
+    pending = undefined
     busy = true
     message = 'Operazione in corso…'
     draw()
@@ -119,6 +207,11 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   }
   function settings() {
     element(panel,'h2','Impostazioni')
+    if (live) {
+      element(panel,'h3','Dati condivisi')
+      element(panel,'p',syncStatus).role = 'status'
+      action(panel,'Sincronizza ora',syncNow).disabled = !!draft || !navigator.onLine
+    }
     element(panel,'h3','Amministrazione')
     timer = element(panel,'p')
     tick()
@@ -151,6 +244,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
         musicData = revision.document
         musicSha = revision.sha
       }
+      persist()
     })
   }
   function begin(id?:string) {
@@ -181,6 +275,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
         needsCheck = false
         data = revision.document
         sha = revision.sha
+        persist('lists')
         draft = comparison = undefined
         message = simulation ? 'Salvato in memoria' : 'Salvataggio confermato'
         if (place?.page==='list' && place.id===edit.id && !data.playlists.some(l=>l.id===edit.id))
@@ -327,6 +422,10 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     editing = false
     highlight(!next ? 'library' : next.page==='settings' ? 'settings' : 'playlists')
     place = next
+    if (pending && next?.index===undefined && !busy && !draft && !active()) {
+      if (pendingVersion===cachedVersion()) applyPublic(pending)
+      pending = undefined
+    }
     panel.hidden = !next
     sequence.hidden = true
     sequence.replaceChildren()
@@ -356,6 +455,8 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   async function saveMusic(ref:SongRef,values:MusicalValues) {
     if (!active() || busy || !store.music || !musicData || !musicSha)
       throw Error('Riaccedi per verificare le preferenze')
+    epoch++
+    pending = undefined
     busy = true
     try {
       const copy = updatePreference(musicData,ref,values)
@@ -363,6 +464,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       if (!active()) throw Error('Sessione terminata. Verifica prima di riprovare')
       musicData = revision.document
       musicSha = revision.sha
+      persist('music')
     } finally {
       busy = false
       draw()

@@ -176,9 +176,9 @@ Verificare CORS, limiti API pubbliche, riapertura immediata online/offline, salv
 - Daniele ha verificato che una modifica salvata localmente diventa disponibile sul secondo dispositivo dopo Sincronizza ora, in pochi secondi.
 - Nella prova successiva, una seconda modifica offline ha restituito un conflitto di revisione mentre partiva una nuova azione «Aggiorna Preferenze». Il comportamento è compatibile con una competizione fra la scrittura del documento e le build concorrenti; il nesso va confermato ripetendo il caso dopo la rimozione dei trigger. La causa del conflitto M04.2 non è da considerare risolta in modo generale.
 
-### Modifica M04.4 proposta nella PR [#99](https://github.com/dannyb78/accordi/pull/99) (aperta, non ancora integrata)
+### Modifica M04.4 integrata nella PR [#99](https://github.com/dannyb78/accordi/pull/99) · 23 dicembre 2026
 
-Rimuovere esclusivamente `playlists.json` e `preferences.json` da `push.paths` in `.github/workflows/preview.yml`. Restano invariati:
+PR #99 integrata il 23 dicembre 2026 con merge commit `7c81467bd440d987249004e10c14265b0df4378b`. Sono stati rimossi esclusivamente `playlists.json` e `preferences.json` da `push.paths` in `.github/workflows/preview.yml`. Restano invariati:
 - trigger automatici `songs/**` e `song-ids.json`;
 - `workflow_dispatch`, pubblicazione manuale e parametro `revision`;
 - registrazione AC01, pin applicativi, permessi, build live corrente e percorsi di rollback;
@@ -193,7 +193,7 @@ Il commit che modifica il workflow/documentazione non corrisponde ai path di pus
 3. Dal dispositivo B ospite eseguire Sincronizza ora e verificare la ricezione dei valori aggiornati; ripetere riapertura online/offline e controllare che il worker e la cache degli asset non siano coinvolti.
 4. Verificare separatamente che una modifica a `songs/**` o `song-ids.json` continui ad avviare il workflow e che la pubblicazione manuale/rollback resti disponibile.
 
-M04.4 non è ancora accettata: resta da eseguire il collaudo reale dopo l'integrazione della PR e da registrare gli esiti effettivi. Le Issue #22 e #67 restano aperte fino all'accettazione AC00.
+M04.4 non è ancora accettata: PR #99 è integrata, ma resta da eseguire e documentare il collaudo reale post-merge e da registrare gli esiti effettivi. Il 23 dicembre AC00 ha chiesto a Daniele di annotare in Issue #22: due salvataggi consecutivi su A, seconda modifica offline, assenza di run per soli JSON, sincronizzazione e riapertura online/offline su B, permanenza dei trigger musicali e manuali. RF12 non deve ripartire prima dell'accettazione M04.4. Le Issue #22 e #67 restano aperte fino all'accettazione AC00.
 
 ### Attività tecnica separata
 

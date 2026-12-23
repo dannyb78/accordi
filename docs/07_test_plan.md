@@ -334,3 +334,8 @@ PR [#144](https://github.com/dannyb78/accordi/pull/144) integrata in `main` con 
 6. Sequenza di pubblicazione: dopo il merge, avviare manualmente Demo; attendere il completamento verde di build e deploy. Senza commit intermedi su main, avviare manualmente Preview con `publish=true` e `revision` vuota. Nessuna PR o merge deve avviare deploy automaticamente.
 
 Caso negativo: [Preview #51464179116](https://github.com/dannyb78/accordi/actions/runs/51464179116), fallimento `prepare-preview.py:41`, `Demo D18 cambiata: sw.js`. L'esito positivo richiede il confronto completo, tutte le suite e il deploy.
+
+
+### Esito CI · PR #146 · 24 dicembre 2026
+
+PR [#146](https://github.com/dannyb78/accordi/pull/146) integrata con squash `b78848d9a38e76e93ec57d442255a085cbc18df0`. Run [#51465293457](https://github.com/dannyb78/accordi/actions/runs/51465293457) conclusa con successo: regressione applicativa, regressione web/PWA e verifica che songs/ e song-ids.json non siano stati modificati. La CI PR non riproduce il deploy D18 né l'intera pipeline Preview. Prova end-to-end ancora necessaria con Demo manuale e poi Preview manuale sullo stesso SHA `main`; controllare uguaglianza byte-per-byte dei 10 file D18, incluso `sw.js), membri e contenuti di `sorgenti.zip), test Preview 360/768/1280 px, 168 brani offline, A/B/rollback, playlist, dati condivisi e deploy.

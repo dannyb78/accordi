@@ -6,6 +6,12 @@ import {resolve,join} from 'node:path'
 const root=resolve(process.argv[2] || 'dist/site')
 const source=resolve(process.argv[3] || '.')
 const ids=JSON.parse(fs.readFileSync(join(source,'song-ids.json'))).filter(row=>row[1]).map(row=>row[0]).sort()
+const expected=new Map()
+if(process.argv.includes('--preferences')){
+  const [{collectionId}]=JSON.parse(fs.readFileSync(join(source,'collections.json')))
+  const {preferences}=JSON.parse(fs.readFileSync(join(source,'preferences.json')))
+  for(const row of preferences)if(row.collectionId===collectionId)expected.set(row.songId,row)
+}
 const types={html:'text/html',js:'text/javascript',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
 let online=true
 const server=createServer((req,res)=>{
@@ -42,7 +48,14 @@ try{
     await offline.locator('#results button[value="'+id+'"]').click()
     assert.equal(await offline.evaluate(()=>history.state.chordsViewerSong.songId),id)
     assert((await offline.locator('article').textContent()).length>0)
-    await offline.click('#up'); assert.equal(await offline.innerText('#reset'),'+1')
+    const {transpose=0,scrollPxPerSecond=28}=expected.get(id)??{}
+    assert.equal(Number(await offline.innerText('#reset')),transpose)
+    if(process.argv.includes('--preferences')){
+      assert.equal(await offline.inputValue('input[type=range]'),String(scrollPxPerSecond))
+      assert.equal(await offline.innerText('#play'),'Avvia')
+    }
+    await offline.click('#up')
+    assert.equal(Number(await offline.innerText('#reset')),Math.min(12,transpose+1))
     await offline.goBack(); await offline.waitForSelector('#catalog')
   }
   assert((await demo.reload()).fromServiceWorker()); await ready(demo)

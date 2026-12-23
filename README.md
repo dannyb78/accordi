@@ -67,4 +67,4 @@ La build HTML locale include lo snapshot di playlists.json. Per provare l’edit
 
 ## v0.7 · Preferenze musicali
 
-[Prova locale M03](docs/18_preferenze.md#procedura-locale) con trasposizione e velocità condivise, navigazione senza richieste di salvataggio e sessione amministrativa simulata. La Preview pubblicata resta alla v0.6b.
+[Prova locale M03](docs/18_preferenze.md#procedura-locale) con trasposizione e velocità condivise, navigazione senza richieste di salvataggio e sessione amministrativa simulata. La prima Preview v0.7 ha evidenziato un limite di sincronizzazione. La correzione M04.3 è integrata; M04.4 autorizzata per collaudo della distribuzione indipendente di playlist e preferenze (D24).

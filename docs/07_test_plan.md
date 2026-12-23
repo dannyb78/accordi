@@ -197,3 +197,15 @@ Lo step di classificazione deve gestire esplicitamente un errore di `git diff`: 
 ### Esito fallback prudenziale · PR #123 · 23 dicembre 2026
 
 PR [#123](https://github.com/dannyb78/accordi/pull/123) integrata con commit `331456d6041bba5b5206ea2d3e312500e9a80484`. Il confronto Git è ora protetto da `if ! ...; then`: un errore del comando imposta `run_tests=true` e consente di proseguire con la regressione completa, evitando l'interruzione anticipata causata da Bash `-e`. Run [#51432177430](https://github.com/dannyb78/accordi/actions/runs/51432177430) completata con successo; regressione applicativa, web/PWA e integrità repertorio superate. Il caso di confronto Git non disponibile è gestito in modo fail-safe; il normale percorso PR mista è stato nuovamente collaudato. La verifica del percorso solo Markdown sulla versione aggiornata è affidata alla PR #124.
+
+
+## CI · Filtro trigger PR documentali · D33 / #125
+
+Verifica della configurazione `.github/workflows/test-pr.yml`:
+1. `pull_request` verso `main` ignora esclusivamente `docs/*.md` e `docs/**/*.md`; una PR composta solo da tali file non crea una run GitHub Actions.
+2. Una PR con almeno un file non ignorato (inclusi PR miste docs + codice/configurazione/workflow) avvia il workflow e mantiene la regressione completa.
+3. Una modifica a `.github/workflows/test-pr.yml` non è ignorata e attiva quindi il workflow.
+4. `workflow_dispatch` resta definito separatamente e non è soggetto a `paths-ignore`; l'esecuzione manuale forza sempre `run_tests=true`.
+5. Il controllo interno D32 resta presente come difesa aggiuntiva.
+
+Nota operativa: l'assenza di una run per PR solo documentali significa anche assenza del check `test` su quelle PR. È appropriato per la configurazione attuale, verificata senza branch protection né rulesets che rendano quel check obbligatorio. Se in futuro verrà introdotta una protezione che richiede `test`, riesaminare questa scelta prima di renderla attiva.

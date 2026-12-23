@@ -102,3 +102,8 @@ Su approvazione AC00 e con l'Issue [#120](https://github.com/dannyb78/accordi/is
 ### D32 · Fallback prudenziale del confronto Git · 23 dicembre 2026
 
 Verifica finale successiva alle PR #121/#122: il comando `git diff` è ora racchiuso in una condizione `if ! ...; then` che imposta `run_tests=true` e termina lo step di classificazione con successo se il confronto fallisce. Questo evita che la modalità `bash -e` termini il job prima del fallback. Nessuna modifica alla regola per le PR esclusivamente Markdown o alle suite.
+
+
+## D33 · Nessuna esecuzione CI per PR esclusivamente documentali · 23 dicembre 2026
+
+Su approvazione AC00 e con l'Issue [#125](https://github.com/dannyb78/accordi/issues/125), si raffina D32: il trigger `pull_request` del workflow `.github/workflows/test-pr.yml` usa `paths-ignore` per i file Markdown sotto `docs/`, sia al livello immediato sia nelle sottocartelle (`docs/*.md` e `docs/**/*.md`). GitHub non avvia quindi il workflow e non crea run/log per PR composte esclusivamente da questi documenti. Se una PR include anche un file non ignorato, il workflow si avvia e la regressione completa resta obbligatoria. `workflow_dispatch` rimane invariato e avvia sempre tutti i test. Il controllo interno D32 resta come difesa aggiuntiva per ogni esecuzione avviata. Nessun test viene rimosso; nessuna modifica a workflow di pubblicazione, applicazione o dati. Il repository è stato verificato senza branch protection e senza rulesets: l'assenza del check per PR solo docs non lascia quindi un required check pendente nella configurazione attuale.

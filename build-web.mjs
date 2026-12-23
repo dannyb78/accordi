@@ -5,6 +5,11 @@ import { metadata } from './metadata.ts'
 
 // Dati di prova originali. Nessun accesso al registro o ai CRD locali.
 const release = process.argv.includes('--release')
+const appRelease = {
+  revision: process.env.APP_REVISION || 'local',
+  dataRevision: process.env.DATA_REVISION || '',
+  builtAt: process.env.APP_BUILD_TIME || new Date().toISOString()
+}
 const demo = [
   ['demo-01', 'songs/prova-breve.crd',
     '{title: Passi di carta}\n{artist: Demo}\n{key: D}\n[D/F#]Quattro fogli [G]sul balcone\n[A]\n[Am]Parole [E]in chiaro\n\n{comment:Nota di prova}\n'],
@@ -63,7 +68,7 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { SONG_COLLECTIONS: JSON.stringify([{
+  define: { APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify([{
     collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Demo', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }

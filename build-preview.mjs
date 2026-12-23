@@ -76,7 +76,15 @@ try {
       await new Promise(resolve=>setTimeout(resolve,50))
     }
     const ready = registration`))
-  execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,CHORDS_RELEASE:process.env.CHORDS_RELEASE || revision},stdio:'inherit'})
+  const appRevision = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()
+  const appBuildTime = new Date().toISOString()
+  execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{
+    ...process.env,
+    CHORDS_RELEASE:process.env.CHORDS_RELEASE || revision,
+    APP_REVISION:appRevision,
+    DATA_REVISION:revision,
+    APP_BUILD_TIME:appBuildTime
+  },stdio:'inherit'})
   fs.rmSync('dist/preview',{recursive:true,force:true})
   fs.mkdirSync('dist',{recursive:true})
   fs.renameSync(join(tmp,'dist-web'),'dist/preview')

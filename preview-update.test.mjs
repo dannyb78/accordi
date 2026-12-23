@@ -46,7 +46,7 @@ try {
   const url='http://127.0.0.1:'+server.address().port+'/accordi/'
   browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
   const ctx=await browser.newContext()
-  const ready=p=>p.getByText('Disponibile offline',{exact:true}).waitFor()
+  const ready=p=>p.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state))
   const d=await ctx.newPage(); await d.goto(url); await ready(d); await d.reload(); await ready(d)
   const open=async()=>{const p=await ctx.newPage();await p.goto(url+'preview/');await ready(p);return p}
   const a=await open(); await a.reload(); await ready(a)
@@ -56,7 +56,7 @@ try {
   async function transition(p,next){
     online=false;await ctx.setOffline(true)
     active=next;online=true;await ctx.setOffline(false)
-    await p.getByText(/Aggiornamento pronto/).waitFor({state:'attached'})
+    await p.locator('#updateState[data-available=true]').waitFor()
     await p.close()
     const deadline=Date.now()+15000
     while(!await observer.evaluate(async scope=>{

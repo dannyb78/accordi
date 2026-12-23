@@ -164,3 +164,39 @@ article.chords-hidden .line.chord-only{display:none}
  header nav{align-items:stretch}
 }
 #readerTop.topline{align-items:flex-end}
+
+
+/* Review UI AC00: barra unica e comandi di stato solo iconici. */
+.visually-hidden{
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;
+ overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important
+}
+#statusIndicators{display:flex;align-items:center;gap:3px;margin-left:auto;flex:0 0 auto}
+#statusIndicators .status-icon{display:grid;place-items:center;width:34px;height:44px;color:#91aaa6;opacity:.5}
+#statusIndicators svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#connectionState[data-state=online],
+#connectionState[data-state=offline-ready],
+#connectionState[data-state=syncing]{color:#acf2d6;opacity:1}
+#connectionState[data-state=sync-error]{color:#f2c77d;opacity:1}
+#connectionState[data-state=offline-unavailable]{color:#cadad9;opacity:.35}
+#connectionState[data-state=syncing] #connectionSync{animation:connection-spin 1.4s linear infinite}
+@keyframes connection-spin{to{transform:rotate(360deg)}}
+#updateState[data-available=true]{color:#acf2d6;opacity:1}
+#updateState[data-available=false]{color:#91aaa6;opacity:.4}
+#wake{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0;margin-left:8px;flex:0 0 44px}
+#wake svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wake::before{display:none!important;content:none!important}
+#wake[data-active=true]{background:#ace6ce;color:#103832}
+#wake:disabled{cursor:default;color:#cadad9}
+#links #wake{width:44px;min-width:44px;max-width:44px;margin:0 4px 0 0;padding:0;display:grid;place-items:center}
+#links #wakeState{display:none}
+#links button:not(#wake){min-width:0}
+@media(max-width:480px){
+ #links{gap:2px}
+ #links button:not(#wake){min-width:0;flex:1 1 0;padding-inline:2px;font-size:10px}
+ #links svg{width:18px;height:18px}
+ #statusIndicators{gap:0}
+ #statusIndicators .status-icon{width:30px}
+ #statusIndicators svg{width:19px;height:19px}
+ #links #wake{width:44px;min-width:44px;max-width:44px;flex-basis:44px;margin-right:2px}
+}

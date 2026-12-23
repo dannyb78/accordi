@@ -39,7 +39,7 @@ jobs:
           persist-credentials: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7f1f39114560d0c3fca17e2e22911e2dfab2e807
+          ref: f7558c90a09d9f07536c74ec13b1b991312b7810
           path: app
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -103,7 +103,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 7f1f39114560d0c3fca17e2e22911e2dfab2e807
+          ref: f7558c90a09d9f07536c74ec13b1b991312b7810
           path: app
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -158,7 +158,7 @@ jobs:
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
           # Test isolato e fissato, senza eseguire codice dalla revisione dati.
-          git -C ../project show 990d8e9a426c719e7746fe40ecea3816a5db484b:preview.test.mjs > preview-v07.test.mjs
+          git -C ../project show a6b95880655a330a733c675966fa4f3767d2f95f:preview.test.mjs > preview-v07.test.mjs
           node preview-v07.test.mjs dist/site ../project --preferences
           node preview-update.test.mjs ../project ../demo/dist/m07/site
           node playlist-pwa.test.mjs

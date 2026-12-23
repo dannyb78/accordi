@@ -44,7 +44,8 @@ function download(data:PlaylistDocument) {
 
 export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
-    preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false) {
+    preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
+    release:{revision?:string,dataRevision?:string,builtAt?:string}={}) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled,preferences)
   let musicSha = ''
@@ -54,6 +55,9 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   const cacheKey = 'accordi:shared:v1:'+location.pathname.replace(/index\.html$/,'')
   type PublicCopy = {lists:PlaylistDocument,music:PreferencesDocument}
   let syncStatus = 'Snapshot iniziale', pending:PublicCopy|undefined, pendingVersion = '', epoch = 0, fetching = false, lastAttempt = 0
+  const syncIndicator = (state:'syncing'|'synced'|'error') =>
+    window.dispatchEvent(new CustomEvent('accordi:data-sync',{detail:{state}}))
+  if (live) syncIndicator('syncing')
   const keys = {lists:cacheKey+':playlists',music:cacheKey+':preferences'}
   function cachedVersion() {
     try { return JSON.stringify([localStorage.getItem(keys.lists),localStorage.getItem(keys.music)]) }
@@ -82,6 +86,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     data = copy.lists
     musicData = copy.music
     persist()
+    syncIndicator('synced')
   }
   async function refreshPublic(manual=false) {
     if (!live || !store.music || fetching || busy || draft || active() || !navigator.onLine ||
@@ -89,23 +94,33 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     const generation = epoch, before = cachedVersion()
     fetching = true
     lastAttempt = Date.now()
+    syncIndicator('syncing')
+    let syncResult:'synced'|'error'|'syncing' = 'synced'
     try {
       const [lists,music] = await Promise.all([store.readPublic(),store.music.readPublic()])
-      if (generation!==epoch || busy || draft || active() || before!==cachedVersion()) return
+      if (generation!==epoch || busy || draft || active() || before!==cachedVersion()) {
+        syncResult = 'error'
+        return
+      }
       const copy = {lists:lists.document,music:music.document}
       // Non cambiare il brano o la sequenza mentre si sta leggendo.
       if (!document.querySelector('main')?.hidden) {
         pending = copy
         pendingVersion = before
+        syncResult = 'syncing'
         syncStatus = 'Dati aggiornati disponibili alla prossima navigazione'
       } else {
         applyPublic(copy)
         pending = undefined
         if (manual || place?.page!=='settings') draw()
       }
-    } catch { syncStatus = 'Aggiornamento dati non riuscito · ultima copia conservata' }
+    } catch {
+      syncResult = 'error'
+      syncStatus = 'Aggiornamento dati non riuscito · ultima copia conservata'
+    }
     finally {
       fetching = false
+      syncIndicator(syncResult)
       if (manual && place?.page==='settings') draw()
     }
   }
@@ -122,8 +137,8 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       musicData = music.document
       musicSha = music.sha
       persist()
-      message = 'Dati sincronizzati'
-    })
+      message = 'Dati condivisi aggiornati'
+    },true)
   }
 
   let sha = '', message = '', busy = false
@@ -188,15 +203,20 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     if (draft) { event.preventDefault(); event.returnValue = true }
   })
 
-  async function run(task:()=>Promise<void>) {
+  async function run(task:()=>Promise<void>,syncing=false) {
     if (busy) return
     epoch++
     pending = undefined
     busy = true
     message = 'Operazione in corso…'
+    if (syncing) syncIndicator('syncing')
     draw()
-    try { await task() }
+    try {
+      await task()
+      if (syncing) syncIndicator('synced')
+    }
     catch (e) {
+      if (syncing) syncIndicator('error')
       message = (e instanceof Error ? e.message : 'Errore') + '. Copia precedente conservata.'
     } finally {
       busy = false
@@ -207,10 +227,17 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
   }
   function settings() {
     element(panel,'h2','Impostazioni')
+    element(panel,'h3','Release applicativa')
+    const revision = typeof release.revision === 'string' && release.revision ? release.revision : 'non disponibile'
+    element(panel,'p','Revisione app: '+revision.slice(0,7))
+    if (typeof release.dataRevision === 'string' && release.dataRevision)
+      element(panel,'p','Snapshot dati (fallback): '+release.dataRevision.slice(0,7))
+    if (typeof release.builtAt === 'string' && Number.isFinite(Date.parse(release.builtAt)))
+      element(panel,'p','Build (UTC): '+release.builtAt.replace('T',' ').replace(/\.\d+Z$/,' UTC'))
     if (live) {
       element(panel,'h3','Dati condivisi')
       element(panel,'p',syncStatus).role = 'status'
-      action(panel,'Sincronizza ora',syncNow).disabled = !!draft || !navigator.onLine
+      action(panel,'Aggiorna dati condivisi',syncNow).disabled = !!draft || !navigator.onLine
     }
     element(panel,'h3','Amministrazione')
     timer = element(panel,'p')

@@ -111,7 +111,7 @@ try {
       return reply({content:{path:'playlists.json',sha:sha()},commit:{sha:'a'.repeat(40)}})
     }
     await ctx.route('**/*',handler)
-    const open=async()=>{const p=await ctx.newPage();p.setDefaultTimeout(6000);p.on('dialog',d=>d.accept());p.on('console',m=>{assert(!m.text().includes(token));});await p.goto(url);await p.getByText('Disponibile offline',{exact:true}).waitFor();await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);return p}
+    const open=async()=>{const p=await ctx.newPage();p.setDefaultTimeout(6000);p.on('dialog',d=>d.accept());p.on('console',m=>{assert(!m.text().includes(token));});await p.goto(url);await p.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state));await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);return p}
     const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
     const visible=(p,t)=>p.getByText(t,{exact:false}).filter({visible:true}).first().waitFor()
     const login=async p=>{await click(p,'Impostazioni');await p.fill('input[type=password]',token);await click(p,'Accedi')}

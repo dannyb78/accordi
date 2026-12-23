@@ -12,7 +12,8 @@ function build(version) {
     ? script.replace('Passi di carta','Passi di rame').replace('Quattro fogli','Cinque fili')
     : script)
   execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,
-    env:{...process.env,CHORDS_RELEASE:version === 'rollback' ? 'ripristino-1' : ''}})
+    env:{...process.env,CHORDS_RELEASE:version === 'rollback' ? 'ripristino-1' : '',
+      APP_REVISION:'test-revision',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
   const dir = tmp+'/dist-web/'
   const files = new Map()
   for (const path of fs.readdirSync(dir,{recursive:true})) {
@@ -64,7 +65,7 @@ try {
   async function open() {
     const page = await context.newPage()
     await page.goto(url)
-    await page.getByText('Disponibile offline',{exact:true}).waitFor()
+    await page.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state))
     return page
   }
   async function read(page,version) {
@@ -94,7 +95,7 @@ try {
   }
   const first = await open()
   await first.reload() // La prima navigazione precede il controllo del worker.
-  await first.getByText('Disponibile offline',{exact:true}).waitFor()
+  await first.waitForFunction(()=>document.querySelector('#connectionState').dataset.state==='online')
   const second = await open()
   await read(first,'A')
   await read(second,'A')
@@ -122,7 +123,7 @@ try {
   fault = ''
   await context.setOffline(true)
   await context.setOffline(false)
-  const waiting = page=>page.waitForFunction(()=>document.querySelector('#offline').nextElementSibling.textContent.includes('Aggiornamento pronto'))
+  const waiting = page=>page.waitForSelector('#updateState[data-available=true]')
   await waiting(first)
   await waiting(second)
   await second.close()
@@ -130,7 +131,7 @@ try {
   assert.equal(await first.innerText('h1'),'Passi di carta')
   assert.equal((await keys()).length,3)
   await first.click('#back')
-  await first.getByText(/Aggiornamento pronto/).waitFor()
+  await first.locator('#updateState[data-available=true]').waitFor()
   await first.close()
   const cacheB = await active()
   assert.notEqual(cacheB,cacheA)

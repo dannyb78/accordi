@@ -11,6 +11,13 @@ import { setupWakeLock } from './wake'
 import { resolveSong, type Collection, type SongRef } from './collections.js'
 
 declare const SONG_COLLECTIONS: readonly Collection[]
+declare const APP_RELEASE: string
+const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() => {
+  try {
+    const value = JSON.parse(APP_RELEASE)
+    return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
+  } catch { return {} }
+})()
 const collections = SONG_COLLECTIONS
 const picker = document.querySelector<HTMLSelectElement>('#collection')!
 const multiple = collections.length > 1
@@ -356,10 +363,23 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
       }
     }
     refreshTools()
-  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA) : undefined
+  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease) : undefined
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
+const statusIndicators = document.querySelector<HTMLElement>('#statusIndicators')!
+if (location.protocol === 'file:') {
+  const connectionState = document.querySelector<HTMLElement>('#connectionState')!
+  connectionState.dataset.state = 'offline-ready'
+  connectionState.setAttribute('aria-label','Offline: repertorio locale disponibile')
+  connectionState.title = 'Offline: repertorio locale disponibile'
+  document.querySelector('#connectionSync')?.setAttribute('hidden','')
+  document.querySelector('#connectionOnline')?.setAttribute('hidden','')
+  document.querySelector('#connectionUnavailable')?.setAttribute('hidden','')
+  document.querySelector('#connectionOffline')?.removeAttribute('hidden')
+  document.querySelector('#updateState')?.setAttribute('data-available','false')
+}
 if (lists) document.querySelector('#links')!.append(wake)
+else document.querySelector('#catalogTop')!.append(statusIndicators,wake)
 
 function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
   if (!lists) return
@@ -426,7 +446,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   if (preferenceSnapshot) applyValues(base)
   else steps = originals.transpose
   current = ref
-  if (!lists) document.querySelector('#readerTop')!.append(wake)
+  if (!lists) document.querySelector('#readerTop')!.append(statusIndicators,wake)
   catalog.hidden = true
   header.hidden = reader.hidden = false
   const {song} = resolved
@@ -450,7 +470,7 @@ function showCatalog() {
   locationInLists = undefined
   stop()
   header.hidden = reader.hidden = true
-  if (!lists) document.querySelector('#catalogTop')!.append(wake)
+  if (!lists) document.querySelector('#catalogTop')!.append(statusIndicators,wake)
   catalog.hidden = false
   scrollTo(0,view.position)
   const ref = current

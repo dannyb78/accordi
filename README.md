@@ -37,7 +37,7 @@ Dopo una distribuzione HTTPS autorizzata, aprire la radice del progetto in Chrom
 
 ## v0.5 · Offline web M04
 
-Al primo avvio online aprire la radice della demo e attendere «Disponibile offline» nel catalogo prima di disconnettersi. Se appare «Offline non disponibile», verificare la connessione e ricaricare. Il browser può liberare lo spazio locale. Dopo la cancellazione dei dati del sito serve un nuovo avvio online. Conservare anche l’HTML autonomo per emergenza.
+Al primo avvio online aprire la radice della demo e attendere che l'indicatore connessione si stabilizzi su Wi-Fi acceso. Per verificare l'uso offline, disconnettere la rete: Wi-Fi barrato acceso indica che il repertorio locale è pronto; Wi-Fi barrato con X attenuata indica che la copia locale non è disponibile. In quest'ultimo caso riconnettersi e ricaricare. Il browser può liberare lo spazio locale. Dopo la cancellazione dei dati del sito serve un nuovo avvio online. Conservare anche l’HTML autonomo per emergenza.
 
 La build genera sw.js con le impronte delle sette risorse ammesse, incluso il JS con i soli brani sintetici. Il worker limita la cache alle richieste GET per gli URL elencati e tratta la radice come index.html. L’installazione usa cache.addAll con verifica di integrità. Lo stato positivo richiede un worker attivo e tutte le chiavi attese. Se manca una risorsa, il recupero dalla rete richiede la stessa impronta. Il worker attende la chiusura dei client precedenti e pulisce solo le versioni dello stesso ambito.
 

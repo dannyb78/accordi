@@ -85,3 +85,7 @@ Accettata M03 (PR #73, #74, #78; merge 2d257fa) dopo verifica del diff, del cont
 ## 23 dicembre 2026 · AC02 e AC00 v0.6b M04
 
 Accettata M04 e chiusa v0.6b (#55). PR #80 e #81 integrate; Preview v0.6b applicativa 026f1e0, dati 54c299b, run 51191863405 e 51195600562 riusciti. Collaudo Daniele: PAT, salvataggio, secondo dispositivo, offline, add/sus, logout e revoca positivi. #65 soddisfatta e chiusa. Resta distinto il collaudo simulato di durata sessione, concorrenza e rollback. AC00 verifica i job, il diff e le evidenze senza nuova esecuzione integrale. Avvio v0.7 M01 AC02 (#22; #67 non bloccante). Nessun nuovo deploy da AC00.
+
+## 23 dicembre 2026 · AC00 · Review grafica UI
+
+Review aggregata PR #136: barra globale con indicatore connessione/sincronizzazione a quattro stati, indicatore aggiornamento PWA, Wake Lock monitor/lucchetto senza testo visibile; controllo update al ritorno in foreground e ogni 60 secondi online; comando «Aggiorna dati condivisi»; revisione app, snapshot dati fallback e timestamp build UTC nelle Impostazioni. Decisioni D37, specifica docs/04_ui_ux.md, roadmap e piano test aggiornati. Nessuna modifica ai dati musicali. Nessuna pubblicazione Preview implicita.

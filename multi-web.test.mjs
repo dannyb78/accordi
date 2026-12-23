@@ -92,8 +92,8 @@ const origin = 'http://127.0.0.1:'+server.address().port
 const url = origin+'/m03/'
 const prefix = 'accordi-v05-'+url+'|'
 const foreign = 'accordi-v05-'+origin+'/accordi/|esterna'
-const ready = page=>page.getByText('Disponibile offline',{exact:true}).waitFor({state:'attached'})
-const waiting = page=>page.waitForFunction(()=>document.querySelector('#offline').nextElementSibling.textContent.includes('Aggiornamento pronto'))
+const ready = page=>page.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state))
+const waiting = page=>page.waitForSelector('#updateState[data-available=true]')
 const select = (page,id)=>page.selectOption('#collection',id)
 const read = (page,id=song)=>page.click('button[value="'+id+'"]')
 const ref = page=>page.evaluate(()=>history.state.chordsViewerSong)

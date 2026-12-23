@@ -102,4 +102,4 @@ La PR [#99](https://github.com/dannyb78/accordi/pull/99) è integrata. I commit 
 
 ### Esito review grafica · PR #136
 
-La review unifica #64, #85, #86, #100, #131 e #134. Il dettaglio delle decisioni è in D37 e la specifica in docs/04_ui_ux.md. La PR include codice, test, aggiornamento pin Preview e documentazione; nessuna pubblicazione è avviata. L'esito tecnico e la chiusura delle Issue saranno registrati dopo la regressione completa e il merge.
+La review unifica #64, #85, #86, #100, #131 e #134. Il dettaglio delle decisioni è in D37 e la specifica in docs/04_ui_ux.md. La PR include codice, test, aggiornamento pin Preview e documentazione. Regressione completa superata dal run [#51458304657](https://github.com/dannyb78/accordi/actions/runs/51458304657); integrità repertorio confermata. PR #136 resta aperta in attesa di revisione/merge; le Issue di implementazione saranno chiuse dopo il merge. Nessuna pubblicazione Preview è stata avviata.

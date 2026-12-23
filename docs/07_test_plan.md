@@ -166,3 +166,14 @@ Tutti i job register/build/deploy e le suite Preview sono verdi; verifiche respo
 Run manuale [#51428640823](https://github.com/dannyb78/accordi/actions/runs/51428640823), su main `2ff599551b111d0fe4f28f7916ba47a916f6040a`: register, build e deploy riusciti; Preview pubblicata. Cache npm ripristinata con hit sulla chiave `node-cache-Linux-x64-npm-73e9155150211516ee5d7cf7e66b612858dfa26e1fb07db442be8b2fe0e12853` e cache Playwright con hit sulla chiave `Linux-playwright-f7ef0bafa6adaa84a0633c7c66e342a848a4a405b2fde052bb1230f38d5b721a-chromium`. Durata end-to-end **6 min 15 s**; step «Genera e verifica la Preview» **5 min 05 s**. Rispetto alla baseline #51422137909 (6 min 50 s) −35 s; rispetto al run cache-miss #51425958385 (5 min 38 s) +37 s. Le misure sono variabili e non consentono di attribuire alle cache un miglioramento stabile.
 
 Tutti i job e le verifiche Preview sono verdi: D18, aggiornamento testo/UUID, rollback/cache, API+worker, concorrenza, scadenza, snapshot, dati indipendenti, doppio salvataggio, secondo dispositivo e riapertura offline a 360/768/1280 px. Nessuna suite o viewport è stata rimossa. Da valutare separatamente il costo di `playwright-core install --with-deps chromium`, che continua a essere eseguito anche con browser cached, e i warning Vite >500 kB / deprecazione Node 20 dell'azione cache.
+
+
+## CI · Ambito dei test automatici sulle PR · Issue #120 · D32
+
+Il workflow `.github/workflows/test-pr.yml` si attiva su tutte le PR verso `main` e conserva sempre il job/check denominato `test`. Prima di installare Node.js, dipendenze e Chromium, confronta i file della PR:
+- se tutti i file modificati sono Markdown sotto `docs/`, salta soltanto installazione e suite applicativa/web/PWA; il job termina comunque con esito e riepilogo espliciti;
+- se è modificato qualsiasi file fuori da `docs/**/*.md` (codice, configurazioni, workflow, dati, documenti non Markdown o modifiche miste), esegue integralmente `npm test`, `npm run test:web` e il controllo di integrità del repertorio;
+- se l'elenco dei file è vuoto/non disponibile, adotta il comportamento prudenziale ed esegue i test;
+- l'avvio manuale tramite `workflow_dispatch` esegue sempre la regressione completa.
+
+La regola non usa `paths-ignore` a livello di workflow: in questo modo il job/check non scompare e non lascia un controllo richiesto in stato pending. Non vengono eliminati o ridotti test, fixture, viewport o asserzioni; nessuna pubblicazione è avviata. La PR #119 ha fornito il caso reale di PR esclusivamente Markdown: la run #51430183926 è stata annullata perché il workflow precedente installava Chromium ed eseguiva test non pertinenti. La nuova logica va verificata sia con una PR mista (suite completa) sia con una successiva PR solo documentale (suite saltata).

@@ -209,3 +209,8 @@ Verifica della configurazione `.github/workflows/test-pr.yml`:
 5. Il controllo interno D32 resta presente come difesa aggiuntiva.
 
 Nota operativa: l'assenza di una run per PR solo documentali significa anche assenza del check `test` su quelle PR. È appropriato per la configurazione attuale, verificata senza branch protection né rulesets che rendano quel check obbligatorio. Se in futuro verrà introdotta una protezione che richiede `test`, riesaminare questa scelta prima di renderla attiva.
+
+
+### Esito D33 · PR #126 · 23 dicembre 2026
+
+PR [#126](https://github.com/dannyb78/accordi/pull/126) integrata con squash commit `153a5716a466fad32f4d24a4826725f27e11a279`. Run [#51433779138](https://github.com/dannyb78/accordi/actions/runs/51433779138) completata con successo: setup dipendenze/Chromium, regressione applicativa, regressione web/PWA e verifica integrità repertorio tutte superate. La PR includeva una modifica a `.github/workflows/test-pr.yml`, pertanto il filtro non la escludeva e ha correttamente avviato la suite completa. L'assenza di run per PR solo docs sarà verificabile osservando le successive PR documentali; non è previsto un workflow di prova dedicato, che vanificherebbe il risparmio perseguito.

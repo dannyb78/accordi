@@ -89,3 +89,29 @@ Verifiche responsive e funzionali a 360, 768 e 1280 px; nessun testo visibile su
 La revisione aggregata della PR #136 è ora disponibile nella Preview dopo il deploy manuale riuscito [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396), sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`. I test automatici della pipeline sono verdi. Questo attesta la disponibilità tecnica, non l'accettazione finale dell'interfaccia: l'utente ha segnalato che la revisione richiede correzioni e fornirà le indicazioni. Non anticipare modifiche o interpretazioni; registrare le richieste in Issue con criteri di accettazione prima dell'implementazione.
 
 La prossima review dovrà ricognire le Issue UI ancora aperte, includere #131 (informazioni release nelle Impostazioni, priorità bassa) e accorpare in un'unica PR le modifiche grafiche compatibili, mantenendo tracciamento distinto per ciascuna Issue.
+
+## Prossima review UI · barra principale e lettore responsive · Issue #150 e #151 · 24 dicembre 2026
+
+### Barra principale · Issue [#150](https://github.com/dannyb78/accordi/issues/150)
+
+Rendere omogenei i tre controlli iconici a destra della barra principale (connessione/sincronizzazione, aggiornamento PWA, Wake Lock): dimensione visiva coerente, asse di allineamento comune e centratura orizzontale/verticale nei rispettivi contenitori. L'area del pulsante Wake Lock può restare leggermente più grande, ma l'icona monitor/lucchetto deve essere centrata al suo interno. Conservare stati, tooltip, nomi accessibili, aree di attivazione e comportamento già approvati. La correzione è globale e deve valere anche su desktop, non solo sui viewport stretti.
+
+### Barra del lettore · Issue [#151](https://github.com/dannyb78/accordi/issues/151)
+
+La disposizione si adatta allo spazio effettivamente disponibile, senza riconoscere marche, modelli o categorie di dispositivo e senza ottimizzazioni per le sole risoluzioni dei dispositivi personali.
+
+La visibilità dei comandi segue anche la modalità funzionale:
+- **Modalità accordi:** traspositore e tutti i controlli dell'autoscroll (avvio/pausa e velocità) restano disponibili.
+- **Modalità Canta:** traspositore e controlli dell'autoscroll non vengono mostrati; entrando in questa modalità un eventuale autoscroll attivo viene fermato e non riparte automaticamente tornando alla modalità accordi. La tonalità già selezionata resta invariata.
+- A−/A+ restano disponibili in entrambe le modalità.
+
+Quando la modalità accordi è attiva e lo spazio è ridotto, la barra dei comandi occupa al massimo due righe. Il controllo della velocità/autoscroll deve avere ingombro contenuto e proporzionato, senza espandersi fino a occupare inutilmente una riga intera. Su spazi intermedi e ampi la barra conserva una disposizione ordinata e leggibile. La disposizione desktop corrente resta il riferimento da non regredire.
+
+In questa fase non spostare A−/A+ accanto al titolo e non eliminare funzioni: intervenire prima sulla larghezza del controllo autoscroll e sulla visibilità contestuale. Le due Issue restano separate per la tracciabilità, ma le modifiche saranno implementate insieme in un'unica PR grafica.
+
+### Verifica e stato
+
+Verificare il layout su una matrice di viewport stretti, intermedi e ampi, con orientamenti diversi; i modelli fisici personali sono solo eventuali strumenti di controllo, non requisiti né target di sviluppo. Verificare anche la leggibilità del titolo/testo/accordi, l'assenza di overflow e la conservazione di RF19, RF22, trasposizione, autoscroll, Wake Lock e navigazione.
+
+**Stato: pianificato.** Le issue e i requisiti sono consolidati; non sono ancora state apportate modifiche al codice applicativo né avviata una pubblicazione.
+

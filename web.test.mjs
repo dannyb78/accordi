@@ -146,8 +146,19 @@ try {
       const reset = el.querySelector('#speedReset')
       const resetBox = reset.getBoundingClientRect(), controlsBox = el.getBoundingClientRect()
       const resetVisible = !reset.hidden && getComputedStyle(reset).display !== 'none'
+      const visible = [...el.children].filter(node => getComputedStyle(node).display !== 'none' && getComputedStyle(node).position !== 'absolute')
+        .map(node => node.getBoundingClientRect()).filter(box => box.width && box.height)
+        .sort((a,b) => a.top-b.top)
+      const rowBands = []
+      for (const box of visible) {
+        const band = rowBands.find(item => box.top < item.bottom && box.bottom > item.top)
+        if (band) {
+          band.top = Math.min(band.top,box.top)
+          band.bottom = Math.max(band.bottom,box.bottom)
+        } else rowBands.push({top:box.top,bottom:box.bottom})
+      }
       return {
-        rows:getComputedStyle(el).gridTemplateRows.split(' ').filter(Boolean).length,
+        rows:rowBands.length,
         speedWidth:el.querySelector('label').getBoundingClientRect().width,
         resetVisible,
         resetInside:!resetVisible || (resetBox.left >= controlsBox.left && resetBox.right <= controlsBox.right && resetBox.bottom <= controlsBox.bottom + 1)

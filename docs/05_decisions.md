@@ -215,5 +215,5 @@ AC00 consolida la successiva revisione grafica in due attività distinte per tra
 
 La risposta responsive deve coprire un'ampia gamma di viewport e orientamenti, non essere calibrata sui dispositivi personali dell'utente. PC, tablet e smartphone sono casi d'uso, non categorie rigide nel codice. Conservare leggibilità, target accessibili e comportamento desktop già corretto. Nessuna funzione viene eliminata.
 
-Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, transposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
+Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, trasposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
 

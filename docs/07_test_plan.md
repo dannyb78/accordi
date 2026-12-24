@@ -395,3 +395,8 @@ Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run te
 
 **Stato:** piano di accettazione definito; nessun test di questa nuova UI è stato ancora eseguito perché l'implementazione non è iniziata.
 
+
+
+## Test aggiunti per UI #150/#151 · 24 dicembre 2026
+
+La suite browser verifica a viewport stretti, intermedi e ampi (320–1440 CSS px) che la barra comandi non superi due righe, il cursore velocità resti entro 150 px e i glifi di connessione, aggiornamento e Wake Lock siano centrati nei rispettivi contenitori. La transizione a Modalità Canta viene provata mentre l'autoscroll è attivo: traspositore, pulsante Avvia/Pausa e cursore velocità scompaiono e lo scorrimento si arresta; tornando alla modalità accordi i comandi ricompaiono senza riavvio automatico. La regressione esistente continua a verificare trasposizione, font, testo/accordi, navigazione e PWA. Esito da registrare dopo CI.

@@ -153,8 +153,11 @@ article.chords-hidden .line.chord-only{display:none}
 .font-buttons button:disabled{opacity:.42;cursor:default}
 .font-buttons button:not(:disabled):hover,.font-buttons button:not(:disabled):focus-visible{background:#306164}
 @media(max-width:740px){
- .controls{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:10px;row-gap:8px}
- .controls label{flex:0 1 140px;width:140px;max-width:140px}
+ .controls{display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:end;column-gap:10px;row-gap:8px;width:100%}
+ .controls > *{min-width:0}
+ .controls label{width:auto;max-width:none;min-width:0;flex:none}
+ .transpose-buttons{gap:3px}
+ #reset{min-width:48px}
  .font-buttons{gap:3px}
  .font-buttons button{width:36px;min-width:36px}
 }

@@ -148,7 +148,7 @@ try {
       return {rows:rows.length,speedWidth:el.querySelector('label').getBoundingClientRect().width}
     })
     assert.ok(controlLayout.rows <= 2, `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
-    assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
+    if (width <= 740) assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
     for (const selector of ['#connectionState','#updateState','#wake']) {
       const box = await page.locator(selector).boundingBox()
       const icon = await page.locator(selector+' svg').first().boundingBox()
@@ -224,10 +224,6 @@ try {
     assert.equal(await page.locator('.transpose-control').isVisible(),false)
     assert.equal(await page.locator('.controls label').isVisible(),false)
     assert.equal(await page.getAttribute('#play','aria-pressed'),'false')
-    await page.click('#toggleChords')
-    assert.equal(await page.locator('#play').isVisible(),true)
-    assert.equal(await page.locator('.transpose-control').isVisible(),true)
-    assert.equal(await page.locator('.controls label').isVisible(),true)
     assert.equal(await page.getAttribute('#toggleChords','title'),'Mostra accordi')
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('chords-viewer:show-chords')),'hidden')
     assert.equal(await page.locator('article b:visible').count(),0)

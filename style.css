@@ -210,4 +210,5 @@ article.chords-hidden .line.chord-only{display:none}
 /* RF UI #151: i comandi seguono la modalità funzionale, non il dispositivo. */
 body.sing-mode .transpose-control,
 body.sing-mode #play,
-body.sing-mode .controls label{display:none}
+body.sing-mode .controls label,
+body.sing-mode #speedReset{display:none}

@@ -173,7 +173,8 @@ try {
     }
     for (const selector of ['#connectionState','#updateState','#wake']) {
       const box = await page.locator(selector).boundingBox()
-      const icon = await page.locator(selector+' svg').first().boundingBox()
+      const icon = await page.locator(selector+' svg:visible').first().boundingBox()
+      assert.ok(box && icon, `Indicatore o icona non visibile: ${selector}`)
       assert.ok(Math.abs((icon.x+icon.width/2)-(box.x+box.width/2))<1, `Icona non centrata: ${selector}`)
       assert.ok(Math.abs((icon.y+icon.height/2)-(box.y+box.height/2))<1, `Icona non centrata verticalmente: ${selector}`)
     }

@@ -88,7 +88,7 @@ Verifiche responsive e funzionali a 360, 768 e 1280 px; nessun testo visibile su
 
 La revisione aggregata della PR #136 è ora disponibile nella Preview dopo il deploy manuale riuscito [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396), sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`. I test automatici della pipeline sono verdi. Questo attesta la disponibilità tecnica, non l'accettazione finale dell'interfaccia: l'utente ha segnalato che la revisione richiede correzioni e fornirà le indicazioni. Non anticipare modifiche o interpretazioni; registrare le richieste in Issue con criteri di accettazione prima dell'implementazione.
 
-La prossima review dovrà ricognire le Issue UI ancora aperte, includere #131 (informazioni release nelle Impostazioni, priorità bassa) e accorpare in un'unica PR le modifiche grafiche compatibili, mantenendo tracciamento distinto per ciascuna Issue.
+La prossima review ha ora perimetro definito dalle Issue #150 e #151, da implementare in un'unica PR mantenendo tracciabilità separata. #131 (informazioni release nelle Impostazioni) è stata completata nella PR #136 e risulta chiusa.
 
 ## Prossima review UI · barra principale e lettore responsive · Issue #150 e #151 · 24 dicembre 2026
 

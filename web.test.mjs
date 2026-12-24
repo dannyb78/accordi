@@ -239,8 +239,11 @@ try {
     assert.equal(await page.innerText('#reset'),'+1')
     await page.click('#reset')
     assert.match(await page.innerText('article'), /D\/F#/)
+    // La fixture breve può non produrre overflow a 768 px: crea spazio di scorrimento controllato.
+    await page.evaluate(()=>{document.body.style.paddingBottom='2000px'})
     await page.click('#play')
     await page.waitForFunction(()=>scrollY>0)
+    assert.equal(await page.getAttribute('#play','aria-pressed'),'true')
     await page.click('#toggleChords')
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')
     assert.equal(await page.locator('#play').isVisible(),false)

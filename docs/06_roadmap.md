@@ -183,3 +183,16 @@ Richiesta dell'utente: rinominare «Repertorio di prova» in «coro Palazzaccio�
 ### Review UI #150/#151 · correzione del primo test CI
 
 Il primo run della PR #153 (#51549069539) ha superato la regressione applicativa e le prove PWA, ma `web.test.mjs` ha rilevato tre righe di controlli a 320 px. Causa: il wrapping flex non garantiva due righe con la larghezza effettiva del lettore. Correzione candidata: griglia responsive a due colonne con barra velocità da 120 px e spaziatura del traspositore ridotta; test di larghezza limitato ai viewport stretti. Corretto inoltre il flusso di test Modalità Canta per non riattivare accidentalmente gli accordi prima delle asserzioni di stato. Esito da registrare dopo nuova CI.
+
+
+### Sospensione review UI #150/#151 e raccolta #154 · 24 dicembre 2026
+
+**SOSPESO fino a nuova sessione (non prima del 27 dicembre).** PR [#153](https://github.com/dannyb78/accordi/pull/153) resta aperta e non integrata; branch e modifiche sono conservati. La CI [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51568108959) è fallita nel test browser durante l'attesa di `scrollY > 0` a 768 px. La fixture breve non garantisce overflow verticale a tutte le larghezze. È stato aggiunto un padding artificiale controllato (commit `9274a43e23054f6d75e4049e834b0bebd07b1066`), ma non esiste ancora un run CI successivo che ne confermi l'efficacia.
+
+La serie di fallimenti ha interessato anche layout a due righe, selezione di SVG visibili, centratura Wake Lock e sequenza delle interazioni in Modalità Canta. Alla ripresa non procedere con ulteriori patch puntuali: rivedere integralmente la suite `web.test.mjs`, distinguere difetti dell'app da limiti delle fixture, verificare in modo sistematico viewport stretti/intermedi/ampi e tutte le transizioni Accordi/Canta, quindi eseguire l'intera CI. Solo dopo CI verde e collaudo si potrà valutare il merge.
+
+- Issue #150, #151 e #154 restano aperte.
+- La rinomina «coro Palazzaccio» è soltanto nel branch PR #153, non in `main` e non nella app pubblicata.
+- Multi-raccolta sospesa: nessuna seconda raccolta, nessun ampliamento Preview.
+- Nessun merge, workflow di pubblicazione o deploy autorizzato durante la sospensione.
+- Prima di aggiornare la app pubblicata, riprendere esplicitamente la discussione sulle raccolte.

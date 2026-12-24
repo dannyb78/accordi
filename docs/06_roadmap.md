@@ -179,7 +179,7 @@ M01 accettata con riserve; preparazione tecnica M02 V01–V09 accettata da AC00 
 |---|---|
 | M01 Ricognizione | Accettata con riserve |
 | V01–V09 Preparazione M02 | Accettata |
-| I01 Completamento PR #153 | In corso, priorità alta |
+| I01 Completamento PR #153 | I01.1–I01.2 completate; I01.3 analizzata, implementazione sospesa |
 | I02 Generatore unico | In attesa |
 | I03 Packaging e licenze | In attesa |
 | I04 Suite di test | In attesa |
@@ -190,3 +190,5 @@ M01 accettata con riserve; preparazione tecnica M02 V01–V09 accettata da AC00 
 | M03 Pulizia branch | Rinviata dopo stabilizzazione |
 
 Recupero selettivo #156 senza merge integrale; #101 indipendente. Issue #137 da affrontare senza ridurre copertura. Migrazione PWA, rollback su tre livelli e disattivazione worker precedente ancora da verificare. Nessun nuovo test runtime durante la preparazione documentale. Priorità funzionali invariate. Proseguire I01 con modello base Instant; nessuna pubblicazione implicita.
+
+Aggiornamento I01: analisi e punto di ripresa consolidati nel [piano M02](20_consolidamento_m02.md#avanzamento-i01--24-dicembre-2026). Riprendere dall’implementazione I01.3 dopo ripristino dei limiti; I02 non avviata. Coordinare la roadmap concorrente della PR #153 senza perdere le registrazioni AC00.

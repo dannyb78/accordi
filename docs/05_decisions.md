@@ -222,3 +222,10 @@ Le issue rimangono distinte e hanno criteri di accettazione propri; la loro impl
 ## D45 · Implementazione candidata review UI #150/#151 · 24 dicembre 2026
 
 La PR unica #150/#151 uniforma le aree e la centratura delle tre icone di stato nella barra principale (Wake Lock leggermente più ampio, SVG centrato) e rende il lettore dipendente sia dallo spazio disponibile sia dalla modalità funzionale. In Modalità Canta vengono nascosti traspositore, Avvia/Pausa e cursore velocità; un autoscroll attivo viene fermato senza riavvio automatico. In modalità accordi i comandi restano disponibili, con cursore velocità contenuto e massimo due righe sui viewport stretti. A−/A+ e tonalità non cambiano. Nessuna regola è associata a marca/modello; nessuna modifica a dati musicali, playlist o preferenze. L'accettazione resta subordinata a CI e collaudo.
+
+
+## D46 · Etichetta raccolta corrente e sospensione temporanea multiraccolta · 24 dicembre 2026
+
+Su richiesta dell'utente, la raccolta attualmente configurata viene rinominata «coro Palazzaccio». La modifica riguarda esclusivamente il campo `label` in `collections.json`: `collectionId`, radice `.`, cartella `songs/`, `song-ids.json`, CRD, UUID e riferimenti restano invariati. La gestione multi-raccolta, già sviluppata e integrata in v0.6a, viene temporaneamente sospesa: non aggiungere né attivare una seconda raccolta e non ampliare la Preview. La ripresa richiederà una decisione separata prima della pubblicazione. Issue [#154](https://github.com/dannyb78/accordi/issues/154). La rinomina è verificata dai test di configurazione; nessuna modifica a playlist o preferenze.
+
+La stessa revisione corregge la UI #150/#151: a viewport stretti i quattro controlli del lettore sono disposti in una griglia a due colonne/due righe; la larghezza della barra velocità è limitata a 120 CSS px. Il test di larghezza si applica ai viewport stretti, non impone un limite artificiale al layout desktop. Nessun breakpoint per marca/modello. La PR unica resta soggetta a regressione completa e accettazione; nessuna pubblicazione è autorizzata da D46.

@@ -169,3 +169,8 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 
 **Nota di perimetro:** le informazioni di release nelle Impostazioni (#131) erano già incluse nella precedente review PR #136 e l'issue risulta chiusa; non costituiscono un'attività aperta di questo pacchetto. Il perimetro corrente della prossima PR grafica è quindi #150 + #151.
 
+
+
+## CI · Correzione timestamp Demo D18 · 24 dicembre 2026
+
+La run Preview #51614613008 è fallita in `prepare-preview.py:41` sul confronto di `sw.js`: il timestamp era derivato da `HEAD`, quindi un commit documentale cambiava il bundle pur lasciando invariati gli input applicativi. Issue #155: usare in entrambi i workflow la data dell'ultimo commit che modifica gli input esatti del pacchetto D18, con cronologia completa nei checkout; mantenere il confronto byte-per-byte integrale. La prima verifica operativa dopo il merge richiede Demo manuale e poi Preview manuale sullo stesso commit. Nessun workflow viene avviato dalla PR e nessun deploy è stato autorizzato automaticamente.

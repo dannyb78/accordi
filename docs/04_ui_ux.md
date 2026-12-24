@@ -83,3 +83,9 @@ Icona dedicata illuminata solo quando un nuovo service worker è effettivamente 
 Il comando «Aggiorna dati condivisi» mantiene la rilettura pubblica per l'ospite e la rilettura autenticata dei due documenti per l'amministratore, senza PUT automatici. Le Impostazioni mostrano revisione applicativa breve, eventuale revisione dello snapshot dati di fallback (distinta dai dati live) e timestamp di build UTC. I metadati sono incorporati nella build e disponibili offline, senza telemetria o richieste aggiuntive.
 
 Verifiche responsive e funzionali a 360, 768 e 1280 px; nessun testo visibile sui tre controlli iconici; nessuna modifica a Wake Lock, CRD, UUID o dati musicali.
+
+## Stato della review grafica pubblicata · 24 dicembre 2026
+
+La revisione aggregata della PR #136 è ora disponibile nella Preview dopo il deploy manuale riuscito [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396), sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`. I test automatici della pipeline sono verdi. Questo attesta la disponibilità tecnica, non l'accettazione finale dell'interfaccia: l'utente ha segnalato che la revisione richiede correzioni e fornirà le indicazioni. Non anticipare modifiche o interpretazioni; registrare le richieste in Issue con criteri di accettazione prima dell'implementazione.
+
+La prossima review dovrà ricognire le Issue UI ancora aperte, includere #131 (informazioni release nelle Impostazioni, priorità bassa) e accorpare in un'unica PR le modifiche grafiche compatibili, mantenendo tracciamento distinto per ciascuna Issue.

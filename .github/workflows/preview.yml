@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Autorizzo la pubblicazione pubblica del repertorio di prova
+        description: Autorizzo la pubblicazione del sito completo: pagina principale e Preview
         type: boolean
         default: false
       revision:

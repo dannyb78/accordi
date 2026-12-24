@@ -144,6 +144,8 @@ try {
     assert.match(await page.innerText('article'), /D\/F#/)
     const controlLayout = await page.locator('.controls').evaluate(el => {
       const reset = el.querySelector('#speedReset')
+      // Simula lo stato in cui il ripristino viene mostrato dopo il caricamento delle preferenze.
+      reset.hidden = false
       const resetBox = reset.getBoundingClientRect(), controlsBox = el.getBoundingClientRect()
       const resetVisible = !reset.hidden && getComputedStyle(reset).display !== 'none'
       const visible = [...el.children].filter(node => getComputedStyle(node).display !== 'none' && getComputedStyle(node).position !== 'absolute')

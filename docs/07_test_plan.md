@@ -371,3 +371,27 @@ PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c4
 - Artifact Pages caricato e deploy completato.
 
 **Esito:** le correzioni di pipeline D40–D42 sono accettate end-to-end. Questo esito non equivale all'accettazione della revisione grafica: l'utente ha richiesto ulteriori correzioni, da specificare prima di intervenire. Per i prossimi interventi UI ripetere i test pertinenti ai controlli modificati, mantenere la regressione completa CI e il collaudo Preview; nessuna nuova pubblicazione senza autorizzazione esplicita.
+
+## Piano test · prossima review UI responsive · Issue #150 e #151 · pianificato il 24 dicembre 2026
+
+### Barra principale · #150
+1. Verificare dimensione percepita coerente dei tre glifi, allineamento sulla stessa asse e centratura geometrica/ottica nei rispettivi contenitori.
+2. Verificare il pulsante Wake Lock con area leggermente più ampia e icona monitor/lucchetto centrata; controllare che padding o dimensioni SVG/font non producano decentramenti.
+3. Ripetere l'ispezione nei diversi stati connessione (quattro stati), aggiornamento disponibile/non disponibile e Wake Lock attivo/inattivo/sospeso/indisponibile: nessun salto, spostamento o variazione accidentale della centratura.
+4. Verificare tooltip, nomi accessibili, target di attivazione e comportamento invariati su viewport ampi, intermedi e stretti, incluso desktop.
+
+### Lettore responsive e modalità funzionale · #151
+1. Eseguire i test di layout su una matrice rappresentativa di viewport, ad esempio 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 CSS px, con altezze/orientamenti diversi. I valori sono punti di verifica, non breakpoint prescritti; non associare le regole a marche o modelli.
+2. In modalità accordi verificare che traspositore, avvio/pausa e velocità autoscroll siano visibili e funzionanti. Nei viewport stretti i comandi non devono superare due righe.
+3. Verificare che il controllo velocità/autoscroll abbia larghezza contenuta, non si espanda a una riga intera e resti leggibile e utilizzabile.
+4. Attivare Modalità Canta da ogni fascia di viewport: traspositore e tutti i controlli autoscroll devono scomparire; A−/A+ e testo restano disponibili.
+5. Avviare l'autoscroll e poi attivare Modalità Canta: lo scorrimento automatico deve arrestarsi. Tornando alla modalità accordi non deve ripartire senza un comando esplicito.
+6. Trasporre un brano, passare a Modalità Canta e tornare alla modalità accordi: la tonalità deve restare invariata e gli accordi riapparire con la trasposizione precedente.
+7. Verificare che titolo, testo e accordi mantengano gerarchia e leggibilità; nessun overflow orizzontale, sovrapposizione, taglio o perdita di target accessibili.
+8. Verificare desktop alla larghezza di riferimento e viewport intermedi: conservare l'organizzazione corrente, senza regressioni. Ripetere i controlli pertinenti a RF19 (titolo/testo/accordi e sessionStorage), RF22 (stato/sessione), navigazione e Wake Lock.
+
+### Regressione e pubblicazione
+Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run test:web, shared-data-pwa.test.mjs e controlli d'integrità), oltre ai test browser UI estesi. Eseguire poi il collaudo Preview completo secondo il workflow previsto soltanto dopo approvazione della PR e autorizzazione esplicita alla pubblicazione. Non modificare CRD, UUID, playlist, preferenze, sincronizzazione o dati musicali.
+
+**Stato:** piano di accettazione definito; nessun test di questa nuova UI è stato ancora eseguito perché l'implementazione non è iniziata.
+

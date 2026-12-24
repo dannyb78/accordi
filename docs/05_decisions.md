@@ -217,3 +217,8 @@ La risposta responsive deve coprire un'ampia gamma di viewport e orientamenti, n
 
 Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, trasposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
 
+
+
+## D50 · Timestamp riproducibile D18 indipendente dai commit documentali · 24 dicembre 2026
+
+La data incorporata in `APP_RELEASE.builtAt` deve rappresentare l'ultima modifica agli input che producono la Demo D18, non la data dell'ultimo commit del repository. In questo modo commit di sola documentazione o metadati di processo non modificano bundle, hash degli asset e service worker della demo già pubblicata. I workflow Demo e Preview calcolano lo stesso valore con `git log -1 --format=%cI HEAD --` sull'elenco esplicito degli input di `prepare-release.py`; i checkout che effettuano il calcolo devono avere cronologia completa (`fetch-depth: 0`). Il confronto di riproducibilità resta rigoroso, byte per byte, incluso `sw.js`: non si introducono esclusioni o tolleranze. Una modifica a uno degli input applicativi aggiorna il timestamp. Prima della prima Preview successiva alla correzione occorre eseguire manualmente Demo e poi Preview sul medesimo commit, così anche la demo online adotta il nuovo criterio.

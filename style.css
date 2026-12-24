@@ -188,7 +188,7 @@ article.chords-hidden .line.chord-only{display:none}
 @keyframes connection-spin{to{transform:rotate(360deg)}}
 #updateState[data-available=true]{color:#acf2d6;opacity:1}
 #updateState[data-available=false]{color:#91aaa6;opacity:.4}
-#wake{display:grid;place-items:center;width:48px;height:48px;min-width:48px;padding:0;margin-left:4px;flex:0 0 48px;align-self:center}
+#wake{display:grid;grid-template-columns:1fr;grid-template-rows:1fr;place-items:center;width:48px;height:48px;min-width:48px;padding:0;margin-left:4px;flex:0 0 48px;align-self:center}
 #wake svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #wake::before{display:none!important;content:none!important}
 #wake[data-active=true]{background:#ace6ce;color:#103832}

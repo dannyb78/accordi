@@ -415,3 +415,19 @@ La suite browser verifica a viewport stretti, intermedi e ampi (320–1440 CSS p
 ### Esito correzione responsive #150/#151
 
 Il primo run [#51549069539](https://github.com/dannyb78/accordi/actions/runs/51549069539) ha fallito a 320 px per tre righe. La correzione candidata passa da flex-wrap a griglia a due colonne; la suite verifica il massimo di due righe da 320 a 740 px e mantiene il limite della barra velocità solo nei viewport stretti. La verifica del desktop non viene vincolata a una larghezza fissa del controllo. Esito da aggiornare dopo CI.
+
+
+## Stato sospeso · review UI #150/#151 e rinomina #154 · 24 dicembre 2026
+
+La PR #153 resta aperta e non integrata. Ultimo run CI verificato: [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51568108959), fallito in `web.test.mjs` all'attesa `scrollY > 0` a 768 px. La correzione candidata successiva (commit `9274a43e23054f6d75e4049e834b0bebd07b1066`) aggiunge spazio verticale controllato alla fixture prima del test autoscroll, ma non è ancora stata verificata da una nuova CI: non segnare il test come superato.
+
+Alla ripresa, eseguire una revisione completa prima di altre modifiche:
+1. Controllare l'intero `web.test.mjs` e le fixture per ogni viewport; le condizioni di scroll devono essere garantite dal contenuto di test, non dalla fortuna del layout.
+2. Verificare che ogni interazione sia coerente con lo stato UI: i controlli nascosti in Modalità Canta non devono essere cliccati; al ritorno ad Accordi devono ricomparire senza riavvio autoscroll.
+3. Verificare due righe nei viewport stretti, centratura effettiva di tutte le icone visibili, nessun overflow e nessuna regressione desktop/intermedia.
+4. Ripetere test di RF19, RF22, trasposizione, autoscroll, navigazione, PWA/offline e le suite già previste dalla CI.
+5. Ottenere CI completa verde e collaudo; non avviare Preview/Demo o deploy senza autorizzazione esplicita.
+
+La rinomina della raccolta «coro Palazzaccio» è candidata nel branch PR #153 soltanto: verificare label, collectionId, root e catalogo senza alterare CRD/UUID/playlist/preferenze. La multi-raccolta rimane sospesa e non va creata/attivata una seconda raccolta. Prima di pubblicare qualunque aggiornamento dell'app, discutere nuovamente con l'utente il perimetro delle raccolte.
+
+**Stato:** sospeso su richiesta dell'utente fino a una sessione successiva, non prima del 27 dicembre 2026. Nessuna accettazione, merge o pubblicazione.

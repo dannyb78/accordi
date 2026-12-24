@@ -355,3 +355,19 @@ Caso negativo: Preview [#51466160728](https://github.com/dannyb78/accordi/action
 ### Esito CI · PR #148 · 24 dicembre 2026
 
 PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c45b3d7d2b778202366897880736994c2d53eff8`. Run [#51467709782](https://github.com/dannyb78/accordi/actions/runs/51467709782) conclusa con successo: `npm test`, `npm run test:web`, `node shared-data-pwa.test.mjs` e controllo di integrità di `songs/` e `song-ids.json`. Il test dati condivisi ha confermato a 360, 768 e 1280 px doppio salvataggio, secondo dispositivo, sincronizzazione esplicita con label «Aggiorna dati condivisi», gestione risposta invalida e riapertura offline. La CI PR ora esegue stabilmente anche questa suite. Resta il collaudo end-to-end della pubblicazione: Demo manuale e poi Preview manuale sullo stesso SHA main, senza commit intermedi; nessun deploy è stato avviato dal merge.
+
+
+## Collaudo end-to-end Preview · chiusura 24 dicembre 2026
+
+<https://github.com/dannyb78/accordi/actions/runs/51531470396> · commit `e5002d9a0b0840790b7ce6832616248e94ed90db`.
+
+- Demo manuale sul medesimo SHA: [run #51531181700](https://github.com/dannyb78/accordi/actions/runs/51531181700), conclusa con successo.
+- Preview manuale: job `register`, `build` e `deploy` tutti conclusi con successo.
+- D18: ricostruzione riproducibile e verifica `sorgenti.zip` riuscite.
+- Preview: 168 brani; verifiche offline e indipendenza Demo/Preview a 360, 768 e 1280 px.
+- Aggiornamento: modifica testo/nuovo UUID, rollback e cache D18 verificati. L'errore «Registro incompleto» è prodotto intenzionalmente dal caso negativo del test; la suite prosegue e termina con «Aggiornamento testo/nuovo UUID, rollback e cache D18 verificati».
+- Playlist/PWA: API, worker, concorrenza, scadenza, snapshot e rollback superati ai tre viewport.
+- Dati condivisi/PWA: dati indipendenti, doppio salvataggio, secondo dispositivo, errore e riapertura offline superati ai tre viewport.
+- Artifact Pages caricato e deploy completato.
+
+**Esito:** le correzioni di pipeline D40–D42 sono accettate end-to-end. Questo esito non equivale all'accettazione della revisione grafica: l'utente ha richiesto ulteriori correzioni, da specificare prima di intervenire. Per i prossimi interventi UI ripetere i test pertinenti ai controlli modificati, mantenere la regressione completa CI e il collaudo Preview; nessuna nuova pubblicazione senza autorizzazione esplicita.

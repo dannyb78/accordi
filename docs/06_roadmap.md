@@ -150,3 +150,10 @@ Preview [#32](https://github.com/dannyb78/accordi/actions/runs/51466160728) ha s
 ### Esito correzione #147 · PR #148 · 24 dicembre 2026
 
 PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c45b3d7d2b778202366897880736994c2d53eff8`; Issue #147 chiusa. CI [#51467709782](https://github.com/dannyb78/accordi/actions/runs/51467709782) completata con successo: regressione applicativa, web/PWA, nuovo test dati condivisi a 360/768/1280 px e integrità archivio. I selettori usano «Aggiorna dati condivisi»; i checkout app del workflow Preview usano la revisione della run, indipendente da `DATA_REF`. Il test dati condivisi è ora incluso nella CI PR. La pubblicazione Preview resta da eseguire manualmente dopo il deploy Demo sul medesimo commit.
+
+
+## Chiusura pipeline Preview · 24 dicembre 2026
+
+La pubblicazione end-to-end è stata completata sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`, con Demo manuale [#51531181700](https://github.com/dannyb78/accordi/actions/runs/51531181700) e Preview manuale [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396), senza commit intermedi. Tutti i job Preview (`register`, `build`, `deploy`) sono riusciti. Verificati ricostruzione D18 e ZIP sorgenti, Preview con 168 brani offline ai viewport 360/768/1280 px, aggiornamento testo/nuovo UUID, rollback/cache, suite playlist e dati condivisi. Le Issue #139, #141, #143, #145 e #147 risultano risolte dalle rispettive correzioni già integrate; D40–D42 sono ora verificate end-to-end.
+
+**Stato del lavoro UI:** la revisione grafica è pubblicata e tecnicamente disponibile, ma non ancora accettata dall'utente. L'utente ha anticipato che occorrono correzioni e fornirà le specifiche. Non avviare modifiche per supposizione: raccogliere le richieste, formalizzarle in Issue distinte con criteri di accettazione, quindi raggruppare le modifiche compatibili nella prossima review UI. Issue #131 (informazioni release nelle Impostazioni) resta tracciata separatamente e va inclusa nella ricognizione quando si definirà il prossimo pacchetto grafico.

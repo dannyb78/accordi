@@ -93,3 +93,8 @@ Review aggregata PR #136: barra globale con indicatore connessione/sincronizzazi
 ## 23 dicembre 2026 · Chiusura review grafica AC00
 
 Integrata PR #136 (squash `8ba291ed56c4e51dc2bc58e8be8c927fa1db00d1`) dopo regressione completa riuscita nella run #51458304657: npm test 15/15, npm run test:web, Chromium 360/768/1280 e integrità del repertorio. Completate e chiuse le Issue #64, #85, #86, #100, #131 e #134. Preview non pubblicata: resta subordinata ad autorizzazione esplicita. Aperta Issue #137 ad alta priorità per ridurre le attivazioni ripetute dei workflow osservate durante gli aggiornamenti ravvicinati della PR.
+
+
+## 24 dicembre 2026 · Chiusura pipeline Preview e disponibilità review UI
+
+Completata la sequenza manuale Demo [#51531181700](https://github.com/dannyb78/accordi/actions/runs/51531181700) e Preview [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396) sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`. Tutti i job Preview (register, build, deploy) verdi. Verificati D18 e `sorgenti.zip`, 168 brani offline a 360/768/1280 px, test aggiornamento/UUID/rollback/cache, playlist e dati condivisi. Le correzioni pipeline D40–D42 sono accettate end-to-end. La UI aggiornata è disponibile in Preview; l'utente ha segnalato che richiede ulteriori correzioni, non ancora specificate. Nessuna ulteriore modifica grafica o pubblicazione autorizzata in questa fase.

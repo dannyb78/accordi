@@ -55,7 +55,7 @@ const url = 'http://127.0.0.1:'+server.address().port+'/accordi/'
 let browser
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
-  for (const width of [360,768,1280]) {
+  for (const width of [320,360,390,480,600,768,1024,1280,1440]) {
     const page = await browser.newPage({viewport:{width,height:720}})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))
@@ -142,6 +142,19 @@ try {
     assert.equal(await page.locator('#results button:visible').count(),1)
     await page.click('#results button:visible')
     assert.match(await page.innerText('article'), /D\/F#/)
+    const controlLayout = await page.locator('.controls').evaluate(el => {
+      const children = [...el.children].filter(node => getComputedStyle(node).display !== 'none')
+      const rows = [...new Set(children.map(node => Math.round(node.getBoundingClientRect().top)))]
+      return {rows:rows.length,speedWidth:el.querySelector('label').getBoundingClientRect().width}
+    })
+    assert.ok(controlLayout.rows <= 2, `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
+    assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
+    for (const selector of ['#connectionState','#updateState','#wake']) {
+      const box = await page.locator(selector).boundingBox()
+      const icon = await page.locator(selector+' svg').first().boundingBox()
+      assert.ok(Math.abs((icon.x+icon.width/2)-(box.x+box.width/2))<1, `Icona non centrata: ${selector}`)
+      assert.ok(Math.abs((icon.y+icon.height/2)-(box.y+box.height/2))<1, `Icona non centrata verticalmente: ${selector}`)
+    }
     assert.ok(await page.locator('article b:visible').count()>0)
     assert.equal(await page.locator('#chordIconNote').isVisible(),true)
     assert.equal(await page.locator('main small').innerText(),'Demo · D')
@@ -203,8 +216,18 @@ try {
     assert.equal(await page.innerText('#reset'),'+1')
     await page.click('#reset')
     assert.match(await page.innerText('article'), /D\/F#/)
+    await page.click('#play')
+    await page.waitForFunction(()=>scrollY>0)
     await page.click('#toggleChords')
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')
+    assert.equal(await page.locator('#play').isVisible(),false)
+    assert.equal(await page.locator('.transpose-control').isVisible(),false)
+    assert.equal(await page.locator('.controls label').isVisible(),false)
+    assert.equal(await page.getAttribute('#play','aria-pressed'),'false')
+    await page.click('#toggleChords')
+    assert.equal(await page.locator('#play').isVisible(),true)
+    assert.equal(await page.locator('.transpose-control').isVisible(),true)
+    assert.equal(await page.locator('.controls label').isVisible(),true)
     assert.equal(await page.getAttribute('#toggleChords','title'),'Mostra accordi')
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('chords-viewer:show-chords')),'hidden')
     assert.equal(await page.locator('article b:visible').count(),0)

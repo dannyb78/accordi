@@ -217,3 +217,7 @@ La risposta responsive deve coprire un'ampia gamma di viewport e orientamenti, n
 
 Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, trasposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
 
+
+
+## Decisione AC00 · Ripianificazione RF21 · 24 dicembre 2026
+RF21 (#12): priorità bassa, milestone da definire. Strumento permanente per elencare i CRD non conformi del repertorio effettivo, indicare file, riga e motivo, distinguere anomalie sintattiche da dubbi musicali, consentire la scelta progressiva del prossimo brano da correggere manualmente e aggiornare l'elenco dopo le correzioni. Nessuna correzione automatica, nessun blocco della consultazione. Sede e modalità da decidere (strumento autonomo o integrato, eventualmente con editor CRD). Nessun audit del repertorio di prova richiesto. PR #101 conservata aperta e sospesa, senza merge o workflow; mandato AC01 revocato. Nessun impatto su M02.

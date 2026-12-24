@@ -169,3 +169,8 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 
 **Nota di perimetro:** le informazioni di release nelle Impostazioni (#131) erano già incluse nella precedente review PR #136 e l'issue risulta chiusa; non costituiscono un'attività aperta di questo pacchetto. Il perimetro corrente della prossima PR grafica è quindi #150 + #151.
 
+
+
+## Review grafica #150 + #151 · 24 dicembre 2026
+
+Implementazione aggregata in una PR: icone globali della barra principale uniformate e centrate; lettore responsive in base allo spazio e alla modalità funzionale. In Modalità Canta sono nascosti traspositore e controlli autoscroll, con arresto dell'eventuale scorrimento attivo; A−/A+ e tonalità restano disponibili. In modalità accordi il cursore velocità è contenuto e i comandi non superano due righe sui viewport stretti. La verifica automatica copre viewport da 320 a 1440 CSS px. L'accettazione finale resta subordinata a CI verde e collaudo utente; la pubblicazione Preview richiede autorizzazione esplicita.

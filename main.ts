@@ -452,7 +452,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   catalog.hidden = true
   header.hidden = reader.hidden = false
   const {song} = resolved
-  const caption = [multiple && views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter(Boolean).join(' · ')
+  const caption = [...new Set([views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter((value): value is string => !!value))].join(' · ')
   const metadata = reader.querySelector('small')!
   metadata.textContent = caption
   metadata.hidden = !caption

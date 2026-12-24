@@ -431,3 +431,10 @@ Alla ripresa, eseguire una revisione completa prima di altre modifiche:
 La rinomina della raccolta «coro Palazzaccio» è candidata nel branch PR #153 soltanto: verificare label, collectionId, root e catalogo senza alterare CRD/UUID/playlist/preferenze. La multi-raccolta rimane sospesa e non va creata/attivata una seconda raccolta. Prima di pubblicare qualunque aggiornamento dell'app, discutere nuovamente con l'utente il perimetro delle raccolte.
 
 **Stato:** sospeso su richiesta dell'utente fino a una sessione successiva, non prima del 27 dicembre 2026. Nessuna accettazione, merge o pubblicazione.
+
+## Ripresa PR #153 · verifica completa Modalità Canta e responsive · 24 dicembre 2026
+
+La suite browser copre viewport 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 px. Per ciascun viewport verifica centratura delle icone visibili, layout della barra, titolo lungo, dimensionamento font, trasposizione e transizioni Accordi/Canta. In Modalità Canta devono risultare nascosti `#play`, `.transpose-control`, il cursore velocità e `#speedReset`; A−/A+ e il testo restano disponibili. L'autoscroll viene avviato prima del cambio modalità e deve risultare fermo subito dopo. Al ritorno in modalità accordi i controlli ricompaiono, la tonalità è conservata e l'autoscroll non riparte automaticamente.
+
+**Esito CI #51611749708:** verde; regressione applicativa, web/PWA, dati condivisi/PWA e integrità del repertorio superate. Rimane il collaudo visivo della Preview prima del merge. La rinomina raccolta resta nel branch; discutere le raccolte prima della pubblicazione definitiva.
+

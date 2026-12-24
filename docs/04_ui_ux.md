@@ -115,3 +115,8 @@ Verificare il layout su una matrice di viewport stretti, intermedi e ampi, con o
 
 **Stato: pianificato.** Le issue e i requisiti sono consolidati; non sono ancora state apportate modifiche al codice applicativo né avviata una pubblicazione.
 
+
+
+## Implementazione candidata · Issue #150 e #151 · 24 dicembre 2026
+
+La barra principale usa contenitori coerenti e centratura esplicita per i glifi di connessione, aggiornamento e Wake Lock; l'area Wake Lock è leggermente più ampia, con SVG centrato. Il lettore applica la visibilità contestuale tramite una classe di modalità: in Modalità Canta nasconde traspositore, Avvia/Pausa e cursore velocità; l'eventuale autoscroll viene arrestato all'ingresso. La tonalità e i controlli A−/A+ restano invariati. Nei viewport stretti la velocità ha larghezza contenuta e i controlli si dispongono su non più di due righe. Le regole dipendono dallo spazio disponibile, non da dispositivi specifici. Stato: implementazione in PR, in attesa di CI e collaudo.

@@ -397,13 +397,14 @@ Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run te
 
 
 
-## Test CI · timestamp riproducibile D18 · Issue #155 · 24 dicembre 2026
+## Test CI · timestamp e pubblicazione unificata · Issue #155 / #157 · 24 dicembre 2026
 
-1. Verificare che `.github/workflows/pages.yml` e `.github/workflows/preview.yml` usino lo stesso elenco esplicito degli input effettivi elencati in `prepare-release.py`.
-2. Verificare che i checkout che calcolano il timestamp abbiano `fetch-depth: 0` e che il comando fallisca in modo esplicito se non trova un commit sorgente.
-3. Su due commit consecutivi che modificano soltanto documentazione, il timestamp calcolato deve rimanere identico.
-4. Su un commit che modifica un input applicativo, il timestamp deve corrispondere al commit più recente che modifica uno degli input.
-5. Mantenere attivo il confronto byte-per-byte di tutti gli artefatti D18, incluso `sw.js`, e il controllo dei membri di `sorgenti.zip`.
-6. Dopo merge, avviare manualmente Demo e, solo quando è verde, Preview sullo stesso commit; verificare tutti i job fino a deploy. Il deploy Preview resta subordinato alla spunta esplicita `publish`.
+1. Verificare che il timestamp D18 sia calcolato dall'ultimo commit che modifica gli input applicativi e che il checkout usi `fetch-depth: 0`.
+2. Due commit solo documentali consecutivi devono mantenere lo stesso timestamp; una modifica a un input applicativo deve aggiornarlo.
+3. Verificare che `prepare-release.py` e `verify-demo.py` costruiscano e validino localmente tutti i file D18.
+4. Verificare che `prepare-preview.py` componga i file D18 alla radice e i file Preview in `/preview/`, senza richieste HTTP al sito pubblicato.
+5. Mantenere i test completi Preview: registro UUID, integrità, 168 brani offline, viewport 360/768/1280, aggiornamento A/B/rollback/cache, PWA playlist e dati condivisi.
+6. Verificare un unico artefatto Pages e un solo deploy che contengano sia la D18 sia `/preview/`.
+7. La run manuale dopo merge è una sola: `Pubblica sito HTTPS (Demo + Preview)`, con input `publish` confermato.
 
 **Nessun workflow di pubblicazione viene avviato dalla PR.**

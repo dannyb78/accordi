@@ -278,7 +278,7 @@ try {
     await page.click('#clear')
     await page.click('button[value="demo-02"]')
     assert.equal(await page.innerText('h1'),'Città di vetro')
-    assert.equal(await page.locator('main small').isHidden(),true)
+    assert.equal(await page.locator('main small').innerText(),'Raccolta test')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.1em')
     assert.match(await page.innerText('article'), /Finestra\s+80/)
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')

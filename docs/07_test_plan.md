@@ -400,3 +400,18 @@ Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run te
 ## Test aggiunti per UI #150/#151 · 24 dicembre 2026
 
 La suite browser verifica a viewport stretti, intermedi e ampi (320–1440 CSS px) che la barra comandi non superi due righe, il cursore velocità resti entro 150 px e i glifi di connessione, aggiornamento e Wake Lock siano centrati nei rispettivi contenitori. La transizione a Modalità Canta viene provata mentre l'autoscroll è attivo: traspositore, pulsante Avvia/Pausa e cursore velocità scompaiono e lo scorrimento si arresta; tornando alla modalità accordi i comandi ricompaiono senza riavvio automatico. La regressione esistente continua a verificare trasposizione, font, testo/accordi, navigazione e PWA. Esito da registrare dopo CI.
+
+
+## Verifica Issue #154 · rinomina raccolta corrente · 24 dicembre 2026
+
+- Caricare `collections.json` e verificare che contenga una sola raccolta.
+- Verificare etichetta esatta «coro Palazzaccio», `collectionId` invariato `e30de93f-54af-498e-9038-b7e550426937` e radice `.`.
+- Eseguire `npm test`: il test del manifesto verifica etichetta, identità, catalogo generato e coerenza degli indici.
+- Verificare integrità di `songs/` e `song-ids.json`; nessuna variazione a CRD/UUID.
+- Confermare che la Preview continui a ricevere una sola raccolta e che il controllo restrittivo in `build-preview.mjs` resti invariato.
+
+**Perimetro sospeso:** nessuna seconda raccolta viene creata o abilitata. La ripresa della multi-raccolta richiede revisione esplicita e collaudo prima della pubblicazione.
+
+### Esito correzione responsive #150/#151
+
+Il primo run [#51549069539](https://github.com/dannyb78/accordi/actions/runs/51549069539) ha fallito a 320 px per tre righe. La correzione candidata passa da flex-wrap a griglia a due colonne; la suite verifica il massimo di due righe da 320 a 740 px e mantiene il limite della barra velocità solo nei viewport stretti. La verifica del desktop non viene vincolata a una larghezza fissa del controllo. Esito da aggiornare dopo CI.

@@ -249,6 +249,7 @@ try {
     assert.equal(await page.locator('#play').isVisible(),false)
     assert.equal(await page.locator('.transpose-control').isVisible(),false)
     assert.equal(await page.locator('.controls label').isVisible(),false)
+    assert.equal(await page.locator('#speedReset').isVisible(),false)
     assert.equal(await page.getAttribute('#play','aria-pressed'),'false')
     assert.equal(await page.getAttribute('#toggleChords','title'),'Mostra accordi')
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('chords-viewer:show-chords')),'hidden')

@@ -196,3 +196,10 @@ La serie di fallimenti ha interessato anche layout a due righe, selezione di SVG
 - Multi-raccolta sospesa: nessuna seconda raccolta, nessun ampliamento Preview.
 - Nessun merge, workflow di pubblicazione o deploy autorizzato durante la sospensione.
 - Prima di aggiornare la app pubblicata, riprendere esplicitamente la discussione sulle raccolte.
+
+## Ripresa urgente UI #150/#151 · 24 dicembre 2026
+
+Su richiesta dell'utente, la sospensione è stata interrotta per tentare di rendere disponibili le correzioni in serata. In revisione è stato individuato e corretto il controllo `#speedReset`, che rimaneva visibile in Modalità Canta: ora è nascosto insieme a traspositore e agli altri comandi autoscroll. Il test browser verifica esplicitamente questo stato.
+
+CI [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) verde sul commit `3d54d236de21ef8288d700f727371b2dfa17f185`: regressione applicativa, web/PWA, dati condivisi/PWA e integrità archivio superate su matrice 320–1440 px. PR #153 aperta, non integrata. Prossimo passaggio: Preview del branch e collaudo visivo. Nessuna pubblicazione definitiva finché non sarà riesaminato con l'utente il perimetro delle raccolte.
+

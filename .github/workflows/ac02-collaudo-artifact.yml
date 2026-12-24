@@ -1,0 +1,29 @@
+name: AC02 - Build collaudo M02.1b
+on:
+  push:
+    branches: [ac02/m021b-collaudo-artifact]
+    paths: ['.github/workflows/ac02-collaudo-artifact.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3bba22817bdc6aba7e0996097e1a06e187835e0f
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-fund --no-audit
+      - run: npm run build
+      - run: test -s dist/ChordsViewer.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChordsViewer-PR153-3bba228
+          path: dist/ChordsViewer.html
+          retention-days: 1
+          if-no-files-found: error

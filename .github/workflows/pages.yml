@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -40,7 +41,16 @@ jobs:
           git diff --exit-code --quiet -- songs/ song-ids.json
       - name: Calcola timestamp D18 riproducibile
         id: d18
-        run: echo "build_time=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          build_time="$(git log -1 --format=%cI HEAD -- \
+            LICENSE LICENSING.md package.json package-lock.json build-web.mjs
+            check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts
+            music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png)"
+          if [ -z "$build_time" ]; then
+            echo "Impossibile determinare il timestamp degli input D18"
+            exit 1
+          fi
+          echo "build_time=$build_time" >> "$GITHUB_OUTPUT"
       - name: Prepara la sola demo e verifica il pacchetto
         env:
           APP_BUILD_TIME: ${{ steps.d18.outputs.build_time }}

@@ -143,12 +143,22 @@ try {
     await page.click('#results button:visible')
     assert.match(await page.innerText('article'), /D\/F#/)
     const controlLayout = await page.locator('.controls').evaluate(el => {
-      const children = [...el.children].filter(node => getComputedStyle(node).display !== 'none')
+      const children = [...el.children].filter(node => getComputedStyle(node).display !== 'none' && getComputedStyle(node).position !== 'absolute')
       const rows = [...new Set(children.map(node => Math.round(node.getBoundingClientRect().top)))]
-      return {rows:rows.length,speedWidth:el.querySelector('label').getBoundingClientRect().width}
+      const reset = el.querySelector('#speedReset')
+      const resetBox = reset.getBoundingClientRect(), controlsBox = el.getBoundingClientRect()
+      return {
+        rows:rows.length,
+        speedWidth:el.querySelector('label').getBoundingClientRect().width,
+        resetVisible:getComputedStyle(reset).display !== 'none',
+        resetInside:resetBox.left >= controlsBox.left && resetBox.right <= controlsBox.right && resetBox.bottom <= controlsBox.bottom + 1
+      }
     })
     assert.ok(controlLayout.rows <= 2, `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
-    if (width <= 740) assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
+    if (width <= 740) {
+      assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
+      assert.ok(controlLayout.resetVisible && controlLayout.resetInside, `Ripristino velocità fuori dal layout a ${width}px: ${JSON.stringify(controlLayout)}`)
+    }
     for (const selector of ['#connectionState','#updateState','#wake']) {
       const box = await page.locator(selector).boundingBox()
       const icon = await page.locator(selector+' svg').first().boundingBox()

@@ -375,7 +375,7 @@ PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c4
 ## Piano test · prossima review UI responsive · Issue #150 e #151 · pianificato il 24 dicembre 2026
 
 ### Barra principale · #150
-1. Verificare dimensione percepita coerente dei tre glifi, allineamento sulla stessa asse e centratura geometrica/ottica nei rispettivi contenitori.
+1. Verificare dimensione percepita coerente dei tre glifi, allineamento sullo stesso asse e centratura geometrica/ottica nei rispettivi contenitori.
 2. Verificare il pulsante Wake Lock con area leggermente più ampia e icona monitor/lucchetto centrata; controllare che padding o dimensioni SVG/font non producano decentramenti.
 3. Ripetere l'ispezione nei diversi stati connessione (quattro stati), aggiornamento disponibile/non disponibile e Wake Lock attivo/inattivo/sospeso/indisponibile: nessun salto, spostamento o variazione accidentale della centratura.
 4. Verificare tooltip, nomi accessibili, target di attivazione e comportamento invariati su viewport ampi, intermedi e stretti, incluso desktop.

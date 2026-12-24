@@ -19,3 +19,7 @@ RF23 (priorità bassa) estende RF12 con velocità autoscroll per riferimento com
 RF12/RF23: impostazioni musicali pubbliche condivise, scrittura esclusivamente amministrativa D21; personalizzazione per utente rinviata al futuro login (D22).
 
 RF24 · Rifinitura visiva dei comandi del lettore: icona musicale per la modalità suona, maggiore separazione tra i controlli, etichetta «Traspositore», stato cromatico Avvia/Pausa coerente con l'autoplay effettivo e rimozione del marchio di ripiego sopra il titolo in assenza di metadati. Nessuna modifica alle funzioni musicali, ai dati o alla persistenza RF22. Tracciamento: [#105](https://github.com/dannyb78/accordi/issues/105).
+
+
+## Precisazione RF21 · 24 dicembre 2026
+RF21 (#12): priorità bassa, milestone da definire. Strumento permanente per elencare i CRD non conformi del repertorio effettivo, indicare file, riga e motivo, distinguere anomalie sintattiche da dubbi musicali, consentire la scelta progressiva del prossimo brano da correggere manualmente e aggiornare l'elenco dopo le correzioni. Nessuna correzione automatica, nessun blocco della consultazione. Sede e modalità da decidere (strumento autonomo o integrato, eventualmente con editor CRD). Nessun audit del repertorio di prova richiesto. PR #101 conservata aperta e sospesa, senza merge o workflow; mandato AC01 revocato. Nessun impatto su M02.

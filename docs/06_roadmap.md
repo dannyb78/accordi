@@ -157,3 +157,15 @@ PR [#148](https://github.com/dannyb78/accordi/pull/148) integrata con squash `c4
 La pubblicazione end-to-end è stata completata sul commit `e5002d9a0b0840790b7ce6832616248e94ed90db`, con Demo manuale [#51531181700](https://github.com/dannyb78/accordi/actions/runs/51531181700) e Preview manuale [#51531470396](https://github.com/dannyb78/accordi/actions/runs/51531470396), senza commit intermedi. Tutti i job Preview (`register`, `build`, `deploy`) sono riusciti. Verificati ricostruzione D18 e ZIP sorgenti, Preview con 168 brani offline ai viewport 360/768/1280 px, aggiornamento testo/nuovo UUID, rollback/cache, suite playlist e dati condivisi. Le Issue #139, #141, #143, #145 e #147 risultano risolte dalle rispettive correzioni già integrate; D40–D42 sono ora verificate end-to-end.
 
 **Stato del lavoro UI:** la revisione grafica è pubblicata e tecnicamente disponibile, ma non ancora accettata dall'utente. L'utente ha anticipato che occorrono correzioni e fornirà le specifiche. Non avviare modifiche per supposizione: raccogliere le richieste, formalizzarle in Issue distinte con criteri di accettazione, quindi raggruppare le modifiche compatibili nella prossima review UI. Issue #131 (informazioni release nelle Impostazioni) resta tracciata separatamente e va inclusa nella ricognizione quando si definirà il prossimo pacchetto grafico.
+
+## Prossima review UI · Issue #150 e #151 · 24 dicembre 2026
+
+Review grafica pianificata, senza implementazione anticipata. Due issue separate saranno raccolte in un'unica PR:
+
+- [#150](https://github.com/dannyb78/accordi/issues/150): uniformare dimensione percepita, allineamento e centratura delle tre icone di stato della barra principale; correzione valida anche su desktop, con area Wake Lock eventualmente più ampia ma icona centrata.
+- [#151](https://github.com/dannyb78/accordi/issues/151): layout lettore responsive rispetto allo spazio disponibile e alla modalità funzionale. In Modalità Canta nascondere traspositore e controlli autoscroll, fermando un eventuale scorrimento attivo; in Modalità accordi mantenere i comandi e garantire al massimo due righe nei viewport stretti. Ridurre l'ingombro della barra velocità/autoscroll; mantenere A−/A+ nella posizione attuale.
+
+Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A+ in questa fase. Verificare su viewport stretti, intermedi e ampi, in orientamenti differenti, senza regressioni desktop. La review richiede branch e PR dedicati, regressione completa e aggiornamenti documentali; l'eventuale pubblicazione Preview resta subordinata ad autorizzazione esplicita.
+
+**Nota di perimetro:** le informazioni di release nelle Impostazioni (#131) erano già incluse nella precedente review PR #136 e l'issue risulta chiusa; non costituiscono un'attività aperta di questo pacchetto. Il perimetro corrente della prossima PR grafica è quindi #150 + #151.
+

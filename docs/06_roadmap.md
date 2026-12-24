@@ -169,3 +169,26 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 
 **Nota di perimetro:** le informazioni di release nelle Impostazioni (#131) erano già incluse nella precedente review PR #136 e l'issue risulta chiusa; non costituiscono un'attività aperta di questo pacchetto. Il perimetro corrente della prossima PR grafica è quindi #150 + #151.
 
+
+
+## Consolidamento architetturale AC02 · 24 dicembre 2026
+
+M01 accettata con riserve; preparazione tecnica M02 V01–V09 accettata da AC00 e integrata tramite PR #158 (squash `e2da8f90b0907ea6d36cff323fee888ee91d7ca5`). Riferimento operativo: [piano M02](20_consolidamento_m02.md). La destinazione approvata è una sola distribuzione personale alla radice `/accordi/`, con redirect del vecchio URL Preview soltanto dopo collaudo; questa scelta supera la precedente conservazione dell'URL Preview come destinazione definitiva. D21–D24 conservate. Nessuna migrazione automatica delle chiavi locali. La doppia distribuzione resta operativa fino alla migrazione autorizzata.
+
+| Blocco | Stato |
+|---|---|
+| M01 Ricognizione | Accettata con riserve |
+| V01–V09 Preparazione M02 | Accettata |
+| I01 Completamento PR #153 | I01.1–I01.2 completate; I01.3 analizzata, implementazione sospesa |
+| I02 Generatore unico | In attesa |
+| I03 Packaging e licenze | In attesa |
+| I04 Suite di test | In attesa |
+| I05 Workflow unico | In attesa |
+| I06 Collaudo e migrazione | In attesa |
+| I07 Dismissione componenti obsoleti | In attesa |
+| I08 Accettazione AC00 | In attesa |
+| M03 Pulizia branch | Rinviata dopo stabilizzazione |
+
+Recupero selettivo #156 senza merge integrale; #101 indipendente. Issue #137 da affrontare senza ridurre copertura. Migrazione PWA, rollback su tre livelli e disattivazione worker precedente ancora da verificare. Nessun nuovo test runtime durante la preparazione documentale. Priorità funzionali invariate. Proseguire I01 con modello base Instant; nessuna pubblicazione implicita.
+
+Aggiornamento I01: analisi e punto di ripresa consolidati nel [piano M02](20_consolidamento_m02.md#avanzamento-i01--24-dicembre-2026). Riprendere dall’implementazione I01.3 dopo ripristino dei limiti; I02 non avviata. Coordinare la roadmap concorrente della PR #153 senza perdere le registrazioni AC00.

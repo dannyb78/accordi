@@ -85,6 +85,7 @@ function readChordsVisibility() {
 }
 let chordsVisible = readChordsVisibility()
 function updateChordVisibility() {
+  document.body.classList.toggle('sing-mode', !chordsVisible)
   article.classList.toggle('chords-hidden', !chordsVisible)
   noteIcon.toggleAttribute('hidden', !chordsVisible)
   microphoneIcon.toggleAttribute('hidden', chordsVisible)
@@ -96,6 +97,7 @@ chordToggle.addEventListener('click', () => {
   try { sessionStorage.setItem(CHORDS_SESSION_KEY, chordsVisible ? 'visible' : 'hidden') }
   catch { /* La funzione resta disponibile anche se lo storage è bloccato. */ }
   updateChordVisibility()
+  if (!chordsVisible) stop()
 })
 updateChordVisibility()
 const play = document.querySelector<HTMLButtonElement>('#play')!

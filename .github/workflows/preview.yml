@@ -143,8 +143,8 @@ jobs:
         working-directory: demo
         run: |
           build_time="$(git log -1 --format=%cI HEAD -- \
-            LICENSE LICENSING.md package.json package-lock.json build-web.mjs
-            check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts
+            LICENSE LICENSING.md package.json package-lock.json build-web.mjs \
+            check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts \
             music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png)"
           if [ -z "$build_time" ]; then
             echo "Impossibile determinare il timestamp degli input D18"

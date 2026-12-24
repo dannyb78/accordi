@@ -395,3 +395,16 @@ Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run te
 
 **Stato:** piano di accettazione definito; nessun test di questa nuova UI è stato ancora eseguito perché l'implementazione non è iniziata.
 
+
+
+## Test CI · timestamp e pubblicazione unificata · Issue #155 / #157 · 24 dicembre 2026
+
+1. Verificare che il timestamp D18 sia calcolato dall'ultimo commit che modifica gli input applicativi e che il checkout usi `fetch-depth: 0`.
+2. Due commit solo documentali consecutivi devono mantenere lo stesso timestamp; una modifica a un input applicativo deve aggiornarlo.
+3. Verificare che `prepare-release.py` e `verify-demo.py` costruiscano e validino localmente tutti i file D18.
+4. Verificare che `prepare-preview.py` componga i file D18 alla radice e i file Preview in `/preview/`, senza richieste HTTP al sito pubblicato.
+5. Mantenere i test completi Preview: registro UUID, integrità, 168 brani offline, viewport 360/768/1280, aggiornamento A/B/rollback/cache, PWA playlist e dati condivisi.
+6. Verificare un unico artefatto Pages e un solo deploy che contengano sia la D18 sia `/preview/`.
+7. La run manuale dopo merge è una sola: `Pubblica sito HTTPS (Demo + Preview)`, con input `publish` confermato.
+
+**Nessun workflow di pubblicazione viene avviato dalla PR.**

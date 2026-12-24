@@ -1,12 +1,10 @@
 """Compone il sito locale: demo verificata + Preview. Nessun deploy."""
 import hashlib
-import io
 import os
 import json
 from pathlib import Path
 import shutil
 import sys
-import urllib.request
 from zipfile import ZipFile, ZIP_DEFLATED
 
 demo, app, destination = map(Path, sys.argv[1:4])
@@ -25,21 +23,6 @@ files = {p.relative_to(demo).as_posix():p for p in demo.rglob('*') if p.is_file(
 assert len(files) == 10 and 'sorgenti.zip' in files
 assert not destination.exists()
 shutil.copytree(demo,destination)
-# Il workflow confronta tutti i file con D18 online; lo ZIP può avere timestamp
-# diversi. Confrontare i membri, poi conservare esattamente lo ZIP online.
-if '--verify-live' in sys.argv:
-    for name,p in files.items():
-        url = 'https://dannyb78.github.io/accordi/'+name
-        with urllib.request.urlopen(url,timeout=30) as response:
-            data = response.read()
-        if name == 'sorgenti.zip':
-            with ZipFile(p) as a, ZipFile(io.BytesIO(data)) as b:
-                assert sorted(a.namelist()) == sorted(b.namelist())
-                assert all(a.read(n) == b.read(n) for n in a.namelist())
-            (destination/name).write_bytes(data)
-        else:
-            assert p.read_bytes() == data, 'Demo D18 cambiata: '+name
-        print('D18 verificata:',name,flush=True)
 target=destination/'preview'
 shutil.copytree(preview,target)
 names=[p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()]

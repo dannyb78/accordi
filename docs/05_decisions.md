@@ -217,3 +217,13 @@ La risposta responsive deve coprire un'ampia gamma di viewport e orientamenti, n
 
 Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, trasposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
 
+
+
+## D50 · Timestamp riproducibile D18 indipendente dai commit documentali · 24 dicembre 2026
+
+La data incorporata in `APP_RELEASE.builtAt` rappresenta l'ultima modifica agli input che producono la Demo D18, non la data dell'ultimo commit del repository. Commit di sola documentazione non modificano quindi bundle, hash degli asset e service worker. Il workflow unico di pubblicazione calcola il valore con `git log -1 --format=%cI HEAD --` sull'elenco esplicito degli input D18 e recupera la cronologia completa (`fetch-depth: 0`). La build viene verificata localmente con `verify-demo.py`; il confronto byte-per-byte con la D18 già online non è più un prerequisito della pubblicazione. I controlli interni di integrità, i test di regressione e il controllo del registro UUID restano attivi.
+
+
+## D51 · Pubblicazione atomica della Demo D18 e della Preview · 24 dicembre 2026
+
+La pagina principale D18 e il percorso `/preview/` sono due parti dello stesso sito GitHub Pages e vengono costruiti nello stesso workflow e pubblicati nello stesso artefatto/deploy. `prepare-preview.py` compone la D18 locale alla radice e la Preview nella sottocartella; non dipende da richieste HTTP alla versione live. Il workflow autonomo `pages.yml`, che pubblicava soltanto la D18 e ritirava la Preview, viene eliminato. La procedura manuale richiede una sola run del workflow `Pubblica sito HTTPS (Demo + Preview)` con `publish` confermato.

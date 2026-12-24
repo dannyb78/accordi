@@ -1,4 +1,4 @@
-name: Preview HTTPS (repertorio pubblico di prova)
+name: Pubblica sito HTTPS (Demo + Preview)
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Autorizzo la pubblicazione pubblica del repertorio di prova
+        description: Autorizzo la pubblicazione del sito completo: pagina principale e Preview
         type: boolean
         default: false
       revision:
@@ -110,10 +110,11 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          # Ricostruisce D18 dallo stesso commit del workflow; il timestamp deterministico
-          # evita differenze artificiali in bundle e service worker fra build identiche.
+          # Ricostruisce D18 dallo stesso commit del workflow; viene pubblicata
+          # insieme a Preview nello stesso artefatto e nello stesso deploy.
           ref: ${{ github.sha }}
           path: demo
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -140,7 +141,16 @@ jobs:
       - name: Calcola timestamp D18 riproducibile
         id: d18
         working-directory: demo
-        run: echo "build_time=$(git show -s --format=%cI HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          build_time="$(git log -1 --format=%cI HEAD -- \
+            LICENSE LICENSING.md package.json package-lock.json build-web.mjs \
+            check-release.mjs prepare-release.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts \
+            music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png)"
+          if [ -z "$build_time" ]; then
+            echo "Impossibile determinare il timestamp degli input D18"
+            exit 1
+          fi
+          echo "build_time=$build_time" >> "$GITHUB_OUTPUT"
       - name: Riproduci la demo D18
         working-directory: demo
         env:
@@ -169,7 +179,7 @@ jobs:
         working-directory: app
         run: |
           node build-preview.mjs ../project "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data)
-          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data) --verify-live
+          python3 prepare-preview.py ../demo/dist/m07/site . dist/site "$DATA_SHA" --playlists --preferences $([[ -z "$DATA_REF" ]] && echo --live-data)
           ./node_modules/.bin/playwright-core install --with-deps chromium
           export CHROMIUM="$(node -e "console.log(require('playwright-core').chromium.executablePath())")"
           # Test dalla revisione del workflow, indipendente dal ref dati e dal pin applicativo.
@@ -194,6 +204,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Pubblica demo invariata e Preview
+      - name: Pubblica insieme Demo D18 e Preview
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

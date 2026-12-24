@@ -169,3 +169,8 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 
 **Nota di perimetro:** le informazioni di release nelle Impostazioni (#131) erano già incluse nella precedente review PR #136 e l'issue risulta chiusa; non costituiscono un'attività aperta di questo pacchetto. Il perimetro corrente della prossima PR grafica è quindi #150 + #151.
 
+
+
+## CI · Correzione timestamp e pubblicazione unificata · 24 dicembre 2026
+
+La run Preview #51614613008 è fallita sul confronto di `sw.js`: il timestamp derivato da `HEAD` rendeva la D18 diversa dopo commit solo documentali. Issue #155: calcolare il timestamp dall'ultima modifica agli input applicativi e recuperare la cronologia completa. Issue #157: eliminare la dipendenza dalla D18 online e pubblicare radice D18 + `/preview/` in un solo artefatto/deploy. `prepare-preview.py` verifica la struttura e l'integrità della build locale; `verify-demo.py` controlla D18. Rimosso il workflow autonomo che pubblicava solo Demo e ritirava Preview. Dopo merge servirà una sola run manuale `Pubblica sito HTTPS (Demo + Preview)` con `publish` confermato. Nessun deploy avviato dalla PR.

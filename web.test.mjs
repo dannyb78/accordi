@@ -180,7 +180,7 @@ try {
     }
     assert.ok(await page.locator('article b:visible').count()>0)
     assert.equal(await page.locator('#chordIconNote').isVisible(),true)
-    assert.equal(await page.locator('main small').innerText(),'Demo · D')
+    assert.equal(await page.locator('main small').innerText(),'Raccolta test · Demo · D')
     assert.equal(await page.getByText('Traspositore',{exact:true}).isVisible(),true)
     assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).columnGap),width<=740?'10px':'16px')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1em')

@@ -174,3 +174,12 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 ## Review grafica #150 + #151 · 24 dicembre 2026
 
 Implementazione aggregata in una PR: icone globali della barra principale uniformate e centrate; lettore responsive in base allo spazio e alla modalità funzionale. In Modalità Canta sono nascosti traspositore e controlli autoscroll, con arresto dell'eventuale scorrimento attivo; A−/A+ e tonalità restano disponibili. In modalità accordi il cursore velocità è contenuto e i comandi non superano due righe sui viewport stretti. La verifica automatica copre viewport da 320 a 1440 CSS px. L'accettazione finale resta subordinata a CI verde e collaudo utente; la pubblicazione Preview richiede autorizzazione esplicita.
+
+
+## Raccolta corrente · Issue #154 · 24 dicembre 2026
+
+Richiesta dell'utente: rinominare «Repertorio di prova» in «coro Palazzaccio» mantenendo invariati UUID della raccolta, radice e archivio. Implementazione limitata al campo `label` in `collections.json`, con test che verifica singola raccolta, label, collectionId e integrità del catalogo. La gestione multi-raccolta v0.6a rimane nel codice e nei test ma è temporaneamente sospesa: non predisporre o attivare una seconda raccolta e non ampliare la pubblicazione. Riprendere la progettazione prima di qualsiasi aggiornamento app che abiliti più raccolte.
+
+### Review UI #150/#151 · correzione del primo test CI
+
+Il primo run della PR #153 (#51549069539) ha superato la regressione applicativa e le prove PWA, ma `web.test.mjs` ha rilevato tre righe di controlli a 320 px. Causa: il wrapping flex non garantiva due righe con la larghezza effettiva del lettore. Correzione candidata: griglia responsive a due colonne con barra velocità da 120 px e spaziatura del traspositore ridotta; test di larghezza limitato ai viewport stretti. Corretto inoltre il flusso di test Modalità Canta per non riattivare accidentalmente gli accordi prima delle asserzioni di stato. Esito da registrare dopo nuova CI.

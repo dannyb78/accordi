@@ -306,3 +306,21 @@ Backlog approvato: #175 media, layout lettore dopo M02; #177 media, ritardo auto
 D52–D55 ratificate; sospensioni storiche superate, D45/D49–D51 preservate. PR #153 integrata squash c4779b819942697eead2a0e10d788527b9628430; candidato df25d88792f28222ce0abd41ea20207680cd8aff, CI 51760837489 success, collaudo HTTPS locale 20/20 accettato. Successiva pubblicazione Demo/Preview e verifica PWA positive secondo Daniele, non riverificate indipendentemente. I04 deve investigare shared-data-pwa (timeout Windows, CI Linux positiva), playlist-pwa (timeout) e multi-web (AssertionError), riprodotti anche su baseline, senza riduzione copertura. #175 media dopo M02: raggruppare Avvia/Pausa e velocità, una riga ove possibile, tablet/orizzontale, Canta ultimo. I02 autorizzata in Instant, D50/D51 e RP01–RP20 invariati. #163 aperta fino a collaudo; nessuna anticipazione v0.8.
 
 #172 (https://github.com/dannyb78/accordi/issues/172): segnalazione Gloria del Gen a −3, B# anziché C; preservare CRD, UUID, altezza, bassi e suffissi. D56 e intervento indipendente AC03 coordinato I04 prima dell'accettazione M02. PR #183, candidato 50f697ce110035a2463e1ffe177ab12bad63ac42, CI 51799029739 success: regressione applicativa, web/PWA, dati condivisi/PWA e integrità repertorio, nessuno step di test saltato. Le 525 combinazioni sono incluse nel candidato; esito del singolo contatore non verificato nei log. Accettazione tecnica con riserva: episodio specifico non riprodotto, collaudo pendente. Nessun merge #183 o deploy autorizzato; collaudo nella prossima sessione utile senza pubblicazione dedicata. #173 e #176 assorbite documentalmente dalla #182.
+
+
+## AC00 · Analisi preparatoria D57–D60
+
+### Issue #177
+
+D57: attesa 5 s anche alla ripresa; stati fermo/attesa/scorrimento, conto numerico nel pulsante Avvia/Pausa. Annullare con pulsante, navigazione, cambio brano, Canta, secondo piano; nessun riavvio automatico o timer duplicato. Velocità, font, trasposizione e scroll manuale non annullano l'attesa; applicare velocità corrente all'avvio effettivo.
+D58: scala 1–90 px/s, passo 1, default 5 anziché 28; metà corsa dedicata a 1–10 px/s, non lineare. Preservare valore fisico delle preferenze esistenti senza riscalatura. Contratto D22–D23, validazione, reset e compatibilità client precedenti da definire con AC02; collaudo ergonomico necessario.
+
+### Issue #175
+
+D59: soluzione A, gruppi funzionali affiancati, Avvia/Pausa e velocità adiacenti senza riquadro aggiuntivo; countdown integrato. Una riga ove possibile, massimo due su viewport stretti; Canta ultimo comando musicale. Conservare A−/A+, traspositore, reset e D52–D55; nessun salto dimensionale durante attesa o comparsa reset. Verifiche 320–1440 CSS px, smartphone/tablet e orientamenti.
+
+### Issue #178
+
+D60: ritardo 0–15 s, default 5, passo 1; font 70–150%, default 100%, passo 10%. A−/A+ temporanei conservati durante sessione; precedenza temporaneo > futuro individuale > condiviso > default. Lettura pubblica, scrittura admin D21, salvataggio esplicito, SHA indipendente, conflitti, ultima copia valida offline, nessuna modifica improvvisa durante sessione musicale. Distribuzione indipendente build, integrazione Aggiorna dati condivisi. Proposta settings.json v1 con autoscrollDelaySeconds e defaultFontPercent; contratto ed estensione D24 da valutare con AC02. D51.11 preservata, nessuna anticipazione autenticazione/multiutenza/servizi/costi.
+
+AC00 · 25/12/2026: P01–P04 accettate sulla base del resoconto AC03 e approvazione Daniele. Implementazione solo dopo accettazione M02; priorità e milestone invariate. 47 criteri pianificati, nessun test runtime; dettaglio asserzioni e contratti prima dell'implementazione. Sequenza #177, #175 (possibile PR comune con commit e criteri distinti), #178 indipendente, collaudo integrato. AC02 valuterà D22–D24 senza interrompere M02. D58/D60 accettate funzionalmente, contratto tecnico pendente. Nessuna modifica applicativa o deploy.

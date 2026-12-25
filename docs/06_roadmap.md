@@ -180,6 +180,8 @@ M01 accettata con riserve; preparazione tecnica M02 V01–V09 accettata da AC00 
 | M01 Ricognizione | Accettata con riserve |
 | V01–V09 Preparazione M02 | Accettata |
 | I01 Completamento PR #153 | I01.1–I01.2 completate; I01.3 analizzata, implementazione sospesa |
+| I01bis Repertorio indipendente | Accettato a livello progettuale |
+| I02.0 Verifiche preliminari | Analisi autorizzata |
 | I02 Generatore unico | In attesa |
 | I03 Packaging e licenze | In attesa |
 | I04 Suite di test | In attesa |
@@ -203,4 +205,7 @@ Backlog atteso dopo consolidamento: 18 Issue. Alta: #137, #150, #151, #163. Medi
 
 ## I01bis · Repertorio indipendente · D50
 
-Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 pendente. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
+Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 confermata. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
+
+
+AC00 accetta definitivamente I01bis e D50 a livello progettuale e documentale (PR #170, squash a0327a074f7b031009764d64bd65204079f7b06c). Daniele autorizza I02.0: verifiche preliminari in Instant su dimensioni snapshot, trasporto Pages/repository (CORS, limiti, cache, permessi, costi), persistenza IndexedDB, compatibilità revisioni e riuso duraturo del pacchetto software senza ricompilazione. Analisi anticipabile, nessuna implementazione, prototipo, workflow o deploy autorizzato. I01/PR #153 resta prioritario; I02 implementativa solo dopo I01 accettata e verifiche I02.0 approvate. D21–D24, D45, D49, RP01–RP20 e V08 invariati; #163 aperta fino a collaudo.

@@ -292,3 +292,10 @@ nuove regressioni imputabili alla PR #153.
 Proposto ad AC00 il trattamento delle anomalie in I04.
 Accettazione definitiva AC00 e merge ancora pendenti.
 Decisioni D45, D49, D50 e D51 preservate.
+
+
+## AC00 – D56 e backlog · 25 dicembre 2026
+
+D56 ratificata: per RF06, con trasposizione diversa da zero, normalizzare B#→C, E#→F, Cb→B, Fb→E su fondamentale e basso alternativo, preservando altezza, suffissi, slash numerici e originali a zero. La regola prevale sui precedenti criteri enarmonici limitatamente a questi casi. #172 alta: T01–T05 accettate come analisi statica; caso Gloria del Gen non riprodotto, 525 combinazioni pianificate non eseguite. Implementazione AC03 autorizzata su branch dedicato, regressione e collaudo prima del merge, coordinamento I04 prima di accettazione M02. Baseline main 3c1365ecf9a3cf9a07c4f611076d4b44074d093d, aggiornata per nuovi CRD e UUID; nessuna modifica applicativa implicita.
+
+Backlog approvato: #175 media, layout lettore dopo M02; #177 media, ritardo autoscroll 5 secondi dopo M02; #178 bassa, ritardo e font predefinito configurabili, inizialmente condivisi e in futuro per utente, dopo #177, milestone da definire. D51.11 preservata. Nessuna pubblicazione autorizzata.

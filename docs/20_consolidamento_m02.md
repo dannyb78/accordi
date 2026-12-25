@@ -78,3 +78,8 @@ R05/R06: I01 PR #153 prioritaria; I02 generatore e caricamento; I03 packaging/li
 Criteri aggiuntivi RP01–RP20: aggiunta UUID permanente; modifica UUID invariato; rinomina; spostamento; ritiro conservativo; coerenza catalogo/sorgenti; rifiuto incompleto; rifiuto corrotto; copia precedente; avvio offline dopo aggiornamento; fallback primo avvio; due dispositivi; lettura/autoscroll senza interruzione; playlist preservate; preferenze preservate; regressione musicale; zero compilazioni Vite per sole modifiche CRD; nessuna pubblicazione applicativa involontaria; rollback repertorio indipendente; nessun nuovo costo/servizio. Mantenere criteri M02/D45. Rollback locale, snapshot storico, software, ritorno temporaneo a repertorio incorporato; niente riscrittura main o cancellazione UUID. #163 aperta fino a ripristino e collaudo.
 
 Ripresa: accettazione AC00, completare I01, poi verifiche preliminari prima dell'implementazione I02. Nessun prototipo, test runtime, workflow o deploy eseguito in I01bis. Nessuna anticipazione v0.8.
+
+
+## Accettazione AC00 e I02.0 · 25 dicembre 2026
+
+AC00 accetta definitivamente I01bis e D50 a livello progettuale e documentale (PR #170, squash a0327a074f7b031009764d64bd65204079f7b06c). Daniele autorizza I02.0: verifiche preliminari in Instant su dimensioni snapshot, trasporto Pages/repository (CORS, limiti, cache, permessi, costi), persistenza IndexedDB, compatibilità revisioni e riuso duraturo del pacchetto software senza ricompilazione. Analisi anticipabile, nessuna implementazione, prototipo, workflow o deploy autorizzato. I01/PR #153 resta prioritario; I02 implementativa solo dopo I01 accettata e verifiche I02.0 approvate. D21–D24, D45, D49, RP01–RP20 e V08 invariati; #163 aperta fino a collaudo.

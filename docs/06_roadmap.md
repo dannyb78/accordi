@@ -200,3 +200,7 @@ D45: AC00 accetta CI01–CI06 (PR #161, squash 489055a986bd5d1e2a9d92460161afb56
 ## Audit AC00 · 25 dicembre 2026 · D49
 
 Backlog atteso dopo consolidamento: 18 Issue. Alta: #137, #150, #151, #163. Media: #76, #154, #164, #165, #166. Bassa: #12, #95, #98, #132, #168. Molto bassa: #41, #75, #77, #167. RF21 (#12) fuori v0.8, assorbe #6; PR #101 sospesa. #98 da misurare dopo M02; #41 dopo v1.0. #155 e #157 chiuse per superamento architetturale, recupero PR #156 invariato. #163: scelta tecnica con AC00 prima di I02, nessuna implementazione anticipata. Collaudo utente RF12/RF23 positivo, inclusa lettura pubblica dopo attesa e riavvio offline; #132 invariata. Il guasto CRD #163 non annulla le prove storiche songs/**, ma la pubblicazione corrente richiede ripristino. D49 prevale sulle precedenti priorità e pianificazioni incompatibili; nessun avvio v0.8 prima della chiusura del consolidamento.
+
+## I01bis · Repertorio indipendente · D50
+
+Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 pendente. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.

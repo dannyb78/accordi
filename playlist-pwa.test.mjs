@@ -25,13 +25,11 @@ try {
   // La fixture non consente l'amministrazione se aperta altrove.
   const store = join(tmp,'playlist-store.ts')
   fs.writeFileSync(store,fs.readFileSync(store,'utf8').replace('enabled && location.protocol',"enabled && location.hostname==='127.0.0.1' && location.protocol"))
-  const template = fs.readFileSync('build-web.mjs','utf8')
-  const binding = /SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/
-  assert.match(template,binding)
+  fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
   function build(text,rev,changed=false) {
     const collections = [east,west].map((collectionId,i)=>({collectionId,label:i?'Ovest':'Est',catalog:[{id:song,path:'songs/prova.crd',title:'Omonimo'}],sources:{'songs/prova.crd':`{title: Omonimo}\n[Dadd9]${i?'Ovest':changed?'EstB':'EstA'}\n`}}))
-    fs.writeFileSync(join(tmp,'build-web.mjs'),template.replace(binding,()=>`PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:${JSON.stringify(JSON.stringify(music(changed?4:2)))}, PLAYLIST_SNAPSHOT:${JSON.stringify(JSON.stringify(text))}, SONG_COLLECTIONS:${JSON.stringify(JSON.stringify(collections))}`))
-    execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,CHORDS_RELEASE:rev}})
+    fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify({collections,playlistSnapshot:text,preferenceSnapshot:music(changed?4:2),playlistAdmin:true}))
+    execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',CHORDS_RELEASE:rev}})
     const dir=join(tmp,'dist-web')
     const files=new Map(fs.readdirSync(dir,{recursive:true}).filter(p=>fs.statSync(join(dir,p)).isFile()).map(p=>[p,fs.readFileSync(join(dir,p))]))
     assert.equal(files.size,8)

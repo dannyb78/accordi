@@ -33,27 +33,23 @@ try {
     if (!text.includes(from)) throw Error('Pipeline v0.6a inattesa')
     return text.replace(from,()=>to)
   }
-  let script=fs.readFileSync('build-web.mjs','utf8')
-  const binding=/SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/
-  if (!binding.test(script)) throw Error('Binding dati inatteso')
-  script=script.replace(binding,()=> 'SONG_COLLECTIONS: '+JSON.stringify(JSON.stringify(collections)))
+  const input = { collections }
   if (withPlaylists) {
-    // La revisione dati deve comprendere il JSON valido; mai ripiegare sul main corrente.
     if (!fs.existsSync('playlist-store.ts') || !fs.lstatSync(join(source,'playlists.json')).isFile())
       throw Error('Codice o snapshot playlist assenti')
     const {readPlaylists,serializePlaylists} = await import('./playlists.ts')
-    const snapshot = serializePlaylists(readPlaylists(fs.readFileSync(join(source,'playlists.json'),'utf8')))
-    script = replace(script,'define: {','define: { PLAYLIST_ADMIN:true, PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+',')
+    input.playlistSnapshot = serializePlaylists(readPlaylists(fs.readFileSync(join(source,'playlists.json'),'utf8')))
+    input.playlistAdmin = true
   }
   if (withPreferences) {
     const file = join(source,'preferences.json')
     if (!fs.lstatSync(file).isFile()) throw Error('Snapshot preferenze assente')
     const {readPreferences,serializePreferences} = await import('./preferences.ts')
-    const music = serializePreferences(readPreferences(fs.readFileSync(file,'utf8')))
-    script = replace(script,'define: {','define: { PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+',')
+    input.preferenceSnapshot = serializePreferences(readPreferences(fs.readFileSync(file,'utf8')))
   }
-  if (liveData) script = replace(script,'define: {','define: { LIVE_SHARED_DATA:true,')
-  fs.writeFileSync(join(tmp,'build-web.mjs'),script)
+  if (liveData) input.liveSharedData = true
+  fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
+  fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify(input))
   const manifest=join(tmp,'web/manifest.webmanifest')
   const m=JSON.parse(fs.readFileSync(manifest))
   m.name='Chords Viewer Preview'
@@ -82,6 +78,7 @@ try {
   execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{
     ...process.env,
     CHORDS_RELEASE:process.env.CHORDS_RELEASE || revision,
+    REPERTOIRE_BUILD_INPUT:resolve(tmp,'build-input.json'),
     APP_REVISION:appRevision,
     DATA_REVISION:revision,
     APP_BUILD_TIME:appBuildTime

@@ -23,6 +23,16 @@ if (!catalog.length || Object.keys(files).length !== catalog.length ||
     new Set(catalog.map(song => song.id)).size !== catalog.length)
   throw Error('Catalogo demo vuoto o duplicato')
 
+const input = process.env.REPERTOIRE_BUILD_INPUT ? JSON.parse(fs.readFileSync(process.env.REPERTOIRE_BUILD_INPUT, 'utf8')) : undefined
+if (input && (!Array.isArray(input.collections) || !input.collections.length)) throw Error('Invalid build input')
+const extra = {}
+if (input) {
+  if (typeof input.playlistSnapshot === 'string') extra.PLAYLIST_SNAPSHOT = JSON.stringify(input.playlistSnapshot)
+  if (typeof input.preferenceSnapshot === 'string') extra.PREFERENCE_SNAPSHOT = JSON.stringify(input.preferenceSnapshot)
+  if (input.playlistAdmin === true) extra.PLAYLIST_ADMIN = true
+  if (input.liveSharedData === true) extra.LIVE_SHARED_DATA = true
+}
+
 await build({
   configFile: false, // vite.config.mjs genera l’intero repertorio locale
   publicDir: false,
@@ -68,7 +78,7 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify([{
+  define: { ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
     collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Raccolta test', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }

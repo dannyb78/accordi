@@ -28,20 +28,17 @@ fs.writeFileSync(root+'playlists.json',snapshot)
 const build = file=>execFileSync(process.execPath,[file],{cwd:root})
 const config = root+'vite.config.mjs'
 fs.writeFileSync(config,fs.readFileSync(config,'utf8').replace('define: {','define: { PLAYLIST_SIMULATION:true,'))
-execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root})
+execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root,env:{...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
 build('inline.mjs')
 const html = new URL('./'+root+'dist/ChordsViewer.html',import.meta.url).href
 fs.cpSync('web',root+'web',{recursive:true})
 // La copia di prova non deve poter inviare richieste remote se riutilizzata.
 fs.writeFileSync(root+'playlist-store.ts',fs.readFileSync(root+'playlist-store.ts','utf8')
   .replace('enabled && location.protocol', "enabled && location.origin==='https://m03.invalid' && location.protocol"))
-const script = fs.readFileSync('build-web.mjs','utf8')
-  .replace(/SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/,()=>
-    'LIVE_SHARED_DATA:true, PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+', PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+
-    ', SONG_COLLECTIONS:'+JSON.stringify(JSON.stringify(sets)))
-fs.writeFileSync(root+'build-web.mjs',script)
+fs.copyFileSync('build-web.mjs',root+'build-web.mjs')
+fs.writeFileSync(root+'build-input.json',JSON.stringify({collections:sets,playlistSnapshot:snapshot,preferenceSnapshot:music,playlistAdmin:true,liveSharedData:true}))
 execFileSync(process.execPath,['build-web.mjs'],{cwd:root,env:{
-  ...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',
+  ...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',APP_REVISION:'test-app',DATA_REVISION:'test-data',
   APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'
 }})
 const assets = root+'dist-web/'

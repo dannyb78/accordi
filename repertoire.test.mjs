@@ -139,3 +139,46 @@ for (const mode of ['valid','repeatable','existing','unregistered','invalid-revi
     } finally { roFs.rmSync(root,{recursive:true,force:true}) }
   })
 }
+
+import { createRepertoireLoader } from './repertoire-loader.ts'
+
+for (const mode of ['initial','resolve','stage','activate','invalid','empty-initial']) {
+  readOnlyTest('loader: ' + mode, () => {
+    const id = '11111111-1111-4111-8111-111111111111'
+    const path = 'songs/test.crd'
+    const ref = {collectionId:id,songId:id}
+    const initial = [{collectionId:id,label:'Initial',catalog:[{id,path,title:'Test'}],sources:{[path]:'[C]Test'}}]
+    const snapshot = {schemaVersion:1,repertoireRevision:2,sourceRevision:'a'.repeat(40),collections:[{...initial[0],label:'Updated',sources:{[path]:'[D]Test'}}]}
+    if (mode === 'empty-initial') {
+      roAssert.throws(() => createRepertoireLoader([]))
+      return
+    }
+    const loader = createRepertoireLoader(initial)
+    if (mode === 'initial') {
+      roAssert.equal(loader.collections(),initial)
+      roAssert.equal(loader.hasPending(),false)
+      roAssert.equal(loader.activatePending(),false)
+    }
+    if (mode === 'resolve') {
+      roAssert.equal(loader.resolve(ref).raw,'[C]Test')
+      roAssert.equal(loader.resolve({...ref,songId:'missing'}),undefined)
+    }
+    if (mode === 'stage' || mode === 'activate') {
+      loader.stage(snapshot)
+      roAssert.equal(loader.hasPending(),true)
+      roAssert.equal(loader.resolve(ref).raw,'[C]Test')
+      if (mode === 'activate') {
+        roAssert.equal(loader.activatePending(),true)
+        roAssert.equal(loader.resolve(ref).raw,'[D]Test')
+        roAssert.equal(loader.collections()[0].label,'Updated')
+        roAssert.equal(loader.hasPending(),false)
+        roAssert.equal(loader.activatePending(),false)
+      }
+    }
+    if (mode === 'invalid') {
+      roAssert.throws(() => loader.stage({...snapshot,schemaVersion:99}))
+      roAssert.equal(loader.hasPending(),false)
+      roAssert.equal(loader.resolve(ref).raw,'[C]Test')
+    }
+  })
+}

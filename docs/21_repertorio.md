@@ -89,3 +89,15 @@ Misure gzip locali, non trasferimento HTTP effettivo.
 Differenze storiche P01/VT08 non completamente riconciliate.
 Corrispondenza SHA sorgente e dati effettivi da garantire in I05.
 Nessuna pubblicazione remota, modifica workflow o nuova dipendenza.
+
+## 9. I02.4 - Checkpoint 2026-12-25
+
+- I02.4a: loader implementato, 67 test positivi.
+- I02.4b: ingresso JSON esplicito per build-web, Preview e quattro fixture.
+- Build Demo e Preview positive; Preview 172 brani.
+- Sintassi delle quattro fixture verificata.
+- Corretti metadati sintetici della fixture HTML.
+- Playlist UI: preferenze OK a tutte le risoluzioni; 360 file/API/PWA OK; 768 file OK.
+- Blocco residuo: timeout Account non amministratore a 768 API, causa da verificare.
+- Restano regressioni PWA, equivalenza Demo e verifica completa.
+- I02.4c non iniziato. Nessun merge o deploy.

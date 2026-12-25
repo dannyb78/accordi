@@ -95,3 +95,10 @@ P06-D01–D11: Raw preferenziale; branch dati; IndexedDB; manifest/snapshot sche
 
 
 AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
+
+## AC00 – D56 e backlog · 25 dicembre 2026
+
+D56 ratificata: per RF06, con trasposizione diversa da zero, normalizzare B#→C, E#→F, Cb→B, Fb→E su fondamentale e basso alternativo, preservando altezza, suffissi, slash numerici e originali a zero. La regola prevale sui precedenti criteri enarmonici limitatamente a questi casi. #172 alta: T01–T05 accettate come analisi statica; caso Gloria del Gen non riprodotto, 525 combinazioni pianificate non eseguite. Implementazione AC03 autorizzata su branch dedicato, regressione e collaudo prima del merge, coordinamento I04 prima di accettazione M02. Baseline main 3c1365ecf9a3cf9a07c4f611076d4b44074d093d, aggiornata per nuovi CRD e UUID; nessuna modifica applicativa implicita.
+
+Backlog approvato: #175 media, layout lettore dopo M02; #177 media, ritardo autoscroll 5 secondi dopo M02; #178 bassa, ritardo e font predefinito configurabili, inizialmente condivisi e in futuro per utente, dopo #177, milestone da definire. D51.11 preservata. Nessuna pubblicazione autorizzata.

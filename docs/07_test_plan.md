@@ -6,7 +6,7 @@ Per gli spostamenti confrontare numero, nomi relativi, modalità e SHA dei blob.
 |---|---|---|
 | D/F# | E/G# | Fondamentale e basso |
 | G/B | A/C# | Alterazione del basso |
-| B7/D# | C#7/E# | Grafia coerente con la tonalità |
+| B7/D# | C#7/F | Grafia semplificata D56 |
 | F6/9 | G6/9 | Suffisso invariato |
 | B7/4 | C#7/4 | Nessun basso numerico |
 
@@ -508,3 +508,12 @@ Collaudo HTTPS locale su Motorola Edge 60 Neo:
 Ambiente HTTPS temporaneo rimosso dopo il test.
 Nessun deploy pubblico.
 Impaginazione transitoria accettata da Daniele.
+
+
+## RF06 · D56 · Issue #172
+
+In `music.ts`, `shift()` normalizza esclusivamente le note generate da trasposizioni non nulle: B# → C, E# → F, Cb → B, Fb → E, sia fondamentale sia basso musicale. Suffissi, slash numerici, grammatica, CRD e grafia originale a zero restano invariati. La scelta di leggibilità sostituisce il precedente atteso C#7/E#; nessuna inferenza della tonalità.
+
+`npm test` include in `test.mjs` 525 combinazioni (21 grafie × 25 trasposizioni da −12 a +12), confronto della classe di altezza con tabella indipendente, ripristino esatto a zero e assenza delle quattro grafie per trasposizioni non nulle. Casi mirati: suffissi m7, sus4, add9, slash numerici e musicali, regressione B7/D# +2 → C#7/F. Ripetere regressione web/PWA, preferenze condivise e integrità repertorio tramite CI esistente; coordinare con AC02/I04. Collaudo smartphone: identificare esattamente Gloria del Gen, accordo originale, build e trasposizione −3; verificare anche ripristino, playlist e offline. I due CRD candidati analizzati non contengono D#/Eb, quindi il caso segnalato non è ancora riprodotto.
+
+Stato: implementazione e test predisposti; esecuzione e collaudo pendenti. Nessun deploy o merge autorizzato.

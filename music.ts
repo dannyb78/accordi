@@ -25,6 +25,17 @@ export function parseLine(raw: string) {
   return { pairs, fallback: true }
 }
 
+// D56: semplifica solo le note generate dalla trasposizione.
+function simplifyNote(note: string): string {
+  switch (note) {
+    case 'B#': return 'C'
+    case 'E#': return 'F'
+    case 'Cb': return 'B'
+    case 'Fb': return 'E'
+    default: return note
+  }
+}
+
 // Grammatica limitata alle forme verificate. Lascia intatte quelle dubbie.
 export function shift(symbol: string, steps: number) {
   const match = /^([A-G][#b]?)([^/]*)(?:\/([A-G][#b]?|[#b]?\d+\+?))?$/.exec(symbol)
@@ -40,5 +51,5 @@ export function shift(symbol: string, steps: number) {
   const chord = Chord.parse(root + (bass ? '/' + slash : ''))
   if (!chord) return null
   const [note, low] = chord.transpose(steps).toString().split('/')
-  return note + suffix + (slash ? '/' + (low || slash) : '')
+  return simplifyNote(note) + suffix + (slash ? '/' + (low ? simplifyNote(low) : slash) : '')
 }

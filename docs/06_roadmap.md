@@ -204,3 +204,8 @@ Backlog atteso dopo consolidamento: 18 Issue. Alta: #137, #150, #151, #163. Medi
 ## I01bis · Repertorio indipendente · D50
 
 Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 pendente. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
+
+
+## Issue #172 · RF06 · 25 dicembre 2026
+
+Priorità alta approvata da Daniele. Gloria del Gen a −3 semitoni mostra B# anziché C. Bug di grafia enarmonica da riprodurre e correggere con AC03, preservando CRD, UUID, altezza musicale, bassi e suffissi. Test sintetico e regressione RF06 obbligatori. Proposta operativa: intervento dedicato dopo I01, coordinato con I04 e prima dell'accettazione M02; nessuna anticipazione v0.8. Causa non ancora verificata, nessuna implementazione o deploy. [Issue #172](https://github.com/dannyb78/accordi/issues/172).

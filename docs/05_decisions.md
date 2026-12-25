@@ -265,3 +265,15 @@ La CI completa [#51611749708](https://github.com/dannyb78/accordi/actions/runs/5
 La sospensione registrata in D54 è quindi terminata su richiesta dell'utente. PR #153 resta aperta e non integrata; nessun deploy è stato avviato. Passo successivo: collaudo Preview del branch e verifica visiva. Prima di integrare/pubblicare la versione definitiva si deve comunque riprendere con l'utente la decisione sulle raccolte; la multi-raccolta resta sospesa e la rinomina `coro Palazzaccio` è ancora soltanto nel branch.
 
 Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.
+
+### Aggiornamento tecnico I01.3 - 25 dicembre 2026
+
+Riallineamento candidato sulla baseline main
+b435735b66652c8d67a7b20ec5369d5ffd47f088.
+Merge locale 4fab2b74ffebbdb0f779688910395a2956dea703.
+Numerazione candidata D52-D55 da ratificare in AC00.
+Breakpoint portato da 740 a 900 CSS px dopo rilevazione
+di overflow a 768 px. Canta ultimo comando musicale.
+Matrice automatica estesa da 9 a 12 viewport.
+Nessuna modifica alle decisioni ufficiali D45, D49-D51.
+CI definitiva e collaudo HTTPS ancora necessari.

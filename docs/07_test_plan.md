@@ -438,3 +438,32 @@ La suite browser copre viewport 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 
 
 **Esito CI #51611749708:** verde; regressione applicativa, web/PWA, dati condivisi/PWA e integrità del repertorio superate. Rimane il collaudo visivo della Preview prima del merge. La rinomina raccolta resta nel branch; discutere le raccolte prima della pubblicazione definitiva.
 
+## I01.4 - Regressione locale candidato PR #153
+
+Ambiente: Windows, Node 24.22.3, npm 11.19.1,
+Chromium compatibile tramite variabile CHROMIUM.
+OpenSSL 4.1.0 fornito da Git per Windows.
+
+- npm test: 15/15; 169 sorgenti a 360/768/1280 px.
+- web.test.mjs: 12/12 viewport, 320/360/390/480/600/
+  768/899/900/901/1024/1280/1440 CSS px.
+- Verificati massimo due righe Accordi, una riga Canta,
+  assenza di sovrapposizioni e overflow dei controlli.
+- Avvia compatto: soglia automatica 100 px.
+- Tolleranza allineamento desktop: 1 CSS px.
+- update.test.mjs: aggiornamento, cache e rollback OK.
+- Normalizzazione separatori dei percorsi in web.test.mjs.
+- Collaudo visivo locale a 320 e 400 px positivo.
+- shared-data-pwa.test.mjs: timeout Service Worker.
+  Timeout analogo riprodotto sulla baseline b435735.
+- playlist-pwa.test.mjs: timeout in open().
+- multi-web.test.mjs: confronto binario A/rollback fallito.
+  Cause degli ultimi tre esiti non accertate.
+- Warning Vite chunk superiore a 500 kB non bloccante.
+
+Nessuna asserzione funzionale disattivata.
+Regressione obbligatoria non ancora conclusa.
+Verificare il candidato effettivo in CI Linux e ripetere
+le integrazioni residue prima dell'accettazione.
+Collaudo HTTPS reale ancora pendente.
+Nessun deploy autorizzato.

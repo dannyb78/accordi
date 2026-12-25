@@ -120,3 +120,18 @@ Verificare il layout su una matrice di viewport stretti, intermedi e ampi, con o
 ## Implementazione candidata · Issue #150 e #151 · 24 dicembre 2026
 
 La barra principale usa contenitori coerenti e centratura esplicita per i glifi di connessione, aggiornamento e Wake Lock; l'area Wake Lock è leggermente più ampia, con SVG centrato. Il lettore applica la visibilità contestuale tramite una classe di modalità: in Modalità Canta nasconde traspositore e tutti i comandi autoscroll, incluso il ripristino velocità; l'eventuale autoscroll viene arrestato all'ingresso. La tonalità e i controlli A−/A+ restano invariati. Nei viewport stretti la velocità ha larghezza contenuta e i controlli si dispongono su non più di due righe. Le regole dipendono dallo spazio disponibile, non da dispositivi specifici. La CI #51611749708 è verde; resta il collaudo visivo della Preview prima del merge e della pubblicazione.
+
+## I01.3 - Aggiornamento layout candidato PR #153
+
+Il pulsante Canta e' l'ultimo comando del gruppo musicale.
+Fino a 900 CSS px il layout Accordi usa due righe:
+traspositore e A-/A+ nella prima; Avvia/Pausa compatto,
+velocita' e Canta nella seconda.
+La colonna velocita' misura 120 CSS px.
+In Modalita' Canta restano A-/A+ e Canta su una sola riga.
+La navigazione resta separata dai comandi musicali.
+Oltre 900 px si conserva il layout orizzontale desktop.
+Questa disposizione supera il precedente allineamento
+mobile di Canta con Catalogo e la griglia a due colonne.
+Stati, tonalita', accessibilita' e logiche restano invariati.
+Collaudo locale positivo; accettazione definitiva pendente.

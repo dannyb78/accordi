@@ -25,7 +25,7 @@ aside:not(:empty){padding:10px;background:#ffedcd;color:#723c0a;font-size:15px;m
 b{color:#006e60;font:700 .93em/1.24 system-ui;padding-right:.3em}
 i{font-style:normal;min-height:1.35em}
 .note{font-size:.82em;color:#735031;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:740px){
+@media(max-width:900px){
  nav{display:block;padding:8px 10px}
  .controls{gap:10px}
  .transpose-buttons{gap:5px}
@@ -48,7 +48,7 @@ h1:focus{outline:none}
 #results button:hover,#results button:focus-visible{background:#e2f1e9}
 .name{font-size:18px}
 .detail{display:block;font:14px system-ui;color:#496363;margin-top:3px}
-@media(max-width:740px){#back{margin-bottom:6px}}
+@media(max-width:900px){#back{margin-bottom:6px}}
 .topline{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #catalogTop{margin-bottom:10px}
 #readerTop{flex:1}
@@ -58,7 +58,7 @@ h1:focus{outline:none}
 #wake[aria-pressed=true]::before{content:'✓';background:#ace6ce;color:#103832}
 #wakeState{font:12px system-ui;color:#e5efee}
 #wake:disabled{cursor:default;color:#cadad9}
-@media(max-width:740px){#readerTop{margin-bottom:6px}}
+@media(max-width:900px){#readerTop{margin-bottom:6px}}
 @media(max-width:480px){.brand{max-width:84px;margin:0}#wake{flex-shrink:0;max-width:65%}}
 #collectionPicker{display:flex;align-items:center;gap:12px;margin:0 0 10px;color:#def4ec;font-size:14px}
 #collection{flex:1;min-width:0;height:44px;padding:0 10px;border:1px solid #749999;border-radius:9px;background:#22464c;color:white;font:600 16px system-ui}
@@ -152,8 +152,8 @@ article.chords-hidden .line.chord-only{display:none}
 .font-buttons button{width:38px;min-width:38px;padding:0 3px;font-size:14px}
 .font-buttons button:disabled{opacity:.42;cursor:default}
 .font-buttons button:not(:disabled):hover,.font-buttons button:not(:disabled):focus-visible{background:#306164}
-@media(max-width:740px){
- .controls{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 120px;align-items:end;column-gap:10px;row-gap:8px;width:100%}
+@media(max-width:900px){
+ .controls{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;align-items:end;column-gap:10px;row-gap:8px;width:100%}
  .controls > *{min-width:0}
  .controls label{width:auto;max-width:none;min-width:0;flex:none}
  .controls label input{width:calc(100% - 38px)}
@@ -212,3 +212,26 @@ body.sing-mode .transpose-control,
 body.sing-mode #play,
 body.sing-mode .controls label,
 body.sing-mode #speedReset{display:none}
+
+/* I01.3b: controlli compatti e Canta in ultima posizione. */
+#links:has(#wake)~header #readerTop:not(:has(button:not([hidden]))){
+  display:none;
+}
+#play{flex:0 0 auto}
+@media(max-width:900px){
+  .controls .transpose-control{grid-area:1 / 1 / 2 / 3}
+  .controls .font-control{grid-area:1 / 2 / 2 / 4;justify-self:end}
+  .controls #play{
+    grid-area:2 / 1;
+    justify-self:start;
+    min-width:76px;
+  }
+  .controls label{grid-area:2 / 2}
+  .controls #speedReset{right:54px}
+  .controls #toggleChords{grid-area:2 / 3}
+  body.sing-mode .controls{
+    grid-template-columns:1fr 44px;
+  }
+  body.sing-mode .controls .font-control{grid-area:1 / 1;justify-self:start}
+  body.sing-mode .controls #toggleChords{grid-area:1 / 2}
+}

@@ -245,3 +245,16 @@ Su richiesta dell'utente, la sospensione è stata interrotta per tentare di rend
 CI [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) verde sul commit `3d54d236de21ef8288d700f727371b2dfa17f185`: regressione applicativa, web/PWA, dati condivisi/PWA e integrità archivio superate su matrice 320–1440 px. PR #153 aperta, non integrata. Prossimo passaggio: Preview del branch e collaudo visivo. Nessuna pubblicazione definitiva finché non sarà riesaminato con l'utente il perimetro delle raccolte.
 
 Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.
+
+## M02 - Avanzamento I01 - 25 dicembre 2026
+
+I01.3: riallineamento e correzioni UI completati localmente.
+I01.4: regressione locale parziale; 15/15 test unitari,
+169 sorgenti su tre viewport, 12/12 viewport web,
+offline e rollback superati.
+Suite dati condivisi, playlist PWA e multiraccolta web
+non superate localmente; verifica Linux necessaria.
+I01.5: collaudo HTTPS pendente.
+I01.6: consolidamento candidato in corso.
+PR #153 non integrata. Issue #150, #151 e #154 aperte.
+Nessuna anticipazione I02, modifica workflow o deploy.

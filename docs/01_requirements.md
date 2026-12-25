@@ -4,9 +4,9 @@
 |---|---|
 | Essenziale | RF01 catalogo automatico, RF02 ricerca, RF03 ChordPro, RF04 impaginazione originale, RF05 allineamento sillabico, RF06 trasposizione inclusi i bassi, RF07 autoscroll regolabile, RF08 accordi colorati |
 | Alta | RF09 playlist JSON GitHub, RF10 editor playlist, RF11 navigazione, RF12 tonalità condivisa per brano sincronizzata tra dispositivi, RF13 offline, RF14 schermo acceso |
-| Media | RF15 editor testuale con salvataggio su GitHub, RF17 modalità scura, [RF22 nascondere accordi](https://github.com/dannyb78/accordi/issues/40), importazione CRD (#76) |
-| Bassa | RF16 selezione notazione italiana o internazionale, RF18 diagrammi, RF19 dimensione caratteri, RF21 controllo sintattico dei CRD, [RF23 velocità autoscroll e salvataggio preferenze](https://github.com/dannyb78/accordi/issues/67), [Indietro dal lettore web al catalogo](https://github.com/dannyb78/accordi/issues/46), import/export archivio musicale (#95) |
-| Molto bassa | RF20 schermo intero, import/export playlist (#75), accordatore (#77), avviso aggiornamento PWA (#64) |
+| Media | RF15 editor testuale con salvataggio su GitHub (#164), RF17 modalità scura (#166), RF16 notazione italiana o internazionale (#165), [RF22 nascondere accordi](https://github.com/dannyb78/accordi/issues/40), importazione CRD (#76) |
+| Bassa | RF20 schermo intero (#168), RF19 dimensione caratteri, RF21 controllo sintattico dei CRD, [RF23 velocità autoscroll e salvataggio preferenze](https://github.com/dannyb78/accordi/issues/67), [Indietro dal lettore web al catalogo](https://github.com/dannyb78/accordi/issues/46), import/export archivio musicale (#95) |
+| Molto bassa | RF18 diagrammi (#167), import/export playlist (#75), accordatore (#77), avviso aggiornamento PWA (#64) |
 
 RF10 comprende creazione, rinomina, modifica, eliminazione delle liste e selezione dal catalogo. Riordinare o rimuovere una voce deve lasciare intatto il brano. RF11 mantiene l’ordine e la posizione corrente passando da un brano all’altro senza tornare all’elenco.
 
@@ -19,3 +19,6 @@ RF23 (priorità bassa) estende RF12 con velocità autoscroll per riferimento com
 RF12/RF23: impostazioni musicali pubbliche condivise, scrittura esclusivamente amministrativa D21; personalizzazione per utente rinviata al futuro login (D22).
 
 RF24 · Rifinitura visiva dei comandi del lettore: icona musicale per la modalità suona, maggiore separazione tra i controlli, etichetta «Traspositore», stato cromatico Avvia/Pausa coerente con l'autoplay effettivo e rimozione del marchio di ripiego sopra il titolo in assenza di metadati. Nessuna modifica alle funzioni musicali, ai dati o alla persistenza RF22. Tracciamento: [#105](https://github.com/dannyb78/accordi/issues/105).
+
+## Stato audit · 25 dicembre 2026
+RF12 (#22) e RF23 (#67) accettate e chiuse dopo collaudo utente; RF19 e RF22 completate. RF21 (#12) resta a priorità bassa, fuori dalla v0.8, milestone da definire; assorbe la revisione manuale #6 (direttive, titoli, sigle ambigue, duplicati, versioni, confronto prima/dopo, tutela varianti, nessuna eliminazione definitiva senza consenso). Nessuna correzione automatica; modalità dello strumento da definire. #132 bozze offline invariata.

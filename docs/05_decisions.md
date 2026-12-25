@@ -217,21 +217,38 @@ La risposta responsive deve coprire un'ampia gamma di viewport e orientamenti, n
 
 Le issue rimangono distinte e hanno criteri di accettazione propri; la loro implementazione viene aggregata in una sola PR della prossima review UI. Prima del codice si parte da una verifica visiva e automatica dei viewport rappresentativi; includere regressioni RF19/RF22, trasposizione, autoscroll, Wake Lock e navigazione. Nessuna modifica applicativa è stata ancora eseguita; nessuna pubblicazione Preview senza autorizzazione esplicita.
 
+## D45 · Strategia CI Draft/Ready · 24 dicembre 2026
+
+AC00 accetta CI01–CI06 (PR #161, squash 489055a986bd5d1e2a9d92460161afb56ecc6b34) e approva la strategia Draft/Ready: raggruppare gli aggiornamenti, test manuali intermedi disponibili, regressione automatica completa al passaggio Ready e ai successivi aggiornamenti rilevanti, concurrency invariata. Verificare head, baseline main e candidato effettivamente testato prima del merge; job saltati non equivalgono a successo. D32/D33, copertura, repertorio e trigger di pubblicazione/dati invariati. Implementazione in I04/I05 secondo i 14 criteri del piano M02; Issue #137 aperta fino a collaudo e misurazione. Nessuna anticipazione di I02 o modifica ai workflow. Consumo runner non ancora misurato.
+
+## D49 · Audit backlog e riallineamento roadmap · 25 dicembre 2026
+
+Daniele approva: RF16 (#165) media, RF20 (#168) bassa, RF18 (#167) molto bassa; #150 e #151 alta, #154 media, #163 alta, #98 bassa (misurare dopo M02), #41 molto bassa (dopo v1.0). RF21 (#12) bassa senza milestone, fuori v0.8, assorbe #6; PR #101 sospesa. RF19 e RF22 completate. RF12 (#22) e RF23 (#67) chiuse dopo collaudo utente su due dispositivi, salvataggio online, lettura senza login dopo sincronizzazione, riavvio offline, abbandono modifiche non salvate e reset. Latenza compatibile con D24, non misurata; #132 resta aperta. Nuove Issue #164–#168 tracciano requisiti già approvati. #155 e #157 chiuse per superamento architetturale, recupero selettivo PR #156 e versione/build/data invariati. #163 resta aperta: ripristino pubblicazione CRD e valutazione distribuzione leggera, scelta con AC00 prima di I02. Nessuna anticipazione v0.8, modifica applicativa o deploy. D45 ufficiale CI invariata; numerazione candidata D45–D48 della PR #153 da riconciliare prima del merge. D49 supera le sole priorità e pianificazioni incompatibili delle decisioni precedenti.
+
+## D50 · I01bis – Distribuzione indipendente del repertorio · 25 dicembre 2026
+
+Daniele approva la soluzione ibrida in M02: snapshot iniziale incorporato e aggiornamenti completi indipendenti, atomici; IndexedDB preferenziale previa verifica; intervallo automatico minimo cinque minuti; attivazione al ritorno alla libreria, nessuna interruzione della sessione musicale; comandi manuali distinti repertorio/dati condivisi; copie iniziale, attiva e precedente. Pages confermato per la PWA; destinazione repertorio da scegliere dopo confronto tecnico Pages/repository GitHub, privilegiando semplicità, affidabilità e assenza di nuovi costi. Valutare futura dismissione HTML autonomo, senza rimozione ora. Attendere M02 per #163, nessun ripristino temporaneo. D21–D24 e strategia D45 preservate; eventuali nuovi trigger repertorio da approvare in I05, non attivati ora. PR #153 prioritaria; I02 non avviata. Approvazione Daniele acquisita, accettazione definitiva AC00 confermata. Dettagli e criteri in docs/20_consolidamento_m02.md.
+
+## D51 · Architettura tecnica del repertorio indipendente · 25 dicembre 2026
+
+AC00 accetta definitivamente I02.0 a livello progettuale e assegna D51. D51.01 Raw preferenziale per repertorio, Pages per PWA; D51.02 branch tecnico dati nello stesso repository; D51.03 IndexedDB nativo; D51.04 manifest e snapshot completo schema 1; D51.05 revisione progressiva, SHA sorgente e SHA-256; D51.06 compatibilità per schema; D51.07 pubblicazioni serializzate e controllo transazionale; D51.08 rollback indipendente; D51.09 verifiche mirate senza prototipo separato; D51.10 preservare D21–D24, D45, D49, D50 e RP01–RP20; D51.11 isolare persistenza e sincronizzazione dei dati personali per futura gestione multiutente, senza anticipare login, #41, servizi o modifiche D24. Approvazione Daniele acquisita; dettagli e limiti in docs/20_consolidamento_m02.md. Nessuna implementazione, configurazione o pubblicazione autorizzata da questa registrazione.
 
 
-## D45 · Implementazione candidata review UI #150/#151 · 24 dicembre 2026
+AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
+## D52 · Implementazione candidata review UI #150/#151 · 24 dicembre 2026
 
 La PR unica #150/#151 uniforma le aree e la centratura delle tre icone di stato nella barra principale (Wake Lock leggermente più ampio, SVG centrato) e rende il lettore dipendente sia dallo spazio disponibile sia dalla modalità funzionale. In Modalità Canta vengono nascosti traspositore, Avvia/Pausa e cursore velocità; un autoscroll attivo viene fermato senza riavvio automatico. In modalità accordi i comandi restano disponibili, con cursore velocità contenuto e massimo due righe sui viewport stretti. A−/A+ e tonalità non cambiano. Nessuna regola è associata a marca/modello; nessuna modifica a dati musicali, playlist o preferenze. L'accettazione resta subordinata a CI e collaudo.
 
 
-## D46 · Etichetta raccolta corrente e sospensione temporanea multiraccolta · 24 dicembre 2026
+## D53 · Etichetta raccolta corrente e sospensione temporanea multiraccolta · 24 dicembre 2026
 
 Su richiesta dell'utente, la raccolta attualmente configurata viene rinominata «coro Palazzaccio». La modifica riguarda esclusivamente il campo `label` in `collections.json`: `collectionId`, radice `.`, cartella `songs/`, `song-ids.json`, CRD, UUID e riferimenti restano invariati. La gestione multi-raccolta, già sviluppata e integrata in v0.6a, viene temporaneamente sospesa: non aggiungere né attivare una seconda raccolta e non ampliare la Preview. La ripresa richiederà una decisione separata prima della pubblicazione. Issue [#154](https://github.com/dannyb78/accordi/issues/154). La rinomina è verificata dai test di configurazione; nessuna modifica a playlist o preferenze.
 
-La stessa revisione corregge la UI #150/#151: a viewport stretti i quattro controlli del lettore sono disposti in una griglia a due colonne/due righe; la larghezza della barra velocità è limitata a 120 CSS px. Il test di larghezza si applica ai viewport stretti, non impone un limite artificiale al layout desktop. Nessun breakpoint per marca/modello. La PR unica resta soggetta a regressione completa e accettazione; nessuna pubblicazione è autorizzata da D46.
+La stessa revisione corregge la UI #150/#151: a viewport stretti i quattro controlli del lettore sono disposti in una griglia a due colonne/due righe; la larghezza della barra velocità è limitata a 120 CSS px. Il test di larghezza si applica ai viewport stretti, non impone un limite artificiale al layout desktop. Nessun breakpoint per marca/modello. La PR unica resta soggetta a regressione completa e accettazione; nessuna pubblicazione è autorizzata da D53.
 
 
-## D47 · Sospensione temporanea review UI #150/#151 e rinomina raccolta · 24 dicembre 2026
+## D54 · Sospensione temporanea review UI #150/#151 e rinomina raccolta · 24 dicembre 2026
 
 Su richiesta dell'utente, la PR [#153](https://github.com/dannyb78/accordi/pull/153) viene lasciata aperta e non integrata; il branch conserva il lavoro candidato, inclusa la rinomina della raccolta corrente. La review è sospesa fino alla ripresa in una sessione successiva con modello più avanzato, prevista non prima del 27 dicembre. Nessuna ulteriore correzione, merge o pubblicazione va eseguita nel frattempo.
 
@@ -239,11 +256,12 @@ Motivo: la CI [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51
 
 Stato di sicurezza: `main` resta a `160200dd1725788027b2663f4ee9fcc470fa6cb3`; PR #153 aperta, non integrata; nessun deploy avviato. Issue #150, #151 e #154 restano aperte. La rinomina «coro Palazzaccio» è presente soltanto nel branch della PR e non è ancora pubblicata. La multi-raccolta resta sospesa: non creare/attivare una seconda raccolta e non ampliare la Preview. Alla ripresa, riesaminare codice, CSS, fixture e test end-to-end, verificare tutte le larghezze e le transizioni Accordi/Canta, ottenere CI verde e accettazione prima del merge; discutere separatamente le raccolte prima di qualunque aggiornamento dell'app pubblicata.
 
-## D48 · Ripresa anticipata UI #150/#151 e completezza dei controlli Modalità Canta · 24 dicembre 2026
+## D55 · Ripresa anticipata UI #150/#151 e completezza dei controlli Modalità Canta · 24 dicembre 2026
 
 Su richiesta dell'utente, il lavoro sulla PR #153 è ripreso nella stessa giornata per rendere disponibili le correzioni quanto prima. La revisione del codice ha individuato un controllo autoscroll residuo: `#speedReset` (ripristino velocità) restava visibile in Modalità Canta pur essendo nascosti Avvia/Pausa e il cursore. La regola `body.sing-mode #speedReset` lo nasconde e `web.test.mjs` verifica esplicitamente che non sia visibile. Non cambia la velocità memorizzata né la logica di autoscroll.
 
 La CI completa [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) sul commit `3d54d236de21ef8288d700f727371b2dfa17f185` è terminata con successo: regressione applicativa, web/PWA, dati condivisi/PWA e integrità del repertorio. La matrice responsive comprende 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 px.
 
-La sospensione registrata in D47 è quindi terminata su richiesta dell'utente. PR #153 resta aperta e non integrata; nessun deploy è stato avviato. Passo successivo: collaudo Preview del branch e verifica visiva. Prima di integrare/pubblicare la versione definitiva si deve comunque riprendere con l'utente la decisione sulle raccolte; la multi-raccolta resta sospesa e la rinomina `coro Palazzaccio` è ancora soltanto nel branch.
+La sospensione registrata in D54 è quindi terminata su richiesta dell'utente. PR #153 resta aperta e non integrata; nessun deploy è stato avviato. Passo successivo: collaudo Preview del branch e verifica visiva. Prima di integrare/pubblicare la versione definitiva si deve comunque riprendere con l'utente la decisione sulle raccolte; la multi-raccolta resta sospesa e la rinomina `coro Palazzaccio` è ancora soltanto nel branch.
 
+Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.

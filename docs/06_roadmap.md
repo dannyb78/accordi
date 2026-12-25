@@ -12,9 +12,9 @@ Le milestone seguenti sono documentali. Lo stato delle singole attività è nell
 | v0.5 HTTPS e PWA · accettata (demo D18) | [Demo pubblicata](https://github.com/dannyb78/accordi/issues/28) con due esercizi sintetici. [Installazione, RF13 e RF14 su Android](15_pages.md) confermati da Daniele |
 | v0.6a · accettata (M01–M03) [Raccolte](https://github.com/dannyb78/accordi/issues/43) | Cartelle, registri e indici indipendenti, selezione e isolamento offline. Compatibilità con raccolta singola. Collaudo HTML multiraccolta di Daniele e prove PWA multiraccolta M03 superati. Collaudo fisico Android alla prossima distribuzione autorizzata, separato dalla chiusura. [Piano operativo](16_raccolte.md) |
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
-| v0.7 RF12 · M01–M04.4 accettate | M04.4 accettata da AC00 il 23 dicembre 2026: PR #99 rimuove i trigger push dei soli JSON; verificati due commit consecutivi su preferences.json senza workflow associati, sincronizzazione online tra dispositivi e Preview manuale riuscita. La prova dinamica songs/** è riuscita: aggiunta/rimozione di un file temporaneo hanno avviato due Preview push concluse con successo (#51448779158 e #51448975471); il file è stato rimosso. song-ids.json resta configurato ma senza prova dinamica dedicata. Il comportamento offline corrente resta invariato; la persistenza esplicita delle bozze offline è demandata alla #132. RF12 (#22) e RF23 (#67) restano pianificabili separatamente. [Piano operativo](18_preferenze.md) |
-| v0.8 Gestione repertorio | Editor CRD, gestione conflitti, importazione singolo CRD (#76), controllo sintattico RF21 (#12) |
-| v0.9 Interfaccia | Modalità scura, caratteri, fullscreen, notazione, solo testo, diagrammi; collaudo multidispositivo |
+| v0.7 RF12 · M01–M04.4 accettate | M04.4 accettata da AC00 il 23 dicembre 2026: PR #99 rimuove i trigger push dei soli JSON; verificati due commit consecutivi su preferences.json senza workflow associati, sincronizzazione online tra dispositivi e Preview manuale riuscita. La prova dinamica songs/** è riuscita: aggiunta/rimozione di un file temporaneo hanno avviato due Preview push concluse con successo (#51448779158 e #51448975471); il file è stato rimosso. song-ids.json resta configurato ma senza prova dinamica dedicata. Il comportamento offline corrente resta invariato; la persistenza esplicita delle bozze offline è demandata alla #132. RF12 (#22) e RF23 (#67) accettate e chiuse il 25 dicembre 2026 (D49). [Piano operativo](18_preferenze.md) |
+| v0.8 Gestione repertorio | Editor CRD (#164), gestione conflitti, importazione singolo CRD (#76); RF21 rinviata senza milestone |
+| v0.9 Interfaccia | Modalità scura (#166), notazione (#165), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
@@ -56,7 +56,7 @@ D22: preferenze condivise pubbliche in v0.7; login, ruoli e personalizzazione in
 Le rifiniture in coda sono accorpate in un'unica PR, con Issue distinte: #64 controllo aggiornamenti PWA; #85 valutazione menu (etichette dei tab mantenute); #86 icona monitor/lucchetto; #100 etichetta «Aggiorna dati condivisi»; #131 informazioni release; #134 indicatori globali e barra icon-only. Decisione D37 e specifica in docs/04_ui_ux.md.
 
 ## v0.7 · D24 e M04.4
-M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; il conflitto reale resta da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4 è stata accettata da AC00 il 23 dicembre 2026: PR [#99](https://github.com/dannyb78/accordi/pull/99) integrata con merge commit `7c81467bd440d987249004e10c14265b0df4378b`; rimossi esclusivamente i trigger push per `playlists.json` e `preferences.json`, mantenendo `songs/**`, `song-ids.json` e `workflow_dispatch`. La prova dinamica songs/** è riuscita con le Preview push #51448779158 e #51448975471; il file temporaneo è stato rimosso e verificato assente. I trigger song-ids.json e workflow_dispatch restano configurati; non è stata eseguita una prova dinamica dedicata a song-ids.json. Le bozze offline persistenti restano demandate alla #132. RF12 (#22) e #67 restano pianificabili separatamente. v0.8 invariata.
+M04.2 ha evidenziato il ritorno allo snapshot precedente dopo salvataggio e riapertura; il conflitto reale resta da approfondire. M04.3 (PR #93, ab48c86) accettata tecnicamente. M04.4 è stata accettata da AC00 il 23 dicembre 2026: PR [#99](https://github.com/dannyb78/accordi/pull/99) integrata con merge commit `7c81467bd440d987249004e10c14265b0df4378b`; rimossi esclusivamente i trigger push per `playlists.json` e `preferences.json`, mantenendo `songs/**`, `song-ids.json` e `workflow_dispatch`. La prova dinamica songs/** è riuscita con le Preview push #51448779158 e #51448975471; il file temporaneo è stato rimosso e verificato assente. I trigger song-ids.json e workflow_dispatch restano configurati; non è stata eseguita una prova dinamica dedicata a song-ids.json. Le bozze offline persistenti restano demandate alla #132. RF12 (#22) e RF23 (#67) accettate e chiuse il 25 dicembre 2026 (D49). v0.8 invariata.
 
 D25: accordatore senza milestone; dopo v1.0 login, ruoli, accessi per raccolta e preferenze individuali. Le funzioni a priorità molto bassa non bloccano le release.
 
@@ -171,6 +171,47 @@ Non creare breakpoint o regole per marche/modelli specifici. Non spostare A−/A
 
 
 
+## Consolidamento architetturale AC02 · 24 dicembre 2026
+
+M01 accettata con riserve; preparazione tecnica M02 V01–V09 accettata da AC00 e integrata tramite PR #158 (squash `e2da8f90b0907ea6d36cff323fee888ee91d7ca5`). Riferimento operativo: [piano M02](20_consolidamento_m02.md). La destinazione approvata è una sola distribuzione personale alla radice `/accordi/`, con redirect del vecchio URL Preview soltanto dopo collaudo; questa scelta supera la precedente conservazione dell'URL Preview come destinazione definitiva. D21–D24 conservate. Nessuna migrazione automatica delle chiavi locali. La doppia distribuzione resta operativa fino alla migrazione autorizzata.
+
+| Blocco | Stato |
+|---|---|
+| M01 Ricognizione | Accettata con riserve |
+| V01–V09 Preparazione M02 | Accettata |
+| I01 Completamento PR #153 | I01.1–I01.2 completate; I01.3 analizzata, implementazione sospesa |
+| I02 Generatore unico | In attesa |
+| I03 Packaging e licenze | In attesa |
+| I04 Suite di test | In attesa |
+| I05 Workflow unico | In attesa |
+| I06 Collaudo e migrazione | In attesa |
+| I07 Dismissione componenti obsoleti | In attesa |
+| I08 Accettazione AC00 | In attesa |
+| M03 Pulizia branch | Rinviata dopo stabilizzazione |
+
+Recupero selettivo #156 senza merge integrale; #101 indipendente. Issue #137 da affrontare senza ridurre copertura. Migrazione PWA, rollback su tre livelli e disattivazione worker precedente ancora da verificare. Nessun nuovo test runtime durante la preparazione documentale. Priorità funzionali invariate. Proseguire I01 con modello base Instant; nessuna pubblicazione implicita.
+
+Aggiornamento I01: analisi e punto di ripresa consolidati nel [piano M02](20_consolidamento_m02.md#avanzamento-i01--24-dicembre-2026). Riprendere dall’implementazione I01.3 dopo ripristino dei limiti; I02 non avviata. Coordinare la roadmap concorrente della PR #153 senza perdere le registrazioni AC00.
+
+## Issue #137 · Preparazione CI accettata
+
+D45: AC00 accetta CI01–CI06 (PR #161, squash 489055a986bd5d1e2a9d92460161afb56ecc6b34) e approva la strategia Draft/Ready: raggruppare gli aggiornamenti, test manuali intermedi disponibili, regressione automatica completa al passaggio Ready e ai successivi aggiornamenti rilevanti, concurrency invariata. Verificare head, baseline main e candidato effettivamente testato prima del merge; job saltati non equivalgono a successo. D32/D33, copertura, repertorio e trigger di pubblicazione/dati invariati. Implementazione in I04/I05 secondo i 14 criteri del piano M02; Issue #137 aperta fino a collaudo e misurazione. Nessuna anticipazione di I02 o modifica ai workflow. Consumo runner non ancora misurato.
+
+## Audit AC00 · 25 dicembre 2026 · D49
+
+Backlog atteso dopo consolidamento: 18 Issue. Alta: #137, #150, #151, #163. Media: #76, #154, #164, #165, #166. Bassa: #12, #95, #98, #132, #168. Molto bassa: #41, #75, #77, #167. RF21 (#12) fuori v0.8, assorbe #6; PR #101 sospesa. #98 da misurare dopo M02; #41 dopo v1.0. #155 e #157 chiuse per superamento architetturale, recupero PR #156 invariato. #163: scelta tecnica con AC00 prima di I02, nessuna implementazione anticipata. Collaudo utente RF12/RF23 positivo, inclusa lettura pubblica dopo attesa e riavvio offline; #132 invariata. Il guasto CRD #163 non annulla le prove storiche songs/**, ma la pubblicazione corrente richiede ripristino. D49 prevale sulle precedenti priorità e pianificazioni incompatibili; nessun avvio v0.8 prima della chiusura del consolidamento.
+
+## I01bis · Repertorio indipendente · D50
+
+Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 confermata. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
+
+## I02.0 · Verifiche preliminari D50 · 25 dicembre 2026
+
+P01–P06 conclusi a livello di analisi; P06-D01–D11 approvate da Daniele, accettazione AC00 confermata. Raw preferenziale per snapshot, Pages per PWA, IndexedDB nativo; #163 aperta. I01/PR #153 mantiene precedenza. I02 generatore e loader, I03 packaging e fallback, I04 regressioni RP01–RP20/IDB/CMP e D45, I05 workflow distinti e prova permessi, I06 collaudo due dispositivi e propagazione VT07, I07 dismissione, I08 accettazione. Nessuna anticipazione v0.8, #41, PR #101 o modifica trigger. Misurazioni P01 riportate, evidenza riproducibile da conservare. Vedi piano M02.
+
+
+AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
 ## Review grafica #150 + #151 · 24 dicembre 2026
 
 Implementazione aggregata in una PR: icone globali della barra principale uniformate e centrate; lettore responsive in base allo spazio e alla modalità funzionale. In Modalità Canta sono nascosti traspositore e controlli autoscroll, con arresto dell'eventuale scorrimento attivo; A−/A+ e tonalità restano disponibili. In modalità accordi il cursore velocità è contenuto e i comandi non superano due righe sui viewport stretti. La verifica automatica copre viewport da 320 a 1440 CSS px. L'accettazione finale resta subordinata a CI verde e collaudo utente; la pubblicazione Preview richiede autorizzazione esplicita.
@@ -203,3 +244,4 @@ Su richiesta dell'utente, la sospensione è stata interrotta per tentare di rend
 
 CI [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) verde sul commit `3d54d236de21ef8288d700f727371b2dfa17f185`: regressione applicativa, web/PWA, dati condivisi/PWA e integrità archivio superate su matrice 320–1440 px. PR #153 aperta, non integrata. Prossimo passaggio: Preview del branch e collaudo visivo. Nessuna pubblicazione definitiva finché non sarà riesaminato con l'utente il perimetro delle raccolte.
 
+Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.

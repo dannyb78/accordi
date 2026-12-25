@@ -258,3 +258,20 @@ I01.5: collaudo HTTPS pendente.
 I01.6: consolidamento candidato in corso.
 PR #153 non integrata. Issue #150, #151 e #154 aperte.
 Nessuna anticipazione I02, modifica workflow o deploy.
+
+
+### M02 - Chiusura tecnica I01 (25/12/2026)
+
+- I01.3: correzioni applicative completate.
+- I01.4: CI ufficiale superata, run 51699415493.
+- I01.5: collaudo HTTPS positivo, 20/20 verifiche.
+- I01.6: consolidamento e consegna ad AC00.
+
+Residui proposti per I04: anomalie preesistenti delle
+suite playlist-pwa e multi-web su Windows.
+
+Backlog dopo M02, priorita media: raggruppamento Avvia
+e velocita, layout su una riga ove possibile, tablet
+e orientamento orizzontale.
+
+I02 non avviata. Nessun deploy pubblico effettuato.

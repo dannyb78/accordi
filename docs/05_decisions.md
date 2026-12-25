@@ -277,3 +277,18 @@ di overflow a 768 px. Canta ultimo comando musicale.
 Matrice automatica estesa da 9 a 12 viewport.
 Nessuna modifica alle decisioni ufficiali D45, D49-D51.
 CI definitiva e collaudo HTTPS ancora necessari.
+
+
+### Accettazione collaudo I01.5 - 25/12/2026
+
+Daniele accetta il collaudo HTTPS del candidato 2b5b7d9
+e l'impaginazione transitoria. Le ottimizzazioni grafiche
+residue sono rinviate a dopo M02, con priorita media.
+
+Le suite integrative playlist-pwa e multi-web falliscono
+anche sulla baseline b435735. Non risultano evidenze di
+nuove regressioni imputabili alla PR #153.
+
+Proposto ad AC00 il trattamento delle anomalie in I04.
+Accettazione definitiva AC00 e merge ancora pendenti.
+Decisioni D45, D49, D50 e D51 preservate.

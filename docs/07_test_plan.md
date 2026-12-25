@@ -467,3 +467,44 @@ Verificare il candidato effettivo in CI Linux e ripetere
 le integrazioni residue prima dell'accettazione.
 Collaudo HTTPS reale ancora pendente.
 Nessun deploy autorizzato.
+
+
+### I01.4-I01.5 - Esiti finali del candidato
+
+Baseline: b435735b66652c8d67a7b20ec5369d5ffd47f088
+Candidato: 2b5b7d9ae7ac813cf91a21d7eaa3ce44e2390418
+
+CI Linux, run 51699415493:
+- Regressione applicativa: OK.
+- Regressione web e PWA: OK.
+- Regressione dati condivisi e PWA: OK.
+- Integrita repertorio: OK.
+- Nessuno step di test saltato.
+
+Confronto Windows baseline/candidato:
+- shared-data-pwa: timeout 6000 ms in entrambi;
+  superato nella CI Linux.
+- playlist-pwa: timeout 6000 ms, open 108:331,
+  chiamante 131:13, in entrambi.
+- multi-web: AssertionError false !== true,
+  buildAll 67:14, in entrambi.
+
+Le ultime due suite non sono dichiarate superate.
+Causa precisa non accertata. Nessuna modifica alle
+asserzioni per aggirare gli errori.
+
+Collaudo HTTPS locale su Motorola Edge 60 Neo:
+- Preview completa, 169 brani, playlist e preferenze.
+- Certificato attendibile e Service Worker funzionante.
+- Wake Lock effettivo oltre il timeout dello schermo.
+- Indicatori, controlli, trasposizione, font e autoscroll OK.
+- Modalita Canta, navigazione e orientamento OK.
+- Playlist consultabili e preferenze ripristinate.
+- Riapertura offline e consultazione brani OK.
+- Etichetta coro Palazzaccio verificata negli screenshot.
+- Esito finale: 20/20 verifiche positive.
+- Nessuna scrittura remota durante il collaudo.
+
+Ambiente HTTPS temporaneo rimosso dopo il test.
+Nessun deploy pubblico.
+Impaginazione transitoria accettata da Daniele.

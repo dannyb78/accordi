@@ -135,3 +135,18 @@ Questa disposizione supera il precedente allineamento
 mobile di Canta con Catalogo e la griglia a due colonne.
 Stati, tonalita', accessibilita' e logiche restano invariati.
 Collaudo locale positivo; accettazione definitiva pendente.
+
+
+### I01.5 - Accettazione impaginazione transitoria (25/12/2026)
+
+Collaudo HTTPS su Motorola Edge 60 Neo positivo.
+Daniele accetta l'impaginazione corrente come soluzione
+transitoria. Etichetta coro Palazzaccio visibile nel lettore.
+
+Ottimizzazioni approvate, priorita media, dopo M02:
+- Raggruppare Avvia/Pausa e velocita.
+- Disporre i controlli su una sola riga quando lo spazio lo consente.
+- Ottimizzare tablet e smartphone in orizzontale.
+- Preservare Canta come ultimo comando.
+
+Nessuna ulteriore modifica CSS nella PR #153.

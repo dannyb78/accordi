@@ -61,3 +61,31 @@ D56 e Issue #172 affidate ad AC03, regressione coordinata con I04.
 Issue #163 aperta fino al collaudo del repertorio indipendente.
 D50, D51 e RP01-RP20 invariati.
 Nessuna modifica ai workflow o pubblicazione applicativa in I02.2.
+
+## 8. I02.3 - Generatore indipendente
+
+Data: 25 dicembre 2026.
+Modalita readOnly opzionale in catalog.mjs e collections.mjs.
+UUID mancanti e percorsi incoerenti causano il rifiuto della generazione.
+Comportamento ordinario dei generatori preservato.
+build-repertoire.mjs genera manifest e snapshot senza Vite.
+Validazione integrale prima della scrittura; destinazione esistente rifiutata.
+measure-repertoire.mjs consente la ripetizione delle misure VT08.
+
+### Risultati
+
+172 brani, una raccolta, registro UUID invariato.
+Manifest: 243 byte. Snapshot: 254555 byte.
+Gzip standard: 72371 byte. Gzip livello 9: 72031 byte.
+SHA-256: bed1b396564f9f2723f3079896da43351ff0d1188b3cfe24a80528d08628f650.
+Riproducibilita verificata per manifest e snapshot.
+Test specifici: 61/61, nessun errore o test saltato.
+Regressione npm test: exit code 0.
+Proiezione 500 brani: circa 740 kB JSON e 210 kB gzip.
+
+### Limiti residui
+
+Misure gzip locali, non trasferimento HTTP effettivo.
+Differenze storiche P01/VT08 non completamente riconciliate.
+Corrispondenza SHA sorgente e dati effettivi da garantire in I05.
+Nessuna pubblicazione remota, modifica workflow o nuova dipendenza.

@@ -6,7 +6,7 @@ import { metadata } from './metadata.ts'
 export const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 // Ogni coppia conserva un ID anche dopo il ritiro (percorso null).
-export function generate(root = '.', { pending, sources } = {}) {
+export function generate(root = '.', { pending, sources, readOnly = false } = {}) {
   const registry = join(root, 'song-ids.json')
   const rows = JSON.parse(fs.readFileSync(registry, 'utf8'))
   if (!Array.isArray(rows)) throw Error('Registro non valido')
@@ -39,6 +39,7 @@ export function generate(root = '.', { pending, sources } = {}) {
   const catalog = [...paths].sort().map(path => {
     let id = byPath.get(path)
     if (!id) {
+      if (readOnly) throw Error('UUID mancante: ' + path)
       do { id = randomUUID() } while (ids.has(id))
       ids.add(id)
       additions.push([id, path])

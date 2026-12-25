@@ -69,3 +69,73 @@ reject('source mismatch',async()=>{const s=snapshot();s.sourceRevision='c'.repea
 reject('incomplete snapshot',async()=>{const s=snapshot();delete s.collections[0].sources[path];const b=encode(s);await assert.rejects(verifySnapshot(b,descriptor(b)),/missing source/)})
 reject('invalid manifest',async()=>{const b=encode(snapshot()),m=descriptor(b);m.schemaVersion=2;await assert.rejects(verifySnapshot(b,m),/unsupported schema/)})
 test('integrity: Unicode exact',async()=>{const s=snapshot();s.collections[0].sources[path]='[C]È\r\n[D]à\n';const b=encode(s);assert.deepEqual(await verifySnapshot(b,descriptor(b)),s)})
+
+import { test as readOnlyTest } from 'node:test'
+import roAssert from 'node:assert/strict'
+import roFs from 'node:fs'
+import { tmpdir as roTmp } from 'node:os'
+import { join as roJoin } from 'node:path'
+import { loadCollections as roLoad } from './collections.mjs'
+
+for (const mode of ['complete', 'unregistered', 'missing']) {
+  readOnlyTest('readOnly: ' + mode, () => {
+    const root = roFs.mkdtempSync(roJoin(roTmp(), 'accordi-ro-'))
+    try {
+      const id = '11111111-1111-4111-8111-111111111111'
+      const registry = roJoin(root, 'song-ids.json')
+      roFs.mkdirSync(roJoin(root, 'songs'))
+      roFs.writeFileSync(roJoin(root, 'collections.json'), JSON.stringify([{collectionId:id,label:'Test',root:'.'}]))
+      const rows = mode === 'unregistered' ? [] : [[id, 'songs/test.crd']]
+      roFs.writeFileSync(registry, JSON.stringify(rows))
+      const before = roFs.readFileSync(registry)
+      if (mode !== 'missing') roFs.writeFileSync(roJoin(root, 'songs/test.crd'), '[C]Test')
+      if (mode === 'complete') roAssert.equal(roLoad(root,{readOnly:true})[0].catalog[0].id,id)
+      else roAssert.throws(() => roLoad(root,{readOnly:true}), mode === 'unregistered' ? /UUID mancante/ : /Percorsi mancanti/)
+      roAssert.deepEqual(roFs.readFileSync(registry),before)
+      roAssert.equal(roFs.existsSync(registry + '.tmp'),false)
+    } finally { roFs.rmSync(root,{recursive:true,force:true}) }
+  })
+}
+
+import { spawnSync as repSpawn } from 'node:child_process'
+
+for (const mode of ['valid','repeatable','existing','unregistered','invalid-revision']) {
+  readOnlyTest('generator: ' + mode, async () => {
+    const root = roFs.mkdtempSync(roJoin(roTmp(), 'accordi-gen-'))
+    try {
+      const id = '11111111-1111-4111-8111-111111111111'
+      const registry = roJoin(root, 'song-ids.json')
+      roFs.mkdirSync(roJoin(root, 'songs'))
+      roFs.writeFileSync(roJoin(root, 'collections.json'), JSON.stringify([{collectionId:id,label:'Test',root:'.'}]))
+      roFs.writeFileSync(registry, JSON.stringify(mode === 'unregistered' ? [] : [[id,'songs/test.crd']]))
+      roFs.writeFileSync(roJoin(root, 'songs/test.crd'), '[C]Test')
+      const before = roFs.readFileSync(registry)
+      const out = roJoin(root, 'output')
+      const run = (dest,rev='1') => repSpawn(process.execPath,['build-repertoire.mjs',root,rev,'a'.repeat(40),dest],{encoding:'utf8'})
+      if (mode === 'unregistered' || mode === 'invalid-revision') {
+        const result = run(out,mode === 'invalid-revision' ? '0' : '1')
+        roAssert.equal(result.status,1,result.stderr)
+        roAssert.equal(roFs.existsSync(out),false)
+      } else {
+        const result = run(out)
+        roAssert.equal(result.status,0,result.stderr)
+        const manifest = JSON.parse(roFs.readFileSync(roJoin(out,'manifest.json'),'utf8'))
+        const bytes = roFs.readFileSync(roJoin(out,manifest.snapshot.path))
+        const validator = await import('./repertoire.ts')
+        await validator.verifySnapshot(bytes,manifest)
+        if (mode === 'repeatable') {
+          const other = roJoin(root,'other')
+          roAssert.equal(run(other).status,0)
+          for (const file of ['manifest.json',manifest.snapshot.path]) roAssert.deepEqual(roFs.readFileSync(roJoin(out,file)),roFs.readFileSync(roJoin(other,file)))
+        }
+        if (mode === 'existing') {
+          const previous = roFs.readFileSync(roJoin(out,'manifest.json'))
+          roAssert.equal(run(out).status,1)
+          roAssert.deepEqual(roFs.readFileSync(roJoin(out,'manifest.json')),previous)
+          roAssert.deepEqual(roFs.readFileSync(roJoin(out,manifest.snapshot.path)),bytes)
+        }
+      }
+      roAssert.deepEqual(roFs.readFileSync(registry),before)
+    } finally { roFs.rmSync(root,{recursive:true,force:true}) }
+  })
+}

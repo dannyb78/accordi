@@ -26,7 +26,7 @@ function inside(parent, child) {
   return path !== '..' && !path.startsWith('..' + sep)
 }
 
-export function loadCollections(base = '.') {
+export function loadCollections(base = '.', { readOnly = false } = {}) {
   const config = JSON.parse(fs.readFileSync(join(base, 'collections.json'), 'utf8'))
   if (!Array.isArray(config) || !config.length) throw Error('Nessuna raccolta configurata')
   const ids = new Set()
@@ -46,7 +46,7 @@ export function loadCollections(base = '.') {
       }
       roots.push(dir)
       const sources = Object.create(null)
-      const catalog = generate(dir, { pending, sources })
+      const catalog = generate(dir, { pending, sources, readOnly })
       return { collectionId, label: label.trim(), catalog, sources }
     } catch (error) {
       throw Error('Raccolta ' + collectionId + ' · ' + error.message, { cause: error })

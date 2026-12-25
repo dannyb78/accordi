@@ -203,8 +203,11 @@ Backlog atteso dopo consolidamento: 18 Issue. Alta: #137, #150, #151, #163. Medi
 
 ## I01bis · Repertorio indipendente · D50
 
-Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 pendente. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
+Analisi R01–R06 completata, scelte approvate da Daniele, accettazione AC00 confermata. #163 alta, integrazione proposta in M02 I02–I06 senza alterare la sequenza né la precedenza I01/PR #153. Snapshot ibrido, destinazione dati da verificare tra Pages e repository; Pages resta per la PWA. Nessun ripristino temporaneo. Nessuna anticipazione I02 o v0.8; #137/D45 e #98 invariati. Vedi piano M02.
 
 ## I02.0 · Verifiche preliminari D50 · 25 dicembre 2026
 
-P01–P06 conclusi a livello di analisi; P06-D01–D11 approvate da Daniele, accettazione AC00 pendente. Raw preferenziale per snapshot, Pages per PWA, IndexedDB nativo; #163 aperta. I01/PR #153 mantiene precedenza. I02 generatore e loader, I03 packaging e fallback, I04 regressioni RP01–RP20/IDB/CMP e D45, I05 workflow distinti e prova permessi, I06 collaudo due dispositivi e propagazione VT07, I07 dismissione, I08 accettazione. Nessuna anticipazione v0.8, #41, PR #101 o modifica trigger. Misurazioni P01 riportate, evidenza riproducibile da conservare. Vedi piano M02.
+P01–P06 conclusi a livello di analisi; P06-D01–D11 approvate da Daniele, accettazione AC00 confermata. Raw preferenziale per snapshot, Pages per PWA, IndexedDB nativo; #163 aperta. I01/PR #153 mantiene precedenza. I02 generatore e loader, I03 packaging e fallback, I04 regressioni RP01–RP20/IDB/CMP e D45, I05 workflow distinti e prova permessi, I06 collaudo due dispositivi e propagazione VT07, I07 dismissione, I08 accettazione. Nessuna anticipazione v0.8, #41, PR #101 o modifica trigger. Misurazioni P01 riportate, evidenza riproducibile da conservare. Vedi piano M02.
+
+
+AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.

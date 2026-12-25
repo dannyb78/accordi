@@ -1,4 +1,5 @@
-import {resolveSong, type Collection, type SongRef} from './collections.js'
+import type {SongRef} from './collections.js'
+import type {createRepertoireLoader} from './repertoire-loader.ts'
 import {updatePreference,readPreferences,serializePreferences,type PreferencesDocument,type MusicalValues} from './preferences'
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
@@ -42,7 +43,7 @@ function download(data:PlaylistDocument) {
   setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
-export function setupLists(collections:readonly Collection[], snapshot:string, simulation:boolean, enabled:boolean,
+export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>, snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
     preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
     release:{revision?:string,dataRevision?:string,builtAt?:string}={}) {
@@ -164,7 +165,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     }
   }
   let timer:HTMLElement|undefined
-  const label = (ref:SongRef)=>collections.find(c=>c.collectionId===ref.collectionId)?.label
+  const label = (ref:SongRef)=>repertoire.collections().find(c=>c.collectionId===ref.collectionId)?.label
   const active = ()=>!!sha && store.remaining()>0
 
   function tick() {
@@ -344,7 +345,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     }
     const select = element(element(panel,'label','Brano da inserire'),'select')
     const choices:SongRef[] = []
-    for (const collection of collections) {
+    for (const collection of repertoire.collections()) {
       const group = element(select,'optgroup')
       group.label = collection.label
       for (const song of collection.catalog) {
@@ -382,7 +383,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       if (active() && !draft) action(panel,'Modifica',()=>begin(id))
     }
     if (!list.songs.length) element(panel,'p','Playlist vuota')
-    for (const {index,ref,resolved} of playlistRows(list,r=>resolveSong(collections,r))) {
+    for (const {index,ref,resolved} of playlistRows(list,r=>repertoire.resolve(r))) {
       const row = bar(panel)
       const title = (index+1)+'. '+(resolved ?
         [resolved.song.title,label(ref),resolved.song.path].join(' · ') :
@@ -461,7 +462,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     const list = data.playlists.find(l=>l.id===next.id)
     const index = next.index
     const ref = list?.songs[index]
-    if (!list || !ref || !resolveSong(collections,ref) ||
+    if (!list || !ref || !repertoire.resolve(ref) ||
         (expected && (expected.collectionId!==ref.collectionId || expected.songId!==ref.songId))) {
       message = 'Brano non più disponibile in questa posizione'
       return
@@ -471,7 +472,7 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
     const songs = list.songs
     const step = (delta:number,title:string)=>{
       let i = index+delta
-      while (songs[i] && !resolveSong(collections,songs[i])) i+=delta
+      while (songs[i] && !repertoire.resolve(songs[i])) i+=delta
       action(sequence,title,()=>visit({page:'list',id:list.id,index:i},true)).disabled = !songs[i]
     }
     step(-1,'‹ Precedente')
@@ -498,5 +499,5 @@ export function setupLists(collections:readonly Collection[], snapshot:string, s
       onSession()
     }
   }
-  return {show,active,saveMusic,simulation,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
+  return {show,active,saveMusic,simulation,blocksRepertoireActivation:()=>!!draft || busy,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
 }

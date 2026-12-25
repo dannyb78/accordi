@@ -10,12 +10,12 @@
   "type": "module",
   "name": "chords-viewer",
   "scripts": {
-    "build": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck main.ts collections.ts && vite build --base ./ && node inline.mjs",
+    "build": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts collections.ts && vite build --base ./ && node inline.mjs",
     "test": "npm run build && node --test catalog.test.mjs collections.test.mjs playlists.test.mjs preferences.test.mjs repertoire.test.mjs && node test.mjs",
     "test:playlists": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck playlists.ts && node --test playlists.test.mjs",
     "test:preferences": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck preferences.ts && node --test preferences.test.mjs",
     "dev": "vite",
-    "build:web": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck main.ts && node build-web.mjs",
+    "build:web": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts && node build-web.mjs",
     "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs"
   }
 }

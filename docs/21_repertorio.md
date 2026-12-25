@@ -101,3 +101,43 @@ Nessuna pubblicazione remota, modifica workflow o nuova dipendenza.
 - Blocco residuo: timeout Account non amministratore a 768 API, causa da verificare.
 - Restano regressioni PWA, equivalenza Demo e verifica completa.
 - I02.4c non iniziato. Nessun merge o deploy.
+
+## 10. I02.4 - Completamento tecnico 2026-12-26
+
+### Implementazione
+
+- Loader integrato in catalogo, lettore, playlist e preferenze.
+- Attivazione differita al ritorno in libreria, protetta durante lettura, bozze e operazioni di salvataggio.
+- Conservazione della raccolta selezionata, dei filtri e della posizione.
+- Corretto il passaggio intermedio in libreria durante il ripristino della cronologia.
+- Nessuna modifica ai contratti playlist e preferenze.
+
+### Verifiche
+
+- Equivalenza binaria build Demo standard: 8/8 file identici.
+- Test specifici repertorio: 67/67 positivi.
+- Regressione npm test: 82/82 positivi.
+- Test web: exit code 0; matrice responsive 12/12 positiva.
+- Playlist UI: tutte le 13 verifiche positive; precedente timeout non riprodotto.
+- Nuovo repertoire-ui.test.mjs: DL01-DL11 positivi a 360, 768 e 1280 px (33/33).
+- Verificate continuita playlist, protezione bozze, riferimenti orfani e preferenze musicali.
+- Nessuna credenziale reale o scrittura remota durante il collaudo.
+
+### Compatibilita evolutiva
+
+- Recepita indicazione AC00: futura gerarchia Pacchetto > Raccolta > Brano.
+- Nessuna incompatibilita bloccante individuata nei componenti esaminati.
+- Preservata la chiave collectionId + songId, indipendente dalla futura organizzazione in pacchetti.
+- Nessuna implementazione anticipata di pacchetti, autenticazione o multiutenza.
+- Compatibilita da riesaminare durante I02.5 e I02.6.
+
+### Limiti residui
+
+- Persistenza IndexedDB e sincronizzazione remota non ancora implementate.
+- Tre anomalie Windows preesistenti in multi-web, playlist-pwa e shared-data-pwa rinviate a I04, senza riduzione della copertura.
+- Equivalenza completa del packaging D18 da verificare in I04/I05.
+- Issue #163 ancora aperta.
+- D50, D51 e sequenza M02 invariati.
+- Nessun merge, deploy, modifica workflow o nuova dipendenza.
+
+Prossimo blocco: I02.5 - Persistenza IndexedDB.

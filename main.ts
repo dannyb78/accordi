@@ -8,7 +8,9 @@ import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
 import { setupWakeLock } from './wake'
-import { resolveSong, type Collection, type SongRef } from './collections.js'
+import { type Collection, type SongRef } from './collections.js'
+
+import { createRepertoireLoader } from './repertoire-loader.ts'
 
 declare const SONG_COLLECTIONS: readonly Collection[]
 declare const APP_RELEASE: string
@@ -18,15 +20,26 @@ const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() 
     return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
   } catch { return {} }
 })()
-const collections = SONG_COLLECTIONS
+const repertoire = createRepertoireLoader(SONG_COLLECTIONS)
 const picker = document.querySelector<HTMLSelectElement>('#collection')!
-const multiple = collections.length > 1
-document.querySelector<HTMLElement>('#collectionPicker')!.hidden = !multiple
-const views = new Map(collections.map(collection => {
-  picker.add(new Option(collection.label, collection.collectionId))
-  return [collection.collectionId, {collection, filter:'', position:0}]
-}))
-let view = views.get(collections[0].collectionId)!
+type CollectionView = {collection:Collection,filter:string,position:number}
+const views = new Map<string,CollectionView>()
+function rebuildViews(preferred?:string) {
+  const previous = new Map(views)
+  const collections = repertoire.collections()
+  views.clear()
+  picker.replaceChildren()
+  for (const collection of collections) {
+    const old = previous.get(collection.collectionId)
+    views.set(collection.collectionId,{collection,filter:old?.filter ?? '',position:old?.position ?? 0})
+    picker.add(new Option(collection.label,collection.collectionId))
+  }
+  document.querySelector<HTMLElement>('#collectionPicker')!.hidden = collections.length <= 1
+  const selected = views.get(preferred ?? '') ?? views.get(collections[0].collectionId)!
+  picker.value = selected.collection.collectionId
+  return selected
+}
+let view = rebuildViews()
 const catalog = document.querySelector<HTMLElement>('#catalog')!
 const query = document.querySelector<HTMLInputElement>('#query')!
 const clear = document.querySelector<HTMLButtonElement>('#clear')!
@@ -143,7 +156,7 @@ function span(parent:HTMLElement, name:string){
 
 function render(){
   if (!current) return
-  const resolved = resolveSong(collections,current)
+  const resolved = repertoire.resolve(current)
   if (!resolved) return
   const {song,raw} = resolved
   article.replaceChildren()
@@ -227,7 +240,7 @@ let opening = 0
 
 function shared(ref:SongRef) {
   const data = lists?.preferences() ?? preferenceSnapshot
-  return data && resolvePreferences(data,ref,r=>resolveSong(collections,r)) || originals
+  return data && resolvePreferences(data,ref,r=>repertoire.resolve(r)) || originals
 }
 function values() {
   return {transpose:steps,scrollPxPerSecond:speed.valueAsNumber}
@@ -345,7 +358,7 @@ function selectCollection(collectionId: string) {
 }
 
 let locationInLists:Place|undefined
-const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLAYLIST_SNAPSHOT,
+const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(repertoire,PLAYLIST_SNAPSHOT,
   typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
   typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists,()=>{
     if (!catalog.hidden) return
@@ -418,7 +431,7 @@ function leaveLists() {
 }
 
 function openSong(ref: SongRef, fromHistory = false) {
-  const resolved = resolveSong(collections,ref)
+  const resolved = repertoire.resolve(ref)
   if (!resolved) {
     showCatalog()
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
@@ -467,7 +480,20 @@ results.addEventListener('click', event => {
     openSong({collectionId:button.dataset.collection,songId:button.value})
 })
 
-function showCatalog() {
+function activateRepertoireInLibrary() {
+  if (catalog.hidden || current || saving || lists?.blocksRepertoireActivation()) return false
+  if (!repertoire.hasPending()) return false
+  const selected = view.collection.collectionId
+  if (!repertoire.activatePending()) return false
+  view = rebuildViews(selected)
+  rows = buildRows(view.collection)
+  query.value = view.filter
+  filter()
+  scrollTo(0,view.position)
+  return true
+}
+
+function showCatalog(activate = true) {
   lists?.show()
   locationInLists = undefined
   stop()
@@ -478,6 +504,7 @@ function showCatalog() {
   const ref = current
   opening++
   current = undefined
+  if (activate) activateRepertoireInLibrary()
   if (ref?.collectionId === view.collection.collectionId)
     rows.find(row=>row.button.value===ref.songId)?.button.focus({preventScroll:true})
 }
@@ -500,14 +527,14 @@ function restoreView() {
     visit(history.state.place,false,true,history.state.chordsViewerSong)
     return
   }
-  if (locationInLists) showCatalog()
   const ref = history.state?.chordsViewerSong
+  if (locationInLists) showCatalog(ref === undefined)
   if (ref === undefined) {
     if (!reader.hidden) showCatalog()
     return
   }
   if (typeof ref?.collectionId === 'string' && typeof ref.songId === 'string' &&
-      resolveSong(collections,ref)) {
+      repertoire.resolve(ref)) {
     openSong(ref,true)
     return
   }

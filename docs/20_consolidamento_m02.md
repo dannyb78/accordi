@@ -78,3 +78,8 @@ R05/R06: I01 PR #153 prioritaria; I02 generatore e caricamento; I03 packaging/li
 Criteri aggiuntivi RP01–RP20: aggiunta UUID permanente; modifica UUID invariato; rinomina; spostamento; ritiro conservativo; coerenza catalogo/sorgenti; rifiuto incompleto; rifiuto corrotto; copia precedente; avvio offline dopo aggiornamento; fallback primo avvio; due dispositivi; lettura/autoscroll senza interruzione; playlist preservate; preferenze preservate; regressione musicale; zero compilazioni Vite per sole modifiche CRD; nessuna pubblicazione applicativa involontaria; rollback repertorio indipendente; nessun nuovo costo/servizio. Mantenere criteri M02/D45. Rollback locale, snapshot storico, software, ritorno temporaneo a repertorio incorporato; niente riscrittura main o cancellazione UUID. #163 aperta fino a ripristino e collaudo.
 
 Ripresa: accettazione AC00, completare I01, poi verifiche preliminari prima dell'implementazione I02. Nessun prototipo, test runtime, workflow o deploy eseguito in I01bis. Nessuna anticipazione v0.8.
+
+
+## Issue #172 · RF06 · 25 dicembre 2026
+
+Priorità alta approvata da Daniele. Gloria del Gen a −3 semitoni mostra B# anziché C. Bug di grafia enarmonica da riprodurre e correggere con AC03, preservando CRD, UUID, altezza musicale, bassi e suffissi. Test sintetico e regressione RF06 obbligatori. Proposta operativa: intervento dedicato dopo I01, coordinato con I04 e prima dell'accettazione M02; nessuna anticipazione v0.8. Causa non ancora verificata, nessuna implementazione o deploy. [Issue #172](https://github.com/dannyb78/accordi/issues/172).

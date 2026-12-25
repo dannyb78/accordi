@@ -395,3 +395,116 @@ Eseguire la regressione completa già prevista dalla CI PR (npm test, npm run te
 
 **Stato:** piano di accettazione definito; nessun test di questa nuova UI è stato ancora eseguito perché l'implementazione non è iniziata.
 
+
+
+## Test aggiunti per UI #150/#151 · 24 dicembre 2026
+
+La suite browser verifica a viewport stretti, intermedi e ampi (320–1440 CSS px) che la barra comandi non superi due righe, il cursore velocità resti entro 150 px e i glifi di connessione, aggiornamento e Wake Lock siano centrati nei rispettivi contenitori. La transizione a Modalità Canta viene provata mentre l'autoscroll è attivo: traspositore, pulsante Avvia/Pausa e cursore velocità scompaiono e lo scorrimento si arresta; tornando alla modalità accordi i comandi ricompaiono senza riavvio automatico. La regressione esistente continua a verificare trasposizione, font, testo/accordi, navigazione e PWA. Esito da registrare dopo CI.
+
+
+## Verifica Issue #154 · rinomina raccolta corrente · 24 dicembre 2026
+
+- Caricare `collections.json` e verificare che contenga una sola raccolta.
+- Verificare etichetta esatta «coro Palazzaccio», `collectionId` invariato `e30de93f-54af-498e-9038-b7e550426937` e radice `.`.
+- Eseguire `npm test`: il test del manifesto verifica etichetta, identità, catalogo generato e coerenza degli indici.
+- Verificare integrità di `songs/` e `song-ids.json`; nessuna variazione a CRD/UUID.
+- Confermare che la Preview continui a ricevere una sola raccolta e che il controllo restrittivo in `build-preview.mjs` resti invariato.
+
+**Perimetro sospeso:** nessuna seconda raccolta viene creata o abilitata. La ripresa della multi-raccolta richiede revisione esplicita e collaudo prima della pubblicazione.
+
+### Esito correzione responsive #150/#151
+
+Il primo run [#51549069539](https://github.com/dannyb78/accordi/actions/runs/51549069539) ha fallito a 320 px per tre righe. La correzione candidata passa da flex-wrap a griglia a due colonne; la suite verifica il massimo di due righe da 320 a 740 px e mantiene il limite della barra velocità solo nei viewport stretti. La verifica del desktop non viene vincolata a una larghezza fissa del controllo. Esito da aggiornare dopo CI.
+
+
+## Stato sospeso · review UI #150/#151 e rinomina #154 · 24 dicembre 2026
+
+La PR #153 resta aperta e non integrata. Ultimo run CI verificato: [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51568108959), fallito in `web.test.mjs` all'attesa `scrollY > 0` a 768 px. La correzione candidata successiva (commit `9274a43e23054f6d75e4049e834b0bebd07b1066`) aggiunge spazio verticale controllato alla fixture prima del test autoscroll, ma non è ancora stata verificata da una nuova CI: non segnare il test come superato.
+
+Alla ripresa, eseguire una revisione completa prima di altre modifiche:
+1. Controllare l'intero `web.test.mjs` e le fixture per ogni viewport; le condizioni di scroll devono essere garantite dal contenuto di test, non dalla fortuna del layout.
+2. Verificare che ogni interazione sia coerente con lo stato UI: i controlli nascosti in Modalità Canta non devono essere cliccati; al ritorno ad Accordi devono ricomparire senza riavvio autoscroll.
+3. Verificare due righe nei viewport stretti, centratura effettiva di tutte le icone visibili, nessun overflow e nessuna regressione desktop/intermedia.
+4. Ripetere test di RF19, RF22, trasposizione, autoscroll, navigazione, PWA/offline e le suite già previste dalla CI.
+5. Ottenere CI completa verde e collaudo; non avviare Preview/Demo o deploy senza autorizzazione esplicita.
+
+La rinomina della raccolta «coro Palazzaccio» è candidata nel branch PR #153 soltanto: verificare label, collectionId, root e catalogo senza alterare CRD/UUID/playlist/preferenze. La multi-raccolta rimane sospesa e non va creata/attivata una seconda raccolta. Prima di pubblicare qualunque aggiornamento dell'app, discutere nuovamente con l'utente il perimetro delle raccolte.
+
+**Stato:** sospeso su richiesta dell'utente fino a una sessione successiva, non prima del 27 dicembre 2026. Nessuna accettazione, merge o pubblicazione.
+
+## Ripresa PR #153 · verifica completa Modalità Canta e responsive · 24 dicembre 2026
+
+La suite browser copre viewport 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 px. Per ciascun viewport verifica centratura delle icone visibili, layout della barra, titolo lungo, dimensionamento font, trasposizione e transizioni Accordi/Canta. In Modalità Canta devono risultare nascosti `#play`, `.transpose-control`, il cursore velocità e `#speedReset`; A−/A+ e il testo restano disponibili. L'autoscroll viene avviato prima del cambio modalità e deve risultare fermo subito dopo. Al ritorno in modalità accordi i controlli ricompaiono, la tonalità è conservata e l'autoscroll non riparte automaticamente.
+
+**Esito CI #51611749708:** verde; regressione applicativa, web/PWA, dati condivisi/PWA e integrità del repertorio superate. Rimane il collaudo visivo della Preview prima del merge. La rinomina raccolta resta nel branch; discutere le raccolte prima della pubblicazione definitiva.
+
+## I01.4 - Regressione locale candidato PR #153
+
+Ambiente: Windows, Node 24.22.3, npm 11.19.1,
+Chromium compatibile tramite variabile CHROMIUM.
+OpenSSL 4.1.0 fornito da Git per Windows.
+
+- npm test: 15/15; 169 sorgenti a 360/768/1280 px.
+- web.test.mjs: 12/12 viewport, 320/360/390/480/600/
+  768/899/900/901/1024/1280/1440 CSS px.
+- Verificati massimo due righe Accordi, una riga Canta,
+  assenza di sovrapposizioni e overflow dei controlli.
+- Avvia compatto: soglia automatica 100 px.
+- Tolleranza allineamento desktop: 1 CSS px.
+- update.test.mjs: aggiornamento, cache e rollback OK.
+- Normalizzazione separatori dei percorsi in web.test.mjs.
+- Collaudo visivo locale a 320 e 400 px positivo.
+- shared-data-pwa.test.mjs: timeout Service Worker.
+  Timeout analogo riprodotto sulla baseline b435735.
+- playlist-pwa.test.mjs: timeout in open().
+- multi-web.test.mjs: confronto binario A/rollback fallito.
+  Cause degli ultimi tre esiti non accertate.
+- Warning Vite chunk superiore a 500 kB non bloccante.
+
+Nessuna asserzione funzionale disattivata.
+Regressione obbligatoria non ancora conclusa.
+Verificare il candidato effettivo in CI Linux e ripetere
+le integrazioni residue prima dell'accettazione.
+Collaudo HTTPS reale ancora pendente.
+Nessun deploy autorizzato.
+
+
+### I01.4-I01.5 - Esiti finali del candidato
+
+Baseline: b435735b66652c8d67a7b20ec5369d5ffd47f088
+Candidato: 2b5b7d9ae7ac813cf91a21d7eaa3ce44e2390418
+
+CI Linux, run 51699415493:
+- Regressione applicativa: OK.
+- Regressione web e PWA: OK.
+- Regressione dati condivisi e PWA: OK.
+- Integrita repertorio: OK.
+- Nessuno step di test saltato.
+
+Confronto Windows baseline/candidato:
+- shared-data-pwa: timeout 6000 ms in entrambi;
+  superato nella CI Linux.
+- playlist-pwa: timeout 6000 ms, open 108:331,
+  chiamante 131:13, in entrambi.
+- multi-web: AssertionError false !== true,
+  buildAll 67:14, in entrambi.
+
+Le ultime due suite non sono dichiarate superate.
+Causa precisa non accertata. Nessuna modifica alle
+asserzioni per aggirare gli errori.
+
+Collaudo HTTPS locale su Motorola Edge 60 Neo:
+- Preview completa, 169 brani, playlist e preferenze.
+- Certificato attendibile e Service Worker funzionante.
+- Wake Lock effettivo oltre il timeout dello schermo.
+- Indicatori, controlli, trasposizione, font e autoscroll OK.
+- Modalita Canta, navigazione e orientamento OK.
+- Playlist consultabili e preferenze ripristinate.
+- Riapertura offline e consultazione brani OK.
+- Etichetta coro Palazzaccio verificata negli screenshot.
+- Esito finale: 20/20 verifiche positive.
+- Nessuna scrittura remota durante il collaudo.
+
+Ambiente HTTPS temporaneo rimosso dopo il test.
+Nessun deploy pubblico.
+Impaginazione transitoria accettata da Daniele.

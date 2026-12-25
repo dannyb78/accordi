@@ -235,3 +235,60 @@ AC00 accetta definitivamente I02.0 a livello progettuale e assegna D51. D51.01 R
 
 
 AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
+## D52 · Implementazione candidata review UI #150/#151 · 24 dicembre 2026
+
+La PR unica #150/#151 uniforma le aree e la centratura delle tre icone di stato nella barra principale (Wake Lock leggermente più ampio, SVG centrato) e rende il lettore dipendente sia dallo spazio disponibile sia dalla modalità funzionale. In Modalità Canta vengono nascosti traspositore, Avvia/Pausa e cursore velocità; un autoscroll attivo viene fermato senza riavvio automatico. In modalità accordi i comandi restano disponibili, con cursore velocità contenuto e massimo due righe sui viewport stretti. A−/A+ e tonalità non cambiano. Nessuna regola è associata a marca/modello; nessuna modifica a dati musicali, playlist o preferenze. L'accettazione resta subordinata a CI e collaudo.
+
+
+## D53 · Etichetta raccolta corrente e sospensione temporanea multiraccolta · 24 dicembre 2026
+
+Su richiesta dell'utente, la raccolta attualmente configurata viene rinominata «coro Palazzaccio». La modifica riguarda esclusivamente il campo `label` in `collections.json`: `collectionId`, radice `.`, cartella `songs/`, `song-ids.json`, CRD, UUID e riferimenti restano invariati. La gestione multi-raccolta, già sviluppata e integrata in v0.6a, viene temporaneamente sospesa: non aggiungere né attivare una seconda raccolta e non ampliare la Preview. La ripresa richiederà una decisione separata prima della pubblicazione. Issue [#154](https://github.com/dannyb78/accordi/issues/154). La rinomina è verificata dai test di configurazione; nessuna modifica a playlist o preferenze.
+
+La stessa revisione corregge la UI #150/#151: a viewport stretti i quattro controlli del lettore sono disposti in una griglia a due colonne/due righe; la larghezza della barra velocità è limitata a 120 CSS px. Il test di larghezza si applica ai viewport stretti, non impone un limite artificiale al layout desktop. Nessun breakpoint per marca/modello. La PR unica resta soggetta a regressione completa e accettazione; nessuna pubblicazione è autorizzata da D53.
+
+
+## D54 · Sospensione temporanea review UI #150/#151 e rinomina raccolta · 24 dicembre 2026
+
+Su richiesta dell'utente, la PR [#153](https://github.com/dannyb78/accordi/pull/153) viene lasciata aperta e non integrata; il branch conserva il lavoro candidato, inclusa la rinomina della raccolta corrente. La review è sospesa fino alla ripresa in una sessione successiva con modello più avanzato, prevista non prima del 27 dicembre. Nessuna ulteriore correzione, merge o pubblicazione va eseguita nel frattempo.
+
+Motivo: la CI [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51568108959) è fallita in `web.test.mjs` durante l'attesa di uno scroll effettivo (`scrollY > 0`) a 768 px. L'analisi indica che la fixture breve può non produrre overflow verticale a quel viewport; è stata quindi aggiunta nella PR una spaziatura artificiale controllata prima della prova autoscroll (commit `9274a43e23054f6d75e4049e834b0bebd07b1066`). Questa modifica non ha ancora una CI successiva verificata. I precedenti fallimenti hanno inoltre coinvolto asserzioni responsive, selettori SVG e sequenze di test non coerenti con i controlli nascosti in Modalità Canta: serve una revisione sistematica dell'intera suite, non altre correzioni isolate.
+
+Stato di sicurezza: `main` resta a `160200dd1725788027b2663f4ee9fcc470fa6cb3`; PR #153 aperta, non integrata; nessun deploy avviato. Issue #150, #151 e #154 restano aperte. La rinomina «coro Palazzaccio» è presente soltanto nel branch della PR e non è ancora pubblicata. La multi-raccolta resta sospesa: non creare/attivare una seconda raccolta e non ampliare la Preview. Alla ripresa, riesaminare codice, CSS, fixture e test end-to-end, verificare tutte le larghezze e le transizioni Accordi/Canta, ottenere CI verde e accettazione prima del merge; discutere separatamente le raccolte prima di qualunque aggiornamento dell'app pubblicata.
+
+## D55 · Ripresa anticipata UI #150/#151 e completezza dei controlli Modalità Canta · 24 dicembre 2026
+
+Su richiesta dell'utente, il lavoro sulla PR #153 è ripreso nella stessa giornata per rendere disponibili le correzioni quanto prima. La revisione del codice ha individuato un controllo autoscroll residuo: `#speedReset` (ripristino velocità) restava visibile in Modalità Canta pur essendo nascosti Avvia/Pausa e il cursore. La regola `body.sing-mode #speedReset` lo nasconde e `web.test.mjs` verifica esplicitamente che non sia visibile. Non cambia la velocità memorizzata né la logica di autoscroll.
+
+La CI completa [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) sul commit `3d54d236de21ef8288d700f727371b2dfa17f185` è terminata con successo: regressione applicativa, web/PWA, dati condivisi/PWA e integrità del repertorio. La matrice responsive comprende 320, 360, 390, 480, 600, 768, 1024, 1280 e 1440 px.
+
+La sospensione registrata in D54 è quindi terminata su richiesta dell'utente. PR #153 resta aperta e non integrata; nessun deploy è stato avviato. Passo successivo: collaudo Preview del branch e verifica visiva. Prima di integrare/pubblicare la versione definitiva si deve comunque riprendere con l'utente la decisione sulle raccolte; la multi-raccolta resta sospesa e la rinomina `coro Palazzaccio` è ancora soltanto nel branch.
+
+Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.
+
+### Aggiornamento tecnico I01.3 - 25 dicembre 2026
+
+Riallineamento candidato sulla baseline main
+b435735b66652c8d67a7b20ec5369d5ffd47f088.
+Merge locale 4fab2b74ffebbdb0f779688910395a2956dea703.
+Numerazione candidata D52-D55 da ratificare in AC00.
+Breakpoint portato da 740 a 900 CSS px dopo rilevazione
+di overflow a 768 px. Canta ultimo comando musicale.
+Matrice automatica estesa da 9 a 12 viewport.
+Nessuna modifica alle decisioni ufficiali D45, D49-D51.
+CI definitiva e collaudo HTTPS ancora necessari.
+
+
+### Accettazione collaudo I01.5 - 25/12/2026
+
+Daniele accetta il collaudo HTTPS del candidato 2b5b7d9
+e l'impaginazione transitoria. Le ottimizzazioni grafiche
+residue sono rinviate a dopo M02, con priorita media.
+
+Le suite integrative playlist-pwa e multi-web falliscono
+anche sulla baseline b435735. Non risultano evidenze di
+nuove regressioni imputabili alla PR #153.
+
+Proposto ad AC00 il trattamento delle anomalie in I04.
+Accettazione definitiva AC00 e merge ancora pendenti.
+Decisioni D45, D49, D50 e D51 preservate.

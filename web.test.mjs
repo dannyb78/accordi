@@ -33,7 +33,7 @@ for (const path of ['index.html', ...refs]) {
   const data = fs.readFileSync(root+path)
   assets.set('/accordi/'+path, [types[path.split('.').pop()],data])
 }
-const entries = fs.readdirSync(root,{recursive:true}).sort()
+const entries = fs.readdirSync(root,{recursive:true}).map(path=>path.replaceAll('\\','/')).sort()
 assert.deepEqual(entries, ['assets','index.html',...refs].sort())
 for (const path of entries) assert(!fs.lstatSync(root+path).isSymbolicLink())
 const js = fs.readFileSync(root+refs.find(p=>p.endsWith('.js')),'utf8')
@@ -55,7 +55,7 @@ const url = 'http://127.0.0.1:'+server.address().port+'/accordi/'
 let browser
 try {
   browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
-  for (const width of [360,768,1280]) {
+  for (const width of [320,360,390,480,600,768,899,900,901,1024,1280,1440]) {
     const page = await browser.newPage({viewport:{width,height:720}})
     const errors = []
     page.on('pageerror', e=>errors.push(e.message))
@@ -142,22 +142,84 @@ try {
     assert.equal(await page.locator('#results button:visible').count(),1)
     await page.click('#results button:visible')
     assert.match(await page.innerText('article'), /D\/F#/)
+    const controlLayout = await page.locator('.controls').evaluate(el => {
+      const reset = el.querySelector('#speedReset')
+      // Simula lo stato in cui il ripristino viene mostrato dopo il caricamento delle preferenze.
+      reset.hidden = false
+      const resetBox = reset.getBoundingClientRect(), controlsBox = el.getBoundingClientRect()
+      const resetVisible = !reset.hidden && getComputedStyle(reset).display !== 'none'
+      const visible = [...el.children].filter(node => getComputedStyle(node).display !== 'none' && getComputedStyle(node).position !== 'absolute')
+        .map(node => node.getBoundingClientRect()).filter(box => box.width && box.height)
+        .sort((a,b) => a.top-b.top)
+      const rowBands = []
+      for (const box of visible) {
+        const band = rowBands.find(item => box.top < item.bottom && box.bottom > item.top)
+        if (band) {
+          band.top = Math.min(band.top,box.top)
+          band.bottom = Math.max(band.bottom,box.bottom)
+        } else rowBands.push({top:box.top,bottom:box.bottom})
+      }
+      return {
+        rows:rowBands.length,
+        speedWidth:el.querySelector('label').getBoundingClientRect().width,
+        resetVisible,
+        resetInside:!resetVisible || (resetBox.left >= controlsBox.left && resetBox.right <= controlsBox.right && resetBox.bottom <= controlsBox.bottom + 1)
+      }
+    })
+    assert.ok(controlLayout.rows <= 2, `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
+    if (width<=900) {
+      assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
+      assert.ok(controlLayout.resetInside, `Ripristino velocità fuori dal layout a ${width}px: ${JSON.stringify(controlLayout)}`)
+    }
+    for (const selector of ['#connectionState','#updateState','#wake']) {
+      const box = await page.locator(selector).boundingBox()
+      const icon = await page.locator(selector+' svg:visible').first().boundingBox()
+      assert.ok(box && icon, `Indicatore o icona non visibile: ${selector}`)
+      assert.ok(Math.abs((icon.x+icon.width/2)-(box.x+box.width/2))<1, `Icona non centrata: ${selector}`)
+      assert.ok(Math.abs((icon.y+icon.height/2)-(box.y+box.height/2))<1, `Icona non centrata verticalmente: ${selector}`)
+    }
     assert.ok(await page.locator('article b:visible').count()>0)
     assert.equal(await page.locator('#chordIconNote').isVisible(),true)
-    assert.equal(await page.locator('main small').innerText(),'Demo · D')
+    assert.equal(await page.locator('main small').innerText(),'Raccolta test · Demo · D')
     assert.equal(await page.getByText('Traspositore',{exact:true}).isVisible(),true)
-    assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).columnGap),width<=740?'10px':'16px')
+    assert.equal(await page.locator('.controls').evaluate(el=>getComputedStyle(el).columnGap),width<=900?'10px':'16px')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1em')
     const titleBase = await page.locator('h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
     const singButton = await page.locator('#toggleChords').boundingBox()
-    const backButton = await page.locator('#back').boundingBox()
-    assert.ok(Math.abs(singButton.y-backButton.y)<0.5)
-    if (width>740) {
+    const playButton = await page.locator('#play').boundingBox()
+    assert.ok(singButton && playButton)
+    assert.equal(await page.locator('.controls > :last-child').getAttribute('id'),'toggleChords')
+
+    const geometry = await page.locator('.controls').evaluate(el=>{
+      const buttons = [...el.querySelectorAll('button,input[type=range]')]
+        .map(node=>({id:node.id || 'speed',box:node.getBoundingClientRect()}))
+        .filter(item=>item.box.width && item.box.height)
+      const overlaps = []
+      const outside = []
+      for (let i=0;i<buttons.length;i++) {
+        const a = buttons[i]
+        if (a.box.left < -1 || a.box.right > innerWidth+1)
+          outside.push(a.id)
+        for (let j=i+1;j<buttons.length;j++) {
+          const b = buttons[j]
+          if (a.box.left < b.box.right-1 &&
+              a.box.right > b.box.left+1 &&
+              a.box.top < b.box.bottom-1 &&
+              a.box.bottom > b.box.top+1)
+            overlaps.push([a.id,b.id])
+        }
+      }
+      return {overlaps,outside}
+    })
+    assert.deepEqual(geometry.overlaps,[],`Controlli sovrapposti a ${width}px`)
+    assert.deepEqual(geometry.outside,[],`Controlli fuori viewport a ${width}px`)
+    if (width<=900) {
+      assert.ok(playButton.width<=100,`Avvia troppo largo a ${width}px`)
+      assert.ok(singButton.x>playButton.x)
+      assert.ok(Math.abs(singButton.y-playButton.y)<1)
+    } else {
       const fontButton = await page.locator('#fontUp').boundingBox()
-      const singBottom = singButton.y+singButton.height
-      const fontBottom = fontButton.y+fontButton.height
-      assert.ok(Math.abs(singBottom-fontBottom)<0.5,
-        `Modalità canta fuori allineamento a ${width}px: bottom ${singBottom}, controlli ${fontBottom}`)
+      assert.ok(Math.abs(singButton.y+singButton.height-fontButton.y-fontButton.height)<1)
     }
     assert.equal(await page.locator('#fontDown').isDisabled(),false)
     assert.equal(await page.locator('#fontUp').isDisabled(),false)
@@ -203,13 +265,39 @@ try {
     assert.equal(await page.innerText('#reset'),'+1')
     await page.click('#reset')
     assert.match(await page.innerText('article'), /D\/F#/)
+    // La fixture breve può non produrre overflow a 768 px: crea spazio di scorrimento controllato.
+    await page.evaluate(()=>{document.body.style.paddingBottom='2000px'})
+    await page.click('#play')
+    await page.waitForFunction(()=>scrollY>0)
+    assert.equal(await page.getAttribute('#play','aria-pressed'),'true')
     await page.click('#toggleChords')
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')
+    assert.equal(await page.locator('#play').isVisible(),false)
+    assert.equal(await page.locator('.transpose-control').isVisible(),false)
+    assert.equal(await page.locator('.controls label').isVisible(),false)
+    assert.equal(await page.locator('#speedReset').isVisible(),false)
+    assert.equal(await page.getAttribute('#play','aria-pressed'),'false')
     assert.equal(await page.getAttribute('#toggleChords','title'),'Mostra accordi')
     assert.equal(await page.evaluate(()=>sessionStorage.getItem('chords-viewer:show-chords')),'hidden')
     assert.equal(await page.locator('article b:visible').count(),0)
     assert.equal(await page.locator('#chordIconNote').isVisible(),false)
     assert.equal(await page.locator('#chordIconMicrophone').isVisible(),true)
+    const singLayout = await page.locator('.controls').evaluate(el=>{
+      const down = el.querySelector('#fontDown').getBoundingClientRect()
+      const up = el.querySelector('#fontUp').getBoundingClientRect()
+      const sing = el.querySelector('#toggleChords').getBoundingClientRect()
+      return {
+        sameRow:Math.abs(down.bottom-sing.bottom)<1 &&
+                Math.abs(up.bottom-sing.bottom)<1,
+        separated:down.right<=up.left && up.right<=sing.left,
+        inside:down.left>=0 && sing.right<=innerWidth+1,
+        visible:down.width>0 && up.width>0 && sing.width>0
+      }
+    })
+    assert.ok(singLayout.sameRow,`Canta su piu righe a ${width}px`)
+    assert.ok(singLayout.separated,`Controlli Canta sovrapposti a ${width}px`)
+    assert.ok(singLayout.inside,`Controlli Canta fuori viewport a ${width}px`)
+    assert.ok(singLayout.visible,`Controlli Canta mancanti a ${width}px`)
     assert.ok(await page.locator('article i:visible').count()>0)
     // Verifica il riconoscimento dal CRD reale della fixture, non da HTML costruito a mano.
     const chordOnly = page.locator('article .line.chord-only')
@@ -232,15 +320,13 @@ try {
     await page.click('#clear')
     await page.click('button[value="demo-02"]')
     assert.equal(await page.innerText('h1'),'Città di vetro')
-    assert.equal(await page.locator('main small').isHidden(),true)
+    assert.equal(await page.locator('main small').innerText(),'Raccolta test')
     assert.equal(await page.locator('article').evaluate(el=>el.style.fontSize),'1.1em')
     assert.match(await page.innerText('article'), /Finestra\s+80/)
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')
     assert.equal(await page.locator('article b:visible').count(),0)
-    await page.click('#up')
-    assert.equal(await page.innerText('#reset'),'+1')
-    assert.equal(await page.locator('article b:visible').count(),0)
-    await page.click('#reset')
+    assert.equal(await page.locator('#up').isVisible(),false)
+    assert.equal(await page.locator('#reset').isVisible(),false)
     await page.reload()
     await page.waitForSelector('main:visible')
     assert.equal(await page.innerText('h1'),'Città di vetro')
@@ -248,6 +334,14 @@ try {
     assert.equal(await page.locator('article b:visible').count(),0)
     await page.click('#toggleChords')
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'false')
+    assert.equal(await page.locator('#up').isVisible(),true)
+    await page.click('#up')
+    assert.equal(await page.innerText('#reset'),'+1')
+    assert.ok(await page.locator('article b:visible').count()>0)
+    await page.click('#reset')
+    assert.equal(await page.locator('#play').isVisible(),true)
+    assert.equal(await page.locator('.transpose-control').isVisible(),true)
+    assert.equal(await page.locator('.controls label').isVisible(),true)
     assert.ok(await page.locator('article b:visible').count()>0)
     assert.equal(await page.locator('#chordIconNote').isVisible(),true)
     assert.equal(await page.locator('#chordIconMicrophone').isVisible(),false)

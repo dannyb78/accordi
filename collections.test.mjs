@@ -27,6 +27,9 @@ function fixture(t) {
 
 test('manifesto, indici e compatibilità della prima raccolta', () => {
   const data = loadCollections()
+  assert.equal(data.length,1)
+  assert.equal(data[0].label,'coro Palazzaccio')
+  assert.equal(data[0].collectionId,'e30de93f-54af-498e-9038-b7e550426937')
   assert.deepEqual(read('dist/catalog.json'),data[0].catalog)
   const manifest = read('dist/collections.json')
   assert.equal(manifest.length,data.length)

@@ -69,7 +69,7 @@ await build({
     }
   }],
   define: { APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify([{
-    collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Demo', catalog, sources:files
+    collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Raccolta test', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }
 })

@@ -211,3 +211,67 @@ P01–P06 conclusi a livello di analisi; P06-D01–D11 approvate da Daniele, acc
 
 
 AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
+## Review grafica #150 + #151 · 24 dicembre 2026
+
+Implementazione aggregata in una PR: icone globali della barra principale uniformate e centrate; lettore responsive in base allo spazio e alla modalità funzionale. In Modalità Canta sono nascosti traspositore e controlli autoscroll, con arresto dell'eventuale scorrimento attivo; A−/A+ e tonalità restano disponibili. In modalità accordi il cursore velocità è contenuto e i comandi non superano due righe sui viewport stretti. La verifica automatica copre viewport da 320 a 1440 CSS px. L'accettazione finale resta subordinata a CI verde e collaudo utente; la pubblicazione Preview richiede autorizzazione esplicita.
+
+
+## Raccolta corrente · Issue #154 · 24 dicembre 2026
+
+Richiesta dell'utente: rinominare «Repertorio di prova» in «coro Palazzaccio» mantenendo invariati UUID della raccolta, radice e archivio. Implementazione limitata al campo `label` in `collections.json`, con test che verifica singola raccolta, label, collectionId e integrità del catalogo. La gestione multi-raccolta v0.6a rimane nel codice e nei test ma è temporaneamente sospesa: non predisporre o attivare una seconda raccolta e non ampliare la pubblicazione. Riprendere la progettazione prima di qualsiasi aggiornamento app che abiliti più raccolte.
+
+### Review UI #150/#151 · correzione del primo test CI
+
+Il primo run della PR #153 (#51549069539) ha superato la regressione applicativa e le prove PWA, ma `web.test.mjs` ha rilevato tre righe di controlli a 320 px. Causa: il wrapping flex non garantiva due righe con la larghezza effettiva del lettore. Correzione candidata: griglia responsive a due colonne con barra velocità da 120 px e spaziatura del traspositore ridotta; test di larghezza limitato ai viewport stretti. Corretto inoltre il flusso di test Modalità Canta per non riattivare accidentalmente gli accordi prima delle asserzioni di stato. Esito da registrare dopo nuova CI.
+
+
+### Sospensione review UI #150/#151 e raccolta #154 · 24 dicembre 2026
+
+**SOSPESO fino a nuova sessione (non prima del 27 dicembre).** PR [#153](https://github.com/dannyb78/accordi/pull/153) resta aperta e non integrata; branch e modifiche sono conservati. La CI [#51568108959](https://github.com/dannyb78/accordi/actions/runs/51568108959) è fallita nel test browser durante l'attesa di `scrollY > 0` a 768 px. La fixture breve non garantisce overflow verticale a tutte le larghezze. È stato aggiunto un padding artificiale controllato (commit `9274a43e23054f6d75e4049e834b0bebd07b1066`), ma non esiste ancora un run CI successivo che ne confermi l'efficacia.
+
+La serie di fallimenti ha interessato anche layout a due righe, selezione di SVG visibili, centratura Wake Lock e sequenza delle interazioni in Modalità Canta. Alla ripresa non procedere con ulteriori patch puntuali: rivedere integralmente la suite `web.test.mjs`, distinguere difetti dell'app da limiti delle fixture, verificare in modo sistematico viewport stretti/intermedi/ampi e tutte le transizioni Accordi/Canta, quindi eseguire l'intera CI. Solo dopo CI verde e collaudo si potrà valutare il merge.
+
+- Issue #150, #151 e #154 restano aperte.
+- La rinomina «coro Palazzaccio» è soltanto nel branch PR #153, non in `main` e non nella app pubblicata.
+- Multi-raccolta sospesa: nessuna seconda raccolta, nessun ampliamento Preview.
+- Nessun merge, workflow di pubblicazione o deploy autorizzato durante la sospensione.
+- Prima di aggiornare la app pubblicata, riprendere esplicitamente la discussione sulle raccolte.
+
+## Ripresa urgente UI #150/#151 · 24 dicembre 2026
+
+Su richiesta dell'utente, la sospensione è stata interrotta per tentare di rendere disponibili le correzioni in serata. In revisione è stato individuato e corretto il controllo `#speedReset`, che rimaneva visibile in Modalità Canta: ora è nascosto insieme a traspositore e agli altri comandi autoscroll. Il test browser verifica esplicitamente questo stato.
+
+CI [#51611749708](https://github.com/dannyb78/accordi/actions/runs/51611749708) verde sul commit `3d54d236de21ef8288d700f727371b2dfa17f185`: regressione applicativa, web/PWA, dati condivisi/PWA e integrità archivio superate su matrice 320–1440 px. PR #153 aperta, non integrata. Prossimo passaggio: Preview del branch e collaudo visivo. Nessuna pubblicazione definitiva finché non sarà riesaminato con l'utente il perimetro delle raccolte.
+
+Nota di riallineamento M02 - I01.3: le sezioni precedenti relative alla PR #153 documentano lo storico del candidato. La sospensione e' superata. Restano valide le decisioni ufficiali D45, D49, D50 e D51. Nessun merge o deploy prima delle verifiche e delle autorizzazioni previste dal piano M02.
+
+## M02 - Avanzamento I01 - 25 dicembre 2026
+
+I01.3: riallineamento e correzioni UI completati localmente.
+I01.4: regressione locale parziale; 15/15 test unitari,
+169 sorgenti su tre viewport, 12/12 viewport web,
+offline e rollback superati.
+Suite dati condivisi, playlist PWA e multiraccolta web
+non superate localmente; verifica Linux necessaria.
+I01.5: collaudo HTTPS pendente.
+I01.6: consolidamento candidato in corso.
+PR #153 non integrata. Issue #150, #151 e #154 aperte.
+Nessuna anticipazione I02, modifica workflow o deploy.
+
+
+### M02 - Chiusura tecnica I01 (25/12/2026)
+
+- I01.3: correzioni applicative completate.
+- I01.4: CI ufficiale superata, run 51699415493.
+- I01.5: collaudo HTTPS positivo, 20/20 verifiche.
+- I01.6: consolidamento e consegna ad AC00.
+
+Residui proposti per I04: anomalie preesistenti delle
+suite playlist-pwa e multi-web su Windows.
+
+Backlog dopo M02, priorita media: raggruppamento Avvia
+e velocita, layout su una riga ove possibile, tablet
+e orientamento orizzontale.
+
+I02 non avviata. Nessun deploy pubblico effettuato.

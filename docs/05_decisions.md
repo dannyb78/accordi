@@ -292,3 +292,8 @@ nuove regressioni imputabili alla PR #153.
 Proposto ad AC00 il trattamento delle anomalie in I04.
 Accettazione definitiva AC00 e merge ancora pendenti.
 Decisioni D45, D49, D50 e D51 preservate.
+
+
+## AC00 · Accettazione definitiva I01 · 25 dicembre 2026
+
+Daniele autorizza e AC00 ratifica D52–D55; sospensioni storiche superate, D45/D49–D51 preservate. PR #153 integrata squash c4779b819942697eead2a0e10d788527b9628430; candidato df25d88792f28222ce0abd41ea20207680cd8aff, CI 51760837489 success, collaudo HTTPS locale 20/20 accettato. Nessun deploy pubblico. I04 deve investigare shared-data-pwa (timeout Windows, CI Linux positiva), playlist-pwa (timeout) e multi-web (AssertionError), riprodotti anche su baseline, senza riduzione copertura. #175 priorità media dopo M02: raggruppare Avvia/Pausa e velocità, una riga ove possibile, tablet/orizzontale, Canta ultimo. I02 autorizzata con vincolo Instant, D50/D51 e RP01–RP20 invariati. #163 aperta fino a collaudo; #172 separata, alta priorità. Nessuna anticipazione v0.8.

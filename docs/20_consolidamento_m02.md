@@ -95,3 +95,8 @@ P06-D01–D11: Raw preferenziale; branch dati; IndexedDB; manifest/snapshot sche
 
 
 AC00 · 25 dicembre 2026: I01bis/D50 e I02.0/D51 accettati definitivamente a livello progettuale e documentale. D51.01–D51.11 corrispondono alle proposte P06-D01–D11 approvate. Verifiche runtime residue confermate nelle fasi I02–I06; riprodurre P01/VT08 e chiarire incongruenza gzip 70485/70348 byte. I01.3/PR #153 prioritaria; nessuna implementazione I02 prima dell'accettazione I01. Nessuna pubblicazione autorizzata.
+
+
+## AC00 · Accettazione definitiva I01 · 25 dicembre 2026
+
+Daniele autorizza e AC00 ratifica D52–D55; sospensioni storiche superate, D45/D49–D51 preservate. PR #153 integrata squash c4779b819942697eead2a0e10d788527b9628430; candidato df25d88792f28222ce0abd41ea20207680cd8aff, CI 51760837489 success, collaudo HTTPS locale 20/20 accettato. Nessun deploy pubblico. I04 deve investigare shared-data-pwa (timeout Windows, CI Linux positiva), playlist-pwa (timeout) e multi-web (AssertionError), riprodotti anche su baseline, senza riduzione copertura. #175 priorità media dopo M02: raggruppare Avvia/Pausa e velocità, una riga ove possibile, tablet/orizzontale, Canta ultimo. I02 autorizzata con vincolo Instant, D50/D51 e RP01–RP20 invariati. #163 aperta fino a collaudo; #172 separata, alta priorità. Nessuna anticipazione v0.8.

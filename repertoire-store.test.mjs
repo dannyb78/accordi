@@ -680,6 +680,198 @@ try {
 
   await storagePage.close()
 
+  // I02.5c.1c: finestre realmente distinte nello stesso context/origine.
+  const shared = await browser.newContext()
+  try {
+    await shared.route('http://localhost:8765/**', route =>
+      route.fulfill({ contentType: 'text/html', body: '<html></html>' }))
+    const [a, b] = await Promise.all([shared.newPage(), shared.newPage()])
+    assert.notEqual(a, b)
+    await Promise.all([a, b].map(async p => {
+      await p.goto('http://localhost:8765/')
+      await p.evaluate(async code => {
+        const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))
+        const store = await import(url)
+        URL.revokeObjectURL(url)
+        let db = await store.openRepertoireDB()
+        const fixture = async ({ revision, label = 'Test ' + revision }) => {
+          const snapshot = {
+            schemaVersion: 1, repertoireRevision: revision,
+            sourceRevision: 'a'.repeat(40),
+            collections: [{ collectionId: '11111111-1111-4111-8111-111111111111',
+              label, catalog: [], sources: {} }]
+          }
+          const bytes = new TextEncoder().encode(JSON.stringify(snapshot))
+          const digest = await crypto.subtle.digest('SHA-256', bytes)
+          const sha256 = Array.from(new Uint8Array(digest),
+            n => n.toString(16).padStart(2, '0')).join('')
+          return { manifest: { schemaVersion: 1, repertoireRevision: revision,
+            sourceRevision: snapshot.sourceRevision,
+            snapshot: { path: `snapshots/${revision}/repertoire.json`, bytes: bytes.length, sha256 }
+          }, bytes, expected: { revision, sha256 } }
+        }
+        const stage = async spec => {
+          const r = await fixture(spec)
+          return store.stageRepertoireSnapshot(db, r.manifest, r.bytes)
+        }
+        const activate = async spec =>
+          store.activateRepertoireSnapshot(db, (await fixture(spec)).expected)
+        const inspect = async expected => {
+          // Verifica un'unica vista transazionale, inclusi manifest e byte.
+          const observed = await new Promise((resolve, reject) => {
+            const tx = db.transaction(['snapshots', 'state'], 'readonly')
+            const snapshots = tx.objectStore('snapshots')
+            const state = tx.objectStore('state')
+            const requests = {
+              active: snapshots.get('active'), previous: snapshots.get('previous'),
+              pending: snapshots.get('pending'), highWater: state.get('highWater')
+            }
+            tx.oncomplete = () => resolve(Object.fromEntries(
+              Object.entries(requests).map(([k, req]) => [k, req.result])))
+            tx.onabort = () => reject(tx.error)
+          })
+          for (const key of ['active', 'previous', 'pending', 'highWater']) {
+            const spec = expected[key]
+            const found = observed[key]
+            if (spec === undefined) {
+              if (found !== undefined) throw Error(key + ': expected absent')
+              continue
+            }
+            const r = await fixture(spec)
+            if (key === 'highWater') {
+              if (found?.revision !== r.expected.revision || found?.sha256 !== r.expected.sha256)
+                throw Error(key + ': mismatch')
+            } else if (!found || JSON.stringify(found.manifest) !== JSON.stringify(r.manifest) ||
+                !(found.bytes instanceof Uint8Array) || found.bytes.length !== r.bytes.length ||
+                !found.bytes.every((v, i) => v === r.bytes[i])) {
+              throw Error(key + ': manifest/bytes mismatch')
+            }
+          }
+          return true
+        }
+        const failStage = async ({ spec, mode }) => {
+          const original = IDBObjectStore.prototype.put
+          let injected = false
+          IDBObjectStore.prototype.put = function (...args) {
+            if (mode === 'quota' && this.name === 'state' && args[1] === 'highWater') {
+              injected = true
+              throw new DOMException('Injected quota failure', 'QuotaExceededError')
+            }
+            const req = original.apply(this, args)
+            if ((mode === 'pending' && this.name === 'snapshots' && args[1] === 'pending') ||
+                (mode === 'highWater' && this.name === 'state' && args[1] === 'highWater')) {
+              req.addEventListener('success', () => {
+                injected = true
+                this.transaction.abort()
+              }, { once: true })
+            }
+            return req
+          }
+          try {
+            await stage(spec)
+            throw Error('Staging unexpectedly succeeded')
+          } catch (error) {
+            if (!injected) throw error
+            return error.name + ': ' + error.message
+          } finally {
+            IDBObjectStore.prototype.put = original
+          }
+        }
+        window.repertoireTest = { stage, activate, inspect, failStage,
+          close: () => db.close(), reopen: async () => { db = await store.openRepertoireDB() } }
+      }, code)
+    }))
+    const call = (p, method, arg) => p.evaluate(({ method, arg }) =>
+      window.repertoireTest[method](arg), { method, arg })
+    const stage = (p, spec) => call(p, 'stage', spec)
+    const activate = (p, spec) => call(p, 'activate', spec)
+    const inspect = async expected => {
+      assert.deepEqual(await Promise.all([a, b].map(p => call(p, 'inspect', expected))), [true, true])
+    }
+    const r = revision => ({ revision })
+    const [r40, r41, r42, r44, r45, r46, r47, r48, r49] =
+      [40, 41, 42, 44, 45, 46, 47, 48, 49].map(r)
+    assert.equal(await stage(a, r40), 'staged')
+    assert.equal(await activate(b, r40), 'activated')
+    await inspect({ active: r40, highWater: r40 })
+    console.log('DB31 OK - staging e attivazione da finestre distinte')
+
+    const different = await Promise.all([stage(a, r41), stage(b, r42)])
+    assert.ok(['staged', 'obsolete'].includes(different[0]))
+    assert.equal(different[1], 'staged')
+    await inspect({ active: r40, pending: r42, highWater: r42 })
+    console.log('DB32 OK - revisioni concorrenti: prevale la maggiore')
+
+    const contenders = [{ revision: 43, label: 'A' }, { revision: 43, label: 'B' }]
+    const conflict = await Promise.allSettled([stage(a, contenders[0]), stage(b, contenders[1])])
+    const winner = conflict.findIndex(x => x.status === 'fulfilled')
+    assert.notEqual(winner, -1)
+    assert.equal(conflict[winner].value, 'staged')
+    assert.equal(conflict[1 - winner].status, 'rejected')
+    assert.match(conflict[1 - winner].reason.message, /Repertoire revision conflict/)
+    const r43 = contenders[winner]
+    await inspect({ active: r40, pending: r43, highWater: r43 })
+    console.log('DB33 OK - stessa revisione, hash distinti: un solo vincitore')
+
+    assert.equal(await activate(a, r42), 'superseded')
+    await inspect({ active: r40, pending: r43, highWater: r43 })
+    console.log('DB34 OK - attivazione obsoleta non modifica lo stato')
+
+    assert.deepEqual((await Promise.all([activate(a, r43), activate(b, r43)])).sort(),
+      ['activated', 'missing'])
+    await inspect({ active: r43, previous: r40, highWater: r43 })
+    console.log('DB35 OK - doppia attivazione: un solo commit')
+
+    assert.equal(await stage(a, r44), 'staged')
+    const competing = await Promise.all([activate(a, r44), stage(b, r45)])
+    assert.equal(competing[1], 'staged')
+    assert.ok(['activated', 'superseded'].includes(competing[0]))
+    const current = competing[0] === 'activated' ? r44 : r43
+    const previous = competing[0] === 'activated' ? r43 : r40
+    await inspect({ active: current, previous, pending: r45, highWater: r45 })
+    console.log('DB36 OK - staging e attivazione concorrenti: stato coerente')
+
+    assert.equal(await activate(b, r45), 'activated')
+    await inspect({ active: r45, previous: current, highWater: r45 })
+    console.log('DB37 OK - attivazione successiva e previous coerente')
+
+    assert.deepEqual((await Promise.all([stage(a, r46), stage(b, r46)])).sort(),
+      ['staged', 'unchanged'])
+    await inspect({ active: r45, previous: current, pending: r46, highWater: r46 })
+    console.log('DB38 OK - staging identico e concorrente idempotente')
+
+    // I02.5c.2: fault injection, non esaurimento fisico della quota.
+    const before = { active: r45, previous: current, pending: r46, highWater: r46 }
+    const abortPattern = /AbortError|Repertoire transaction aborted/
+    assert.match(await call(a, 'failStage', { spec: r47, mode: 'pending' }), abortPattern)
+    await inspect(before)
+    console.log('DB39 OK - abort dopo put pending: rollback integrale')
+    assert.match(await call(b, 'failStage', { spec: r47, mode: 'highWater' }), abortPattern)
+    await inspect(before)
+    console.log('DB40 OK - abort dopo put highWater: rollback integrale')
+    assert.match(await call(a, 'failStage', { spec: r47, mode: 'quota' }), /QuotaExceededError/)
+    await inspect(before)
+    console.log('DB41 OK - errore quota simulato: rollback integrale')
+    assert.equal(await stage(b, r47), 'staged')
+    await inspect({ ...before, pending: r47, highWater: r47 })
+    console.log('DB42 OK - nuova prova esplicita dopo fault')
+
+    await call(a, 'close')
+    await assert.rejects(stage(a, r48), /InvalidStateError|database connection is closing/i)
+    assert.equal(await stage(b, r48), 'staged')
+    await call(a, 'reopen')
+    await inspect({ ...before, pending: r48, highWater: r48 })
+    console.log('DB43 OK - connessione chiusa, altra finestra operativa e riapertura')
+    assert.equal(await activate(a, r48), 'activated')
+    await inspect({ active: r48, previous: r45, highWater: r48 })
+    assert.equal(await stage(b, r49), 'staged')
+    await inspect({ active: r48, previous: r45, pending: r49, highWater: r49 })
+    console.log('DB44 OK - continuita staging/attivazione dopo errori')
+  } finally {
+    await shared.close()
+  }
+
+
 } finally {
   await browser.close()
   clearTimeout(watchdog)

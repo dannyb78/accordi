@@ -4,7 +4,9 @@ import { build } from 'vite'
 import { metadata } from './metadata.ts'
 
 // Dati di prova originali. Nessun accesso al registro o ai CRD locali.
+const official = process.argv.includes('--official')
 const release = process.argv.includes('--release')
+if (official && release) throw Error('Modalità release incompatibili')
 const appRelease = {
   revision: process.env.APP_REVISION || 'local',
   dataRevision: process.env.DATA_REVISION || '',
@@ -25,6 +27,10 @@ if (!catalog.length || Object.keys(files).length !== catalog.length ||
 
 const input = process.env.REPERTOIRE_BUILD_INPUT ? JSON.parse(fs.readFileSync(process.env.REPERTOIRE_BUILD_INPUT, 'utf8')) : undefined
 if (input && (!Array.isArray(input.collections) || !input.collections.length)) throw Error('Invalid build input')
+if (official && (!input || input.persistentRepertoire !== true ||
+    typeof input.repertoireBaseUrl !== 'string' || typeof input.playlistSnapshot !== 'string' ||
+    typeof input.preferenceSnapshot !== 'string'))
+  throw Error('Configurazione ufficiale incompleta: usare build-release.mjs')
 const extra = {}
 if (input) {
   if (input.persistentRepertoire === true && !release) extra.PERSISTENT_REPERTOIRE = true
@@ -50,20 +56,43 @@ await build({
   plugins: [{
     name: 'installazione-web',
     transform(code,id) {
-      if (release && id === '\0vite/modulepreload-polyfill.js') {
+      if ((release || official) && id === '\0vite/modulepreload-polyfill.js') {
         fs.mkdirSync('dist/m07',{recursive:true})
         fs.writeFileSync('dist/m07/polyfill.js',code)
       }
     },
     generateBundle() {
-      for (const fileName of ['offline.js','manifest.webmanifest','icon-192.png','icon-512.png'])
-        this.emitFile({ type:'asset', fileName, source:fs.readFileSync('web/'+fileName) })
+      for (const fileName of ['offline.js','manifest.webmanifest','icon-192.png','icon-512.png']) {
+        let source = fs.readFileSync('web/'+fileName)
+        if (official && input.fixtureRelease === true && fileName === 'manifest.webmanifest') {
+          const manifest = JSON.parse(source)
+          manifest.name = 'Chords Viewer Test I03'
+          manifest.short_name = 'Accordi Test I03'
+          source = Buffer.from(JSON.stringify(manifest))
+        }
+        this.emitFile({ type:'asset', fileName, source })
+      }
     },
     transformIndexHtml(html) {
       // Il template condiviso usa un head implicito.
       if (!html.includes('</title>')) throw Error('Titolo HTML assente')
       const count = '<div role="status" id="count"'
       if (!html.includes(count)) throw Error('Contatore catalogo assente')
+      if (official) {
+        const list = '<div id="results" class="inner"></div>'
+        if (!html.includes(list)) throw Error('Catalogo assente')
+        html = html.replace(list,list+`<footer class="inner">
+          <small>Chords Viewer · GPL-2.0-only · Senza garanzia nei limiti di legge.
+          <a href="./avvisi.txt" download>Licenze e crediti</a> ·
+          <a href="./sorgenti.zip" download>Codice sorgente</a> (online).</small>
+          <details><summary>Privacy e dati locali</summary>
+          Il browser conserva software, repertorio e dati condivisi per l’uso offline.
+          GitHub può registrare gli indirizzi IP. I diritti sui brani restano dei rispettivi titolari.
+          La cancellazione dei dati del sito elimina le copie locali e può interessare altri progetti sulla stessa origine.
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Privacy GitHub</a>
+          · <a href="https://github.com/dannyb78">Gestore</a></details>
+        </footer>`)
+      }
       if (release) {
         const list = '<div id="results" class="inner"></div>'
         if (!html.includes(list)) throw Error('Catalogo assente')

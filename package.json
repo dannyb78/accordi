@@ -17,6 +17,9 @@
     "test:preferences": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck preferences.ts && node --test preferences.test.mjs",
     "dev": "vite",
     "build:web": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts && node build-web.mjs",
-    "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs && node repertoire-ui.test.mjs"
+    "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs && node repertoire-ui.test.mjs",
+    "build:release": "python prepare-official.py",
+    "test:release": "node --test release.test.mjs && python -m unittest release_package_test",
+    "test:release:package": "node release-package.integration.mjs"
   }
 }

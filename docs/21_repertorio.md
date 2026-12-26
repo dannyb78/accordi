@@ -281,3 +281,13 @@ l'integrita dei dati riletti, il recupero delle copie
 danneggiate e la persistenza dopo il riavvio del browser.
 
 Nessuna integrazione applicativa o modifica alla distribuzione.
+
+### I02.5c.1c e c.2 - Checkpoint di preparazione (26 dicembre 2026)
+
+- Base verificata: 485f1f63fcec33a2ff7b01cf7fd2fe24f7657d6d; main d6cbd44261e06b087f03c58f8cdfb8a926864c98.
+- Candidato test 888c656ba26980984d80bcb6e973220122ea8858: DB31-DB38, due pagine nel medesimo browser context e origine, con connessioni IndexedDB indipendenti; revisioni concorrenti, conflitto stesso numero/hash diverso, attivazione obsoleta, doppia promozione, concorrenza staging/attivazione e idempotenza.
+- DB39-DB44: abort dopo scrittura pending/highWater, errore QuotaExceededError iniettato durante la transazione, nuova prova esplicita, chiusura/riapertura connessione e continuita delle operazioni. Quota reale, eviction e riavvio del browser restano da verificare separatamente.
+- DB01-DB30 conservati, nessun timeout aumentato; TypeScript strict del modulo e node --check dello script positivi. File sorgente della copia di lavoro verificati mediante SHA dei blob Git.
+- **Collaudo runtime non eseguito**: Chromium locale privo del binario, download Playwright bloccato (HTTP 403). La suite fallisce all'avvio del browser, non in IndexedDB. DB31-DB44 preparati, non dichiarati positivi. Eseguire su Windows con Node 24, dipendenze installate e CHROMIUM impostato: node repertoire-store.test.mjs. Atteso DB01-DB44 senza errori.
+- Analisi statica da affrontare prima di e.1: attivazione confronta i metadati senza nuova verifica di hash dei byte riletti; active danneggiata potrebbe sostituire previous; staging della stessa revisione/hash restituisce unchanged anche se tutte le copie corrispondenti sono mancanti o danneggiate. Verificare con test specifici; progettare il confronto transazionale finale dopo verifica asincrona fuori transazione e preservare highWater. Nessuna correzione applicativa anticipata in questo checkpoint.
+- Nessuna modifica a main, CRD, UUID, loader, workflow o distribuzione. Issue #163 aperta; c.1c/c.2 non accettate finche manca il collaudo.

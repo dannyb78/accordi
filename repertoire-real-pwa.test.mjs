@@ -320,7 +320,7 @@ try{
   console.log('REAL04 real reader, transpose, autoscroll and deferred promotion OK')
 
   await pick(page,control)
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   const before=await page.locator('article').innerHTML()
   const peer=(await newPage('peer')).page
   await peer.bringToFront();await settings(peer);await status(peer,'già acquisito');await settled(peer)
@@ -334,7 +334,7 @@ try{
   await page.bringToFront();await activateInLibrary(page,[3,2,null,3])
   await pick(page,control)
   assert.ok(await page.locator('article').innerHTML()!==before,'Modified control not adopted')
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   await page.close();page=peer
   console.log('REAL05 two windows, control identity, pending rollback refusal and pinned reader OK')
 
@@ -349,7 +349,7 @@ try{
   const controlButton=page.getByRole('button',{name:/^2\. /})
   assert.ok((await controlButton.textContent()).includes(getControl(4).path),'Moved song not resolved')
   await controlButton.click();await page.waitForSelector('main:visible')
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   console.log('REAL06 full-size corrupt/interrupted transfer rejected, retry and move OK')
 
   await settings(page);remote=5
@@ -368,7 +368,7 @@ try{
   assert.equal(snapshotHits,hits)
   await library(page);await state(page,[4,5,null,5])
   await list(page);await page.getByRole('button',{name:/^2\. /}).click();await page.waitForSelector('main:visible')
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   assert.equal(await page.getAttribute('#updateState','data-available'),'false')
   console.log('REAL07 retirement retains orphan reference, explicit rollback, highWater and no restaging OK; no app worker update')
 
@@ -385,10 +385,10 @@ try{
   console.log('REAL08 worker evidence (server stopped)',JSON.stringify(offlineEvidence))
   await state(page,[4,5,null,5])
   await list(page);await page.getByRole('button',{name:/^2\. /}).click();await page.waitForSelector('main:visible')
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   assert.equal(await page.locator('input[type=range]').inputValue(),'40')
   await page.reload();await page.waitForSelector('main:visible')
-  assert.equal(await page.textContent('#reset'),'3')
+  assert.equal(await page.textContent('#reset'),'+3')
   assert.deepEqual(await page.evaluate(()=>history.state.chordsViewerSong),control)
   console.log('REAL08 actual profile restart, server stopped, offline playlist, preferences and history OK')
 

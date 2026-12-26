@@ -256,3 +256,28 @@ la promozione atomica, il recupero da dati locali danneggiati
 e il ripristino della copia precedente.
 
 Nessuna integrazione applicativa o modifica alla distribuzione.
+
+### I02.5c.1b - Attivazione atomica
+
+Data: 26 dicembre 2026.
+
+- Promozione atomica dello snapshot pending ad active.
+- Conservazione dello snapshot active come previous.
+- Rimozione di pending nella stessa transazione.
+- Controllo della revisione e del relativo SHA-256 atteso.
+- Rifiuto delle richieste di attivazione superate.
+- Conservazione del valore highWater.
+- Nessuna modifica allo snapshot iniziale incorporato.
+- Compilazione TypeScript superata.
+- Regressione DB01-DB22: 22/22 superati.
+- Nuovi test DB23-DB30: 8/8 superati.
+- Annullamento della transazione verificato mediante
+  interruzione controllata dopo la scrittura di active.
+- Ripetizione dell'attivazione dopo interruzione verificata.
+- Nessuna nuova dipendenza.
+
+Restano da verificare la concorrenza tra finestre distinte,
+l'integrita dei dati riletti, il recupero delle copie
+danneggiate e la persistenza dopo il riavvio del browser.
+
+Nessuna integrazione applicativa o modifica alla distribuzione.

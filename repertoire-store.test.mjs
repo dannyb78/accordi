@@ -477,6 +477,207 @@ try {
     console.log(id + ' OK')
   }
 
+  const activationPage = await browser.newPage()
+
+  await activationPage.route('http://localhost:8765/**', route =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<html></html>'
+    })
+  )
+
+  await activationPage.goto('http://localhost:8765/')
+
+  const activation = await activationPage.evaluate(async code => {
+    const url = URL.createObjectURL(
+      new Blob([code], { type: 'text/javascript' })
+    )
+    const store = await import(url)
+    URL.revokeObjectURL(url)
+
+    async function fixture(revision) {
+      const snapshot = {
+        schemaVersion: 1,
+        repertoireRevision: revision,
+        sourceRevision: 'a'.repeat(40),
+        collections: [{
+          collectionId: '11111111-1111-4111-8111-111111111111',
+          label: 'Test ' + revision,
+          catalog: [],
+          sources: {}
+        }]
+      }
+
+      const bytes = new TextEncoder().encode(
+        JSON.stringify(snapshot)
+      )
+
+      const digest = await crypto.subtle.digest(
+        'SHA-256', bytes
+      )
+
+      const sha256 = Array.from(
+        new Uint8Array(digest),
+        b => b.toString(16).padStart(2, '0')
+      ).join('')
+
+      const manifest = {
+        schemaVersion: 1,
+        repertoireRevision: revision,
+        sourceRevision: snapshot.sourceRevision,
+        snapshot: {
+          path: `snapshots/${revision}/repertoire.json`,
+          bytes: bytes.length,
+          sha256
+        }
+      }
+
+      return {
+        manifest,
+        bytes,
+        expected: { revision, sha256 }
+      }
+    }
+
+    const db = await store.openRepertoireDB()
+
+    const stage = record =>
+      store.stageRepertoireSnapshot(
+        db, record.manifest, record.bytes
+      )
+
+    const activate = record =>
+      store.activateRepertoireSnapshot(
+        db, record.expected
+      )
+
+    const read = key =>
+      store.readRepertoireRecord(db, 'snapshots', key)
+
+    const high = () =>
+      store.readRepertoireRecord(db, 'state', 'highWater')
+
+    async function matches(key, record) {
+      const saved = await read(key)
+
+      return saved !== undefined &&
+        JSON.stringify(saved.manifest) ===
+          JSON.stringify(record.manifest) &&
+        saved.bytes instanceof Uint8Array &&
+        saved.bytes.length === record.bytes.length &&
+        saved.bytes.every((b, i) => b === record.bytes[i])
+    }
+
+    const r10 = await fixture(10)
+    const r11 = await fixture(11)
+    const r12 = await fixture(12)
+    const r13 = await fixture(13)
+
+    await stage(r10)
+
+    const db23 =
+      await activate(r10) === 'activated' &&
+      await matches('active', r10) &&
+      await read('previous') === undefined
+
+    await stage(r11)
+
+    const db24 =
+      await activate(r11) === 'activated' &&
+      await matches('active', r11) &&
+      await matches('previous', r10)
+
+    const db25 = await read('pending') === undefined
+
+    const db26 =
+      await activate(r11) === 'missing' &&
+      await matches('active', r11) &&
+      await matches('previous', r10)
+
+    await stage(r12)
+    await stage(r13)
+
+    const db27 =
+      await activate(r12) === 'superseded' &&
+      await matches('pending', r13) &&
+      await matches('active', r11) &&
+      await matches('previous', r10)
+
+    const db28 =
+      await activate(r13) === 'activated' &&
+      JSON.stringify(await high()) ===
+        JSON.stringify(r13.expected) &&
+      await matches('active', r13) &&
+      await matches('previous', r11) &&
+      await read('pending') === undefined
+
+
+    const r14 = await fixture(14)
+    await stage(r14)
+
+    const originalPut = IDBObjectStore.prototype.put
+    let injected = false
+    let aborted = false
+
+    IDBObjectStore.prototype.put = function (...args) {
+      const request = originalPut.apply(this, args)
+
+      if (this.name === 'snapshots' &&
+          args[1] === 'active') {
+        request.addEventListener('success', () => {
+          injected = true
+          this.transaction.abort()
+        }, { once: true })
+      }
+
+      return request
+    }
+
+    try {
+      await activate(r14)
+    } catch (error) {
+      aborted = error.name === 'AbortError' ||
+        error.message === 'Repertoire activation aborted'
+    } finally {
+      IDBObjectStore.prototype.put = originalPut
+    }
+
+    const db29 =
+      injected &&
+      aborted &&
+      await matches('active', r13) &&
+      await matches('previous', r11) &&
+      await matches('pending', r14) &&
+      JSON.stringify(await high()) ===
+        JSON.stringify(r14.expected)
+
+    const db30 =
+      await activate(r14) === 'activated' &&
+      await matches('active', r14) &&
+      await matches('previous', r13) &&
+      await read('pending') === undefined
+
+    db.close()
+
+    return {
+      DB29: db29,
+      DB30: db30,
+      DB23: db23,
+      DB24: db24,
+      DB25: db25,
+      DB26: db26,
+      DB27: db27,
+      DB28: db28
+    }
+  }, code)
+
+  for (const [id, passed] of Object.entries(activation)) {
+    assert.equal(passed, true, id)
+    console.log(id + ' OK')
+  }
+
+  await activationPage.close()
+
   await storagePage.close()
 
 } finally {

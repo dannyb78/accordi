@@ -150,3 +150,88 @@ export async function stageRepertoireSnapshot(
     }
   })
 }
+
+export type ActivationResult =
+  'activated' | 'missing' | 'superseded'
+
+export function activateRepertoireSnapshot(
+  db: IDBDatabase,
+  expected: RepertoireHighWater
+): Promise<ActivationResult> {
+  const target = { ...expected }
+
+  return new Promise<ActivationResult>((resolve, reject) => {
+    const transaction = db.transaction(
+      ['snapshots', 'state'],
+      'readwrite'
+    )
+
+    const snapshots = transaction.objectStore('snapshots')
+    const state = transaction.objectStore('state')
+
+    let result: ActivationResult = 'missing'
+    let failure: Error | undefined
+
+    transaction.oncomplete = () => resolve(result)
+
+    transaction.onabort = () =>
+      reject(failure ?? transaction.error ??
+        new Error('Repertoire activation aborted'))
+
+    const pendingRequest = snapshots.get('pending')
+    const activeRequest = snapshots.get('active')
+    const highRequest = state.get('highWater')
+
+    highRequest.onsuccess = () => {
+      try {
+        const pending = pendingRequest.result as
+          StoredRepertoire | undefined
+
+        if (pending === undefined) return
+
+        const high = highRequest.result as
+          RepertoireHighWater | undefined
+
+        if (
+          pending.manifest.repertoireRevision !== target.revision ||
+          pending.manifest.snapshot.sha256 !== target.sha256
+        ) {
+          result = 'superseded'
+          return
+        }
+
+        if (
+          !high ||
+          high.revision !== target.revision ||
+          high.sha256 !== target.sha256
+        ) {
+          throw new Error('Inconsistent repertoire state')
+        }
+
+        const active = activeRequest.result as
+          StoredRepertoire | undefined
+
+        if (active !== undefined) {
+          if (
+            active.manifest.repertoireRevision >= target.revision
+          ) {
+            throw new Error('Invalid activation revision')
+          }
+
+          snapshots.put(active, 'previous')
+        }
+
+        snapshots.put(pending, 'active')
+        snapshots.delete('pending')
+
+        result = 'activated'
+      } catch (error) {
+        failure = error instanceof Error
+          ? error
+          : new Error(String(error))
+
+        transaction.abort()
+      }
+    }
+  })
+}

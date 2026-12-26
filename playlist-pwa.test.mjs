@@ -20,7 +20,7 @@ const prefs = endpoint.replace('playlists.json','preferences.json')
 const music = t=>JSON.stringify({version:1,preferences:[{...refs[0],transpose:t,scrollPxPerSecond:35}]})
 let browser,server,served
 try {
-  for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+  for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   // La fixture non consente l'amministrazione se aperta altrove.
   const store = join(tmp,'playlist-store.ts')

@@ -27,13 +27,13 @@ try {
   const collections = loadCollections(tmp)
   if (!original.equals(fs.readFileSync(join(tmp,'song-ids.json'))))
     throw Error('Registro incompleto: generare e committare song-ids.json con AC01')
-  for (const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','music.ts','main.ts',...(fs.existsSync('preferences.ts') ? ['preferences.ts'] : []),...(fs.existsSync('playlist-ui.ts') ? ['playlist-ui.ts','playlists.ts','playlist-store.ts'] : []),'wake.ts','style.css','index.html','package.json'])
+  for (const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','music.ts','main.ts',...(fs.existsSync('preferences.ts') ? ['preferences.ts'] : []),...(fs.existsSync('playlist-ui.ts') ? ['playlist-ui.ts','playlists.ts','playlist-store.ts'] : []),'wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   const replace = (text,from,to)=>{
     if (!text.includes(from)) throw Error('Pipeline v0.6a inattesa')
     return text.replace(from,()=>to)
   }
-  const input = { collections }
+  const input = { collections, persistentRepertoire: true }
   if (withPlaylists) {
     if (!fs.existsSync('playlist-store.ts') || !fs.lstatSync(join(source,'playlists.json')).isFile())
       throw Error('Codice o snapshot playlist assenti')

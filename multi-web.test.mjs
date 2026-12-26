@@ -44,7 +44,7 @@ function buildAll() {
   // parametro della build pubblicabile abilita i dati multiraccolta.
   const tmp = fs.mkdtempSync('.m03-')
   try {
-    for (const p of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+    for (const p of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
       fs.cpSync(p,join(tmp,p),{recursive:true})
     fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
     function build(collections,revision='') {

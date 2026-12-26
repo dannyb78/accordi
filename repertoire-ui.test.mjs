@@ -62,7 +62,7 @@ let browser,server
 try{
   for(const p of [
     'web','metadata.ts','collections.ts',
-    'repertoire-loader.ts','repertoire.ts',
+    'repertoire-loader.ts','repertoire.ts','repertoire-store.ts',
     'music.ts','main.ts','playlist-ui.ts',
     'playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts',
@@ -75,17 +75,21 @@ try{
   assert.ok(buildCode.includes('const extra = {}'))
   fs.writeFileSync(buildFile,buildCode.replace('const extra = {}','const extra = {PLAYLIST_SIMULATION:true}'))
 
-  fs.appendFileSync(join(root,'main.ts'),`
+  const mainFile = join(root,'main.ts')
+  const mainCode = fs.readFileSync(mainFile,'utf8')
+  const hookBoundary = '\n}\n\nconst persistentRepertoireEnabled'
+  assert.ok(mainCode.includes(hookBoundary))
+  fs.writeFileSync(mainFile,mainCode.replace(hookBoundary,`
 Object.assign(window,{
   testStage:(s:unknown)=>repertoire.stage(s as Parameters<typeof repertoire.stage>[0]),
   testPending:()=>repertoire.hasPending(),
   testActivate:()=>activateRepertoireInLibrary()
 })
-`)
+${hookBoundary}`))
 
   fs.writeFileSync(
     join(root,'build-input.json'),
-    JSON.stringify({collections:A,playlistSnapshot:JSON.stringify({version:1,playlists:[{id:uuid(8),title:'Sequenza prova',songs:[{collectionId:east,songId:song},{collectionId:east,songId:extra},{collectionId:west,songId:song},{collectionId:east,songId:song}]}]}),preferenceSnapshot:JSON.stringify({version:1,preferences:[{collectionId:east,songId:song,transpose:-2,scrollPxPerSecond:35},{collectionId:west,songId:song,transpose:3}]})})
+    JSON.stringify({collections:A,persistentRepertoire:true,playlistSnapshot:JSON.stringify({version:1,playlists:[{id:uuid(8),title:'Sequenza prova',songs:[{collectionId:east,songId:song},{collectionId:east,songId:extra},{collectionId:west,songId:song},{collectionId:east,songId:song}]}]}),preferenceSnapshot:JSON.stringify({version:1,preferences:[{collectionId:east,songId:song,transpose:-2,scrollPxPerSecond:35},{collectionId:west,songId:song,transpose:3}]})})
   )
 
   execFileSync(process.execPath,['build-web.mjs'],{
@@ -107,7 +111,7 @@ Object.assign(window,{
 
   server=createServer((req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
-    if(path.includes('..')||path==='sw.js')
+    if(path.includes('..'))
       return res.writeHead(404).end()
 
     const file=join(root,'dist-web',path)
@@ -366,6 +370,140 @@ Object.assign(window,{
       await ctx.close()
     }
   }
+
+  // I02.5e.1: real application bootstrap with real IndexedDB and SW cache.
+  // Synthetic records only, no GitHub credentials or remote writes.
+  const ctx=await browser.newContext({viewport:{width:360,height:720}})
+  try{
+    const page=await ctx.newPage()
+    page.setDefaultTimeout(12000)
+    const url='http://127.0.0.1:'+server.address().port+'/'
+    const ready=async()=>{
+      await page.waitForFunction(()=>typeof window.testStage==='function' &&
+        !document.querySelector('#catalog').hasAttribute('aria-busy'))
+    }
+    const ids=()=>page.locator('#collection option').evaluateAll(os=>os.map(o=>o.value))
+    const record=async (revision,collections)=>page.evaluate(async ({revision,collections})=>{
+      const sourceRevision='a'.repeat(40)
+      const bytes=new TextEncoder().encode(JSON.stringify({
+        schemaVersion:1,repertoireRevision:revision,sourceRevision,collections
+      }))
+      const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+        b=>b.toString(16).padStart(2,'0')).join('')
+      return {manifest:{schemaVersion:1,repertoireRevision:revision,sourceRevision,
+        snapshot:{path:'snapshots/'+revision+'/repertoire.json',sha256,bytes:bytes.length}},
+        bytes:Array.from(bytes)}
+    },{revision,collections})
+    const write=records=>page.evaluate(records=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open('chords-repertoire',1)
+      req.onerror=()=>reject(req.error)
+      req.onsuccess=()=>{
+        const db=req.result
+        const tx=db.transaction(['snapshots','state'],'readwrite')
+        for(const [key,value] of Object.entries(records)){
+          const store=tx.objectStore(key==='highWater'?'state':'snapshots')
+          if(value===null)store.delete(key)
+          else if(key==='highWater')store.put(value,key)
+          else store.put({...value,bytes:new Uint8Array(value.bytes)},key)
+        }
+        tx.oncomplete=()=>{db.close();resolve()}
+        tx.onabort=()=>{db.close();reject(tx.error)}
+      }
+    }),records)
+    const reload=async()=>{await page.reload();await ready()}
+    const readSong=async()=>{
+      await page.selectOption('#collection',east)
+      await page.locator('#results button').evaluateAll((buttons,id)=>buttons.find(b=>b.value===id).click(),song)
+      await page.waitForSelector('main:visible')
+    }
+    const library=async()=>{
+      await page.getByRole('button',{name:'Libreria',exact:true}).click()
+      await page.waitForSelector('#catalog:visible')
+    }
+    await page.goto(url);await ready()
+    assert.deepEqual(await ids(),[east,west,south])
+    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
+    await reload()
+    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    console.log('IL01 OK - avvio iniziale e worker attivo')
+
+    const previousCollections=structuredClone(A)
+    previousCollections[0].label='Est precedente'
+    previousCollections[0].sources['songs/'+song+'.crd']='{title:Orbita}\n[C]Indaco\n'
+    const r1=await record(1,previousCollections),r2=await record(2,B),r3=await record(3,A)
+    await write({active:r2,previous:r1,pending:r3,highWater:{revision:3,sha256:r3.manifest.snapshot.sha256}})
+    await reload()
+    assert.deepEqual(await ids(),[west,north,east])
+    await readSong()
+    assert.match(await page.textContent('article'),/Ambra/)
+    assert.equal(Number(await page.textContent('#reset')),-2)
+    assert.equal(await page.inputValue('input[type=range]'),'35')
+    // Reload on song history: resolve using persisted snapshot before restoreView.
+    await reload()
+    assert.match(await page.textContent('article'),/Ambra/)
+    await library()
+    assert.deepEqual(await ids(),[west,north,east])
+    console.log('IL02 OK - active persistita prima del ripristino cronologia e preferenze')
+
+    const state=()=>page.evaluate(()=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open('chords-repertoire',1)
+      req.onerror=()=>reject(req.error)
+      req.onsuccess=()=>{
+        const db=req.result,tx=db.transaction(['snapshots','state'],'readonly')
+        const snapshots=tx.objectStore('snapshots')
+        const pending=snapshots.get('pending'),active=snapshots.get('active')
+        const previous=snapshots.get('previous'),high=tx.objectStore('state').get('highWater')
+        tx.oncomplete=()=>{db.close();resolve([active.result?.manifest.repertoireRevision,
+          previous.result?.manifest.repertoireRevision,pending.result?.manifest.repertoireRevision,
+          high.result?.revision])}
+        tx.onabort=()=>{db.close();reject(tx.error)}
+      }
+    }))
+    assert.deepEqual(await state(),[2,1,3,3])
+    console.log('IL03 OK - avvio e ritorno in libreria non promuovono pending implicita')
+
+    await ctx.setOffline(true)
+    await reload()
+    assert.deepEqual(await ids(),[west,north,east])
+    await readSong();assert.match(await page.textContent('article'),/Ambra/)
+    await library()
+    console.log('IL04 OK - riapertura app PWA offline con active persistita')
+
+    const damaged2={...r2,bytes:[...r2.bytes]};damaged2.bytes[0]^=1
+    await write({active:damaged2})
+    await reload()
+    assert.deepEqual(await ids(),[east,west,south])
+    await readSong();assert.match(await page.textContent('article'),/Indaco/)
+    await library()
+    assert.deepEqual(await state(),[2,1,3,3])
+    console.log('IL05 OK - active corrotta: fallback previous offline senza scritture')
+
+    const damaged1={...r1,bytes:[...r1.bytes]};damaged1.bytes[0]^=1
+    await write({previous:damaged1})
+    await reload()
+    assert.deepEqual(await ids(),[east,west,south])
+    await readSong();assert.match(await page.textContent('article'),/Corallo/)
+    await library()
+    assert.deepEqual(await state(),[2,1,3,3])
+    console.log('IL06 OK - entrambe corrotte: snapshot incorporato offline; highWater invariata')
+
+    await write({active:r2,previous:r1})
+    await page.addInitScript(()=>{IDBFactory.prototype.open=()=>{throw new DOMException('Injected storage failure','SecurityError')}})
+    await reload()
+    assert.deepEqual(await ids(),[east,west,south])
+    console.log('IL07 OK - storage indisponibile: avvio da snapshot incorporato')
+
+    const stalled=await ctx.newPage()
+    try{
+      await stalled.addInitScript(()=>{IDBFactory.prototype.open=()=>({})})
+      await stalled.goto(url)
+      await stalled.waitForFunction(()=>typeof window.testStage==='function' &&
+        !document.querySelector('#catalog').hasAttribute('aria-busy'))
+      assert.deepEqual(await stalled.locator('#collection option').evaluateAll(os=>os.map(o=>o.value)),
+        [east,west,south])
+      console.log('IL08 OK - storage senza risposta: fallback entro timeout')
+    }finally{await stalled.close()}
+  }finally{await ctx.close()}
 
 }finally{
   await browser?.close()

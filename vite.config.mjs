@@ -18,6 +18,7 @@ const appRelease = {
 }
 export default {
   define: {
+    PERSISTENT_REPERTOIRE: false,
     APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)),
     PREFERENCE_SNAPSHOT: JSON.stringify(serializePreferences(readPreferences(fs.readFileSync('preferences.json','utf8')))),
     PLAYLIST_SNAPSHOT: JSON.stringify(serializePlaylists(readPlaylists(fs.readFileSync('playlists.json','utf8')))),

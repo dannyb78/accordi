@@ -10,9 +10,10 @@ import { parseLine, shift } from './music'
 import { setupWakeLock } from './wake'
 import { type Collection, type SongRef } from './collections.js'
 
-import { createRepertoireLoader } from './repertoire-loader.ts'
+import { createRepertoireLoader, createPersistentRepertoireLoader } from './repertoire-loader.ts'
 
 declare const SONG_COLLECTIONS: readonly Collection[]
+declare const PERSISTENT_REPERTOIRE: boolean
 declare const APP_RELEASE: string
 const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() => {
   try {
@@ -20,7 +21,7 @@ const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() 
     return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
   } catch { return {} }
 })()
-const repertoire = createRepertoireLoader(SONG_COLLECTIONS)
+function startApplication(repertoire:ReturnType<typeof createRepertoireLoader>) {
 const picker = document.querySelector<HTMLSelectElement>('#collection')!
 type CollectionView = {collection:Collection,filter:string,position:number}
 const views = new Map<string,CollectionView>()
@@ -555,3 +556,18 @@ if (web) {
   window.addEventListener('popstate',restoreView)
   restoreView()
 }
+
+}
+
+const persistentRepertoireEnabled = typeof PERSISTENT_REPERTOIRE !== 'undefined' &&
+  PERSISTENT_REPERTOIRE && (location.protocol === 'https:' || location.protocol === 'http:')
+if (persistentRepertoireEnabled) {
+  const catalog = document.querySelector<HTMLElement>('#catalog')!
+  catalog.inert = true
+  catalog.setAttribute('aria-busy','true')
+  void createPersistentRepertoireLoader(SONG_COLLECTIONS).then(repertoire => {
+    startApplication(repertoire)
+    catalog.inert = false
+    catalog.removeAttribute('aria-busy')
+  })
+} else startApplication(createRepertoireLoader(SONG_COLLECTIONS))

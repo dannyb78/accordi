@@ -27,6 +27,7 @@ const input = process.env.REPERTOIRE_BUILD_INPUT ? JSON.parse(fs.readFileSync(pr
 if (input && (!Array.isArray(input.collections) || !input.collections.length)) throw Error('Invalid build input')
 const extra = {}
 if (input) {
+  if (input.persistentRepertoire === true && !release) extra.PERSISTENT_REPERTOIRE = true
   if (typeof input.playlistSnapshot === 'string') extra.PLAYLIST_SNAPSHOT = JSON.stringify(input.playlistSnapshot)
   if (typeof input.preferenceSnapshot === 'string') extra.PREFERENCE_SNAPSHOT = JSON.stringify(input.preferenceSnapshot)
   if (input.playlistAdmin === true) extra.PLAYLIST_ADMIN = true
@@ -78,7 +79,7 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
+  define: { PERSISTENT_REPERTOIRE: false, ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
     collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Raccolta test', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }

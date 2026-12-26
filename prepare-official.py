@@ -26,6 +26,13 @@ def fail(message):
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
+def same_license(left, right):
+    # Git on Windows can check out the GPL text as CRLF while the upstream
+    # archive and npm package use LF. Compare every byte after *only* this
+    # normalization; preserve original source/license bytes in the ZIP.
+    return (isinstance(left, bytes) and isinstance(right, bytes)
+            and left.replace(b'\r\n', b'\n') == right.replace(b'\r\n', b'\n'))
+
 def regular(path):
     if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
         fail('File non regolare: '+path.name)
@@ -66,7 +73,7 @@ def dependency_notices(root):
             if (info['version'],info['license']) != (version,lic):
                 fail('Dipendenza da riesaminare: '+name)
     gpl = regular(root/'LICENSE')
-    if gpl != regular(root/'node_modules/chordsheetjs/LICENSE'):
+    if not same_license(gpl, regular(root/'node_modules/chordsheetjs/LICENSE')):
         fail('Testo GPL non corrispondente')
     mit = regular(root/'node_modules/vite/LICENSE.md').decode().split('# Licenses of bundled dependencies')[0]
     if 'THE SOFTWARE IS PROVIDED' not in mit:
@@ -102,7 +109,7 @@ def vendor_sources(root, upstream):
             if 'pdf_formatter' in rel.parts and rel.name != 'ChordSheetSymbols.OFL.txt':
                 continue
             add(entries,'vendor/ChordSheetJS/'+str(rel),archive.extractfile(entry).read())
-    if entries.get('vendor/ChordSheetJS/LICENSE') != regular(root/'LICENSE'):
+    if not same_license(entries.get('vendor/ChordSheetJS/LICENSE'), regular(root/'LICENSE')):
         fail('Licenza upstream non corrispondente')
     return entries
 

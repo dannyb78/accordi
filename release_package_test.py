@@ -29,6 +29,17 @@ class Packaging(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.add({'a':b'A'},'a',b'B')
 
+    def test_license_crlf_only(self):
+        original = (p.ROOT/'LICENSE').read_bytes().replace(b'\r\n', b'\n')
+        windows = original.replace(b'\n', b'\r\n')
+        self.assertTrue(p.same_license(original, windows))
+        self.assertTrue(p.same_license(windows, original))
+        self.assertFalse(p.same_license(original, windows+b'altered'))
+        self.assertFalse(p.same_license(original, original.replace(b' ', b'', 1)))
+        self.assertFalse(p.same_license(original, original.replace(b'\n', b'\r')))
+        self.assertFalse(p.same_license(original, None))
+        self.assertFalse(p.same_license(original, original.rstrip(b'\n')))
+
     def test_bad_upstream_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp)/'bad.tar.gz'

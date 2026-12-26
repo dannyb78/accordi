@@ -12,7 +12,9 @@ import {chromium} from 'playwright-core'
 import {verifySnapshot,readManifest} from './repertoire.ts'
 
 const repo=import.meta.dirname
-assert.equal(process.argv.length,3,'Usage: node repertoire-real-pwa.test.mjs <PRIVATE_LOCAL_ROOT>')
+assert.ok(process.argv.length===3||(process.argv.length===4&&process.argv[3]==='--pwa-only'),
+  'Usage: node repertoire-real-pwa.test.mjs <PRIVATE_LOCAL_ROOT> [--pwa-only]')
+const pwaOnly=process.argv[3]==='--pwa-only'
 const prepared=fs.realpathSync(process.argv[2])
 const rel=path.relative(repo,prepared)
 assert.ok(rel==='..'||rel.startsWith('..'+path.sep)||path.isAbsolute(rel),'Private archive must be outside repo')
@@ -45,7 +47,7 @@ const mime={js:'text/javascript',html:'text/html',css:'text/css',png:'image/png'
 const validator=stripTypeScriptTypes(fs.readFileSync(path.join(repo,'repertoire.ts'),'utf8'))
 const store=stripTypeScriptTypes(fs.readFileSync(path.join(repo,'repertoire-store.ts'),'utf8')).replace(/(['"])\.\/repertoire\.ts\1/,'"./repertoire.js"')
 assert.ok(store.includes('"./repertoire.js"'))
-let server,ctx,browser,held,remote=1,mode='normal',snapshotHits=0
+let server,ctx,browser,held,remote=1,mode='normal',snapshotHits=0,shellHits=0,denyShell=false
 const errors=[]
 const startup=[]
 const http=[]
@@ -83,6 +85,7 @@ try{
       return sendSnapshot(req,res,fixture,fault)
     }
     const name=pathname==='/'?'index.html':pathname.slice(1)
+    if(name==='index.html'){shellHits++;if(denyShell)return res.writeHead(503,{'Content-Type':'text/plain'}).end('Local test shell intentionally unavailable')}
     if(!/^(assets\/)?[\w.-]+$/.test(name))return res.writeHead(404).end()
     const file=path.join(build,'dist-web',name)
     if(!fs.existsSync(file)||!fs.statSync(file).isFile())return res.writeHead(404).end()
@@ -109,6 +112,7 @@ try{
 
   // Real browser, real bytes, native transactions, no application hook.
   // Separate ephemeral context: benchmark results cannot seed app storage.
+  if(!pwaOnly){
   browser=await chromium.launch(launch)
   const bench=await browser.newPage()
   await bench.goto(url+'benchmark/')
@@ -172,17 +176,70 @@ try{
   assert.equal(race.active,3);assert.equal(race.highWater,3)
   console.log('REAL02b full-size concurrent IDB transactions',JSON.stringify(race))
   await browser.close();browser=undefined
+  }else console.log('REAL01–REAL02b not repeated (--pwa-only); previous candidate logs retained')
 
   // Dedicated persistent browser profile; no real user profile.
   ctx=await chromium.launchPersistentContext(profile,{...launch,...options})
-  async function newPage(label){
-    const page=await ctx.newPage()
+  function observePage(page){
     page.setDefaultTimeout(12000)
     page.on('pageerror',()=>errors.push('pageerror'))
-    const response=await page.goto(url)
+    return page
+  }
+  async function ready(page,response,label){
     await page.waitForFunction(()=>document.querySelector('#collection')?.options.length===4&&!document.querySelector('#catalog').hasAttribute('aria-busy'))
     startup.push({label,ms:round(await page.evaluate(()=>performance.now())),worker:!!response?.fromServiceWorker()})
+  }
+  async function newPage(label,existing){
+    const page=observePage(existing??await ctx.newPage())
+    const response=await page.goto(url)
+    assert.ok(response?.ok(),'Application navigation failed: HTTP '+response?.status())
+    await ready(page,response,label)
     return {page,response}
+  }
+  async function workerEvidence(page,response,requests){
+    const diagnostic=await page.evaluate(async()=>{
+      const reg=await navigator.serviceWorker.getRegistration()
+      return {scope:reg?.scope??null,active:reg?.active?.state??null,
+        controller:navigator.serviceWorker.controller?.scriptURL??null,
+        cachedIndex:!!(await caches.match(new URL('index.html',location.href)))}
+    })
+    return {...diagnostic,status:response?.status()??null,playwrightSW:!!response?.fromServiceWorker(),shellRequests:requests}
+  }
+  async function openControlled(initial){
+    // No HTTP cache fallback: the server deliberately refuses the application
+    // shell. A successful response with a controlling worker and no shell GET
+    // is independent evidence, even if the CDP/Playwright flag is false.
+    await initial.waitForFunction(async()=>{
+      const r=await navigator.serviceWorker.getRegistration()
+      return r?.active?.state==='activated'&&!r.installing&&!r.waiting&&
+        document.querySelector('#offline')?.textContent==='Disponibile offline'
+    })
+    let last
+    denyShell=true
+    try{
+      let candidate=observePage(await ctx.newPage())
+      await initial.close()
+      for(let attempt=1;attempt<=3;attempt++){
+        const count=shellHits
+        const response=await candidate.goto(url)
+        if(response?.ok()){
+          await ready(candidate,response,'controlled-'+attempt)
+          await candidate.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:2000}).catch(()=>{})
+        }
+        last=await workerEvidence(candidate,response,shellHits-count)
+        console.log('REAL03 worker evidence',JSON.stringify({attempt,...last}))
+        if(response?.ok()&&last.controller&&last.active==='activated'&&last.scope===url&&last.cachedIndex&&last.shellRequests===0)return candidate
+        // Explicitly report unsuccessful probes; never accept an HTTP shell
+        // fallback or an unverified controller.
+        if(attempt<3){
+          const next=observePage(await ctx.newPage())
+          await candidate.close()
+          candidate=next
+          await new Promise(r=>setTimeout(r,250))
+        }
+      }
+      throw Error('REAL03 cached navigation not verified: '+JSON.stringify(last))
+    }finally{denyShell=false}
   }
   async function state(page,expected){
     const identities=expected.map(x=>x===null?null:r(x).manifest)
@@ -229,16 +286,13 @@ try{
     await page.click('#playlists')
     await page.getByRole('button',{name:'Sequenza I02.7 · 2',exact:true}).click()
   }
-  let {page}=await newPage('fresh')
+  let {page}=await newPage('fresh',ctx.pages()[0])
   await state(page,[1,null,null,1])
   for(const c of base){
     await page.selectOption('#collection',c.collectionId)
     assert.equal(await page.locator('#results button').count(),c.catalog.length)
   }
-  await page.waitForFunction(async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.installing&&!r.waiting})
-  await page.close()
-  const controlled=await newPage('controlled');page=controlled.page
-  assert.ok(controlled.response?.fromServiceWorker())
+  page=await openControlled(page)
   await state(page,[1,null,null,1])
   await settings(page);await status(page,'già acquisito');await settled(page)
   assert.equal(snapshotHits,1)
@@ -322,10 +376,13 @@ try{
   // are persisted in the private profile, not in a live page.
   await ctx.close();ctx=undefined
   server.closeAllConnections();await new Promise(resolve=>server.close(resolve));server=undefined
-  ctx=await chromium.launchPersistentContext(profile,{...launch,...options})
-  await ctx.setOffline(true)
-  const offline=await newPage('browser-restart-offline');page=offline.page
-  assert.ok(offline.response?.fromServiceWorker())
+  ctx=await chromium.launchPersistentContext(profile,{...launch,...options,offline:true})
+  const offline=await newPage('browser-restart-offline',ctx.pages()[0]);page=offline.page
+  await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  const offlineEvidence=await workerEvidence(page,offline.response,0)
+  assert.ok(offlineEvidence.controller&&offlineEvidence.cachedIndex&&offlineEvidence.scope===url)
+  assert.equal(await page.evaluate(()=>navigator.onLine),false)
+  console.log('REAL08 worker evidence (server stopped)',JSON.stringify(offlineEvidence))
   await state(page,[4,5,null,5])
   await list(page);await page.getByRole('button',{name:/^2\. /}).click();await page.waitForSelector('main:visible')
   assert.equal(await page.textContent('#reset'),'3')

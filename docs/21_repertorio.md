@@ -304,3 +304,14 @@ Nessuna integrazione applicativa o modifica alla distribuzione.
 - TypeScript strict del modulo e node --check di entrambe le suite positivi. **Nessun nuovo test browser dichiarato superato:** il binario Chromium manca nell'ambiente; avvio della nuova suite fallito prima del primo test. DB01-DB44 devono essere rieseguiti sul candidato insieme a DB45-DB64. Nessuna riduzione della copertura precedente, nessun incremento dei timeout esistenti.
 - Checkpoint di implementazione, NON di accettazione: eseguire `node repertoire-store.test.mjs` e `node repertoire-recovery.test.mjs` su Windows con Node 24, dipendenze disponibili e percorso Chrome configurato. Solo dopo esiti positivi procedere all'integrazione e.1, alla regressione e.2 e alla ratifica AC00. Da verificare costo di lettura/hash e gestione contesa sul repertorio reale in I02.7.
 - D61: nessun cambiamento a collectionId, songId, CRD, UUID, playlist, preferenze, schema dati, loader, main, workflow o distribuzione. Issue #163 rimane aperta.
+
+
+### I02.5c.1c–d.2 - Collaudo del modulo IndexedDB (26 dicembre 2026)
+
+- Checkpoint collaudato sul PC Windows di Daniele: 40c6b08d9a5a469c21b422b3702959f16a53fa60, aggiornamento locale fast-forward da 485f1f6. Daniele ha trasmesso i log integrali delle due suite; AC02 ne ha verificato la completezza.
+- `node repertoire-store.test.mjs`: DB01-DB44, **44/44 positivi**, inclusa regressione DB01-DB30, concorrenza tra finestre, conflitti, idempotenza, staging, abort e quota iniettata.
+- `node repertoire-recovery.test.mjs`: DB45-DB64, **20/20 positivi**, inclusi integrità dei byte riletti, contesa durante hash, recupero, highWater, rollback, riavvio del browser e lettura IndexedDB offline.
+- Totale **64/64 positivi** su Chromium reale con fixture sintetiche. Unico avviso riportato: API sperimentale Node stripTypeScriptTypes, non bloccante. AC02 non ha rieseguito i test nell'ambiente remoto.
+- Restano distinti dal collaudo: esaurimento fisico della quota, eviction effettiva, avvio offline della PWA completa, prestazioni con repertorio reale e regressione funzionale integrata.
+- c.1c, c.2, d.1 e d.2: collaudo del modulo positivo; accettazione complessiva I02.5 e ratifica della proposta rollback/pending rimandate al checkpoint AC00. Nessuna integrazione nel loader ancora eseguita.
+- Prossimo blocco: e.1, integrazione loader/main per l'avvio e il fallback, preservando sessione musicale, navigazione, bozze, salvataggi, sequenze playlist e isolamento credenziali; nessuna sincronizzazione remota anticipata. Modello consigliato GPT-6.2 Sol Medium, passaggio a High se emergono problemi di concorrenza, integrità o persistenza. e.2: suite di regressione e checkpoint AC00.

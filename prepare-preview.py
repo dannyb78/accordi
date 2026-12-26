@@ -59,7 +59,7 @@ with ZipFile(demo/'sorgenti.zip') as base, ZipFile(target/'sorgenti.zip','w',ZIP
         if name.startswith('vendor/'):
             out.writestr(name,base.read(name))
     for name in ('LICENSE LICENSING.md package.json package-lock.json build-web.mjs build-preview.mjs '
-                 'catalog.mjs collections.mjs collections.ts repertoire-loader.ts repertoire.ts repertoire-store.ts index.html style.css main.ts wake.ts metadata.ts '
+                 'catalog.mjs collections.mjs collections.ts repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts index.html style.css main.ts wake.ts metadata.ts '
                  'music.ts web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png').split():
         out.write(app/name,name)
     if (app/"preferences.ts").exists():

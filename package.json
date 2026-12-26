@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts collections.ts && vite build --base ./ && node inline.mjs",
     "test": "npm run build && node --test catalog.test.mjs collections.test.mjs playlists.test.mjs preferences.test.mjs repertoire.test.mjs && node test.mjs",
+    "test:repertoire-sync": "node --test repertoire-sync.test.mjs repertoire-session.test.mjs && node repertoire-sync-store.test.mjs && node repertoire-sync-ui.test.mjs",
     "test:playlists": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck playlists.ts && node --test playlists.test.mjs",
     "test:preferences": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck preferences.ts && node --test preferences.test.mjs",
     "dev": "vite",

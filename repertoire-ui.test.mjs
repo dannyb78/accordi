@@ -62,7 +62,7 @@ let browser,server
 try{
   for(const p of [
     'web','metadata.ts','collections.ts',
-    'repertoire-loader.ts','repertoire.ts','repertoire-store.ts',
+    'repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',
     'music.ts','main.ts','playlist-ui.ts',
     'playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts',

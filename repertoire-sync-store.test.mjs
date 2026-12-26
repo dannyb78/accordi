@@ -51,13 +51,28 @@ try {
         tx.oncomplete = resolve; tx.onabort = () => reject(tx.error)
       })
       result.push(await inspect(b), await stage(b), await inspect(b))
+      // Final transaction guard: a valid pending record cannot become active
+      // when the application left the library during asynchronous validation.
+      const identity = x => x?.manifest.repertoireRevision
+      result.push(await store.activateRepertoireSnapshot(db,b.identity,()=>false),
+        identity(await read('active')),identity(await read('pending')), (await read('highWater')).revision)
+      result.push(await store.activateRepertoireSnapshot(db,b.identity,()=>true),
+        identity(await read('active')),identity(await read('previous')), (await read('pending'))===undefined)
+      const before = await store.readRepertoireStartup(db)
+      result.push(before.selectedIdentity.revision,before.previousIdentity.revision,before.pendingPresent)
+      result.push(await store.rollbackRepertoireSnapshot(db,a.identity,()=>false),
+        identity(await read('active')),identity(await read('previous')))
+      result.push(await store.rollbackRepertoireSnapshot(db,a.identity,()=>true),
+        identity(await read('active')),identity(await read('previous')), (await read('highWater')).revision)
       return result
     } finally { db.close() }
   }, code)
   assert.deepEqual(results, [
     'download', true, 'staged', 'unchanged', 'activated', 'unchanged',
     'download', 'staged', 'obsolete', true, 'activated', 'rolled-back',
-    'unchanged', true, 2, true, 'download', 'staged', 'unchanged'
+    'unchanged', true, 2, true, 'download', 'staged', 'unchanged',
+    'deferred', 1, 2, 2, 'activated', 2, 1, true,
+    2, 1, false, 'deferred', 2, 1, 'rolled-back', 1, 2, 2
   ])
-  console.log('SY-IDB OK - preflight, pending/active/previous, conflitto, rollback, recupero, highWater')
+  console.log('SY-IDB OK - preflight, pending/active/previous, conflitto, rollback, recupero, highWater, guardia transazionale')
 } finally { await browser.close() }

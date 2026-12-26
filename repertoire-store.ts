@@ -69,8 +69,8 @@ export type RepertoireHighWater = {
 }
 
 export type StageResult = 'staged' | 'unchanged' | 'obsolete'
-export type ActivationResult = 'activated' | 'missing' | 'superseded'
-export type RollbackResult = 'rolled-back' | 'missing' | 'superseded' | 'unchanged' | 'pending'
+export type ActivationResult = 'activated' | 'missing' | 'superseded' | 'deferred'
+export type RollbackResult = 'rolled-back' | 'missing' | 'superseded' | 'unchanged' | 'pending' | 'deferred'
 
 type LocalState = {
   active: unknown
@@ -226,7 +226,7 @@ export async function stageRepertoireSnapshot(db: IDBDatabase, manifest: Reperto
 }
 
 export async function activateRepertoireSnapshot(db: IDBDatabase,
-    expected: RepertoireHighWater): Promise<ActivationResult> {
+    expected: RepertoireHighWater, mayCommit: () => boolean = () => true): Promise<ActivationResult> {
   const target = { ...expected }
   for (let attempt = 0; attempt < maxComparisons; attempt++) {
     const view = await readLocalState(db)
@@ -243,7 +243,9 @@ export async function activateRepertoireSnapshot(db: IDBDatabase,
     if (active && identity(active.record).revision >= target.revision) {
       throw new Error('Invalid activation revision')
     }
-    const committed = await compareAndWrite(db, view, snapshots => {
+    const committed = await compareAndWrite(db, view, (snapshots): ActivationResult => {
+      // Synchronous UI guard at the last possible point, after comparison.
+      if (!mayCommit()) return 'deferred'
       // A damaged active copy must never replace previous.
       if (active) snapshots.put(active.record, 'previous')
       snapshots.put(pending, 'active')
@@ -259,6 +261,9 @@ export type RepertoireStartup = {
   source: 'active' | 'previous' | 'initial'
   snapshot?: RepertoireSnapshot
   pending?: RepertoireSnapshot
+  pendingPresent?: boolean
+  selectedIdentity?: RepertoireHighWater
+  previousIdentity?: RepertoireHighWater
   highWater?: RepertoireHighWater
   issues: string[]
 }
@@ -291,14 +296,16 @@ export async function readRepertoireStartup(db: IDBDatabase): Promise<Repertoire
   const selected = selectedActive ?? selectedPrevious
   const validPending = pending && high && sameIdentity(identity(pending.record), high) ? pending.snapshot : undefined
   return { source: selectedActive ? 'active' : selectedPrevious ? 'previous' : 'initial',
-    snapshot: selected?.snapshot, pending: validPending, highWater: high, issues }
+    snapshot: selected?.snapshot, pending: validPending, pendingPresent: view.pending !== undefined,
+    selectedIdentity: selected && identity(selected.record),
+    previousIdentity: selectedPrevious && identity(selectedPrevious.record), highWater: high, issues }
 }
 
 // Rollback is explicit and conditional on the expected previous revision/hash.
 // Conservatively defer it while a pending record exists: do not discard an
 // accepted download or allow it to immediately undo the rollback on activation.
 export async function rollbackRepertoireSnapshot(db: IDBDatabase,
-    expected: RepertoireHighWater): Promise<RollbackResult> {
+    expected: RepertoireHighWater, mayCommit: () => boolean = () => true): Promise<RollbackResult> {
   const target = { ...expected }
   for (let attempt = 0; attempt < maxComparisons; attempt++) {
     const view = await readLocalState(db)
@@ -320,7 +327,8 @@ export async function rollbackRepertoireSnapshot(db: IDBDatabase,
         (identity(active.record).revision === high.revision && !sameIdentity(identity(active.record), high)))) {
       throw new Error('Inconsistent repertoire state')
     }
-    const committed = await compareAndWrite(db, view, snapshots => {
+    const committed = await compareAndWrite(db, view, (snapshots): RollbackResult => {
+      if (!mayCommit()) return 'deferred'
       // If active is corrupt, retain the valid previous as a redundant copy.
       if (active) snapshots.put(active.record, 'previous')
       snapshots.put(previous, 'active')

@@ -46,7 +46,8 @@ function download(data:PlaylistDocument) {
 export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>, snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
     preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
-    release:{revision?:string,dataRevision?:string,builtAt?:string}={}) {
+    release:{revision?:string,dataRevision?:string,builtAt?:string}={},
+    repertoireSettings?: (panel: HTMLElement, confirm: typeof ask) => void) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled,preferences)
   let musicSha = ''
@@ -240,6 +241,7 @@ export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>,
       element(panel,'p',syncStatus).role = 'status'
       action(panel,'Aggiorna dati condivisi',syncNow).disabled = !!draft || !navigator.onLine
     }
+    repertoireSettings?.(panel,ask)
     element(panel,'h3','Amministrazione')
     timer = element(panel,'p')
     tick()

@@ -28,6 +28,15 @@ if (input && (!Array.isArray(input.collections) || !input.collections.length)) t
 const extra = {}
 if (input) {
   if (input.persistentRepertoire === true && !release) extra.PERSISTENT_REPERTOIRE = true
+  if (input.repertoireBaseUrl !== undefined && !release) {
+    const url = new URL(input.repertoireBaseUrl)
+    const loopback = url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.hostname === '[::1]'
+    if (input.persistentRepertoire !== true || typeof input.playlistSnapshot !== 'string' ||
+        typeof input.repertoireBaseUrl !== 'string' || (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback)) ||
+        url.username || url.password || url.search || url.hash || !url.pathname.endsWith('/'))
+      throw Error('Invalid repertoire sync configuration')
+    extra.REPERTOIRE_BASE_URL = JSON.stringify(url.href)
+  }
   if (typeof input.playlistSnapshot === 'string') extra.PLAYLIST_SNAPSHOT = JSON.stringify(input.playlistSnapshot)
   if (typeof input.preferenceSnapshot === 'string') extra.PREFERENCE_SNAPSHOT = JSON.stringify(input.preferenceSnapshot)
   if (input.playlistAdmin === true) extra.PLAYLIST_ADMIN = true
@@ -79,7 +88,7 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { PERSISTENT_REPERTOIRE: false, ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
+  define: { PERSISTENT_REPERTOIRE: false, REPERTOIRE_BASE_URL: JSON.stringify(''), ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
     collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Raccolta test', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }

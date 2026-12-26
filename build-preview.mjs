@@ -27,7 +27,7 @@ try {
   const collections = loadCollections(tmp)
   if (!original.equals(fs.readFileSync(join(tmp,'song-ids.json'))))
     throw Error('Registro incompleto: generare e committare song-ids.json con AC01')
-  for (const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','music.ts','main.ts',...(fs.existsSync('preferences.ts') ? ['preferences.ts'] : []),...(fs.existsSync('playlist-ui.ts') ? ['playlist-ui.ts','playlists.ts','playlist-store.ts'] : []),'wake.ts','style.css','index.html','package.json'])
+  for (const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts','music.ts','main.ts',...(fs.existsSync('preferences.ts') ? ['preferences.ts'] : []),...(fs.existsSync('playlist-ui.ts') ? ['playlist-ui.ts','playlists.ts','playlist-store.ts'] : []),'wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   const replace = (text,from,to)=>{
     if (!text.includes(from)) throw Error('Pipeline v0.6a inattesa')
@@ -48,6 +48,9 @@ try {
     input.preferenceSnapshot = serializePreferences(readPreferences(fs.readFileSync(file,'utf8')))
   }
   if (liveData) input.liveSharedData = true
+  // Explicit candidate configuration. No remote branch or publication is
+  // created by this build; the final URL is coordinated in I05.
+  if (process.env.REPERTOIRE_BASE_URL) input.repertoireBaseUrl = process.env.REPERTOIRE_BASE_URL
   fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
   fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify(input))
   const manifest=join(tmp,'web/manifest.webmanifest')

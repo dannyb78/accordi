@@ -76,7 +76,7 @@ try{
   fs.writeFileSync(buildFile,buildCode.replace('const extra = {}','const extra = {PLAYLIST_SIMULATION:true}'))
 
   const mainFile = join(root,'main.ts')
-  const mainCode = fs.readFileSync(mainFile,'utf8')
+  const mainCode = fs.readFileSync(mainFile,'utf8').replace(/\r\n/g,'\n')
   const hookBoundary = '\n}\n\nconst persistentRepertoireEnabled'
   assert.ok(mainCode.includes(hookBoundary))
   fs.writeFileSync(mainFile,mainCode.replace(hookBoundary,`

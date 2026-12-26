@@ -11,13 +11,16 @@ import {createInterface} from 'node:readline'
 import {gzipSync} from 'node:zlib'
 import {readManifest,verifySnapshot} from './repertoire.ts'
 
-const [input, host, portString, ...clients] = process.argv.slice(2)
+const args = process.argv.slice(2)
+const diagnostic = args[0] === '--i04-observer'
+if(diagnostic)args.shift()
+const [input, host, portString, ...clients] = args
 const privateIPv4 = ip => isIPv4(ip) && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip)
 const port = Number(portString)
 assert.ok(input && privateIPv4(host) && Number.isInteger(port) && port >= 1024 && port <= 65535 &&
   clients.length >= 1 && clients.length <= 4 && clients.every(privateIPv4) &&
   !clients.includes(host) && new Set(clients).size === clients.length,
-  'Usage: node repertoire-real-lan.mjs <PRIVATE_LOCAL_ROOT> <private IPv4 host> <port> <client IPv4> [client IPv4...]')
+  'Usage: node repertoire-real-lan.mjs [--i04-observer] <PRIVATE_LOCAL_ROOT> <private IPv4 host> <port> <client IPv4> [client IPv4...]')
 const allowed = new Set([host,...clients])
 const repo = import.meta.dirname
 const privateRoot = fs.realpathSync(input)
@@ -49,7 +52,7 @@ const root=fs.mkdtempSync(path.join(privateRoot,'lan-test-'))
 const build=path.join(root,'build')
 const url='https://'+host+':'+port+'/'
 const session=randomBytes(6).toString('hex')
-const caName='Accordi-I027-'+session
+const caName=(diagnostic?'Accordi-I04-':'Accordi-I027-')+session
 let server, terminal, timer, remote=1, app='A', holding=false, closing=false
 const waiting=new Set()
 const counts=new Map()
@@ -98,14 +101,19 @@ try{
   fs.symlinkSync(path.join(repo,'node_modules'),path.join(build,'node_modules'),process.platform==='win32'?'junction':'dir')
   const manifestFile=path.join(build,'web','manifest.webmanifest')
   const webManifest=JSON.parse(fs.readFileSync(manifestFile,'utf8'))
-  fs.writeFileSync(manifestFile,JSON.stringify({...webManifest,name:'Accordi Collaudo I02.7',short_name:'Accordi Test'}))
+  fs.writeFileSync(manifestFile,JSON.stringify({...webManifest,name:diagnostic?'Accordi Collaudo I04':'Accordi Collaudo I02.7',short_name:'Accordi Test'}))
+  if(diagnostic) {
+    // Solo la copia temporanea, non il sorgente applicativo. Il worker
+    // verifica anche questo offline.js come una delle risorse normali.
+    fs.appendFileSync(path.join(build,'web','offline.js'),'\n'+fs.readFileSync(path.join(repo,'repertoire-i04-observer.js'),'utf8'))
+  }
   const buildInput=path.join(build,'build-input.json')
   fs.writeFileSync(buildInput,JSON.stringify({collections:base,persistentRepertoire:true,repertoireBaseUrl:url+'data/',
     playlistSnapshot:JSON.stringify(playlist),preferenceSnapshot:JSON.stringify(preferences)}))
   const apps=new Map()
   for(const version of ['A','B']){
     execFileSync(process.execPath,[path.join(build,'build-web.mjs')],{cwd:build,env:{...process.env,
-      REPERTOIRE_BUILD_INPUT:buildInput,APP_REVISION:'I027-'+version,CHORDS_RELEASE:'I027-'+session+'-'+version,
+      REPERTOIRE_BUILD_INPUT:buildInput,APP_REVISION:(diagnostic?'I04-':'I027-')+version,CHORDS_RELEASE:(diagnostic?'I04-':'I027-')+session+'-'+version,
       DATA_REVISION:'',APP_BUILD_TIME:new Date().toISOString()},stdio:'inherit'})
     const dist=path.join(build,'dist-web')
     const assets=new Map()
@@ -170,6 +178,7 @@ try{
   console.log(ssl('x509','-in','ca.pem','-noout','-fingerprint','-sha256').toString().trim())
   console.log('Test app: Accordi Test. CA name:',caName,'| closes in 2 hours')
   console.log('Commands: rev 1..5 | hold | release | app A/B | status | quit')
+  if(diagnostic)console.log('I04 observer enabled: wait for server waiting >0, release only in reader, wait for STAGING LETTORE OK before library. Page token must not change.')
   terminal=createInterface({input:process.stdin,output:process.stdout,terminal:!!process.stdin.isTTY})
   terminal.on('line',line=>{
     const cmd=line.trim()

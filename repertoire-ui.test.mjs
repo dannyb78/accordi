@@ -422,8 +422,16 @@ ${hookBoundary}`))
     }
     await page.goto(url);await ready()
     assert.deepEqual(await ids(),[east,west,south])
-    await page.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.active)
-    await reload()
+    // active can already exist while the worker is still activating.
+    // Do not reload before activation completes: this worker never claims clients.
+    await page.waitForFunction(async()=>{
+      const registration=await navigator.serviceWorker.getRegistration()
+      return registration?.active?.state==='activated' &&
+        !registration.installing && !registration.waiting
+    })
+    const installed=await page.reload()
+    assert.ok(installed?.fromServiceWorker(),'IL01: la navigazione deve essere servita dal worker attivato')
+    await ready()
     await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
     console.log('IL01 OK - avvio iniziale e worker attivo')
 
@@ -463,7 +471,9 @@ ${hookBoundary}`))
     console.log('IL03 OK - avvio e ritorno in libreria non promuovono pending implicita')
 
     await ctx.setOffline(true)
-    await reload()
+    const offlineResponse=await page.reload()
+    assert.ok(offlineResponse?.fromServiceWorker(),'IL04: riapertura servita dal worker senza rete')
+    await ready()
     assert.deepEqual(await ids(),[west,north,east])
     await readSong();assert.match(await page.textContent('article'),/Ambra/)
     await library()

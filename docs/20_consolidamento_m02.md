@@ -116,3 +116,8 @@ D52–D55 ratificate; sospensioni storiche superate, D45/D49–D51 preservate. P
 Specifiche funzionali D57–D60 in docs/05_decisions.md: #177 media (ritardo e scala velocità), #175 media (layout A), #178 bassa (impostazioni condivise).
 
 AC00 · 25/12/2026: P01–P04 accettate sulla base del resoconto AC03 e approvazione Daniele. Implementazione solo dopo accettazione M02; priorità e milestone invariate. 47 criteri pianificati, nessun test runtime; dettaglio asserzioni e contratti prima dell'implementazione. Sequenza #177, #175 (possibile PR comune con commit e criteri distinti), #178 indipendente, collaudo integrato. AC02 valuterà D22–D24 senza interrompere M02. D58/D60 accettate funzionalmente, contratto tecnico pendente. Nessuna modifica applicativa o deploy.
+
+
+## AC00 · D61 – Vincolo evolutivo I02 · 26 dicembre 2026
+
+Issue #185: gerarchia Pacchetto → Raccolta → Brano dopo M02. Verificare compatibilità evolutiva D50/D51/D51.11 durante le verifiche I02 già previste; riportare esito a conclusione I02 e segnalare ad AC00 solo incompatibilità rilevanti. Non interrompere I02, riaprire blocchi accettati o implementare pacchetti ora. I02.7 utilizzerà raccolte reali dalla directory locale accordi-repertorio-test, senza modificare CRD/UUID/repertorio ufficiale. D53, D50, D51 e sequenza M02 invariati.

@@ -18,8 +18,8 @@ Utilizzare l'italiano per coordinamento, documentazione, Issue, PR e messaggi di
 
 Prima di iniziare o riprendere un'attività:
 
-- Consultare README.md, AGENTS.md e la documentazione pertinente.
-- Consultare decisioni, requisiti, roadmap e Issue interessate.
+- Consultare README.md, AGENTS.md e docs/STATUS.md se presente nel branch effettivo.
+- Acquisire decisioni, requisiti, roadmap e Issue pertinenti al mandato. Consultare selettivamente le sezioni e i documenti specialistici necessari, secondo l'indice README; ampliare l'analisi quando dipendenze, rischio o divergenze lo richiedono. Non omettere verifiche obbligatorie.
 - Verificare branch, commit, PR e stato effettivo del repository.
 - Acquisire mandato, autorizzazioni e ultimo checkpoint verificato.
 - Segnalare eventuali divergenze tra documentazione, repository e informazioni ricevute.
@@ -219,6 +219,17 @@ Registrare su GitHub:
 Raggruppare aggiornamenti documentali omogenei, evitando PR ridondanti.
 
 Preservare la tracciabilità delle decisioni precedenti, indicando quando vengono superate.
+
+### Organizzazione e manutenzione
+
+Una sola fonte ufficiale per ciascun contenuto, con rinvii anziché duplicazioni:
+
+- README: presentazione, avvio rapido e indice; AGENTS: regole operative.
+- docs/STATUS.md: stato corrente, checkpoint, autorizzazioni e criticità residue; aggiornare ai checkpoint significativi, verificando comunque lo stato live.
+- docs/00–04: perimetro, requisiti, architettura, contratti dati e UI; 05: decisioni; 06: milestone e priorità; 07: criteri di collaudo; 08: cronologia delle versioni.
+- Documenti specialistici: specifiche operative, procedure e approfondimenti di competenza; Issue: stato delle singole attività; PR, commit e run: evidenze e risultati verificabili.
+
+Aggiornare la fonte competente e, solo se necessario, STATUS e roadmap. Non accodare lo stesso resoconto a più documenti. Se si compatta lo storico, preservare contenuti ancora vigenti, identificativi, criteri di accettazione, esiti e riferimenti a revisioni Git immutabili; verificare i collegamenti e non sovrascrivere modifiche concorrenti.
 
 Non utilizzare la documentazione per introdurre implicitamente nuovi requisiti.
 

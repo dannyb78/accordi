@@ -296,3 +296,8 @@ D52–D55 ratificate; sospensioni storiche superate, D45/D49–D51 preservate. P
 Specifiche funzionali D57–D60 in docs/05_decisions.md: #177 media (ritardo e scala velocità), #175 media (layout A), #178 bassa (impostazioni condivise).
 
 AC00 · 25/12/2026: P01–P04 accettate sulla base del resoconto AC03 e approvazione Daniele. Implementazione solo dopo accettazione M02; priorità e milestone invariate. 47 criteri pianificati, nessun test runtime; dettaglio asserzioni e contratti prima dell'implementazione. Sequenza #177, #175 (possibile PR comune con commit e criteri distinti), #178 indipendente, collaudo integrato. AC02 valuterà D22–D24 senza interrompere M02. D58/D60 accettate funzionalmente, contratto tecnico pendente. Nessuna modifica applicativa o deploy.
+
+
+## AC00 · D61 – Pacchetti e raccolte · 26 dicembre 2026
+
+[#185](https://github.com/dannyb78/accordi/issues/185), priorità alta dopo M02, milestone da definire: gerarchia Pacchetto → Raccolta → Brano, tre raccolte Scout reali, migrazione conservativa e aggiornamenti indipendenti. Specifiche tecniche e UI da approvare prima dello sviluppo. D53 e #41 invariati nel perimetro corrente. I02.7: collaudo multiraccolta con directory locale accordi-repertorio-test, senza modifiche al repertorio ufficiale. Nessuna variazione alla sequenza M02.

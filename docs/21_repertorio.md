@@ -231,3 +231,28 @@ atomica dello snapshot pending saranno introdotte in I02.5c.1.
 
 Nessuna integrazione con il lettore, modifica ai CRD,
 agli UUID, ai contratti condivisi, ai workflow o a main.
+
+### I02.5c.1a - Revisioni e concorrenza
+
+Data: 26 dicembre 2026.
+
+- Registrazione persistente della revisione massima accettata
+  e del relativo SHA-256 (highWater).
+- Aggiornamento atomico di pending e highWater.
+- Rifiuto delle revisioni obsolete.
+- Riconoscimento delle revisioni identiche.
+- Rifiuto delle revisioni conflittuali.
+- Protezione da scritture concorrenti sullo stesso database.
+- Compilazione TypeScript superata.
+- Regressione DB01-DB15: 15/15 superati.
+- Nuovi test DB16-DB22: 7/7 superati.
+- Nessuna nuova dipendenza.
+
+Il test di concorrenza utilizza due connessioni indipendenti
+allo stesso database Chromium.
+
+Restano da verificare la concorrenza tra finestre distinte,
+la promozione atomica, il recupero da dati locali danneggiati
+e il ripristino della copia precedente.
+
+Nessuna integrazione applicativa o modifica alla distribuzione.

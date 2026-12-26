@@ -322,6 +322,161 @@ try {
     console.log(id + ' OK')
   }
 
+  const revisions = await storagePage.evaluate(async code => {
+    const url = URL.createObjectURL(
+      new Blob([code], { type: 'text/javascript' })
+    )
+    const store = await import(url)
+    URL.revokeObjectURL(url)
+
+    async function fixture(revision, label = 'Test') {
+      const snapshot = {
+        schemaVersion: 1,
+        repertoireRevision: revision,
+        sourceRevision: 'a'.repeat(40),
+        collections: [{
+          collectionId: '11111111-1111-4111-8111-111111111111',
+          label,
+          catalog: [],
+          sources: {}
+        }]
+      }
+
+      const bytes = new TextEncoder().encode(
+        JSON.stringify(snapshot)
+      )
+
+      const digest = await crypto.subtle.digest(
+        'SHA-256', bytes
+      )
+
+      const manifest = {
+        schemaVersion: 1,
+        repertoireRevision: revision,
+        sourceRevision: snapshot.sourceRevision,
+        snapshot: {
+          path: `snapshots/${revision}/repertoire.json`,
+          bytes: bytes.length,
+          sha256: Array.from(
+            new Uint8Array(digest),
+            b => b.toString(16).padStart(2, '0')
+          ).join('')
+        }
+      }
+
+      return { manifest, bytes }
+    }
+
+    let db = await store.openRepertoireDB()
+
+    const stage = (record, connection = db) =>
+      store.stageRepertoireSnapshot(
+        connection, record.manifest, record.bytes
+      )
+
+    const highWater = () =>
+      store.readRepertoireRecord(
+        db, 'state', 'highWater'
+      )
+
+    const pending = () =>
+      store.readRepertoireRecord(
+        db, 'snapshots', 'pending'
+      )
+
+    async function matches(record) {
+      const high = await highWater()
+      const saved = await pending()
+
+      return high.revision ===
+          record.manifest.repertoireRevision &&
+        high.sha256 ===
+          record.manifest.snapshot.sha256 &&
+        JSON.stringify(saved.manifest) ===
+          JSON.stringify(record.manifest) &&
+        saved.bytes.length === record.bytes.length &&
+        saved.bytes.every((b, i) => b === record.bytes[i])
+    }
+
+    const r10 = await fixture(10)
+    const r9 = await fixture(9)
+    const conflict = await fixture(10, 'Diverso')
+    const r11 = await fixture(11)
+    const r12 = await fixture(12)
+    const r13 = await fixture(13)
+
+    const db16 =
+      await stage(r10) === 'staged' &&
+      await matches(r10)
+
+    const db17 =
+      await stage(r9) === 'obsolete' &&
+      await matches(r10)
+
+    const db18 =
+      await stage(r10) === 'unchanged' &&
+      await matches(r10)
+
+    let rejected = false
+
+    try {
+      await stage(conflict)
+    } catch (error) {
+      rejected =
+        error.message === 'Repertoire revision conflict'
+    }
+
+    const db19 = rejected && await matches(r10)
+
+    const db20 =
+      await stage(r11) === 'staged' &&
+      await matches(r11)
+
+    // Due connessioni indipendenti allo stesso database.
+    const second = await store.openRepertoireDB()
+
+    let db21
+
+    try {
+      const results = await Promise.all([
+        stage(r12, db),
+        stage(r13, second)
+      ])
+
+      db21 =
+        ['staged', 'obsolete'].includes(results[0]) &&
+        results[1] === 'staged' &&
+        await matches(r13)
+    } finally {
+      second.close()
+    }
+
+    db.close()
+    db = await store.openRepertoireDB()
+
+    const db22 =
+      await matches(r13) &&
+      await stage(r12) === 'obsolete' &&
+      await matches(r13)
+
+    db.close()
+
+    return {
+      DB16: db16,
+      DB17: db17,
+      DB18: db18,
+      DB19: db19,
+      DB20: db20,
+      DB21: db21,
+      DB22: db22
+    }
+  }, code)
+
+  for (const [id, passed] of Object.entries(revisions)) {
+    assert.equal(passed, true, id)
+    console.log(id + ' OK')
+  }
+
   await storagePage.close()
 
 } finally {

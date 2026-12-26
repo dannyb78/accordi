@@ -62,11 +62,19 @@ export type StoredRepertoire = {
   bytes: Uint8Array<ArrayBuffer>
 }
 
+
+export type RepertoireHighWater = {
+  revision: number
+  sha256: string
+}
+
+export type StageResult = 'staged' | 'unchanged' | 'obsolete'
+
 export async function stageRepertoireSnapshot(
   db: IDBDatabase,
   manifest: RepertoireManifest,
   bytes: Uint8Array<ArrayBuffer>
-): Promise<void> {
+): Promise<StageResult> {
   const record: StoredRepertoire = {
     manifest: structuredClone(manifest),
     bytes: new Uint8Array(bytes)
@@ -74,22 +82,71 @@ export async function stageRepertoireSnapshot(
 
   await verifySnapshot(record.bytes, record.manifest)
 
-  await new Promise<void>((resolve, reject) => {
+  const incoming: RepertoireHighWater = {
+    revision: record.manifest.repertoireRevision,
+    sha256: record.manifest.snapshot.sha256
+  }
+
+  return new Promise<StageResult>((resolve, reject) => {
     const transaction = db.transaction(
-      'snapshots',
+      ['snapshots', 'state'],
       'readwrite'
     )
 
-    transaction.objectStore('snapshots').put(
-      record,
-      'pending'
-    )
+    const snapshots = transaction.objectStore('snapshots')
+    const state = transaction.objectStore('state')
 
-    transaction.oncomplete = () => resolve()
+    let result: StageResult = 'staged'
+    let failure: Error | undefined
+
+    transaction.oncomplete = () => resolve(result)
+
     transaction.onabort = () =>
-      reject(transaction.error ?? new Error(
-        'Repertoire transaction aborted'
-      ))
-    transaction.onerror = () => reject(transaction.error)
+      reject(failure ?? transaction.error ??
+        new Error('Repertoire transaction aborted'))
+
+    const request = state.get('highWater')
+
+    request.onsuccess = () => {
+      try {
+        const current = request.result as
+          RepertoireHighWater | undefined
+
+        if (current !== undefined) {
+          if (
+            !current ||
+            !Number.isSafeInteger(current.revision) ||
+            current.revision <= 0 ||
+            typeof current.sha256 !== 'string' ||
+            !/^[0-9a-f]{64}$/.test(current.sha256)
+          ) {
+            throw new Error('Invalid repertoire high-water')
+          }
+
+          if (incoming.revision < current.revision) {
+            result = 'obsolete'
+            return
+          }
+
+          if (incoming.revision === current.revision) {
+            if (incoming.sha256 !== current.sha256) {
+              throw new Error('Repertoire revision conflict')
+            }
+
+            result = 'unchanged'
+            return
+          }
+        }
+
+        snapshots.put(record, 'pending')
+        state.put(incoming, 'highWater')
+      } catch (error) {
+        failure = error instanceof Error
+          ? error
+          : new Error(String(error))
+
+        transaction.abort()
+      }
+    }
   })
 }

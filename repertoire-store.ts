@@ -330,3 +330,26 @@ export async function rollbackRepertoireSnapshot(db: IDBDatabase,
   }
   throw new Error('Repertoire state changed repeatedly')
 }
+
+// Advisory preflight: avoid downloading an immutable snapshot already held
+// locally (also previous after rollback). No write is performed here; staging
+// still checks revision, integrity and the current state transactionally.
+export async function inspectRepertoireManifest(db: IDBDatabase,
+    manifest: RepertoireManifest): Promise<'download' | 'unchanged' | 'obsolete'> {
+  validateManifest(manifest)
+  const view = await readLocalState(db)
+  const high = highWater(view.highWater)
+  await assertConsistentHighWater(view, high)
+  if (!high || manifest.repertoireRevision > high.revision) return 'download'
+  if (manifest.repertoireRevision < high.revision) return 'obsolete'
+  if (manifest.snapshot.sha256 !== high.sha256) throw new Error('Repertoire revision conflict')
+  for (const key of slots) {
+    const candidate = stored(view[key])
+    if (!candidate || !sameIdentity(identity(candidate), high) || !await verified(candidate)) continue
+    const saved = candidate.manifest
+    if (saved.sourceRevision !== manifest.sourceRevision || saved.snapshot.bytes !== manifest.snapshot.bytes)
+      throw new Error('Repertoire manifest conflict')
+    return 'unchanged'
+  }
+  return 'download'
+}

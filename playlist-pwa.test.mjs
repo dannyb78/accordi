@@ -31,7 +31,7 @@ try {
     fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify({collections,playlistSnapshot:text,preferenceSnapshot:music(changed?4:2),playlistAdmin:true}))
     execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',CHORDS_RELEASE:rev}})
     const dir=join(tmp,'dist-web')
-    const files=new Map(fs.readdirSync(dir,{recursive:true}).filter(p=>fs.statSync(join(dir,p)).isFile()).map(p=>[p,fs.readFileSync(join(dir,p))]))
+    const files=new Map(fs.readdirSync(dir,{recursive:true}).filter(p=>fs.statSync(join(dir,p)).isFile()).map(p=>[p.replaceAll(String.fromCharCode(92),String.fromCharCode(47)),fs.readFileSync(join(dir,p))]))
     assert.equal(files.size,8)
     assert([...files.values()].every(b=>!b.includes(token)))
     return files

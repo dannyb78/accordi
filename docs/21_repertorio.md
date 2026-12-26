@@ -141,3 +141,32 @@ Nessuna pubblicazione remota, modifica workflow o nuova dipendenza.
 - Nessun merge, deploy, modifica workflow o nuova dipendenza.
 
 Prossimo blocco: I02.5 - Persistenza IndexedDB.
+
+## 11. Stabilizzazione anticipata I02.4 - 26/12/2026
+
+Checkpoint I02.4: f74d6430839a4269769eb280d03a3b857e94a159.
+Sequenza S01-S06 approvata da Daniele prima di I02.5.
+
+Interventi:
+- Integrazione di repertoire-ui.test.mjs nello script test:web.
+- Metadati deterministici nella fixture multi-web per equivalenza binaria A/rollback.
+- Normalizzazione dei separatori Windows nelle fixture playlist-pwa e shared-data-pwa.
+- Correzione in web/offline.js della cancellazione prematura della segnalazione di aggiornamento fallito.
+
+Regressione finale:
+- npm test: 82/82, 516 verifiche sorgenti, regressione musicale e Wake Lock positivi.
+- npm run test:web: 12/12 responsive, 33/33 verifiche dinamiche, aggiornamento e rollback positivi.
+- multi-web.test.mjs: positivo a 360, 768 e 1280 px.
+- playlist-pwa.test.mjs: positivo a tutte le tre risoluzioni.
+- shared-data-pwa.test.mjs: positivo a tutte le tre risoluzioni.
+- Tutte le suite eseguite con exit code 0.
+
+Le tre anomalie storiche Windows risultano risolte. Nessuna riduzione della copertura, aumento dei timeout o nuova dipendenza.
+Restano gli avvisi non bloccanti Vite e LF/CRLF.
+Restano previste la regressione generale I04 e la verifica completa del packaging I04/I05.
+
+Preparazione anticipata delle raccolte reali in directory locale separata accordi-repertorio-test, senza modificare il repertorio ufficiale.
+Collaudo multiraccolta reale previsto in I02.7. Migrazione definitiva Pacchetto/Raccolta rinviata a dopo M02.
+
+D50, D51 e sequenza M02 invariati. Nessuna modifica a CRD, UUID, workflow o main. Issue #163 ancora aperta.
+Prossima attivita: I02.5 - persistenza IndexedDB.

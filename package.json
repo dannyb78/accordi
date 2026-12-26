@@ -16,6 +16,6 @@
     "test:preferences": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck preferences.ts && node --test preferences.test.mjs",
     "dev": "vite",
     "build:web": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts && node build-web.mjs",
-    "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs"
+    "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs && node repertoire-ui.test.mjs"
   }
 }

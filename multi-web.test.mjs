@@ -49,7 +49,7 @@ function buildAll() {
     fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
     function build(collections,revision='') {
       fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify({collections}))
-      execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',CHORDS_RELEASE:revision}})
+      execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',CHORDS_RELEASE:revision,APP_REVISION:'test-revision',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
       const root = join(tmp,'dist-web')
       const files = new Map()
       for (const p of fs.readdirSync(root,{recursive:true}))

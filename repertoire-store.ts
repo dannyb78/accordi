@@ -1,4 +1,9 @@
 
+import {
+  verifySnapshot,
+  type RepertoireManifest
+} from './repertoire.ts'
+
 export const REPERTOIRE_DB = 'chords-repertoire'
 export const REPERTOIRE_DB_VERSION = 1
 
@@ -48,6 +53,43 @@ export function readRepertoireRecord(
 
     transaction.oncomplete = () => resolve(request.result)
     transaction.onabort = () => reject(transaction.error)
+    transaction.onerror = () => reject(transaction.error)
+  })
+}
+
+export type StoredRepertoire = {
+  manifest: RepertoireManifest
+  bytes: Uint8Array<ArrayBuffer>
+}
+
+export async function stageRepertoireSnapshot(
+  db: IDBDatabase,
+  manifest: RepertoireManifest,
+  bytes: Uint8Array<ArrayBuffer>
+): Promise<void> {
+  const record: StoredRepertoire = {
+    manifest: structuredClone(manifest),
+    bytes: new Uint8Array(bytes)
+  }
+
+  await verifySnapshot(record.bytes, record.manifest)
+
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(
+      'snapshots',
+      'readwrite'
+    )
+
+    transaction.objectStore('snapshots').put(
+      record,
+      'pending'
+    )
+
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () =>
+      reject(transaction.error ?? new Error(
+        'Repertoire transaction aborted'
+      ))
     transaction.onerror = () => reject(transaction.error)
   })
 }

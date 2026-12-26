@@ -205,3 +205,29 @@ successivi blocchi I02.5.
 
 Nessuna modifica ai CRD, agli identificativi permanenti,
 ai contratti condivisi, ai workflow o al branch main.
+
+
+### I02.5b.2 - Scrittura degli snapshot validati
+
+Data: 26 dicembre 2026.
+
+- Riutilizzo del validatore introdotto in I02.2.
+- Conservazione del manifest e dei byte originali.
+- Copia difensiva dei dati prima della verifica.
+- Scrittura transazionale dello snapshot pending.
+- Rifiuto dei dati incompleti, alterati o incoerenti.
+- Conservazione della copia pending dopo riapertura del database.
+- Protezione delle copie active e previous.
+- Compilazione TypeScript superata.
+- Regressione DB01-DB07: 7/7 superati.
+- Nuovi test DB08-DB15: 8/8 superati.
+- Nessuna nuova dipendenza.
+
+La persistenza dopo la chiusura completa dell'applicazione
+sara verificata in I02.5d.1.
+
+La protezione dalle revisioni concorrenti e la promozione
+atomica dello snapshot pending saranno introdotte in I02.5c.1.
+
+Nessuna integrazione con il lettore, modifica ai CRD,
+agli UUID, ai contratti condivisi, ai workflow o a main.

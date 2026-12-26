@@ -9,8 +9,22 @@ const watchdog = setTimeout(() => {
   process.exit(1)
 }, 30000)
 
+
+const validator = stripTypeScriptTypes(
+  readFileSync('repertoire.ts', 'utf8')
+)
+
+const validatorUrl = 'data:text/javascript;base64,' +
+  Buffer.from(validator).toString('base64')
+
 const source = readFileSync('repertoire-store.ts', 'utf8')
-const code = stripTypeScriptTypes(source)
+
+const code = stripTypeScriptTypes(source).replace(
+  /(['"])\.\/repertoire\.ts\1/,
+  JSON.stringify(validatorUrl)
+)
+
+assert.ok(code.includes(validatorUrl))
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM ||
@@ -157,6 +171,159 @@ try {
 
   assert.equal(result.preserved, 'unchanged')
   console.log('DB07 OK - Isolamento database')
+
+  const storagePage = await browser.newPage()
+
+  await storagePage.route('http://localhost:8765/**', route =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<html></html>'
+    })
+  )
+
+  await storagePage.goto('http://localhost:8765/')
+
+  const checks = await storagePage.evaluate(async code => {
+    const url = URL.createObjectURL(
+      new Blob([code], { type: 'text/javascript' })
+    )
+    const store = await import(url)
+    URL.revokeObjectURL(url)
+
+    const snapshot = {
+      schemaVersion: 1,
+      repertoireRevision: 3,
+      sourceRevision: 'a'.repeat(40),
+      collections: [{
+        collectionId: '11111111-1111-4111-8111-111111111111',
+        label: 'Raccolta di prova',
+        catalog: [],
+        sources: {}
+      }]
+    }
+
+    const bytes = new TextEncoder().encode(
+      JSON.stringify(snapshot)
+    )
+
+    const digest = await crypto.subtle.digest(
+      'SHA-256', bytes
+    )
+
+    const manifest = {
+      schemaVersion: 1,
+      repertoireRevision: 3,
+      sourceRevision: snapshot.sourceRevision,
+      snapshot: {
+        path: 'snapshots/3/repertoire.json',
+        bytes: bytes.length,
+        sha256: Array.from(
+          new Uint8Array(digest),
+          b => b.toString(16).padStart(2, '0')
+        ).join('')
+      }
+    }
+
+    let db = await store.openRepertoireDB()
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('snapshots', 'readwrite')
+      const records = tx.objectStore('snapshots')
+      records.put('active-probe', 'active')
+      records.put('previous-probe', 'previous')
+      tx.oncomplete = resolve
+      tx.onabort = () => reject(tx.error)
+    })
+
+    await store.stageRepertoireSnapshot(
+      db, manifest, bytes
+    )
+
+    const readPending = () =>
+      store.readRepertoireRecord(
+        db, 'snapshots', 'pending'
+      )
+
+    const matches = record =>
+      record !== undefined &&
+      JSON.stringify(record.manifest) ===
+        JSON.stringify(manifest) &&
+      record.bytes instanceof Uint8Array &&
+      record.bytes.length === bytes.length &&
+      record.bytes.every((b, i) => b === bytes[i])
+
+    const saved = await readPending()
+
+    const db08 = saved !== undefined
+    const db09 = matches(saved)
+
+    async function rejects(m, b, message) {
+      try {
+        await store.stageRepertoireSnapshot(db, m, b)
+        return false
+      } catch (error) {
+        return error.message.includes(message)
+      }
+    }
+
+    const db10 = await rejects(
+      manifest, bytes.slice(0, -1), 'size mismatch'
+    )
+
+    const altered = bytes.slice()
+    altered[0] ^= 1
+
+    const db11 = await rejects(
+      manifest, altered, 'SHA-256 mismatch'
+    )
+
+    const incoherent = structuredClone(manifest)
+    incoherent.sourceRevision = 'b'.repeat(40)
+
+    const db12 = await rejects(
+      incoherent, bytes, 'source revision mismatch'
+    )
+
+    const db14 = matches(await readPending())
+
+    db.close()
+    db = await store.openRepertoireDB()
+
+    const db13 = matches(await readPending())
+
+    const active = await store.readRepertoireRecord(
+      db, 'snapshots', 'active'
+    )
+
+    const previous = await store.readRepertoireRecord(
+      db, 'snapshots', 'previous'
+    )
+
+    const db15 =
+      active === 'active-probe' &&
+      previous === 'previous-probe'
+
+    db.close()
+
+    return {
+      DB08: db08,
+      DB09: db09,
+      DB10: db10,
+      DB11: db11,
+      DB12: db12,
+      DB13: db13,
+      DB14: db14,
+      DB15: db15
+    }
+  }, code)
+
+  for (const [id, passed] of Object.entries(checks)) {
+    assert.equal(passed, true, id)
+    console.log(id + ' OK')
+  }
+
+  await storagePage.close()
+
 } finally {
   await browser.close()
   clearTimeout(watchdog)

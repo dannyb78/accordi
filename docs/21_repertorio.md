@@ -170,3 +170,38 @@ Collaudo multiraccolta reale previsto in I02.7. Migrazione definitiva Pacchetto/
 
 D50, D51 e sequenza M02 invariati. Nessuna modifica a CRD, UUID, workflow o main. Issue #163 ancora aperta.
 Prossima attivita: I02.5 - persistenza IndexedDB.
+
+## 12. Accettazione I02.4 e avvio I02.5
+
+### Accettazione AC00
+
+AC00 ha accettato definitivamente I02.4 e la stabilizzazione S01-S06.
+
+Checkpoint: 6efb318e6802e5a3131b488fecdcbabcbe2dab4a.
+
+Restano confermati D50, D51 e la sequenza operativa M02.
+La verifica generale I04 e il consolidamento della distribuzione
+I05 rimangono da eseguire.
+
+### I02.5b.1 - Apertura e lettura IndexedDB
+
+Data: 26 dicembre 2026.
+
+- Database dedicato: chords-repertoire, versione 1.
+- Archivi interni: snapshots e state.
+- Apertura, lettura e gestione delle connessioni.
+- Compilazione TypeScript: superata.
+- Test Chromium DB01-DB07: 7/7 superati.
+- Verificata la gestione delle aperture bloccate e incompatibili.
+- Verificato l'isolamento rispetto agli altri database.
+- Nessuna nuova dipendenza.
+- Nessuna integrazione con il lettore in questa fase.
+- Risolte due anomalie nella preparazione dei test.
+- Avviso sperimentale Node limitato al codice di test.
+
+La scrittura degli snapshot validati e la gestione
+transazionale delle revisioni saranno affrontate nei
+successivi blocchi I02.5.
+
+Nessuna modifica ai CRD, agli identificativi permanenti,
+ai contratti condivisi, ai workflow o al branch main.

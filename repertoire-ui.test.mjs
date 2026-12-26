@@ -373,9 +373,9 @@ ${hookBoundary}`))
 
   // I02.5e.1: real application bootstrap with real IndexedDB and SW cache.
   // Synthetic records only, no GitHub credentials or remote writes.
-  const ctx=await browser.newContext({viewport:{width:360,height:720}})
+  const ctx=await browser.newContext({viewport:{width:360,height:720},serviceWorkers:'allow'})
   try{
-    const page=await ctx.newPage()
+    let page=await ctx.newPage()
     page.setDefaultTimeout(12000)
     const url='http://127.0.0.1:'+server.address().port+'/'
     const ready=async()=>{
@@ -429,10 +429,27 @@ ${hookBoundary}`))
       return registration?.active?.state==='activated' &&
         !registration.installing && !registration.waiting
     })
-    const installed=await page.reload()
-    assert.ok(installed?.fromServiceWorker(),'IL01: la navigazione deve essere servita dal worker attivato')
-    await ready()
-    await page.waitForFunction(()=>!!navigator.serviceWorker.controller)
+    // A worker without clients.claim() must control a newly opened client.
+    // Use the ordinary close/reopen path rather than reloading the initial client.
+    const openControlled=async label=>{
+      await page.close()
+      page=await ctx.newPage()
+      page.setDefaultTimeout(12000)
+      const response=await page.goto(url)
+      await ready()
+      const diagnostic=await page.evaluate(async()=>{
+        const registration=await navigator.serviceWorker.getRegistration()
+        const cacheNames=await caches.keys()
+        const cachedIndex=!!(await caches.match(new URL('index.html',location.href)))
+        return {url:location.href,scope:registration?.scope,active:registration?.active?.state,
+          controller:navigator.serviceWorker.controller?.scriptURL??null,cacheNames,cachedIndex,
+          online:navigator.onLine}
+      })
+      assert.ok(response?.fromServiceWorker() && diagnostic.controller,
+        label+': nuova navigazione non controllata dal worker '+JSON.stringify(diagnostic))
+    }
+    await openControlled('IL01')
+    assert.deepEqual(await ids(),[east,west,south])
     console.log('IL01 OK - avvio iniziale e worker attivo')
 
     const previousCollections=structuredClone(A)
@@ -471,9 +488,8 @@ ${hookBoundary}`))
     console.log('IL03 OK - avvio e ritorno in libreria non promuovono pending implicita')
 
     await ctx.setOffline(true)
-    const offlineResponse=await page.reload()
-    assert.ok(offlineResponse?.fromServiceWorker(),'IL04: riapertura servita dal worker senza rete')
-    await ready()
+    await openControlled('IL04')
+    assert.equal(await page.evaluate(()=>navigator.onLine),false)
     assert.deepEqual(await ids(),[west,north,east])
     await readSong();assert.match(await page.textContent('article'),/Ambra/)
     await library()

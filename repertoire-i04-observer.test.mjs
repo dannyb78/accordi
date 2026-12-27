@@ -32,7 +32,8 @@ function setup({bad=false,playing=true,reading=true}={}) {
     window:{addEventListener(){}},crypto:{subtle:webcrypto.subtle,randomUUID},Uint8Array,TextEncoder,scrollY:50,
     setTimeout(cb){timeout=cb},clearTimeout(){}
   }
-  runInNewContext(code,env)
+  // Reproduce the actual append boundary: offline.js ends in prepare() without a semicolon.
+  runInNewContext('async function prepare() {}\nprepare()\n'+code,env)
   return {panel,stats:()=>({reads,closes}),next:()=>timeout()}
 }
 async function waitPanel(panel, predicate) {

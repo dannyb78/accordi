@@ -12,6 +12,7 @@ import {createServer} from 'node:https'
 import {chromium} from 'playwright-core'
 import {applicationFiles} from './build-release.mjs'
 import {readReleaseInput,sha256} from './release-input.mjs'
+import {cleanupWorktrees} from './release-update-cleanup.mjs'
 
 const root=path.dirname(fileURLToPath(import.meta.url))
 const A='7cfaf6ccaba74148072d97f7964a5ba70037483b'
@@ -51,6 +52,7 @@ function input(dir,revision,id){
   return config
 }
 const worktrees=[]
+let primaryError
 let browser,server,ctx,served,remote=r1,allowRemote=true,serveShell=true
 let manifestHits=0,snapshotHits=0,sharedHits=0,shellHits=0
 const errors=[],unexpected=[]
@@ -273,14 +275,20 @@ try {
   assert.equal(snapshotHits,3);assert.deepEqual(unexpected,[]);assert.deepEqual(errors,[])
   assert.ok(sharedHits>=2)
   console.log('PK13 OK: official A → B → A, fallback incorporato in profilo nuovo; solo HTTPS loopback e risposte simulate, nessuna pubblicazione')
+} catch(error) {
+  primaryError=error
+  throw error
 } finally {
-  await ctx?.close();await browser?.close()
-  if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}
-  // Rimuovere prima il junction: non toccare mai node_modules originale.
-  for(const cwd of worktrees.reverse()){
-    const link=path.join(cwd,'node_modules')
-    if(fs.existsSync(link)){assert.ok(fs.lstatSync(link).isSymbolicLink());fs.unlinkSync(link)}
-    git('worktree','remove','--force',cwd)
-  }
-  fs.rmSync(tmp,{recursive:true,force:true})
+  const failures=[]
+  async function cleanup(action){try {await action()} catch(error){failures.push(error)}}
+  await cleanup(()=>ctx?.close())
+  await cleanup(()=>browser?.close())
+  await cleanup(async()=>{if(server?.listening){server.closeAllConnections();await new Promise((ok,fail)=>server.close(error=>error?fail(error):ok()))}})
+  await cleanup(()=>cleanupWorktrees(tmp,worktrees,cwd=>git('worktree','remove','--force',cwd)))
+  if(failures.length){
+    const error=new AggregateError(failures,'Cleanup PK13 incompleto')
+    // Un eventuale errore del test rimane l'errore principale.
+    if(primaryError)console.error(error)
+    else throw error
+  }else console.log('PK13 CLEANUP OK')
 }

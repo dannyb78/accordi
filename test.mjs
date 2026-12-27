@@ -11,13 +11,41 @@ import {parseLine,restore,shift} from './music.ts'
 const paths = JSON.parse(fs.readFileSync('sample.json'))
 for(const [input,up,down] of [
   ['Caug','Daug','Bbaug'],['C+','D+','Bb+'],['F#m+','G#m+','Em+'],['Daug/F#','Eaug/G#','Caug/E'],
-  ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/E#','A7/C#'],
+  ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/F','A7/C#'],
   ['F6/9','G6/9','Eb6/9'],['B7/4','C#7/4','A7/4'],['D/F#m',null,null]
 ]){
   assert.equal(shift(input,0), up === null ? null : input)
   assert.equal(shift(input,2),up)
   assert.equal(shift(input,-2),down)
 }
+// D56: verifica indipendente della classe di altezza e della grafia.
+const naturalPitch = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}
+const pitch = note => {
+  assert.match(note,/^[A-G][#b]?$/)
+  return (naturalPitch[note[0]] + (note[1]==='#'?1:note[1]==='b'?-1:0)+12)%12
+}
+const forbidden = /^(B#|E#|Cb|Fb)$/
+let d56Count=0
+for(const letter of Object.keys(naturalPitch)){
+  for(const accidental of ['','#','b']){
+    const original=letter+accidental
+    for(let steps=-12;steps<=12;steps++){
+      const actual=shift(original,steps)
+      assert.equal(pitch(actual),(pitch(original)+steps+12)%12,original+' '+steps)
+      if(steps===0) assert.equal(actual,original)
+      else assert.doesNotMatch(actual,forbidden)
+      d56Count++
+    }
+  }
+}
+assert.equal(d56Count,525)
+for(const [input,steps,expected] of [
+  ['D#',-3,'C'],['F#',-1,'F'],['Bb',1,'B'],['Eb',1,'E'],
+  ['D#m7',-3,'Cm7'],['F#sus4',-1,'Fsus4'],['B7/D#',2,'C#7/F'],
+  ['D#/G#',-3,'C/F'],['D#add9',-3,'Cadd9'],['D#6/9',-3,'C6/9'],
+  ['D/F#',-3,'B/D#'],['B#',0,'B#'],['C#7/E#',0,'C#7/E#']
+]) assert.equal(shift(input,steps),expected,input+' '+steps)
+console.log('D56:',d56Count,'note/trasposizioni verificate')
 let count=0, fallback=0, segments=0, alternative=0
 const sources = paths.map(path=>{
   const lines=fs.readFileSync(path,'utf8').split(/\r\n?|\n/)

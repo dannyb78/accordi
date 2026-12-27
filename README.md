@@ -87,3 +87,7 @@ Node 24, Python 3.11+ e `npm ci`. Vedi il [checkpoint I03](docs/20_consolidament
 Il solo candidato ufficiale è `dist/site/`. Le fixture hanno nome e
 destinazione distinti. Non distribuire directory di staging, sorgenti del
 repository intero o dati non autorizzati.
+
+## CI M02 (candidato I05)
+
+Durante lo sviluppo della futura distribuzione unica, mantenere la PR in Draft e raggruppare gli aggiornamenti. Al passaggio Ready, e ai successivi push rilevanti, è prevista la regressione completa sul candidato di merge. Il dispatch manuale di Test automatici PR con il numero PR collauda il merge con main; se il numero è vuoto, collauda solo lo SHA selezionato. Prima dell'integrazione verificare gli SHA e l'esito completo, non un job saltato. Per la suite locale condivisa, con dipendenze, Chromium, Python e archivio upstream I03 verificato, usare `npm run test:ci -- ARCHIVIO_UPSTREAM` (Windows: `npm.cmd`). Dettagli, limiti e stato di attivazione in [M02](docs/20_consolidamento_m02.md). Nessuna pubblicazione implicita.

@@ -1,66 +1,47 @@
 name: Test automatici PR
-
 on:
   pull_request:
     branches: [main]
-    # PR composte solo da Markdown sotto docs/ non avviano questa workflow.
-    # Le PR miste e ogni altro file continuano ad attivare la suite completa.
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft]
     paths-ignore:
       - 'docs/*.md'
       - 'docs/**/*.md'
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Numero PR da collaudare sul merge con main (vuoto = SHA selezionato, non prova del merge)
+        type: string
+        default: ''
 
 permissions: {}
-
+# Stesso gruppo automatico anche al ritorno Draft: annulla la regressione precedente.
+# Dispatch espliciti separati dagli automatici.
 concurrency:
-  group: test-pr-${{ github.event.pull_request.number || github.ref }}
+  group: test-pr-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    if: github.repository == 'dannyb78/accordi'
+    if: github.repository == 'dannyb78/accordi' && (github.event_name == 'workflow_dispatch' || (!github.event.pull_request.draft && github.event.action != 'converted_to_draft'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - name: Checkout del codice candidato
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
           fetch-depth: 0
 
-      # Se il workflow viene avviato (PR non esclusivamente documentale o dispatch),
-      # il job/check resta presente. Il controllo d'ambito è una difesa aggiuntiva.
-      - name: Determina l'ambito dei test
+      - name: Determina candidato e ambito
         id: scope
-        shell: bash
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [[ "$GITHUB_EVENT_NAME" != "pull_request" ]]; then
-            echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: esecuzione manuale, regressione completa richiesta."
-            exit 0
-          fi
-
-          if ! changed_files="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"; then
-            echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: confronto Git non disponibile; scelta prudenziale, regressione completa."
-            exit 0
-          fi
-
-          if [[ -z "$changed_files" ]]; then
-            echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: elenco modifiche vuoto; scelta prudenziale."
-          elif printf '%s\n' "$changed_files" | grep -Ev '^docs/.+\.md$' | grep -q .; then
-            echo "run_tests=true" >> "$GITHUB_OUTPUT"
-            echo "Motivo: almeno un file modificato non è Markdown sotto docs/."
-          else
-            echo "run_tests=false" >> "$GITHUB_OUTPUT"
-            echo "Motivo: tutti i file modificati sono Markdown sotto docs/; regressione applicativa non necessaria."
-          fi
+          MANUAL_PR: ${{ inputs.pr_number }}
+        run: node ci-pr-candidate.mjs prepare "$RUNNER_TEMP/ci-candidate.json"
 
       - name: Configura Node.js 24
         if: steps.scope.outputs.run_tests == 'true'
@@ -76,38 +57,42 @@ jobs:
           ./node_modules/.bin/playwright-core install --with-deps chromium
           echo "CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
 
-      - name: Regressione applicativa
+      - name: Archivio upstream fissato I03
         if: steps.scope.outputs.run_tests == 'true'
-        run: npm test
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://codeload.github.com/martijnversluis/ChordSheetJS/tar.gz/445f38ee269313be8ba7bc00aa4636af277075da -o "$RUNNER_TEMP/library.tar.gz"
+          printf '%s  %s\n' 560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157 "$RUNNER_TEMP/library.tar.gz" | sha256sum --check
+      - name: Regressione completa condivisa (I04, I05)
+        if: steps.scope.outputs.run_tests == 'true'
+        id: regression
+        run: npm run test:ci -- "$RUNNER_TEMP/library.tar.gz"
 
-      - name: Regressione web e PWA
+      - name: Rivalida candidato
         if: steps.scope.outputs.run_tests == 'true'
-        run: npm run test:web
-
-      - name: Regressione dati condivisi e PWA
-        if: steps.scope.outputs.run_tests == 'true'
-        run: node shared-data-pwa.test.mjs
-
-      - name: Verifica che il repertorio non sia stato modificato
-        if: steps.scope.outputs.run_tests == 'true'
-        run: git diff --exit-code -- songs/ song-ids.json
+        id: recheck
+        run: node ci-pr-candidate.mjs verify "$RUNNER_TEMP/ci-candidate.json"
 
       - name: Riepilogo
         if: always()
         env:
           RUN_TESTS: ${{ steps.scope.outputs.run_tests }}
+          REGRESSION: ${{ steps.regression.outcome }}
+          RECHECK: ${{ steps.recheck.outcome }}
         run: |
           {
             echo "## Test automatici PR"
-            if [[ "$RUN_TESTS" == "true" ]]; then
-              echo "- Ambito: regressione completa"
-              echo "- Node.js: $(node --version 2>/dev/null || echo non disponibile)"
-              echo "- npm test, npm run test:web e shared-data-pwa.test.mjs: eseguiti"
+            if [[ -f "$RUNNER_TEMP/ci-candidate.json" ]]; then
+              echo 'Candidato (base, head, merge):'
+              echo ' ```json'
+              cat "$RUNNER_TEMP/ci-candidate.json"
+              echo ' ```'
+            fi
+            if [[ "$RUN_TESTS" == "true" && "$REGRESSION" == "success" && "$RECHECK" == "success" ]]; then
+              echo "- Regressione completa e rivalidazione riuscite."
+            elif [[ "$RUN_TESTS" == "false" ]]; then
+              echo "- Solo Markdown sotto docs/: regressione non eseguita."
             else
-              echo "- Ambito: soli documenti Markdown sotto docs/"
-              echo "- Regressione applicativa: saltata intenzionalmente"
-              echo "- Installazione Node.js, dipendenze e Chromium: non eseguita"
+              echo "- Regressione non completata con esito positivo."
             fi
             echo "- Pubblicazione: nessuna"
-            echo "- Permessi: contents: read"
           } >> "$GITHUB_STEP_SUMMARY"

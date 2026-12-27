@@ -57,20 +57,7 @@ jobs:
           printf '%s  %s\n' 560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157 "$RUNNER_TEMP/library.tar.gz" | sha256sum --check
       - name: Regressione candidato effettivo (I04, I05)
         run: |
-          npm test
-          npm run test:web
-          npm run test:repertoire-sync
-          node repertoire-store.test.mjs
-          node repertoire-recovery.test.mjs
-          node multi-web.test.mjs
-          node playlist-ui.test.mjs
-          node playlist-pwa.test.mjs
-          node shared-data-pwa.test.mjs
-          npm run test:release
-          node --test repertoire-publish.test.mjs repertoire-pipeline.test.mjs release-pages-input.test.mjs release-update-cleanup.test.mjs
-          python3 -m unittest release_pages_site_test
-          node release-package.integration.mjs "$RUNNER_TEMP/library.tar.gz" --browser
-          git diff --exit-code -- songs/ song-ids.json collections.json playlists.json preferences.json
+          npm run test:ci -- "$RUNNER_TEMP/library.tar.gz"
           node release-pages-input.mjs verify "$RUNNER_TEMP/release-input" "$BUILD_ID"
       - name: Unica preparazione ufficiale e verifica finale
         run: |

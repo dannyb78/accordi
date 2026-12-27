@@ -20,6 +20,7 @@
     "test:web": "npm run build:web && node web.test.mjs && node update.test.mjs && node repertoire-ui.test.mjs",
     "build:release": "python prepare-official.py",
     "test:release": "node --test release.test.mjs && python -m unittest release_package_test",
-    "test:release:package": "node release-package.integration.mjs"
+    "test:release:package": "node release-package.integration.mjs",
+    "test:ci": "node ci-regression.mjs"
   }
 }

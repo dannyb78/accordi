@@ -1,6 +1,6 @@
 // I04 T01: only appended by the LAN test server to its private test shell.
 // Never included in the official application or its packaging.
-(() => {
+;(() => {
   const panel = document.createElement('output')
   panel.id = 'i04-observer'
   panel.setAttribute('aria-label','Diagnostica T01 (sola lettura)')

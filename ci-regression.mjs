@@ -10,6 +10,7 @@ export const steps=[
   ['npm','run','test:release'],
   ['node','--test','repertoire-publish.test.mjs','repertoire-pipeline.test.mjs','release-pages-input.test.mjs','release-update-cleanup.test.mjs','repertoire-i04-observer.test.mjs','ci-pr-candidate.test.mjs','release-recovery-check.test.mjs'],
   ['python','-m','unittest','release_pages_site_test','release_legacy_recovery_test'],
+  ['node','release-candidate.integration.mjs','--prepare-only'],
   ['node','release-package.integration.mjs','@archive','--browser']
 ]
 export const protectedPaths=['songs/','song-ids.json','collections.json','playlists.json','preferences.json']

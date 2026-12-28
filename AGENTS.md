@@ -140,6 +140,11 @@ In caso di dubbio sul perimetro autorizzato, chiedere conferma prima di interven
 
 Rispettare la strategia CI approvata, raggruppando gli aggiornamenti intermedi e verificando integralmente il candidato finale.
 
+- Un branch e una PR per blocco coerente di lavoro; non crearne altri per singoli file o checkpoint intermedi.
+- Mantenere Draft fino al candidato completo, quindi Ready per la regressione finale. Accorpare gli aggiornamenti documentali nella PR tecnica quando pertinente.
+- Verificare l'eliminazione automatica del branch dopo merge; riesaminare periodicamente i residui di PR chiuse senza merge, previa autorizzazione e verifica delle dipendenze.
+- Raggruppare gli aggiornamenti musicali autorizzati quando possibile, senza ritardare necessità operative o modificare i trigger approvati.
+
 Utilizzare PR Draft e Ready secondo le procedure documentate.
 
 Non ridurre la copertura dei test per diminuire il numero o la durata delle esecuzioni CI.

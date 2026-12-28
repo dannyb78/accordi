@@ -51,7 +51,7 @@ if (input) {
 }
 
 await build({
-  configFile: false, // vite.config.mjs genera l’intero repertorio locale
+  configFile: false, // Un solo builder PWA
   publicDir: false,
   base: './',
   plugins: [{

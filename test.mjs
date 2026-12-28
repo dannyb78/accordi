@@ -66,28 +66,31 @@ const sources = paths.map(path=>{
 })
 console.log({count,fallback,segments,alternative})
 import {buildFixture,checkFixture,checkCatalog} from './viewer.test.mjs'
-const catalog=JSON.parse(fs.readFileSync('dist/catalog.json'))
+import {compileFixture,serveFixture,openOffline} from './pwa-test-fixture.mjs'
+const catalog=compileFixture('dist/regression',{dataRoot:'.'})[0].catalog
+compileFixture('dist/regression-rollback',{dataRoot:'.',releaseId:'rf13-rollback'})
 buildFixture()
 buildMulti()
 buildChordTest()
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
+const servers=await Promise.all(['regression','fixture','multi','add-sus'].map(name=>serveFixture('dist/'+name+'/dist-web')))
+const [archive,fixture,multi,chords]=servers
 try{
  for(const width of [360,768,1280]){
   const page=await browser.newPage({viewport:{width,height:width===768?1024:800},isMobile:width<1000,hasTouch:width<1000})
   page.on('pageerror',err=>{throw err})
   const requests=[]
   page.on('request',r=>requests.push(r.url()))
-  await page.context().setOffline(true)
-  const url=new URL('./dist/ChordsViewer.html',import.meta.url).href
-  await page.goto(url)
+  const url=archive.url
+  await openOffline(page,url)
   assert.ok(await page.isHidden('#collection'))
   await checkCatalog(page,catalog)
   await page.screenshot({path:'dist/catalog-'+width+'.png'})
   const open = async path=>{
     const song=catalog.find(s=>s.path===path)
     assert.ok(song)
+    if(await page.isVisible('header')){await page.click('#library');await page.waitForSelector('#catalog')}
     await page.evaluate(id=>{
-      if(!document.querySelector('header').hidden)document.querySelector('#library').click()
       Array.from(document.querySelectorAll('#results button')).find(b=>b.value===id).click()
     },song.id)
   }
@@ -160,13 +163,13 @@ try{
   assert.equal(await distance(),0)
   assert.equal(await page.textContent('#play'),'Avvia')
   assert.equal(await page.textContent('#reset'),'0')
-  assert.deepEqual(requests,[url])
-  await checkFixture(page,width)
-  await testChords(page)
+  assert.ok(requests.every(request=>request.startsWith(url)))
+  await checkFixture(page,width,fixture.url)
+  await testChords(page,chords.url)
   await page.close()
-  await testMulti(browser,width)
+  await testMulti(browser,width,multi.url)
   await testOffline(browser,width,catalog,longest)
-  await testWake(browser,width,catalog.find(s=>s.path===longest).id)
+  await testWake(browser,width,catalog.find(s=>s.path===longest).id,archive.url)
   console.log(width,'OK')
  }
-} finally {await browser.close()}
+} finally {await browser.close();for(const server of servers)server.close()}

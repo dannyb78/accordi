@@ -1,5 +1,7 @@
 # 07 · Piano di collaudo
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 Per gli spostamenti confrontare numero, nomi relativi, modalità e SHA dei blob. Per il prototipo scegliere 10–15 brani con casi comuni e difficili e registrare commit, dispositivo, risultato atteso, osservato e anomalie.
 
 | Ingresso | +2 semitoni | Controllo |

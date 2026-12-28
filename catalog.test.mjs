@@ -4,12 +4,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { generate } from './catalog.mjs'
+import { loadCollections } from './collections.mjs'
 import { metadata, readTitle } from './metadata.ts'
 
-test('indice di build completo e ripetibile', () => {
-  const built = JSON.parse(fs.readFileSync('dist/catalog.json'))
+test('catalogo PWA completo e ripetibile', () => {
+  const built = loadCollections('.',{readOnly:true})[0].catalog
   const registry = fs.readFileSync('song-ids.json')
-  assert.deepEqual(generate(), built)
+  assert.deepEqual(generate('.',{readOnly:true}), built)
   assert.deepEqual(fs.readFileSync('song-ids.json'), registry)
   const paths = fs.readdirSync('songs', {recursive:true})
     .filter(p => /\.crd$/i.test(p) && fs.statSync(join('songs',p)).isFile())

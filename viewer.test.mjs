@@ -1,6 +1,8 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {compileFixture,openOffline} from './pwa-test-fixture.mjs'
+import {loadCollections} from './collections.mjs'
+export {compileFixture}
 
 const key = s=>s.toUpperCase().normalize('NFD').replace(/\p{M}/gu,'')
 const file = song=>song.path.split('/').at(-1)
@@ -33,9 +35,10 @@ export async function checkCatalog(page,catalog){
   assert.equal(await page.locator('#results button:visible').count(),catalog.length)
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   // Osserva solo nel test la sorgente consegnata al lettore prima della divisione in righe.
-  const opened=await page.evaluate(()=>{
+  const opened=await page.evaluate(async()=>{
     const back=document.querySelector('#library')
-    return Array.from(document.querySelectorAll('#results button'),button=>{
+    const opened=[]
+    for(const button of document.querySelectorAll('#results button')){
       let raw
       const split=String.prototype.split
       try {
@@ -48,9 +51,15 @@ export async function checkCatalog(page,catalog){
       const title=document.querySelector('h1').textContent
       const overflow=document.documentElement.scrollWidth>innerWidth
       if(document.querySelector('main').hidden)throw Error('Apertura fallita')
+      const returned=new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Ritorno alla libreria non completato')),5000)
+        window.addEventListener('popstate',()=>{clearTimeout(timer);resolve()},{once:true})
+      })
       back.click()
-      return [button.value,{raw,title,overflow}]
-    })
+      await returned
+      opened.push([button.value,{raw,title,overflow}])
+    }
+    return opened
   })
   const byId=new Map(opened)
   for(const song of catalog){
@@ -100,21 +109,9 @@ export function buildFixture(){
   compileFixture(root)
 }
 
-export function compileFixture(root){
-  fs.writeFileSync(root+'/preferences.json',JSON.stringify({version:1,preferences:[]}))
-  if (!fs.existsSync(root+'/playlists.json'))
-    fs.writeFileSync(root+'/playlists.json',JSON.stringify({version:1,playlists:[]}))
-  fs.mkdirSync(root+'/node_modules/chordsheetjs',{recursive:true})
-  fs.copyFileSync('node_modules/chordsheetjs/LICENSE',root+'/node_modules/chordsheetjs/LICENSE')
-  for(const path of ['main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts','music.ts','index.html','style.css',
-    'vite.config.mjs','collections.mjs','catalog.mjs','inline.mjs'])fs.copyFileSync(path,root+'/'+path)
-  execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root})
-  execFileSync(process.execPath,['inline.mjs'],{cwd:root})
-}
-
-export async function checkFixture(page,width){
-  await page.goto(new URL('./dist/fixture/dist/ChordsViewer.html',import.meta.url).href)
-  const songs=JSON.parse(fs.readFileSync(root+'/dist/catalog.json'))
+export async function checkFixture(page,width,url){
+  await openOffline(page,url)
+  const songs=loadCollections(root,{readOnly:true})[0].catalog
   await search(page,songs,'RENEE')
   await page.click('#results button:visible')
   assert.equal(await page.locator('article em').count(),0)

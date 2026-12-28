@@ -1,8 +1,6 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
+import {openOffline} from './pwa-test-fixture.mjs'
 
-const url=new URL('./dist/ChordsViewer.html',import.meta.url).href
-const local='http://localhost/'
 const state=async(page,wanted,text)=>{
   await page.waitForFunction(t=>document.querySelector('#wakeState').textContent===t,text,{timeout:3000})
   assert.equal(await page.getAttribute('#wake','aria-pressed'),String(wanted))
@@ -32,28 +30,28 @@ export function fake(){
   }})
 }
 
-export async function testWake(browser,width,longestId){
+export async function testWake(browser,width,longestId,url){
   const page=await browser.newPage({viewport:{width,height:800},isMobile:width<1000,hasTouch:width<1000})
   page.on('pageerror',err=>{throw err})
   page.setDefaultTimeout(4000)
-  // Origine loopback intercettata prima della rete, senza avviare un server.
-  await page.route(local,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(new URL(url))}))
-  for(const origin of [url,local]){
-    await page.goto(origin)
+  // Wake Lock nativo in contesto PWA sicuro, online e offline.
+  for(const offline of [false,true]){
+    if(offline)await openOffline(page,url)
+    else await page.goto(url)
     const secure=await page.evaluate(()=>isSecureContext)
     assert.equal(await page.locator('#wake svg').count(),1)
     assert.equal(await page.locator('#wake').innerText(),'')
     if(await page.isEnabled('#wake')){
       await page.click('#wake')
       await page.waitForFunction(()=>['Attivo','Richiesta rifiutata'].includes(document.querySelector('#wakeState').textContent))
-      console.log(width,origin===url?'file':'localhost',secure,await page.textContent('#wakeState'))
+      console.log(width,offline?'offline':'online',secure,await page.textContent('#wakeState'))
       await page.click('#wake')
       await state(page,false,'Disattivato')
     } else await state(page,false,secure?'Non disponibile':'Contesto non sicuro')
   }
 
   await page.addInitScript(fake)
-  await page.goto(url)
+  await openOffline(page,url)
   await state(page,false,'Disattivato')
   const toggle=()=>page.click('#wake')
   const open=()=>page.evaluate(id=>Array.from(document.querySelectorAll('#results button')).find(b=>b.value===id).click(),longestId)

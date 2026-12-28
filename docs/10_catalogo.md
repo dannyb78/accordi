@@ -1,5 +1,7 @@
 # v0.3 · Catalogo e ricerca locali
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 ## Prompt di avvio per AC01 · Archivio
 
 Opera come AC01 sotto il coordinamento AC00. Prendi in carico la [Issue #4](https://github.com/dannyb78/accordi/issues/4). Leggi README, AGENTS, docs/01–03, 05–07 e 09, verifica main e studia sample.json, vite.config.mjs, main.ts e music.ts. Preserva il lettore v0.2 e il campione di regressione.

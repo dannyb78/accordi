@@ -1,5 +1,7 @@
 # v0.6a · Raccolte indipendenti
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 ## Obiettivo e perimetro D19
 
 Dopo v0.5 realizzare la base per più raccolte musicali configurabili nello stesso progetto, in vista di playlist e preferenze. La demo HTTPS pubblicata resta 8ca66a1; main comprende già la correzione Indietro (#46). Nessuna nuova pubblicazione. Conservare sia HTML autonomo sia build web isolata. La distribuzione web resta limitata ai due esercizi sintetici approvati in D18; le prove multiraccolta utilizzano dati sintetici locali separati. Configurazioni di accesso per login e repository separati rimangono in #41 dopo v1.0.
@@ -53,7 +55,7 @@ La raccolta di prova esistente usa `.` con ID permanente `e30de93f-54af-498e-903
 1. Creare una cartella dedicata con sottocartella songs/ e registro song-ids.json inizialmente pari a `[]`. Usare un percorso relativo con /, senza .. o collegamenti simbolici. Non collocare raccolte sotto songs/ di un’altra, né in dist, dist-web, public, node_modules o .git. Git non conserva cartelle vuote, quindi per una songs/ vuota versionare anche un file .gitkeep.
 2. Generare una sola volta l’identificativo con `node -p "crypto.randomUUID()"`. Aggiungere una voce con UUID minuscolo univoco, label leggibile e root. Non riciclare UUID. Ogni registro conserva gli UUID dei brani, anche ritirati, della sola raccolta.
 3. Per cambiare nome modificare solo label. Per spostare una raccolta trasferire insieme songs/ e registro e aggiornare root. Conservare collectionId e UUID interni. Per il singolo CRD seguire [la procedura del registro](03_data_model.md). Non scambiare registri tra raccolte.
-4. Eseguire `npm run build`, controllare gli indici e il diff dei registri prima del commit. Riavviare Vite se già in esecuzione. Le nuove associazioni vengono scritte dopo la validazione di tutte le raccolte. Le scritture sono separate per registro. In caso di errore disco controllare i diff prima di riprovare.
+4. Per una configurazione locale autorizzata usare direttamente loadCollections, controllare il catalogo e il diff dei registri prima del commit; per il canale ufficiale vale I05. Le nuove associazioni vengono scritte dopo la validazione di tutte le raccolte. Le scritture sono separate per registro. In caso di errore disco controllare i diff prima di riprovare.
 5. La prima raccolta è la vista iniziale. I test storici usano la prima raccolta e il campione attuale. In caso di spostamento del campione rivedere anche i percorsi dei test storici.
 
 ### Contratto AC03

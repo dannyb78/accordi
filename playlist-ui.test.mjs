@@ -210,7 +210,15 @@ async function check(width,mode) {
   assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): 2026-12-23/)
   if (state) {
     const putsBefore = state.puts
+    // The status text can already be visible from startup. Wait for BOTH
+    // public GET responses of this refresh and its terminal UI state before
+    // filling the password field: the refresh redraws the settings panel.
+    const shared = ['playlists.json','preferences.json'].map(name=>
+      page.waitForResponse(r=>r.url()==='https://api.github.com/repos/dannyb78/accordi/contents/'+name+'?ref=main' &&
+        r.request().method()==='GET' && !r.request().headers().authorization && r.ok()))
     await click('Aggiorna dati condivisi')
+    await Promise.all(shared)
+    await page.locator('#connectionState[data-state=online]').waitFor()
     await checkText('Dati condivisi aggiornati · copia locale disponibile')
     assert.equal(state.puts,putsBefore,'Aggiornamento ospite non deve inviare PUT')
   }
@@ -223,8 +231,18 @@ async function check(width,mode) {
   if (mode==='pwa') return page.close()
   if (state) {
     state.wrong = true
+    const putsBefore = [state.puts,state.music.puts]
+    const account = page.waitForResponse(r=>r.url()==='https://api.github.com/user' &&
+      r.request().method()==='GET')
     await login()
+    const rejectedAccount = await account
+    assert.ok(rejectedAccount.ok(),'La risposta account simulata deve essere disponibile')
+    assert.equal(rejectedAccount.request().headers().authorization,'Bearer '+token)
+    assert.equal((await rejectedAccount.json()).login,'altro')
     await checkText('Account non amministratore')
+    await checkText('Sessione inattiva')
+    assert.equal(await page.getByRole('button',{name:'Logout',exact:true}).count(),0)
+    assert.deepEqual([state.puts,state.music.puts],putsBefore,'Account non amministratore non deve scrivere')
     state.wrong = false
     for (const [status,text] of [[401,'scaduto'],[404,'Risorsa'],[422,'Verifica dati'],[0,'Documento']]) {
       state.error = status
@@ -239,8 +257,14 @@ async function check(width,mode) {
   if (state) {
     await click('Impostazioni')
     const putsBefore = state.puts
+    const shared = ['playlists.json','preferences.json'].map(name=>
+      page.waitForResponse(r=>r.url()==='https://api.github.com/repos/dannyb78/accordi/contents/'+name+'?ref=main' &&
+        r.request().method()==='GET' && r.request().headers().authorization==='Bearer '+token && r.ok()))
     await click('Aggiorna dati condivisi')
+    await Promise.all(shared)
+    await page.locator('#connectionState[data-state=online]').waitFor()
     await checkText('Dati condivisi aggiornati')
+    await checkText('Sessione attiva')
     assert.equal(state.puts,putsBefore,'Aggiornamento amministratore deve soltanto rileggere')
   }
   await click('Libreria')

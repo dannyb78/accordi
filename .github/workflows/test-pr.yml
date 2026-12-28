@@ -45,15 +45,30 @@ jobs:
 
       - name: Configura Node.js 24
         if: steps.scope.outputs.run_tests == 'true'
+        id: node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
+          # Cache solo nel contesto PR, non nei dispatch che possono selezionare un altro candidato.
+          cache: ${{ github.event_name == 'pull_request' && 'npm' || '' }}
+          cache-dependency-path: package-lock.json
           package-manager-cache: false
 
-      - name: Installa dipendenze e Chromium
+      - name: Installa dipendenze npm
+        if: steps.scope.outputs.run_tests == 'true'
+        run: npm ci --no-fund --no-audit
+
+      - name: Cache Chromium (esperimento M03.5)
+        if: steps.scope.outputs.run_tests == 'true' && github.event_name == 'pull_request'
+        id: chromium-cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: pr-chromium-v1-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Installa Chromium e dipendenze di sistema
         if: steps.scope.outputs.run_tests == 'true'
         run: |
-          npm ci --no-fund --no-audit
           ./node_modules/.bin/playwright-core install --with-deps chromium
           echo "CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
 
@@ -76,6 +91,9 @@ jobs:
         if: always()
         env:
           RUN_TESTS: ${{ steps.scope.outputs.run_tests }}
+          NPM_CACHE: ${{ steps.node.outputs.cache-hit }}
+          CHROMIUM_CACHE: ${{ steps.chromium-cache.outputs.cache-hit }}
+          EVENT_NAME: ${{ github.event_name }}
           REGRESSION: ${{ steps.regression.outcome }}
           RECHECK: ${{ steps.recheck.outcome }}
         run: |
@@ -93,6 +111,10 @@ jobs:
               echo "- Solo Markdown sotto docs/: regressione non eseguita."
             else
               echo "- Regressione non completata con esito positivo."
+            fi
+            if [[ "$RUN_TESTS" == "true" && "$EVENT_NAME" == "pull_request" ]]; then
+              echo "- Cache npm (hit): ${NPM_CACHE:-no}"
+              echo "- Cache Chromium (hit): ${CHROMIUM_CACHE:-no}"
             fi
             echo "- Pubblicazione: nessuna"
           } >> "$GITHUB_STEP_SUMMARY"

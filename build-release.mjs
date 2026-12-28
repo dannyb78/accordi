@@ -24,7 +24,7 @@ export async function buildRelease(directory, destination) {
     }
     const inputPath = path.join(tmp,'input.json')
     fs.writeFileSync(inputPath,JSON.stringify(input))
-    const env = {...process.env, APP_REVISION:config.appRevision, APP_BUILD_TIME:config.builtAt,
+    const env = {...process.env, APP_REVISION:config.appRevision, APP_BUILD_TIME:config.builtAt, APP_VERSION:config.version,
       DATA_REVISION:config.sourceRevision, CHORDS_RELEASE:config.buildId, REPERTOIRE_BUILD_INPUT:inputPath}
     execFileSync(process.execPath,[path.join(root,'node_modules/typescript/bin/tsc'),'--noEmit',
       '--target','es2022','--moduleResolution','bundler','--module','esnext','--strict','--skipLibCheck',

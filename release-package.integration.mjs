@@ -68,6 +68,15 @@ with ZipFile(sys.argv[1]) as z:
       await page.goto(url)
       await page.locator('#results button').filter({hasText:'Controllo PK'}).waitFor()
       await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:15000})
+      const assertIdentity=async p=>{
+        await p.locator('#settings').click()
+        await p.getByText('Versione: '+release.config.version,{exact:true}).waitFor()
+        await p.getByText('Identificativo build: '+release.config.buildId,{exact:true}).waitFor()
+        await p.getByText('Revisione app: '+release.config.appRevision.slice(0,7),{exact:true}).waitFor()
+        await p.getByText('Build (UTC): '+release.config.builtAt.replace('T',' ').replace(/\.\d+Z$/,' UTC'),{exact:true}).waitFor()
+        await p.locator('#library').click()
+      }
+      await assertIdentity(page)
       for(const name of ['avvisi.txt','sorgenti.zip']) {
         assert.equal(await page.locator('a[href="./'+name+'"]').count(),1)
         const response=await context.request.get(url+name)
@@ -81,6 +90,7 @@ with ZipFile(sys.argv[1]) as z:
       const response=await offline.goto(url)
       assert.ok(response?.ok())
       assert.ok(await offline.evaluate(()=>!!navigator.serviceWorker.controller))
+      await assertIdentity(offline)
       await offline.locator('#results button').filter({hasText:'Controllo PK'}).click()
       assert.equal(await offline.locator('h1').innerText(),'Controllo PK')
       console.log('PK-BROWSER OK: avvisi e sorgenti online; avvio da worker e brano fallback offline con server fermo')

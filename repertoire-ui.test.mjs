@@ -109,8 +109,14 @@ ${hookBoundary}`))
     webmanifest:'application/manifest+json'
   }
 
+  // Count every shell request and deny network fallback during controlled probes.
+  let denyShell=false,shellRequests=0
   server=createServer((req,res)=>{
     const path=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
+    if(path==='index.html'){
+      shellRequests++
+      if(denyShell)return res.writeHead(503,{'Cache-Control':'no-store'}).end()
+    }
     if(path.includes('..'))
       return res.writeHead(404).end()
 
@@ -422,31 +428,58 @@ ${hookBoundary}`))
     }
     await page.goto(url);await ready()
     assert.deepEqual(await ids(),[east,west,south])
-    // active can already exist while the worker is still activating.
-    // Do not reload before activation completes: this worker never claims clients.
+    // Wait for installation/activation AND the offline-check reply.
+    // The worker deliberately does not claim the initial client.
     await page.waitForFunction(async()=>{
       const registration=await navigator.serviceWorker.getRegistration()
       return registration?.active?.state==='activated' &&
-        !registration.installing && !registration.waiting
+        !registration.installing && !registration.waiting &&
+        document.querySelector('#offline')?.textContent==='Disponibile offline'
     })
-    // A worker without clients.claim() must control a newly opened client.
-    // Use the ordinary close/reopen path rather than reloading the initial client.
+    // As in REAL03, deny the shell at the server itself. A successful response
+    // with an exact controller and zero shell requests proves worker navigation,
+    // even if Playwright's fromServiceWorker flag is not set by Chromium.
+    // Open a replacement tab before closing the old one; bounded retries cover
+    // the activation/client handover without claiming clients or changing the app.
     const openControlled=async label=>{
-      await page.close()
-      page=await ctx.newPage()
-      page.setDefaultTimeout(12000)
-      const response=await page.goto(url)
-      await ready()
-      const diagnostic=await page.evaluate(async()=>{
-        const registration=await navigator.serviceWorker.getRegistration()
-        const cacheNames=await caches.keys()
-        const cachedIndex=!!(await caches.match(new URL('index.html',location.href)))
-        return {url:location.href,scope:registration?.scope,active:registration?.active?.state,
-          controller:navigator.serviceWorker.controller?.scriptURL??null,cacheNames,cachedIndex,
-          online:navigator.onLine}
-      })
-      assert.ok(response?.fromServiceWorker() && diagnostic.controller,
-        label+': nuova navigazione non controllata dal worker '+JSON.stringify(diagnostic))
+      let last
+      denyShell=true
+      try{
+        const next=await ctx.newPage()
+        next.setDefaultTimeout(12000)
+        await page.close()
+        page=next
+        for(let attempt=1;attempt<=3;attempt++){
+          const count=shellRequests
+          let response,navigationError
+          try{response=await page.goto(url)}catch(e){navigationError=String(e)}
+          if(response?.ok()){
+            await ready()
+            await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:2000}).catch(()=>{})
+            last=await page.evaluate(async()=>{
+              const registration=await navigator.serviceWorker.getRegistration()
+              const cacheNames=await caches.keys()
+              const cachedIndex=!!(await caches.match(new URL('index.html',location.href)))
+              return {url:location.href,scope:registration?.scope,active:registration?.active?.state,
+                controller:navigator.serviceWorker.controller?.scriptURL??null,cacheNames,cachedIndex,
+                online:navigator.onLine}
+            })
+          }else last={navigationError}
+          last={...last,attempt,status:response?.status()??null,
+            playwrightSW:!!response?.fromServiceWorker(),shellRequests:shellRequests-count}
+          console.log(label+' worker evidence',JSON.stringify(last))
+          if(response?.ok()&&last.url===url&&last.scope===url&&last.active==='activated'&&
+            last.controller===new URL('sw.js',url).href&&last.cachedIndex&&last.shellRequests===0)return
+          if(attempt<3){
+            const replacement=await ctx.newPage()
+            replacement.setDefaultTimeout(12000)
+            await page.close()
+            page=replacement
+            await new Promise(r=>setTimeout(r,250))
+          }
+        }
+        assert.fail(label+': navigazione da worker non verificata '+JSON.stringify(last))
+      }finally{denyShell=false}
     }
     await openControlled('IL01')
     assert.deepEqual(await ids(),[east,west,south])

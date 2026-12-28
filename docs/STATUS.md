@@ -23,3 +23,6 @@ M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza s
 ### D62 · Collaudo repertorio reale
 
 Daniele conferma acquisizione automatica e apertura offline di Cristo speranza delle genti. Run 52358917797 success; UUID 679d25c0-66ec-4b7e-b19c-cd5e54c252cd registrato; main cbf4496e858adfdc1d11ab02d6f537aa8e66b070, repertoire-data 5e0919e2e5a9ff97f51489e27e364d2b5e0ee0fc, revisione 3. Ruleset invariato, nessuna build applicativa. Riserva pipeline D62 superata.
+
+## D61 · Checkpoint architetturale
+A–G ratificate da Daniele; H versione v0.8.0 proposta. P01/P02 autorizzati solo per contratto e preparazione tecnica; AC01 priorità D63, AC02 coordinamento, AC03 in attesa del contratto. Nessuna implementazione o migrazione autorizzata; R1 separato. [Piano](23_pacchetti.md).

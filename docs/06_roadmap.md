@@ -16,8 +16,8 @@
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
 | v0.7 RF12/RF23 · accettate | D24, D36, D49; dati condivisi indipendenti, #22/#67 chiuse. [Specifiche](18_preferenze.md); bozze offline #132 fuori perimetro. |
 | M02 Consolidamento architetturale · accettata; riserva #137 superata | [Piano M02](20_consolidamento_m02.md); stato in STATUS. Prima di v0.8. |
-| M03 Pulizia generale · verifica conclusiva completata, accettazione pendente | Documenti, branch, PR, Issue, workflow, codice, configurazioni e verifica finale; prima dello sviluppo funzionale. |
-| v0.8 Gestione repertorio | Editor CRD (#164), gestione conflitti, importazione singolo CRD (#76); RF21 rinviata senza milestone |
+| M03 Pulizia generale · accettata | Documenti, branch, PR, Issue, workflow, codice, configurazioni e verifica finale; prima dello sviluppo funzionale. |
+| v0.8 Gestione repertorio | Editor CRD (#164), gestione conflitti, importazione singolo CRD (#76); RF21 superato da D63 |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
@@ -26,7 +26,7 @@
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
-| Alta | [#185](https://github.com/dannyb78/accordi/issues/185) pacchetti | Dopo M03, milestone da definire; compatibilità I02 acquisita |
+| Alta | [#185](https://github.com/dannyb78/accordi/issues/185) pacchetti | Dopo D63; A–G ratificate, P01/P02 preparazione autorizzata; versione da ratificare; [piano](23_pacchetti.md) |
 | Media | #177 ritardo/scala velocità; #175 layout | Dopo M03, sequenza D57–D59; possibile PR comune |
 | Media | #164 editor CRD; #76 importazione | v0.8 |
 | Alta | #165 notazione italiana/internazionale | Dopo M03, milestone da confermare |

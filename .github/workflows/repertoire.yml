@@ -1,0 +1,78 @@
+name: Repertorio indipendente
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'songs/**'
+      - 'song-ids.json'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Operazione (bootstrap solo alla prima attivazione autorizzata)
+        type: choice
+        options: [sync, bootstrap, rollback]
+        default: sync
+      source_revision:
+        description: SHA storico completo su main, solo per rollback
+        type: string
+        default: ''
+      publish:
+        description: Autorizzo la pubblicazione del repertorio
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: repertoire-data
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # I05 candidato: il push automatico rimane disattivato fino a I06.
+    if: github.repository == 'dannyb78/accordi' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.ACCORDI_REPERTOIRE_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Controlli sintetici pubblicazione, senza Vite
+        run: node --test repertoire-publish.test.mjs repertoire-pipeline.test.mjs
+
+  publish:
+    needs: verify
+    if: >-
+      ${{ github.repository == 'dannyb78/accordi' && github.ref == 'refs/heads/main' &&
+      vars.ACCORDI_REPERTOIRE_ENABLED == 'true' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Prepara e pubblica manifest e snapshot
+        env:
+          OPERATION: ${{ inputs.operation || 'sync' }}
+          HISTORICAL_SHA: ${{ inputs.source_revision || '' }}
+          APP_SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          trigger=--manual
+          if [[ "$EVENT_NAME" == push ]]; then trigger=--auto; fi
+          node repertoire-pipeline.mjs "$OPERATION" "$HISTORICAL_SHA" --write "$APP_SHA" "$trigger"

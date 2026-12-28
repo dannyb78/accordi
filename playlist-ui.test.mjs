@@ -28,20 +28,17 @@ fs.writeFileSync(root+'playlists.json',snapshot)
 const build = file=>execFileSync(process.execPath,[file],{cwd:root})
 const config = root+'vite.config.mjs'
 fs.writeFileSync(config,fs.readFileSync(config,'utf8').replace('define: {','define: { PLAYLIST_SIMULATION:true,'))
-execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root})
+execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root,env:{...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
 build('inline.mjs')
 const html = new URL('./'+root+'dist/ChordsViewer.html',import.meta.url).href
 fs.cpSync('web',root+'web',{recursive:true})
 // La copia di prova non deve poter inviare richieste remote se riutilizzata.
 fs.writeFileSync(root+'playlist-store.ts',fs.readFileSync(root+'playlist-store.ts','utf8')
   .replace('enabled && location.protocol', "enabled && location.origin==='https://m03.invalid' && location.protocol"))
-const script = fs.readFileSync('build-web.mjs','utf8')
-  .replace(/SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/,()=>
-    'LIVE_SHARED_DATA:true, PLAYLIST_ADMIN:true, PREFERENCE_SNAPSHOT:'+JSON.stringify(JSON.stringify(music))+', PLAYLIST_SNAPSHOT:'+JSON.stringify(JSON.stringify(snapshot))+
-    ', SONG_COLLECTIONS:'+JSON.stringify(JSON.stringify(sets)))
-fs.writeFileSync(root+'build-web.mjs',script)
+fs.copyFileSync('build-web.mjs',root+'build-web.mjs')
+fs.writeFileSync(root+'build-input.json',JSON.stringify({collections:sets,playlistSnapshot:snapshot,preferenceSnapshot:music,playlistAdmin:true,liveSharedData:true}))
 execFileSync(process.execPath,['build-web.mjs'],{cwd:root,env:{
-  ...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',
+  ...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',APP_REVISION:'test-app',DATA_REVISION:'test-data',
   APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'
 }})
 const assets = root+'dist-web/'
@@ -213,7 +210,15 @@ async function check(width,mode) {
   assert.match(await page.locator('#lists').innerText(),/Build \(UTC\): 2026-12-23/)
   if (state) {
     const putsBefore = state.puts
+    // The status text can already be visible from startup. Wait for BOTH
+    // public GET responses of this refresh and its terminal UI state before
+    // filling the password field: the refresh redraws the settings panel.
+    const shared = ['playlists.json','preferences.json'].map(name=>
+      page.waitForResponse(r=>r.url()==='https://api.github.com/repos/dannyb78/accordi/contents/'+name+'?ref=main' &&
+        r.request().method()==='GET' && !r.request().headers().authorization && r.ok()))
     await click('Aggiorna dati condivisi')
+    await Promise.all(shared)
+    await page.locator('#connectionState[data-state=online]').waitFor()
     await checkText('Dati condivisi aggiornati · copia locale disponibile')
     assert.equal(state.puts,putsBefore,'Aggiornamento ospite non deve inviare PUT')
   }
@@ -226,8 +231,18 @@ async function check(width,mode) {
   if (mode==='pwa') return page.close()
   if (state) {
     state.wrong = true
+    const putsBefore = [state.puts,state.music.puts]
+    const account = page.waitForResponse(r=>r.url()==='https://api.github.com/user' &&
+      r.request().method()==='GET')
     await login()
+    const rejectedAccount = await account
+    assert.ok(rejectedAccount.ok(),'La risposta account simulata deve essere disponibile')
+    assert.equal(rejectedAccount.request().headers().authorization,'Bearer '+token)
+    assert.equal((await rejectedAccount.json()).login,'altro')
     await checkText('Account non amministratore')
+    await checkText('Sessione inattiva')
+    assert.equal(await page.getByRole('button',{name:'Logout',exact:true}).count(),0)
+    assert.deepEqual([state.puts,state.music.puts],putsBefore,'Account non amministratore non deve scrivere')
     state.wrong = false
     for (const [status,text] of [[401,'scaduto'],[404,'Risorsa'],[422,'Verifica dati'],[0,'Documento']]) {
       state.error = status
@@ -242,8 +257,14 @@ async function check(width,mode) {
   if (state) {
     await click('Impostazioni')
     const putsBefore = state.puts
+    const shared = ['playlists.json','preferences.json'].map(name=>
+      page.waitForResponse(r=>r.url()==='https://api.github.com/repos/dannyb78/accordi/contents/'+name+'?ref=main' &&
+        r.request().method()==='GET' && r.request().headers().authorization==='Bearer '+token && r.ok()))
     await click('Aggiorna dati condivisi')
+    await Promise.all(shared)
+    await page.locator('#connectionState[data-state=online]').waitFor()
     await checkText('Dati condivisi aggiornati')
+    await checkText('Sessione attiva')
     assert.equal(state.puts,putsBefore,'Aggiornamento amministratore deve soltanto rileggere')
   }
   await click('Libreria')

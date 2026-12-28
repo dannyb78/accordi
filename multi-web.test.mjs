@@ -44,15 +44,12 @@ function buildAll() {
   // parametro della build pubblicabile abilita i dati multiraccolta.
   const tmp = fs.mkdtempSync('.m03-')
   try {
-    for (const p of ['web','metadata.ts','collections.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+    for (const p of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
       fs.cpSync(p,join(tmp,p),{recursive:true})
-    const script = fs.readFileSync('build-web.mjs','utf8')
-    const binding = /SONG_COLLECTIONS: JSON\.stringify\(\[\{[\s\S]*?\}\]\)/
-    assert.match(script,binding)
+    fs.copyFileSync('build-web.mjs',join(tmp,'build-web.mjs'))
     function build(collections,revision='') {
-      const code = script.replace(binding,()=> 'SONG_COLLECTIONS: '+JSON.stringify(JSON.stringify(collections)))
-      fs.writeFileSync(join(tmp,'build-web.mjs'),code)
-      execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,CHORDS_RELEASE:revision}})
+      fs.writeFileSync(join(tmp,'build-input.json'),JSON.stringify({collections}))
+      execFileSync(process.execPath,['build-web.mjs'],{cwd:tmp,env:{...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',CHORDS_RELEASE:revision,APP_REVISION:'test-revision',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
       const root = join(tmp,'dist-web')
       const files = new Map()
       for (const p of fs.readdirSync(root,{recursive:true}))

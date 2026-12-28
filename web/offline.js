@@ -102,24 +102,26 @@ renderConnection()
 renderUpdate()
 
 function monitor(registration) {
+  let updateFailed = false
   function show() {
     updateInstalling = !!registration.installing
     updateAvailable = !!(registration.waiting && registration.active)
     notice.textContent = updateAvailable
       ? 'Aggiornamento pronto. Chiudi tutte le finestre di Chords Viewer e riapri.'
-      : ''
+      : updateFailed ? 'Aggiornamento non riuscito. Versione attuale mantenuta.' : ''
     renderConnection()
     renderUpdate()
   }
   function watch() {
     const worker = registration.installing
     if (!worker) { show(); return }
+    updateFailed = false
     updateInstalling = true
     renderConnection()
     const upgrading = !!registration.active
     worker.addEventListener('statechange',()=>{
       if (worker.state === 'redundant' && !registration.waiting) {
-        if (upgrading) notice.textContent = 'Aggiornamento non riuscito. Versione attuale mantenuta.'
+        if (upgrading) updateFailed = true
         else setOfflineReady(false)
       }
       show()

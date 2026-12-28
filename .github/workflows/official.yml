@@ -1,0 +1,101 @@
+name: Pubblica Accordi ufficiale
+on:
+  workflow_dispatch:
+    inputs:
+      selection:
+        description: JSON selezione approvata (SHA app/dati/condivisi/sorgente e hash snapshot/playlist/preferenze, versione)
+        type: string
+        required: true
+      publish:
+        description: Autorizzo la pubblicazione ufficiale
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Il gate è una proposta I05, non configurata. Solo main e dispatch esplicito.
+    if: github.repository == 'dannyb78/accordi' && github.ref == 'refs/heads/main' && (!inputs.publish || vars.ACCORDI_OFFICIAL_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      app_revision: ${{ steps.selection.outputs.app_revision }}
+      data_commit: ${{ steps.selection.outputs.data_commit }}
+    env:
+      RELEASE_SELECTION: ${{ inputs.selection }}
+      BUILD_ID: official-${{ github.run_id }}-${{ github.run_attempt }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Selezione immutabile degli input approvati
+        id: selection
+        run: |
+          node release-pages-input.mjs prepare "$RUNNER_TEMP/release-input" "$BUILD_ID"
+          node --input-type=module -e 'import {readSelection} from "./release-pages-input.mjs";const s=readSelection(process.env.RELEASE_SELECTION);console.log("app_revision="+s.appRevision);console.log("data_commit="+s.dataCommit)' >> "$GITHUB_OUTPUT"
+      - name: Dipendenze e Chromium
+        run: |
+          npm ci --no-fund --no-audit
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          echo "CHROMIUM=$(node -e "console.log(require('playwright-core').chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Archivio upstream fissato I03
+        run: |
+          curl --fail --silent --show-error --location --retry 3 https://codeload.github.com/martijnversluis/ChordSheetJS/tar.gz/445f38ee269313be8ba7bc00aa4636af277075da -o "$RUNNER_TEMP/library.tar.gz"
+          printf '%s  %s\n' 560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157 "$RUNNER_TEMP/library.tar.gz" | sha256sum --check
+      - name: Regressione candidato effettivo (I04, I05)
+        run: |
+          npm run test:ci -- "$RUNNER_TEMP/library.tar.gz"
+          node release-pages-input.mjs verify "$RUNNER_TEMP/release-input" "$BUILD_ID"
+      - name: Unica preparazione ufficiale e verifica finale
+        run: |
+          python3 prepare-official.py "$RUNNER_TEMP/release-input" "$RUNNER_TEMP/library.tar.gz"
+          node release-pages-browser.mjs "$RUNNER_TEMP/release-input"
+          python3 verify-pages-site.py dist/site "$RUNNER_TEMP/release-input" "$RUNNER_TEMP/library.tar.gz"
+          node release-pages-input.mjs verify "$RUNNER_TEMP/release-input" "$BUILD_ID"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        if: inputs.publish && vars.ACCORDI_OFFICIAL_ENABLED == 'true'
+        with:
+          path: dist/site
+          retention-days: 1
+
+  deploy:
+    needs: build
+    if: >-
+      ${{ github.repository == 'dannyb78/accordi' && github.ref == 'refs/heads/main' &&
+      inputs.publish && vars.ACCORDI_OFFICIAL_ENABLED == 'true' && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Riferimenti ancora uguali al candidato verificato
+        env:
+          APP_SHA: ${{ needs.build.outputs.app_revision }}
+          DATA_SHA: ${{ needs.build.outputs.data_commit }}
+          GIT_TERMINAL_PROMPT: '0'
+        shell: bash
+        run: |
+          [[ "$APP_SHA" =~ ^[0-9a-f]{40}$ && "$DATA_SHA" =~ ^[0-9a-f]{40}$ ]]
+          refs="$(git ls-remote --heads https://github.com/dannyb78/accordi.git refs/heads/main refs/heads/repertoire-data)"
+          [[ "$(awk '$2=="refs/heads/main"{print $1}' <<<"$refs")" == "$APP_SHA" ]]
+          [[ "$(awk '$2=="refs/heads/repertoire-data"{print $1}' <<<"$refs")" == "$DATA_SHA" ]]
+      - name: Pubblica soltanto l'artefatto verificato della run
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

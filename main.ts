@@ -8,9 +8,15 @@ import { readTitle } from './metadata'
 import './style.css'
 import { parseLine, shift } from './music'
 import { setupWakeLock } from './wake'
-import { resolveSong, type Collection, type SongRef } from './collections.js'
+import { type Collection, type SongRef } from './collections.js'
 
+import { createRepertoireLoader, createPersistentRepertoireLoader } from './repertoire-loader.ts'
+
+import { setupRepertoireSession } from './repertoire-session.ts'
+
+declare const REPERTOIRE_BASE_URL: string
 declare const SONG_COLLECTIONS: readonly Collection[]
+declare const PERSISTENT_REPERTOIRE: boolean
 declare const APP_RELEASE: string
 const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() => {
   try {
@@ -18,15 +24,26 @@ const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() 
     return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
   } catch { return {} }
 })()
-const collections = SONG_COLLECTIONS
+function startApplication(repertoire:ReturnType<typeof createRepertoireLoader>, remoteBase?: string) {
 const picker = document.querySelector<HTMLSelectElement>('#collection')!
-const multiple = collections.length > 1
-document.querySelector<HTMLElement>('#collectionPicker')!.hidden = !multiple
-const views = new Map(collections.map(collection => {
-  picker.add(new Option(collection.label, collection.collectionId))
-  return [collection.collectionId, {collection, filter:'', position:0}]
-}))
-let view = views.get(collections[0].collectionId)!
+type CollectionView = {collection:Collection,filter:string,position:number}
+const views = new Map<string,CollectionView>()
+function rebuildViews(preferred?:string) {
+  const previous = new Map(views)
+  const collections = repertoire.collections()
+  views.clear()
+  picker.replaceChildren()
+  for (const collection of collections) {
+    const old = previous.get(collection.collectionId)
+    views.set(collection.collectionId,{collection,filter:old?.filter ?? '',position:old?.position ?? 0})
+    picker.add(new Option(collection.label,collection.collectionId))
+  }
+  document.querySelector<HTMLElement>('#collectionPicker')!.hidden = collections.length <= 1
+  const selected = views.get(preferred ?? '') ?? views.get(collections[0].collectionId)!
+  picker.value = selected.collection.collectionId
+  return selected
+}
+let view = rebuildViews()
 const catalog = document.querySelector<HTMLElement>('#catalog')!
 const query = document.querySelector<HTMLInputElement>('#query')!
 const clear = document.querySelector<HTMLButtonElement>('#clear')!
@@ -38,6 +55,8 @@ const back = document.querySelector<HTMLButtonElement>('#back')!
 const wake = document.querySelector<HTMLButtonElement>('#wake')!
 setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
+let repertoireSession: ReturnType<typeof setupRepertoireSession> | undefined
+let drawRepertoireStatus: (() => void) | undefined
 
 const article = document.querySelector('article')!
 const songHeading = document.querySelector<HTMLHeadingElement>('h1')!
@@ -143,7 +162,7 @@ function span(parent:HTMLElement, name:string){
 
 function render(){
   if (!current) return
-  const resolved = resolveSong(collections,current)
+  const resolved = repertoire.resolve(current)
   if (!resolved) return
   const {song,raw} = resolved
   article.replaceChildren()
@@ -227,7 +246,7 @@ let opening = 0
 
 function shared(ref:SongRef) {
   const data = lists?.preferences() ?? preferenceSnapshot
-  return data && resolvePreferences(data,ref,r=>resolveSong(collections,r)) || originals
+  return data && resolvePreferences(data,ref,r=>repertoire.resolve(r)) || originals
 }
 function values() {
   return {transpose:steps,scrollPxPerSecond:speed.valueAsNumber}
@@ -283,6 +302,7 @@ saveMusic.onclick = async()=>{
   } finally {
     saving = false
     refreshTools()
+    if (!catalog.hidden) void repertoireSession?.check()
   }
 }
 
@@ -345,7 +365,7 @@ function selectCollection(collectionId: string) {
 }
 
 let locationInLists:Place|undefined
-const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLAYLIST_SNAPSHOT,
+const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(repertoire,PLAYLIST_SNAPSHOT,
   typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
   typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists,()=>{
     if (!catalog.hidden) return
@@ -365,7 +385,9 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(collections,PLA
       }
     }
     refreshTools()
-  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease) : undefined
+    if (!catalog.hidden) void repertoireSession?.check()
+  },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease,
+    remoteBase ? renderRepertoireSettings : undefined) : undefined
 
 // La demo senza menu mantiene il comando nella barra della vista corrente.
 const statusIndicators = document.querySelector<HTMLElement>('#statusIndicators')!
@@ -405,6 +427,7 @@ function visit(place:Place,replace=false,restore=false,expected?:SongRef) {
   }
   if (ref) openSong(ref,true)
   else scrollTo(0,0)
+  if (place.page === 'settings') void repertoireSession?.check()
 }
 
 function leaveLists() {
@@ -418,7 +441,7 @@ function leaveLists() {
 }
 
 function openSong(ref: SongRef, fromHistory = false) {
-  const resolved = resolveSong(collections,ref)
+  const resolved = repertoire.resolve(ref)
   if (!resolved) {
     showCatalog()
     count.textContent = 'Brano non disponibile. Riferimento mancante: ' + ref.songId
@@ -467,7 +490,72 @@ results.addEventListener('click', event => {
     openSong({collectionId:button.dataset.collection,songId:button.value})
 })
 
-function showCatalog() {
+function safeRepertoireBoundary() {
+  return !catalog.hidden && !current && !saving && !returning && !document.hidden &&
+    !lists?.blocksRepertoireActivation() && !document.querySelector('dialog[open]')
+}
+
+function rebuildRepertoireLibrary() {
+  const selected = view.collection.collectionId
+  view.position = scrollY
+  const focused = document.activeElement instanceof HTMLButtonElement &&
+    results.contains(document.activeElement) ? document.activeElement.value : undefined
+  view = rebuildViews(selected)
+  rows = buildRows(view.collection)
+  query.value = view.filter
+  filter()
+  scrollTo(0,view.position)
+  if (focused && selected === view.collection.collectionId)
+    rows.find(row=>row.button.value===focused && !row.button.hidden)?.button.focus({preventScroll:true})
+}
+
+function activateRepertoireInLibrary() {
+  if (catalog.hidden || current || saving || lists?.blocksRepertoireActivation()) return false
+  if (!repertoire.hasPending() || !repertoire.activatePending()) return false
+  rebuildRepertoireLibrary()
+  return true
+}
+
+function renderRepertoireSettings(panel: HTMLElement,
+    confirm: (question: string, label: string, accept: () => void) => void) {
+  const heading = document.createElement('h3')
+  heading.textContent = 'Repertorio'
+  const local = document.createElement('p'), remote = document.createElement('p'), rollbackMessage = document.createElement('p')
+  for (const item of [local,remote,rollbackMessage]) item.setAttribute('role','status')
+  local.id = 'repertoireLocalStatus'
+  remote.id = 'repertoireRemoteStatus'
+  rollbackMessage.id = 'repertoireRollbackStatus'
+  const refresh = document.createElement('button'), rollback = document.createElement('button')
+  refresh.textContent = 'Aggiorna repertorio'
+  rollback.textContent = 'Ripristina repertorio precedente'
+  refresh.id = 'refreshRepertoire'
+  rollback.id = 'rollbackRepertoire'
+  panel.append(heading,local,remote,refresh,rollback,rollbackMessage)
+  drawRepertoireStatus = () => {
+    if (!local.isConnected) { drawRepertoireStatus = undefined; return }
+    const state = repertoireSession?.status()
+    local.textContent = state?.localStatus ?? 'Verifica copia locale…'
+    remote.textContent = state?.remoteStatus ?? ''
+    rollbackMessage.textContent = state?.rollbackStatus ?? ''
+    const blocked = !!lists?.blocksRepertoireActivation()
+    refresh.disabled = !state || state.busy || blocked || !navigator.onLine
+    // Keep an explicit action available if a previous exists even with pending:
+    // the request reports why it cannot be executed (ratification A).
+    rollback.disabled = !state?.localKnown || !state.previous || blocked || state.rollbackQueued
+  }
+  refresh.onclick = () => { if (!refresh.disabled) void repertoireSession?.refresh(true) }
+  rollback.onclick = () => {
+    const state = repertoireSession?.status(), expected = state?.previous
+    if (rollback.disabled || !expected) return
+    if (state.pending) { repertoireSession?.requestRollback(expected); return }
+    confirm('Ripristinare la revisione ' + expected.revision + ' al ritorno in libreria?', 'Ripristina', () => {
+      if (!lists?.blocksRepertoireActivation()) repertoireSession?.requestRollback(expected)
+    })
+  }
+  drawRepertoireStatus()
+}
+
+function showCatalog(activate = true) {
   lists?.show()
   locationInLists = undefined
   stop()
@@ -478,6 +566,13 @@ function showCatalog() {
   const ref = current
   opening++
   current = undefined
+  if (activate) {
+    activateRepertoireInLibrary()
+    if (repertoireSession) {
+      void repertoireSession.libraryEntered()
+      void repertoireSession.refresh()
+    }
+  }
   if (ref?.collectionId === view.collection.collectionId)
     rows.find(row=>row.button.value===ref.songId)?.button.focus({preventScroll:true})
 }
@@ -500,14 +595,14 @@ function restoreView() {
     visit(history.state.place,false,true,history.state.chordsViewerSong)
     return
   }
-  if (locationInLists) showCatalog()
   const ref = history.state?.chordsViewerSong
+  if (locationInLists) showCatalog(ref === undefined)
   if (ref === undefined) {
     if (!reader.hidden) showCatalog()
     return
   }
   if (typeof ref?.collectionId === 'string' && typeof ref.songId === 'string' &&
-      resolveSong(collections,ref)) {
+      repertoire.resolve(ref)) {
     openSong(ref,true)
     return
   }
@@ -528,3 +623,29 @@ if (web) {
   window.addEventListener('popstate',restoreView)
   restoreView()
 }
+if (remoteBase) {
+  repertoireSession = setupRepertoireSession(repertoire,remoteBase,{
+    safe:safeRepertoireBoundary,
+    adopted:rebuildRepertoireLibrary,
+    changed:()=>drawRepertoireStatus?.()
+  })
+  // Restore history first; only a genuinely visible library is safe.
+  void repertoireSession.check()
+  void repertoireSession.refresh()
+}
+
+}
+
+const persistentRepertoireEnabled = typeof PERSISTENT_REPERTOIRE !== 'undefined' &&
+  PERSISTENT_REPERTOIRE && (location.protocol === 'https:' || location.protocol === 'http:')
+if (persistentRepertoireEnabled) {
+  const catalog = document.querySelector<HTMLElement>('#catalog')!
+  catalog.inert = true
+  catalog.setAttribute('aria-busy','true')
+  void createPersistentRepertoireLoader(SONG_COLLECTIONS).then(repertoire => {
+    const remoteBase = typeof REPERTOIRE_BASE_URL === 'string' && REPERTOIRE_BASE_URL || undefined
+    startApplication(repertoire,remoteBase)
+    catalog.inert = false
+    catalog.removeAttribute('aria-busy')
+  })
+} else startApplication(createRepertoireLoader(SONG_COLLECTIONS))

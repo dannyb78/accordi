@@ -68,3 +68,26 @@ La build HTML locale include lo snapshot di playlists.json. Per provare l’edit
 ## v0.7 · Preferenze musicali
 
 [Prova locale M03](docs/18_preferenze.md#procedura-locale) con trasposizione e velocità condivise, navigazione senza richieste di salvataggio e sessione amministrativa simulata. La prima Preview v0.7 ha evidenziato un limite di sincronizzazione. La correzione M04.3 è integrata; M04.4 autorizzata per collaudo della distribuzione indipendente di playlist e preferenze (D24).
+
+## M02 · Packaging unificato I03 (candidato locale)
+
+Nessun deploy. I precedenti comandi Demo/Preview e HTML autonomo rimangono
+disponibili fino alla dismissione autorizzata. Il nuovo percorso utilizza
+Node 24, Python 3.11+ e `npm ci`. Vedi il [checkpoint I03](docs/20_consolidamento_m02.md#i03--packaging-unificato--27-dicembre-2026).
+
+- `npm run test:release`: controlli sintetici Node/Python, senza browser o rete.
+- `npm run test:release:package -- ARCHIVIO_UPSTREAM [--browser]`: costruzione
+  isolata, verifica e ricostruzione byte per byte da sorgenti con input
+  sintetico, opzionalmente collaudo PWA locale con Chromium (`CHROMIUM`).
+- `npm run build:release -- DIRECTORY_INPUT ARCHIVIO_UPSTREAM`: solo
+  preparazione locale del pacchetto ufficiale, con checkout pulito e input
+  esplicitamente autorizzati. Richiede l'archivio ChordSheetJS indicato nel
+  piano I03, verificato per SHA-256. Nessuna pubblicazione è implicita.
+
+Il solo candidato ufficiale è `dist/site/`. Le fixture hanno nome e
+destinazione distinti. Non distribuire directory di staging, sorgenti del
+repository intero o dati non autorizzati.
+
+## CI M02 (candidato I05)
+
+Durante lo sviluppo della futura distribuzione unica, mantenere la PR in Draft e raggruppare gli aggiornamenti. Al passaggio Ready, e ai successivi push rilevanti, è prevista la regressione completa sul candidato di merge. Il dispatch manuale di Test automatici PR con il numero PR collauda il merge con main; se il numero è vuoto, collauda solo lo SHA selezionato. Prima dell'integrazione verificare gli SHA e l'esito completo, non un job saltato. Per la suite locale condivisa, con dipendenze, Chromium, Python e archivio upstream I03 verificato, usare `npm run test:ci -- ARCHIVIO_UPSTREAM` (Windows: `npm.cmd`). Dettagli, limiti e stato di attivazione in [M02](docs/20_consolidamento_m02.md). Nessuna pubblicazione implicita.

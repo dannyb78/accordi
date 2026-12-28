@@ -6,7 +6,7 @@ Per gli spostamenti confrontare numero, nomi relativi, modalità e SHA dei blob.
 |---|---|---|
 | D/F# | E/G# | Fondamentale e basso |
 | G/B | A/C# | Alterazione del basso |
-| B7/D# | C#7/E# | Grafia coerente con la tonalità |
+| B7/D# | C#7/F | Grafia semplificata D56 |
 | F6/9 | G6/9 | Suffisso invariato |
 | B7/4 | C#7/4 | Nessun basso numerico |
 
@@ -508,3 +508,14 @@ Collaudo HTTPS locale su Motorola Edge 60 Neo:
 Ambiente HTTPS temporaneo rimosso dopo il test.
 Nessun deploy pubblico.
 Impaginazione transitoria accettata da Daniele.
+
+
+## RF06 · D56 · Issue #172
+
+In `music.ts`, `shift()` normalizza esclusivamente le note generate da trasposizioni non nulle: B# → C, E# → F, Cb → B, Fb → E, sia fondamentale sia basso musicale. Suffissi, slash numerici, grammatica, CRD e grafia originale a zero restano invariati. La scelta di leggibilità sostituisce il precedente atteso C#7/E#; nessuna inferenza della tonalità.
+
+`npm test` include in `test.mjs` 525 combinazioni (21 grafie × 25 trasposizioni da −12 a +12), confronto della classe di altezza con tabella indipendente, ripristino esatto a zero e assenza delle quattro grafie per trasposizioni non nulle. Casi mirati: suffissi m7, sus4, add9, slash numerici e musicali, regressione B7/D# +2 → C#7/F. Ripetere regressione web/PWA, preferenze condivise e integrità repertorio tramite CI esistente; coordinare con AC02/I04. Collaudo AC03/AC00 già concluso sul candidato `50f697ce110035a2463e1ffe177ab12bad63ac42` (PR #183): il brano effettivo è Gloria (Buttazzo), non Gloria del Gen. CI 51799029739 positiva; Daniele ha confermato il collaudo locale Windows e i cinque controlli visivi, compreso D# → C a −3 e ripristino a zero. Accettazione tecnica e funzionale AC00 del 26 dicembre 2026 acquisita.
+
+I04.3: riportati sul branch AC02 i blob esatti di `music.ts` e `test.mjs` dal candidato accettato, senza modifiche aggiuntive; baseline dei tre file coincidente con quella della PR. Verifica diretta AC02 su copia isolata: TypeScript strict e 525 combinazioni/casi mirati estratti da `test.mjs` positivi. Suite integrata e PK13 ancora da eseguire sul nuovo candidato, nessun nuovo collaudo musicale reale dichiarato. PR #183 resta aperta; nessun merge main o deploy autorizzato.
+
+I04.4: conferma automatica Windows sul checkpoint `bda463922faf2767eba03d6084ef94d63eaf94fb`: 525 combinazioni D56 positive, 172 sorgenti per ciascuno dei tre viewport (516 verifiche), dieci gruppi di regressione positivi, incluso PK13 funzionale sul candidato 87dc5f4. Dettagli, limiti del cleanup e criteri residui in [consolidamento M02](20_consolidamento_m02.md#i044i045--regressione-integrata-e-raccordo-ac00--27-dicembre-2026). Non ripetere il collaudo funzionale D56 già accettato salvo regressione; PR #183 resta aperta fino al coordinamento AC00.

@@ -192,4 +192,8 @@ D50/D51 operativi; #163 chiusa. Dismissione Demo/Preview e HTML autonomo approva
 
 ## D62 · Protezione progressiva repository · 28 dicembre 2026
 
-Ruleset 30726196 attivo, verificato via API: solo main e repertoire-data, deletion e non_fast_forward, nessun bypass. Conservare scritture dirette D21–D24 e pipeline repertorio. PR obbligatorie, check vincolanti e altre protezioni rinviati a verifica architetturale dei flussi di scrittura; nessun nuovo servizio o costo. Daniele ha attivato il ruleset e verificato salvataggi e propagazione su Motorola, Samsung e desktop senza refresh dopo intervallo D24. AC00 ha verificato i commit dei due JSON. Prossimo aggiornamento reale CRD: verificare pipeline con ruleset attivo; nessun test distruttivo o pubblicazione artificiale.
+Ruleset 30726196 attivo, verificato via API: solo main e repertoire-data, deletion e non_fast_forward, nessun bypass. Conservare scritture dirette D21–D24 e pipeline repertorio. PR obbligatorie, check vincolanti e altre protezioni rinviati a verifica architetturale dei flussi di scrittura; nessun nuovo servizio o costo. Daniele ha attivato il ruleset e verificato salvataggi e propagazione su Motorola, Samsung e desktop senza refresh dopo intervallo D24. AC00 ha verificato i commit dei due JSON. Pipeline con ruleset attivo verificata al successivo CRD reale; nessun test distruttivo o pubblicazione artificiale.
+
+### D62 · Collaudo repertorio reale
+
+Daniele conferma acquisizione automatica e apertura offline di Cristo speranza delle genti. Run 52358917797 success; UUID 679d25c0-66ec-4b7e-b19c-cd5e54c252cd registrato; main cbf4496e858adfdc1d11ab02d6f537aa8e66b070, repertoire-data 5e0919e2e5a9ff97f51489e27e364d2b5e0ee0fc, revisione 3. Ruleset invariato, nessuna build applicativa. Riserva pipeline D62 superata.

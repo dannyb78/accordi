@@ -48,7 +48,7 @@ Le 16 Issue residue dopo chiusura #137/#98 corrispondono alla ricognizione. [Ele
 - M02 conclusa; #163 chiusa, #137 superata in M03.5. Dettagli nel [piano](20_consolidamento_m02.md). Nessuna anticipazione v0.8 prima di M03.
 - D58/D60: contratti tecnici da ratificare; D57–D60 specifiche in [decisioni](05_decisions.md), 47 criteri pianificati, nessun test runtime dichiarato per queste funzioni.
 - #41: valutare separazione codice/repertorio, protezione sorgenti, indici, cache e login. Un URL pubblico non equivale ad accesso riservato. D61 non anticipa #41.
-- #98: mantenere copertura, misurare benefici e consumo runner dopo M02. Baseline e misure [storico L31–54](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L31-L54).
+- #98 chiusa in M03.5: mantenere copertura e monitorare benefici e consumo runner. Baseline e misure [storico L31–54](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L31-L54).
 - #75: esportazione singola e completa; importazione da definire. #95 distinta dalle playlist.
 
 ## Riferimenti storici
@@ -60,7 +60,7 @@ Le 16 Issue residue dopo chiusura #137/#98 corrispondono alla ricognizione. [Ele
 
 ## M03 – Sequenza operativa
 
-M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 codice/script/dipendenze; M03.7 configurazioni/artefatti; M03.8 verifica finale. D61 (#185) e RF16 (#165) alta priorità dopo M03, in quest'ordine; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
+M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 audit codice/script/dipendenze completato senza modifiche applicative; M03.7 configurazioni/artefatti verificati, auto-eliminazione branch attivata, esito in STATUS; M03.8 verifica finale. D61 (#185) e RF16 (#165) alta priorità dopo M03, in quest'ordine; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
 
 ## Esito M03.5
 M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza step, una regressione Ready positiva (#194). Run 52314409321 tentativi 1 e 2 sullo stesso head b256cd0: regressione e rivalidazione positive; preparazione/cache 40→22 s (npm hit in entrambe, Chromium miss→hit), regressione 417→411 s. Cache npm 33 MB, Chromium 308 MB; beneficio circoscritto, campione due run, cache PR non condivisa automaticamente fra PR. Mantenute entrambe solo CI PR; official e repertoire invariati. Nessun deploy.

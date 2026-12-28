@@ -189,3 +189,7 @@ RF21: specifica ufficiale in [01_requirements.md](01_requirements.md); autorizza
 ## Chiusura M02 e priorità successive · 28 dicembre 2026
 
 D50/D51 operativi; #163 chiusa. Dismissione Demo/Preview e HTML autonomo approvata e attuata (#190/#191); recupero R3 documentato, non provato da remoto. C14 redirect rinunciato per decisione di Daniele, non test positivo. I08 accettata con riserva #137; evidenze nel piano M02 e docs/22_dismissione_legacy.md. RF16/#165 elevata ad alta priorità, insieme a D61/#185 dopo M03. Nessun nuovo mandato implementativo.
+
+## D62 · Protezione progressiva repository · 28 dicembre 2026
+
+Ruleset 30726196 attivo, verificato via API: solo main e repertoire-data, deletion e non_fast_forward, nessun bypass. Conservare scritture dirette D21–D24 e pipeline repertorio. PR obbligatorie, check vincolanti e altre protezioni rinviati a verifica architetturale dei flussi di scrittura; nessun nuovo servizio o costo. Daniele ha attivato il ruleset e verificato salvataggi e propagazione su Motorola, Samsung e desktop senza refresh dopo intervallo D24. AC00 ha verificato i commit dei due JSON. Prossimo aggiornamento reale CRD: verificare pipeline con ruleset attivo; nessun test distruttivo o pubblicazione artificiale.

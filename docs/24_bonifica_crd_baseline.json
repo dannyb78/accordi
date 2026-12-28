@@ -1,0 +1,1065 @@
+{
+  "formatVersion": 1,
+  "status": "candidate_pending_acceptance",
+  "auditDate": "2026-12-29",
+  "sourceMainBefore": "ebcf354b2225b004584859652224481b4f7eefac",
+  "repertoireDataBefore": "5e0919e2e5a9ff97f51489e27e364d2b5e0ee0fc",
+  "collectionId": "e30de93f-54af-498e-9038-b7e550426937",
+  "hashType": "git-blob-sha1",
+  "acceptedCommit": null,
+  "songs": [
+    {
+      "songId": "4c8d164a-c580-46d9-97ba-6bbc48f6d023",
+      "path": "songs/Abbracciami.crd",
+      "blobBefore": "4a296125e2917cfccf6fe21f8801eb5107082c83",
+      "blobCandidate": "4a296125e2917cfccf6fe21f8801eb5107082c83"
+    },
+    {
+      "songId": "5fdac912-83be-4d66-a3da-c104a45121ba",
+      "path": "songs/Acclamate al Signore.crd",
+      "blobBefore": "717479cacc896718d990d4fb4b7755ce34edc60c",
+      "blobCandidate": "717479cacc896718d990d4fb4b7755ce34edc60c"
+    },
+    {
+      "songId": "55181447-ffe1-4519-b68b-ae73200ea58e",
+      "path": "songs/Accogli i nostri doni.crd",
+      "blobBefore": "b5e78fd19b77c7b7790c77af751ff6b67eaf6aec",
+      "blobCandidate": "b5e78fd19b77c7b7790c77af751ff6b67eaf6aec"
+    },
+    {
+      "songId": "2bbf7a54-ca15-4eab-8689-73984b24c891",
+      "path": "songs/Adagio in SOLm di Albinoni.crd",
+      "blobBefore": "647ad8580dd57342a85457361de9fa8f7ccf1313",
+      "blobCandidate": "647ad8580dd57342a85457361de9fa8f7ccf1313"
+    },
+    {
+      "songId": "d2c33611-a8a0-4f03-814b-b4afb89b5f3e",
+      "path": "songs/Adesso è la pienezza.crd",
+      "blobBefore": "417c983c8f858872858e5e1b1ced92f3f6b18830",
+      "blobCandidate": "417c983c8f858872858e5e1b1ced92f3f6b18830"
+    },
+    {
+      "songId": "1d5b6479-951c-4f5a-a92a-9f0a99628141",
+      "path": "songs/Adoro Te.crd",
+      "blobBefore": "5fd821d671e19dd5d9137c412722d6e099b824ed",
+      "blobCandidate": "5fd821d671e19dd5d9137c412722d6e099b824ed"
+    },
+    {
+      "songId": "97f4cdef-696e-4e92-8bcc-eeb654ef8fba",
+      "path": "songs/Agnello di Dio (Buttazzo).crd",
+      "blobBefore": "6b2c409a78aef8e76943a26f6b3be42eefaf8029",
+      "blobCandidate": "6b2c409a78aef8e76943a26f6b3be42eefaf8029"
+    },
+    {
+      "songId": "8f0553e2-5980-463e-bb97-21f59209d349",
+      "path": "songs/Agnello di Dio (De Dominicis).crd",
+      "blobBefore": "e26de61c2fd9cff825c3a94aa2b117418a48e289",
+      "blobCandidate": "e26de61c2fd9cff825c3a94aa2b117418a48e289"
+    },
+    {
+      "songId": "0e902a28-121d-4a35-bdda-b79613e7ce0e",
+      "path": "songs/Alleluia (lode cosmica).crd",
+      "blobBefore": "1242daabd6435948489d9f03a930c961c484637b",
+      "blobCandidate": "1242daabd6435948489d9f03a930c961c484637b"
+    },
+    {
+      "songId": "203c3793-993c-42cc-b121-7d4ee3461613",
+      "path": "songs/Alleluia (oggi è nato).crd",
+      "blobBefore": "a45e6fd1414da371cbe7f86854afee8181f2695b",
+      "blobCandidate": "a45e6fd1414da371cbe7f86854afee8181f2695b"
+    },
+    {
+      "songId": "c680be4b-6d9d-4882-b388-92a166a4d7a0",
+      "path": "songs/Alleluia (passeranno i cieli).crd",
+      "blobBefore": "fce57f8b61b379b31b67e2352bc628d90b54715b",
+      "blobCandidate": "fce57f8b61b379b31b67e2352bc628d90b54715b"
+    },
+    {
+      "songId": "f79c799c-c0b1-492c-a8ca-ff3ac0622356",
+      "path": "songs/Alleluia (è lui per noi).crd",
+      "blobBefore": "3c7030522657549534757bfeb073ff44b1b67b12",
+      "blobCandidate": "3c7030522657549534757bfeb073ff44b1b67b12"
+    },
+    {
+      "songId": "347c61ed-1cba-400b-a7b1-e48a9909dcf5",
+      "path": "songs/Alleluia Buttazzo.crd",
+      "blobBefore": "90e488da73f1247908dec52db2f6de58d2c69b4f",
+      "blobCandidate": "90e488da73f1247908dec52db2f6de58d2c69b4f"
+    },
+    {
+      "songId": "c62884e5-213b-403a-8ddb-d02475decf73",
+      "path": "songs/Alleluia Irlandese.crd",
+      "blobBefore": "cec1480fb404e21c0445b4c5b7922d8f92ab7437",
+      "blobCandidate": "cec1480fb404e21c0445b4c5b7922d8f92ab7437"
+    },
+    {
+      "songId": "13befb9e-aff6-401d-95b0-a5a96f5c4b18",
+      "path": "songs/Alleluia da chi andremo.crd",
+      "blobBefore": "991bfa378ef8d0548911ccd488b8ee57379a003e",
+      "blobCandidate": "991bfa378ef8d0548911ccd488b8ee57379a003e"
+    },
+    {
+      "songId": "0c43fbba-04db-49ba-8995-95c351cb1958",
+      "path": "songs/Alleluia delle lampadine.crd",
+      "blobBefore": "4f1d0be4c2d992c641f9baf7cc5d489a319191a9",
+      "blobCandidate": "4f1d0be4c2d992c641f9baf7cc5d489a319191a9"
+    },
+    {
+      "songId": "727bf2cb-e9e0-4f56-b43d-9449a111a6e2",
+      "path": "songs/Alleluia di Spello.crd",
+      "blobBefore": "b583b4742409192d7b296c9e97242be37f8a3f25",
+      "blobCandidate": "b583b4742409192d7b296c9e97242be37f8a3f25"
+    },
+    {
+      "songId": "0fd37842-1ca7-453e-b868-affa1db190c6",
+      "path": "songs/Alleluia di Taizè (Canto per Cristo).crd",
+      "blobBefore": "82bd7acefba105c8b700780f62a01e2f6b1229fe",
+      "blobCandidate": "82bd7acefba105c8b700780f62a01e2f6b1229fe"
+    },
+    {
+      "songId": "c3b3ad67-fd1b-4c3d-881a-520c9396f7a2",
+      "path": "songs/Alleluia e poi (chiama ed io).crd",
+      "blobBefore": "9a0bf004fa188ece56f1b957b55de3a49614817e",
+      "blobCandidate": "9a0bf004fa188ece56f1b957b55de3a49614817e"
+    },
+    {
+      "songId": "2805835b-c09f-4f4a-8220-3e310f1b40d8",
+      "path": "songs/Alleluia ed oggi ancora.crd",
+      "blobBefore": "ed256c6780556bf792ac3cff9ea52cacf7cc1212",
+      "blobCandidate": "ed256c6780556bf792ac3cff9ea52cacf7cc1212"
+    },
+    {
+      "songId": "2502c483-a80d-48df-85c3-4ed55991915a",
+      "path": "songs/Alleluia è nato.crd",
+      "blobBefore": "fd72f85ae2bef689c7227e8108afb9b6ee762197",
+      "blobCandidate": "fd72f85ae2bef689c7227e8108afb9b6ee762197"
+    },
+    {
+      "songId": "abcee051-5095-4016-98bf-610a5439bc17",
+      "path": "songs/Altissimo.crd",
+      "blobBefore": "7d032e7c2ff11b34165c38ac6c5878644fe68923",
+      "blobCandidate": "4941455ee150f19311116719e8a297d318683fe5"
+    },
+    {
+      "songId": "06b85030-ec73-457b-883d-69f39e0a1791",
+      "path": "songs/Alto e glorioso Dio.crd",
+      "blobBefore": "46daca21bea9b1b050923f92106fb6b4541b3c4a",
+      "blobCandidate": "46daca21bea9b1b050923f92106fb6b4541b3c4a"
+    },
+    {
+      "songId": "445ad0c6-2532-42c7-baf7-97f5a63872b3",
+      "path": "songs/Amare questa vita.crd",
+      "blobBefore": "aa348eed8eb21d7fdb9b5edd9e089f48e4b4a671",
+      "blobCandidate": "c36480299317afac2e25597c62fc59396e871b67"
+    },
+    {
+      "songId": "ace866dc-e832-43b5-8faa-c47e090ede5c",
+      "path": "songs/Andate per le strade.crd",
+      "blobBefore": "95a7f164e53d24fad1d8209f9f32e676094bf725",
+      "blobCandidate": "95a7f164e53d24fad1d8209f9f32e676094bf725"
+    },
+    {
+      "songId": "126730b4-7fcb-4831-8099-7ed7ffb80344",
+      "path": "songs/Arderanno sempre i nostri cuori.crd",
+      "blobBefore": "3dd8818e1a3e5ab809e4bdc61f026931d7f47ef4",
+      "blobCandidate": "3dd8818e1a3e5ab809e4bdc61f026931d7f47ef4"
+    },
+    {
+      "songId": "f46caa0a-d20f-4187-bbee-5c982f769b7c",
+      "path": "songs/Ascolterò la Tua Parola.crd",
+      "blobBefore": "279a6bda7dce6efa6078d3b5db42876929ca2ec2",
+      "blobCandidate": "279a6bda7dce6efa6078d3b5db42876929ca2ec2"
+    },
+    {
+      "songId": "abce6f07-cc5c-49bf-b7ec-3583e47c7e47",
+      "path": "songs/Ave Maria (Schubert).crd",
+      "blobBefore": "c16bf78cef57250fde682397763522744ccb2c74",
+      "blobCandidate": "c16bf78cef57250fde682397763522744ccb2c74"
+    },
+    {
+      "songId": "aa9b78df-4176-4830-960c-7f7a226ff4ed",
+      "path": "songs/Ave Maria.crd",
+      "blobBefore": "858b83f4a6948414497f23f2f61655418cd49e9a",
+      "blobCandidate": "858b83f4a6948414497f23f2f61655418cd49e9a"
+    },
+    {
+      "songId": "2108d302-60ae-4012-b127-88f3d0630347",
+      "path": "songs/Beati quelli.crd",
+      "blobBefore": "d545f5598e42dafb84e72e2dfadfc91dd3a452fe",
+      "blobCandidate": "d545f5598e42dafb84e72e2dfadfc91dd3a452fe"
+    },
+    {
+      "songId": "707e31a7-8fb2-4e10-8035-06eec10aa246",
+      "path": "songs/Benedetto Tu Signore.crd",
+      "blobBefore": "c225c8ccb24be67d04f1cf2fc70a9d3211d2774c",
+      "blobCandidate": "c225c8ccb24be67d04f1cf2fc70a9d3211d2774c"
+    },
+    {
+      "songId": "9e24c0f7-d4e7-4776-99fc-f5df08f8d564",
+      "path": "songs/Benedici il Signore anima mia.crd",
+      "blobBefore": "58badbb2b3dd799861cf1baa4a3de54d105a0bb6",
+      "blobCandidate": "2afb43c85dde69edeae74b8622afecb31206711b"
+    },
+    {
+      "songId": "2ae06d01-cd0c-4020-b86c-6876645d7ec2",
+      "path": "songs/Benedici o Signore.crd",
+      "blobBefore": "df00e0a96a9f070f3c395ba2d2c575275266c6b9",
+      "blobCandidate": "df00e0a96a9f070f3c395ba2d2c575275266c6b9"
+    },
+    {
+      "songId": "579aab17-0292-4014-ba6b-ec7396ff0469",
+      "path": "songs/Canone di Pachelbel.crd",
+      "blobBefore": "fdf7207d4e3e11675dad021d6c161aa63c2525e1",
+      "blobCandidate": "fdf7207d4e3e11675dad021d6c161aa63c2525e1"
+    },
+    {
+      "songId": "cec6190b-7a1b-4262-8666-865d9387e62f",
+      "path": "songs/Cantiamo Te.crd",
+      "blobBefore": "ff1190be604269294822c515c4a373c1b06d9f00",
+      "blobCandidate": "ff1190be604269294822c515c4a373c1b06d9f00"
+    },
+    {
+      "songId": "d842db5b-9279-466d-9395-8c4efefcf692",
+      "path": "songs/Cantico dei redenti (il Signore è la mia salvezza).crd",
+      "blobBefore": "12d4f48e7e5729eefd080588f64cdb380235cf38",
+      "blobCandidate": "12d4f48e7e5729eefd080588f64cdb380235cf38"
+    },
+    {
+      "songId": "8176de1e-55ab-4888-9a9b-11e8ffd5f2a3",
+      "path": "songs/Canzone di San Damiano.crd",
+      "blobBefore": "933e375f0f56986f36121d1019ddd1bb623331bf",
+      "blobCandidate": "933e375f0f56986f36121d1019ddd1bb623331bf"
+    },
+    {
+      "songId": "736dcbf6-67e7-46f1-ace5-84c8ed13f696",
+      "path": "songs/Chi ci separerà.crd",
+      "blobBefore": "83e76a4e57d33b335472d51ef200572ead15a882",
+      "blobCandidate": "83e76a4e57d33b335472d51ef200572ead15a882"
+    },
+    {
+      "songId": "0e56741e-8049-4cec-84c8-7ec67d02eff3",
+      "path": "songs/Com'è bello (dar lode al Signor).crd",
+      "blobBefore": "e2cf9bf32ccdcd79462d972be5ef92fa5fbac6f6",
+      "blobCandidate": "e2cf9bf32ccdcd79462d972be5ef92fa5fbac6f6"
+    },
+    {
+      "songId": "96a80a87-af2c-44ed-b13e-5ebc68476a81",
+      "path": "songs/Come fuoco vivo.crd",
+      "blobBefore": "571cd42a15c9a37fdeb98eaabb15142409cfc637",
+      "blobCandidate": "571cd42a15c9a37fdeb98eaabb15142409cfc637"
+    },
+    {
+      "songId": "83670bbc-22d8-40e8-9dac-33b446bd42a5",
+      "path": "songs/Come ti ama Dio.crd",
+      "blobBefore": "6e8f6cf50eae7294e32c13b18a53524502788bf1",
+      "blobCandidate": "6e8f6cf50eae7294e32c13b18a53524502788bf1"
+    },
+    {
+      "songId": "acd38c3a-c039-4021-b274-9cfa10c4c070",
+      "path": "songs/Come tu mi vuoi.crd",
+      "blobBefore": "e12f0e3b597188219dc658c941796af91b38ced3",
+      "blobCandidate": "e12f0e3b597188219dc658c941796af91b38ced3"
+    },
+    {
+      "songId": "c7572821-cf11-4a05-b613-6bf25d6ce036",
+      "path": "songs/Con questo pane, con questo vino.crd",
+      "blobBefore": "ab5a01875ff859d2a6fc51bafbdf2ff4c4be0ec6",
+      "blobCandidate": "ab5a01875ff859d2a6fc51bafbdf2ff4c4be0ec6"
+    },
+    {
+      "songId": "053dbfb3-5e56-46d6-ab2b-b7899a0aecac",
+      "path": "songs/Creati per Te.crd",
+      "blobBefore": "ecb4d91fda091162b223d47022e714e2d8fe1773",
+      "blobCandidate": "ecb4d91fda091162b223d47022e714e2d8fe1773"
+    },
+    {
+      "songId": "679d25c0-66ec-4b7e-b19c-cd5e54c252cd",
+      "path": "songs/Cristo speranza delle genti.crd",
+      "blobBefore": "cfa7b8fab8d662ac45fa9c262a4c43f26cf5a830",
+      "blobCandidate": "c68c44cbc1bdc88ac5104e383c77c3ea6ee8f14c"
+    },
+    {
+      "songId": "42972d6b-0914-4ee9-a94e-e9e4b02b929e",
+      "path": "songs/Cristo è risorto veramente.crd",
+      "blobBefore": "935b5bf8e694580eb4eff1c2beefff051ad340d0",
+      "blobCandidate": "935b5bf8e694580eb4eff1c2beefff051ad340d0"
+    },
+    {
+      "songId": "e16a96f4-a7dc-41a5-8f04-5f0b4c04f1dc",
+      "path": "songs/Dall'aurora al tramonto.crd",
+      "blobBefore": "ed91ddaa8e39cc925c3d85a204d7f8d4a26ef892",
+      "blobCandidate": "ed91ddaa8e39cc925c3d85a204d7f8d4a26ef892"
+    },
+    {
+      "songId": "d3c38b14-734b-4ded-9f70-32f671c6aee4",
+      "path": "songs/Danza la vita.crd",
+      "blobBefore": "f344063f0873d39d0c908bed45e217a6aa4f1e96",
+      "blobCandidate": "f344063f0873d39d0c908bed45e217a6aa4f1e96"
+    },
+    {
+      "songId": "126c2ef0-3190-44b6-8301-473f96b96ea7",
+      "path": "songs/Davanti al Re.crd",
+      "blobBefore": "8b95490b3acaa65b46228a641aa68a873fbc924a",
+      "blobCandidate": "8b95490b3acaa65b46228a641aa68a873fbc924a"
+    },
+    {
+      "songId": "79568102-7bc9-4a7d-869c-cf7c14f6b17f",
+      "path": "songs/Dico si.crd",
+      "blobBefore": "f63736d3a964037622e0d53a4255eac08a21d556",
+      "blobCandidate": "f63736d3a964037622e0d53a4255eac08a21d556"
+    },
+    {
+      "songId": "32a07a0d-a2ee-407a-8247-6ee70fe45060",
+      "path": "songs/Dolce sentire.crd",
+      "blobBefore": "78444126e9f1c0288e6aeb12c88911515145f9b8",
+      "blobCandidate": "78444126e9f1c0288e6aeb12c88911515145f9b8"
+    },
+    {
+      "songId": "e9870772-9c44-4763-a36d-c534d24afb42",
+      "path": "songs/E la strada si apre.crd",
+      "blobBefore": "16b91ae2656f8567e15c23b90b4297d51d4b39eb",
+      "blobCandidate": "9b9b341f63b9e94b8a76fade00d09450d34c393b"
+    },
+    {
+      "songId": "85749256-0182-44dc-a3dd-d4696c46dd31",
+      "path": "songs/Ecco quel che abbiamo.crd",
+      "blobBefore": "ec9592a6d102c98bdea4ec812e85243a54c28c0f",
+      "blobCandidate": "ec9592a6d102c98bdea4ec812e85243a54c28c0f"
+    },
+    {
+      "songId": "f92aa2c4-501e-4900-bd6f-1ab6ba4e6c7f",
+      "path": "songs/Eccomi manda me.crd",
+      "blobBefore": "d81fbc0b62b477a0ea8feacf49a0483f9eb6aaf3",
+      "blobCandidate": "d81fbc0b62b477a0ea8feacf49a0483f9eb6aaf3"
+    },
+    {
+      "songId": "14a46a22-b833-4f10-b1ce-a8f8c1fe4131",
+      "path": "songs/Eccomi.crd",
+      "blobBefore": "3608db8cace9746d91c15f129fa28ae07faccb1a",
+      "blobCandidate": "3608db8cace9746d91c15f129fa28ae07faccb1a"
+    },
+    {
+      "songId": "2b6543af-380f-45ce-a544-7043d55ec90c",
+      "path": "songs/Effonderò il Mio Spirito.crd",
+      "blobBefore": "96469f54d37859663f03c1215f6df12234b532e3",
+      "blobCandidate": "96469f54d37859663f03c1215f6df12234b532e3"
+    },
+    {
+      "songId": "01584bd9-306a-4aaf-af74-61af68ea8f26",
+      "path": "songs/Emmanuel Tu Sei.crd",
+      "blobBefore": "3a1610829b9a46acd8d87096edb8a8e473a65156",
+      "blobCandidate": "3a1610829b9a46acd8d87096edb8a8e473a65156"
+    },
+    {
+      "songId": "4ab0f746-b78d-49cd-8185-da79dbbb58fb",
+      "path": "songs/Frutto della Nostra Terra.crd",
+      "blobBefore": "a8df71dfeef2dfe3401279b10c75f4062e310565",
+      "blobCandidate": "a8df71dfeef2dfe3401279b10c75f4062e310565"
+    },
+    {
+      "songId": "7a58204e-50f9-42c4-9d96-103da77cc761",
+      "path": "songs/Gesù mio buon pastore.crd",
+      "blobBefore": "04399240da56b97ced342a169ba2dca34f0ec6e8",
+      "blobCandidate": "04399240da56b97ced342a169ba2dca34f0ec6e8"
+    },
+    {
+      "songId": "644c9165-8a75-4dd7-a1c3-854dddad04d4",
+      "path": "songs/Gesù ricordati di me.crd",
+      "blobBefore": "498152ccee6f996d93bdf50b7b13785cacb67cec",
+      "blobCandidate": "498152ccee6f996d93bdf50b7b13785cacb67cec"
+    },
+    {
+      "songId": "c4e15aaf-0117-4be7-a233-d37f1b540553",
+      "path": "songs/Giovane Donna.crd",
+      "blobBefore": "a94b39002f20792e4051e6f94881fe8d014a0263",
+      "blobCandidate": "e7c1c0197761c3c0c973d5c8caf742e59cbe5085"
+    },
+    {
+      "songId": "be18552f-23f5-4f99-8503-fde86b5f6e79",
+      "path": "songs/Gloria (Buttazzo).crd",
+      "blobBefore": "6891dfb3e92463b16b7f39694abac64a5668e2b9",
+      "blobCandidate": "6891dfb3e92463b16b7f39694abac64a5668e2b9"
+    },
+    {
+      "songId": "bd354164-3155-49ba-a693-288c8f54e384",
+      "path": "songs/Gloria (Giombini).crd",
+      "blobBefore": "faa35f181e89354d39d6c520a06ed1e6b60107d5",
+      "blobCandidate": "faa35f181e89354d39d6c520a06ed1e6b60107d5"
+    },
+    {
+      "songId": "9ee08059-f8fb-4602-8c9f-2d9431c03505",
+      "path": "songs/Gloria (Ricci 1).crd",
+      "blobBefore": "2515733df46d3105b97225fa3d4e82580159e5a8",
+      "blobCandidate": "2515733df46d3105b97225fa3d4e82580159e5a8"
+    },
+    {
+      "songId": "4b2fa255-2daa-49fa-8772-073d45060e88",
+      "path": "songs/Gloria (Ricci 2).crd",
+      "blobBefore": "c1162bb54e0fd1694b395bd1fbf2caba76be850b",
+      "blobCandidate": "c1162bb54e0fd1694b395bd1fbf2caba76be850b"
+    },
+    {
+      "songId": "3ae98180-ea8b-494d-849a-ec8f2c749a73",
+      "path": "songs/Gloria (gen verde).crd",
+      "blobBefore": "0d3ed0263ddc206cdc4eb4f2831f28b587df5d41",
+      "blobCandidate": "0d3ed0263ddc206cdc4eb4f2831f28b587df5d41"
+    },
+    {
+      "songId": "23a95de6-c0ca-4c1d-a17b-c7304e1c1641",
+      "path": "songs/Gloria a Dio nell'alto dei cieli (Ricci).crd",
+      "blobBefore": "c1162bb54e0fd1694b395bd1fbf2caba76be850b",
+      "blobCandidate": "c1162bb54e0fd1694b395bd1fbf2caba76be850b"
+    },
+    {
+      "songId": "e37cb045-c52c-4164-affb-519359803031",
+      "path": "songs/Gloria nell'alto dei cieli (GEN).crd",
+      "blobBefore": "bb5a13f220f6d91a8726a6a83f0a32b1c12f4c8e",
+      "blobCandidate": "bb5a13f220f6d91a8726a6a83f0a32b1c12f4c8e"
+    },
+    {
+      "songId": "2b337059-0da7-4703-8925-25a8b10e5eb4",
+      "path": "songs/Grandi Cose.crd",
+      "blobBefore": "b4b9c9be37caabb2682beb77980a1c56d14a085f",
+      "blobCandidate": "b4b9c9be37caabb2682beb77980a1c56d14a085f"
+    },
+    {
+      "songId": "28549aee-d242-41a7-add6-9d941e159f42",
+      "path": "songs/Hallelujah (Cohen, Buckley).crd",
+      "blobBefore": "db102693a490f10f816cc733b7722afe8898598d",
+      "blobCandidate": "db102693a490f10f816cc733b7722afe8898598d"
+    },
+    {
+      "songId": "87ce6c67-7a17-4f8f-acbd-c7474b85028a",
+      "path": "songs/Hark! the Herald Angels Sing.crd",
+      "blobBefore": "8ccdc4fe0153d7ec888a4922a24de2297dec897c",
+      "blobCandidate": "8ccdc4fe0153d7ec888a4922a24de2297dec897c"
+    },
+    {
+      "songId": "75d518ee-3bf8-48e0-9815-5c3aa122b9d4",
+      "path": "songs/I cieli narrano.crd",
+      "blobBefore": "c63af9fea9251bc79f51baab2d59decb46a27505",
+      "blobCandidate": "c63af9fea9251bc79f51baab2d59decb46a27505"
+    },
+    {
+      "songId": "7633d91a-da1e-472f-859e-076c3a74a398",
+      "path": "songs/Il Canto dell'amore.crd",
+      "blobBefore": "39518c7c710d6d2a73639bf2e7b22d756b21d031",
+      "blobCandidate": "39518c7c710d6d2a73639bf2e7b22d756b21d031"
+    },
+    {
+      "songId": "7f439344-107c-4262-9703-47f8302bb2e9",
+      "path": "songs/Il Signore è il mio pastore.crd",
+      "blobBefore": "b0d51fb61ddeb9ec804a985a5e825f593e8a2529",
+      "blobCandidate": "b0d51fb61ddeb9ec804a985a5e825f593e8a2529"
+    },
+    {
+      "songId": "e93d73bb-0145-4ab3-922d-894ded346fd6",
+      "path": "songs/Il Signore è vivo.crd",
+      "blobBefore": "c6377dbc6e462d34ea0cfefbbd98d11f0f72b23d",
+      "blobCandidate": "2e2cd9a9e573f171ab913e9beff959414afb9751"
+    },
+    {
+      "songId": "0c1a8d60-67c0-4f28-a9a5-82bab928d50f",
+      "path": "songs/Il canto della creazione.crd",
+      "blobBefore": "bc8a87cff3d7152c997940e884c722e0d8b0bdad",
+      "blobCandidate": "0442468d27d8189b531e6e0872522f69989b45b4"
+    },
+    {
+      "songId": "b0bcae9a-74d9-4cd6-8312-cd5f731848ed",
+      "path": "songs/Il disegno.crd",
+      "blobBefore": "a04128c54577c60f758328566e7d1a73ce953603",
+      "blobCandidate": "a04128c54577c60f758328566e7d1a73ce953603"
+    },
+    {
+      "songId": "23e00d0e-b103-4ba3-ae6a-60dc52e0301e",
+      "path": "songs/Il seme del tuo campo.crd",
+      "blobBefore": "a8524334845628f879b2b9585bb6a48521c7d958",
+      "blobCandidate": "a8524334845628f879b2b9585bb6a48521c7d958"
+    },
+    {
+      "songId": "418572c8-2380-4d99-9158-cc0e948143c6",
+      "path": "songs/Inno all’amore.crd",
+      "blobBefore": "eda0bea96d5172765b96357e2a69b3691f486171",
+      "blobCandidate": "6aa2d8ddf53773d3a7f79004ccd4a5f5caaebabc"
+    },
+    {
+      "songId": "85e88429-fffd-4966-b852-7d244a064e8c",
+      "path": "songs/Invochiamo la tua presenza.crd",
+      "blobBefore": "a83ef1c8ab0b3e664fa5db82a08ad4967075c19c",
+      "blobCandidate": "a83ef1c8ab0b3e664fa5db82a08ad4967075c19c"
+    },
+    {
+      "songId": "69aafd86-0e20-4ad3-91ca-71f44e6ba432",
+      "path": "songs/Io scelgo Te.crd",
+      "blobBefore": "ff105f6a3a692916bdf319fdf45be134931a961b",
+      "blobCandidate": "bdeda87101420a28bed802a2a77d655504f444d3"
+    },
+    {
+      "songId": "ad11b837-69af-469e-8253-af02a1b81929",
+      "path": "songs/Isaia 62.crd",
+      "blobBefore": "885ba108abb20c5ec2e63cb02f46ee5b090a71b6",
+      "blobCandidate": "885ba108abb20c5ec2e63cb02f46ee5b090a71b6"
+    },
+    {
+      "songId": "446adc1c-ffec-49f3-82c8-e4946abee1be",
+      "path": "songs/L'Atteso.crd",
+      "blobBefore": "c126b87c1b43b19122d00ddaac6d46654bc35a88",
+      "blobCandidate": "c126b87c1b43b19122d00ddaac6d46654bc35a88"
+    },
+    {
+      "songId": "0680f0fd-0703-4c6f-8521-16df3031d47f",
+      "path": "songs/La mia anima canta.crd",
+      "blobBefore": "5158db2ef34a0559fb01ed3ebcc64286dd47dee1",
+      "blobCandidate": "5158db2ef34a0559fb01ed3ebcc64286dd47dee1"
+    },
+    {
+      "songId": "3504c39e-539e-4c90-895d-3eabb7fee427",
+      "path": "songs/La mia preghiera elevo a Te.crd",
+      "blobBefore": "f9c3a3193cad293f8b96fc223e2c7c90bad259d8",
+      "blobCandidate": "f9c3a3193cad293f8b96fc223e2c7c90bad259d8"
+    },
+    {
+      "songId": "cfa87605-8741-4ca8-858f-b067a566b01d",
+      "path": "songs/La pace del Signore.crd",
+      "blobBefore": "aa576ae8e5eca5ebfacb204c2cb8bc1b1b586601",
+      "blobCandidate": "aa576ae8e5eca5ebfacb204c2cb8bc1b1b586601"
+    },
+    {
+      "songId": "154d0706-4d8f-4ec7-ba74-9c935fef0788",
+      "path": "songs/La preghiera di Gesù è la nostra.crd",
+      "blobBefore": "bcddeb6f1be3b02b1e20011b18eded9e7f84d694",
+      "blobCandidate": "bcddeb6f1be3b02b1e20011b18eded9e7f84d694"
+    },
+    {
+      "songId": "8a8fe3cb-9d59-4d54-b2bf-d73be780ead7",
+      "path": "songs/Laudato sii.crd",
+      "blobBefore": "de4ead3829f3b1c50d0cf878b4b94d21ecae181e",
+      "blobCandidate": "0c32bbad388bcd5bcacad21f7cf5b977d3719fa1"
+    },
+    {
+      "songId": "c0d869f0-8788-4cdc-b640-317875100df6",
+      "path": "songs/Le tue meraviglie.crd",
+      "blobBefore": "2b74063fa2a2a45565f72d973114fa5d306e5407",
+      "blobCandidate": "2b74063fa2a2a45565f72d973114fa5d306e5407"
+    },
+    {
+      "songId": "4c4c5fa1-b22e-4a9b-9bff-a7132c762c1f",
+      "path": "songs/Lo Spirito del Signore è su di me.crd",
+      "blobBefore": "4b05ba4e7920459adad26148536b9a9c391d80f3",
+      "blobCandidate": "4b05ba4e7920459adad26148536b9a9c391d80f3"
+    },
+    {
+      "songId": "879761b7-10c0-4e5e-9007-9c2fa476d512",
+      "path": "songs/Lode a te o Cristo.crd",
+      "blobBefore": "04350af5d4b2a1f8bbe7ddff64d3f24084143b6e",
+      "blobCandidate": "04350af5d4b2a1f8bbe7ddff64d3f24084143b6e"
+    },
+    {
+      "songId": "146fa624-3e08-4590-8f20-ac8fc8451969",
+      "path": "songs/Lode al nome tuo.crd",
+      "blobBefore": "f44bf5a9ea3639177ab3714b856a3a815c82b97d",
+      "blobCandidate": "f44bf5a9ea3639177ab3714b856a3a815c82b97d"
+    },
+    {
+      "songId": "6fa0da07-a00f-40b5-a9f1-8b81a00fe4ae",
+      "path": "songs/Lodi all'Altissimo (Tu Sei).crd",
+      "blobBefore": "45e20b4d12577c0279d25aa5cc12510515bc8948",
+      "blobCandidate": "45e20b4d12577c0279d25aa5cc12510515bc8948"
+    },
+    {
+      "songId": "5ec8be39-3aef-4fcc-a196-0b2575f6ef0a",
+      "path": "songs/Luce che sorgi.crd",
+      "blobBefore": "e5b121e43afef8707ada5d162b4a978e91d9b63e",
+      "blobCandidate": "e5b121e43afef8707ada5d162b4a978e91d9b63e"
+    },
+    {
+      "songId": "fe1e02c4-0e4e-4e36-9f9f-036ca032d9ce",
+      "path": "songs/Luce di verità.crd",
+      "blobBefore": "aa5297c1e96abdf3fd703ea660aa51efa0505de7",
+      "blobCandidate": "aa5297c1e96abdf3fd703ea660aa51efa0505de7"
+    },
+    {
+      "songId": "8a27659e-1e39-48f7-96af-4543f0fc83ec",
+      "path": "songs/Manda il tuo Spirito Signore.crd",
+      "blobBefore": "d543aff1a0115bf2a01637669de10d374a302ec2",
+      "blobCandidate": "a258d0a0c4ce0daf7f4cea88b89c65735ebb64ba"
+    },
+    {
+      "songId": "1d4aebe1-6b28-4916-9988-a1251dcd4922",
+      "path": "songs/Mi affido a te.crd",
+      "blobBefore": "279dbe37001f14e4fdfd9d3ec15196bfced02ceb",
+      "blobCandidate": "279dbe37001f14e4fdfd9d3ec15196bfced02ceb"
+    },
+    {
+      "songId": "e84ecf98-54eb-4857-ac11-913042004cd4",
+      "path": "songs/Mi alma canta.crd",
+      "blobBefore": "34b315177aafc026a8f05639ad9c589e7ba4d552",
+      "blobCandidate": "34b315177aafc026a8f05639ad9c589e7ba4d552"
+    },
+    {
+      "songId": "87c21dcd-ef57-45a2-aa3c-5e2226ba4930",
+      "path": "songs/Mi rialzerai.crd",
+      "blobBefore": "1ce8b924fb775222703566b0a2f1a3e24336549f",
+      "blobCandidate": "1ce8b924fb775222703566b0a2f1a3e24336549f"
+    },
+    {
+      "songId": "39afb9d1-1996-4bc9-9a57-e11c47759b0a",
+      "path": "songs/Noi veniamo a te.crd",
+      "blobBefore": "79f5caccf93b229e80738d80e84491fe1e9d2561",
+      "blobCandidate": "79f5caccf93b229e80738d80e84491fe1e9d2561"
+    },
+    {
+      "songId": "323e8276-2056-4e46-ac32-50136554f160",
+      "path": "songs/Nostalgia d'una sorgente.crd",
+      "blobBefore": "cd1f81aa9af7e1c0e9e0014dc84aa4acf51a963a",
+      "blobCandidate": "b2a4e64f0c79471b1740a9ab235eb1ca53e22ee6"
+    },
+    {
+      "songId": "8d4099c5-5c5c-4d34-b107-d366ba8b00f7",
+      "path": "songs/Nozze a Cana.crd",
+      "blobBefore": "2b933d81023b2ad6909ad7763e0c5ef6167fc76b",
+      "blobCandidate": "2b933d81023b2ad6909ad7763e0c5ef6167fc76b"
+    },
+    {
+      "songId": "db00958d-edb3-4104-acf4-ecd6df9d45a2",
+      "path": "songs/Oggi in cielo è festa.crd",
+      "blobBefore": "aecc22a9c5b38c5dcd315ec414bea0afdf6f3b57",
+      "blobCandidate": "aecc22a9c5b38c5dcd315ec414bea0afdf6f3b57"
+    },
+    {
+      "songId": "09019488-9133-4fca-a402-6b6299b5738f",
+      "path": "songs/Ogni mia parola.crd",
+      "blobBefore": "4dd6318d5223bfd26ce5a5c45f28496cd74ab116",
+      "blobCandidate": "4dd6318d5223bfd26ce5a5c45f28496cd74ab116"
+    },
+    {
+      "songId": "f67996c5-2b03-489c-beec-ff5d8ba4f67b",
+      "path": "songs/Oh Happy Day.crd",
+      "blobBefore": "46528abb699b67bc5f6a3d476bd7b722ed8a5748",
+      "blobCandidate": "46528abb699b67bc5f6a3d476bd7b722ed8a5748"
+    },
+    {
+      "songId": "d1bec429-1094-4d32-9a66-281f29ce6ee8",
+      "path": "songs/Ora è tempo di gioia.crd",
+      "blobBefore": "65726af1a584918cdce2a706adf77b3a593b38ab",
+      "blobCandidate": "65726af1a584918cdce2a706adf77b3a593b38ab"
+    },
+    {
+      "songId": "a65fb22e-496a-4ee1-8613-10c2aaac28dd",
+      "path": "songs/Over the Rainbow.crd",
+      "blobBefore": "2d8ed04a25f2032a0c48c68c6328ba1404f4ec34",
+      "blobCandidate": "2d8ed04a25f2032a0c48c68c6328ba1404f4ec34"
+    },
+    {
+      "songId": "fd4ac357-7490-443f-ae8f-2f2989394dae",
+      "path": "songs/Pane del Cielo.crd",
+      "blobBefore": "441079f86281cbba7536018dff3fab8161b28a2b",
+      "blobCandidate": "441079f86281cbba7536018dff3fab8161b28a2b"
+    },
+    {
+      "songId": "26f9fc10-460a-4e67-b149-7a8d81693efe",
+      "path": "songs/Pane di vita nuova.crd",
+      "blobBefore": "cc45dd075cfd3ece3c48866c38470c1b90e50230",
+      "blobCandidate": "cc45dd075cfd3ece3c48866c38470c1b90e50230"
+    },
+    {
+      "songId": "7462a60e-32e0-449b-87ae-2405295e4808",
+      "path": "songs/Pane di vita.crd",
+      "blobBefore": "4a058649cdc3cf84df207e70ab021ffd426a24fe",
+      "blobCandidate": "4a058649cdc3cf84df207e70ab021ffd426a24fe"
+    },
+    {
+      "songId": "c5b836bd-cb5d-4cd9-9e17-88fec212b086",
+      "path": "songs/Pellegrini di speranza.crd",
+      "blobBefore": "7c21dd09a9910e9fec783da2c0d913928b768170",
+      "blobCandidate": "7c21dd09a9910e9fec783da2c0d913928b768170"
+    },
+    {
+      "songId": "f3c39507-45bb-4ab7-ae4a-374781f1c3fd",
+      "path": "songs/Perfetti noi nell’unità.crd",
+      "blobBefore": "43ad1ab680d9355d4c96fd1afde6bce118228c24",
+      "blobCandidate": "43ad1ab680d9355d4c96fd1afde6bce118228c24"
+    },
+    {
+      "songId": "f2a2225e-49b7-49ca-91c5-21a5bbfa0fdc",
+      "path": "songs/Popoli Tutti.crd",
+      "blobBefore": "0c0c816667eb3b9a56b0515e2a8793db503efb2e",
+      "blobCandidate": "0c0c816667eb3b9a56b0515e2a8793db503efb2e"
+    },
+    {
+      "songId": "96acecf4-fb94-4737-8201-2fab72014751",
+      "path": "songs/Prenderemo il largo.crd",
+      "blobBefore": "855bab02866f603b9a7e1e718dc0d6aad9b02d0c",
+      "blobCandidate": "855bab02866f603b9a7e1e718dc0d6aad9b02d0c"
+    },
+    {
+      "songId": "7236145f-7de0-42fa-a910-b353e46fe354",
+      "path": "songs/Promessa scritta nel cuore.crd",
+      "blobBefore": "7efef3a0ee03009b0f1e670da5be366bb4a87bd7",
+      "blobCandidate": "7efef3a0ee03009b0f1e670da5be366bb4a87bd7"
+    },
+    {
+      "songId": "87afa66f-fd4e-432e-a4f6-68a8a47c6d92",
+      "path": "songs/Quale gioia è star con te.crd",
+      "blobBefore": "a9367443bb7fdf17f30ce52380dfcc71b0862dd3",
+      "blobCandidate": "a9367443bb7fdf17f30ce52380dfcc71b0862dd3"
+    },
+    {
+      "songId": "ccc5953c-42e5-44e3-9ee0-0f31fe999f59",
+      "path": "songs/Quale gioia.crd",
+      "blobBefore": "96b83b7c62c1679f25aa715ed38319455c2b9d70",
+      "blobCandidate": "96b83b7c62c1679f25aa715ed38319455c2b9d70"
+    },
+    {
+      "songId": "130ff75c-a08c-4dc8-abec-9298066c2153",
+      "path": "songs/Questa terra.crd",
+      "blobBefore": "1bec8db8dfd067247c4aef3fa2fb50e4183a7485",
+      "blobCandidate": "1bec8db8dfd067247c4aef3fa2fb50e4183a7485"
+    },
+    {
+      "songId": "17b6f29c-d160-438b-80b8-f0877f51ee71",
+      "path": "songs/Rallegriamoci.crd",
+      "blobBefore": "e9b85625329330df2dcd261ad0362be82b3b4b20",
+      "blobCandidate": "e9b85625329330df2dcd261ad0362be82b3b4b20"
+    },
+    {
+      "songId": "20bf2aab-949c-4c77-9d1e-706a77bc03ef",
+      "path": "songs/Re dei re.crd",
+      "blobBefore": "f30c587abd8d6e1f7f2dc3ef1b3552297f2a387c",
+      "blobCandidate": "f30c587abd8d6e1f7f2dc3ef1b3552297f2a387c"
+    },
+    {
+      "songId": "28500277-4244-4e91-9881-681e52e7652d",
+      "path": "songs/Re di Gloria.crd",
+      "blobBefore": "64b2c42aff7a8841c90d9eb8ec52cde27b48059a",
+      "blobCandidate": "b52b709515bd7907876929bf4951461b5a52f095"
+    },
+    {
+      "songId": "1475e1d5-56bf-4350-bd84-ada2beb96358",
+      "path": "songs/Resta accanto a me.crd",
+      "blobBefore": "1c03cf9d9231155982ba34f1c40c9ab143e85343",
+      "blobCandidate": "1c03cf9d9231155982ba34f1c40c9ab143e85343"
+    },
+    {
+      "songId": "d46052a1-19a9-4c8b-b60f-0035ef914643",
+      "path": "songs/Resta qui con noi.crd",
+      "blobBefore": "04ed2b2773358bd7ccb0deecf4e10b79dffc7be7",
+      "blobCandidate": "04ed2b2773358bd7ccb0deecf4e10b79dffc7be7"
+    },
+    {
+      "songId": "8227ae58-1248-4e4c-b83b-1377bf6e1f9d",
+      "path": "songs/Resurrezione.crd",
+      "blobBefore": "c53c75b98e88cfa31a9ff3051272f67eaa704eec",
+      "blobCandidate": "c53c75b98e88cfa31a9ff3051272f67eaa704eec"
+    },
+    {
+      "songId": "9417afa7-0c1a-4797-bc14-7768ddb33660",
+      "path": "songs/Salve Regina.crd",
+      "blobBefore": "c29ce83316664ca57a3d844680ad60895bbbcd24",
+      "blobCandidate": "c29ce83316664ca57a3d844680ad60895bbbcd24"
+    },
+    {
+      "songId": "133fd606-3fc9-4102-9466-52819eab7fd4",
+      "path": "songs/San Francesco.crd",
+      "blobBefore": "959a7e3644be02c56686b7e956fd347918866198",
+      "blobCandidate": "959a7e3644be02c56686b7e956fd347918866198"
+    },
+    {
+      "songId": "03070476-bb46-44b2-a92c-f33d1fc6ddf9",
+      "path": "songs/Sanctus (Verbum Panis).crd",
+      "blobBefore": "71b912f39b27fa9f0474e33ebe363e510f838ca5",
+      "blobCandidate": "71b912f39b27fa9f0474e33ebe363e510f838ca5"
+    },
+    {
+      "songId": "80629fa3-1127-41b8-803f-de455c1e22e9",
+      "path": "songs/Sanctus.crd",
+      "blobBefore": "c94314fe2d75cc736506bebd465a072a8b1a6c6d",
+      "blobCandidate": "c94314fe2d75cc736506bebd465a072a8b1a6c6d"
+    },
+    {
+      "songId": "a7f25a05-e492-4806-97e2-5571da1179a9",
+      "path": "songs/Santo (Bonfitto).crd",
+      "blobBefore": "7b9263b0dde86b940fed88b579c8921da5c8ac8b",
+      "blobCandidate": "7b9263b0dde86b940fed88b579c8921da5c8ac8b"
+    },
+    {
+      "songId": "3ce68fc4-154f-473f-b848-0fbcd33f8197",
+      "path": "songs/Santo (Buttazzo).crd",
+      "blobBefore": "0d71a442568625cec056bb867f7543f86519cecb",
+      "blobCandidate": "0d71a442568625cec056bb867f7543f86519cecb"
+    },
+    {
+      "songId": "2f8cd0ac-d955-4069-9a8e-1873e670187e",
+      "path": "songs/Santo (Gen - Noi veniamo a Te).crd",
+      "blobBefore": "7a65057bb8dba624e02230fc2281481e57766ef1",
+      "blobCandidate": "7a65057bb8dba624e02230fc2281481e57766ef1"
+    },
+    {
+      "songId": "38f57e8c-b2fb-4fa1-9894-e211322a25af",
+      "path": "songs/Santo (MI-).crd",
+      "blobBefore": "657d20dc31bcfecb5bbdc10f2d32ce4c0c84078f",
+      "blobCandidate": "657d20dc31bcfecb5bbdc10f2d32ce4c0c84078f"
+    },
+    {
+      "songId": "41a3003a-f7e1-4a75-9219-1246ea5d47a6",
+      "path": "songs/Santo (Osanna eh).crd",
+      "blobBefore": "07726c99a75ff4ea13821a8d876d17f2acb72a81",
+      "blobCandidate": "07726c99a75ff4ea13821a8d876d17f2acb72a81"
+    },
+    {
+      "songId": "b3437ab4-c583-494c-8950-954c88cc6c84",
+      "path": "songs/Santo (Sei venuto dal cielo).crd",
+      "blobBefore": "b4bd4182f84e2474c237f029316b7bd0e2e9c0f0",
+      "blobCandidate": "b4bd4182f84e2474c237f029316b7bd0e2e9c0f0"
+    },
+    {
+      "songId": "7f5c8851-5105-4e26-b943-9e297d6efd74",
+      "path": "songs/Santo (come fuoco vivo).crd",
+      "blobBefore": "74b2c0a38d593b4b200fe9e8f50b771d1589232b",
+      "blobCandidate": "74b2c0a38d593b4b200fe9e8f50b771d1589232b"
+    },
+    {
+      "songId": "12b4ace5-b67a-4fe3-8f29-8d843011d837",
+      "path": "songs/Santo Spirito.crd",
+      "blobBefore": "163daf190919f4141ee91c7db957a864f844f564",
+      "blobCandidate": "163daf190919f4141ee91c7db957a864f844f564"
+    },
+    {
+      "songId": "040b382d-cdb0-4f65-a549-12a25401b86a",
+      "path": "songs/Santo-o-o.crd",
+      "blobBefore": "1fe79dd73940aebb21526ac191ecee5e0334e646",
+      "blobCandidate": "1fe79dd73940aebb21526ac191ecee5e0334e646"
+    },
+    {
+      "songId": "e32ae596-c847-49b5-93eb-7529c4d883c5",
+      "path": "songs/Santo.crd",
+      "blobBefore": "a3b7b9ba603198a0714fd7519890626b991a0066",
+      "blobCandidate": "a3b7b9ba603198a0714fd7519890626b991a0066"
+    },
+    {
+      "songId": "9ffa01cb-3cd1-4e6d-8893-80871d775a72",
+      "path": "songs/Scusa Signore.crd",
+      "blobBefore": "f34967bd7bb1b9bea9f738853163a5922b90421c",
+      "blobCandidate": "f34967bd7bb1b9bea9f738853163a5922b90421c"
+    },
+    {
+      "songId": "fa7f9d54-3cd1-46cd-b51e-06ad42731f51",
+      "path": "songs/Se conoscessi il dono di Dio.crd",
+      "blobBefore": "c8d487498bfc84f4cff7ea5c1c52ffb03ec1b558",
+      "blobCandidate": "dfc7db395b3e23d3b6594e4587cf9985e418cc18"
+    },
+    {
+      "songId": "fa73f393-9eff-4378-a572-c8bbad802071",
+      "path": "songs/Se m'accogli.crd",
+      "blobBefore": "78092d13c1389254c47e2e92480d364dd2a03985",
+      "blobCandidate": "78092d13c1389254c47e2e92480d364dd2a03985"
+    },
+    {
+      "songId": "0cd855c0-542f-4455-95d1-0e34307e2584",
+      "path": "songs/Segni del tuo amore.crd",
+      "blobBefore": "1ef4337800f3e74f74683c220424020f898335d9",
+      "blobCandidate": "1ef4337800f3e74f74683c220424020f898335d9"
+    },
+    {
+      "songId": "150e887f-ac6b-4bc4-9d28-e7cade3aae13",
+      "path": "songs/Sei venuto dal cielo.crd",
+      "blobBefore": "94855e2e7c344d93caa81ce74da3670a8dd00603",
+      "blobCandidate": "94855e2e7c344d93caa81ce74da3670a8dd00603"
+    },
+    {
+      "songId": "fb1c868e-42b0-4e33-a3bc-9ccb02af0f50",
+      "path": "songs/Servo per amore.crd",
+      "blobBefore": "17bafa19b08da0c05868266d94db1ad0e0503044",
+      "blobCandidate": "17bafa19b08da0c05868266d94db1ad0e0503044"
+    },
+    {
+      "songId": "b387d49f-547a-460d-a825-82e8b6870ee1",
+      "path": "songs/Siamo qui.crd",
+      "blobBefore": "0dff3cf4d9877379c66cd76f02d0374acb80c632",
+      "blobCandidate": "0dff3cf4d9877379c66cd76f02d0374acb80c632"
+    },
+    {
+      "songId": "ab04acb5-47e8-49a0-ae26-1b9856a4b6e4",
+      "path": "songs/Siyahamba.crd",
+      "blobBefore": "136b61020a1df84a79be8b5b53e2735cae66bc86",
+      "blobCandidate": "136b61020a1df84a79be8b5b53e2735cae66bc86"
+    },
+    {
+      "songId": "eaa51997-c47b-4480-80fd-e899e494a485",
+      "path": "songs/Sono qui a lodarti.crd",
+      "blobBefore": "a5ca9e52759af084b48ef2f567bc24493d8c7519",
+      "blobCandidate": "a5ca9e52759af084b48ef2f567bc24493d8c7519"
+    },
+    {
+      "songId": "0764e4ee-5723-40a2-8cd1-f5aa099566ef",
+      "path": "songs/Spirito Santo cuore dell'umanità.crd",
+      "blobBefore": "d79c913173239ffcb80c1d6119e5dfbd60de3827",
+      "blobCandidate": "d79c913173239ffcb80c1d6119e5dfbd60de3827"
+    },
+    {
+      "songId": "5d1dba12-4c33-4696-93f5-c0ee0eb7c522",
+      "path": "songs/Spirito Santo, dolce presenza.crd",
+      "blobBefore": "17e6246ce67944898af039aa35c45b5a060f448b",
+      "blobCandidate": "17e6246ce67944898af039aa35c45b5a060f448b"
+    },
+    {
+      "songId": "a7ad60f5-6807-4d62-ba59-ffcb9ed7bd2a",
+      "path": "songs/Spirito d'amore.crd",
+      "blobBefore": "b150cc61967730dafd520f0f2d101bee3275aee2",
+      "blobCandidate": "b150cc61967730dafd520f0f2d101bee3275aee2"
+    },
+    {
+      "songId": "3924b8d1-55ff-45ba-a380-ce8470984b7f",
+      "path": "songs/Su ali d'aquila.crd",
+      "blobBefore": "29d1534682ad5536ccf57675ef88ef8a42a1dcb2",
+      "blobCandidate": "29d1534682ad5536ccf57675ef88ef8a42a1dcb2"
+    },
+    {
+      "songId": "56d90ca9-51dd-4fd3-81f7-37a2904d65e6",
+      "path": "songs/Su questo altare.crd",
+      "blobBefore": "eb9b26b376e9751112d8a817b5d856187759453b",
+      "blobCandidate": "eb9b26b376e9751112d8a817b5d856187759453b"
+    },
+    {
+      "songId": "fd6f95b8-7d41-44d2-ac84-e2ce109d0c8c",
+      "path": "songs/Symbolum '77.crd",
+      "blobBefore": "e2bb10af2adecda67247cd6b5079668428867ffb",
+      "blobCandidate": "e2bb10af2adecda67247cd6b5079668428867ffb"
+    },
+    {
+      "songId": "b653be50-ba8f-4143-87a6-e2e6d3f76e02",
+      "path": "songs/Te al centro del mio cuore.crd",
+      "blobBefore": "b13ee63da3c91e51389059927405211fff893e7e",
+      "blobCandidate": "b13ee63da3c91e51389059927405211fff893e7e"
+    },
+    {
+      "songId": "8929e488-3ed1-4ede-8594-55bf3c018a29",
+      "path": "songs/Ti do la pace.crd",
+      "blobBefore": "af538696de517fc33db8efef86503e535115c6b2",
+      "blobCandidate": "af538696de517fc33db8efef86503e535115c6b2"
+    },
+    {
+      "songId": "620d8b5a-bab1-49e7-9b01-4409ced5fb1e",
+      "path": "songs/Ti racconto una grande gioia.crd",
+      "blobBefore": "3e1deac22c19531877b488ac0348023f3773a9a0",
+      "blobCandidate": "3e1deac22c19531877b488ac0348023f3773a9a0"
+    },
+    {
+      "songId": "54712fba-f5de-4b1e-9c0d-52f5878ed7db",
+      "path": "songs/Ti seguirò.crd",
+      "blobBefore": "12fe7e32e279765ff9ec8089ba7d6c28fa8aa575",
+      "blobCandidate": "12fe7e32e279765ff9ec8089ba7d6c28fa8aa575"
+    },
+    {
+      "songId": "e3c9f852-198b-45c6-be66-e00107d65c31",
+      "path": "songs/Tu sarai profeta.crd",
+      "blobBefore": "3070d7699af6ae4561db6d02c2612bab91738d50",
+      "blobCandidate": "3070d7699af6ae4561db6d02c2612bab91738d50"
+    },
+    {
+      "songId": "d08a1e59-3105-4455-99ee-0424c8d4b51d",
+      "path": "songs/Tu scendi dalle stelle.crd",
+      "blobBefore": "0ed9a7f3ced3449aa3e82e224663539b3aff291e",
+      "blobCandidate": "0ed9a7f3ced3449aa3e82e224663539b3aff291e"
+    },
+    {
+      "songId": "a7f42011-ab22-48a0-88bf-11498b3e10d7",
+      "path": "songs/Tu sei Santo Tu sei Re.crd",
+      "blobBefore": "483d4f41e17589a62eab9555f6d7bfee884c2d4f",
+      "blobCandidate": "483d4f41e17589a62eab9555f6d7bfee884c2d4f"
+    },
+    {
+      "songId": "79955271-1c6f-4aa8-94fe-e68bd7e94c2d",
+      "path": "songs/Venite Adoriamo.crd",
+      "blobBefore": "e218ebd464a58a76a8223f8c3baae84c5f620c34",
+      "blobCandidate": "e218ebd464a58a76a8223f8c3baae84c5f620c34"
+    },
+    {
+      "songId": "7ab2bbbe-0005-45dc-8469-ba3457dc0d6d",
+      "path": "songs/Verbum Panis.crd",
+      "blobBefore": "a240cbf0156f56521634028fa08eda57244b6ee3",
+      "blobCandidate": "a240cbf0156f56521634028fa08eda57244b6ee3"
+    },
+    {
+      "songId": "9efa8d46-ec74-4aa6-934b-eb6b158b0b1d",
+      "path": "songs/Vi amo così.crd",
+      "blobBefore": "7cdd92187794af4f37e199140a1520c7981e0ddc",
+      "blobCandidate": "7cdd92187794af4f37e199140a1520c7981e0ddc"
+    },
+    {
+      "songId": "9ab60cc9-4b91-4308-8d50-d2a5e8773963",
+      "path": "songs/Vieni Spirito consolatore.crd",
+      "blobBefore": "eb3d02390a499ac6cb71f10ad86071cb212f25df",
+      "blobCandidate": "eb3d02390a499ac6cb71f10ad86071cb212f25df"
+    },
+    {
+      "songId": "252863a4-1aa4-41a4-94f5-51c00d7c374b",
+      "path": "songs/Vieni e seguimi.crd",
+      "blobBefore": "0934736479c12ba7e12097124ef8d5045552700a",
+      "blobCandidate": "0934736479c12ba7e12097124ef8d5045552700a"
+    },
+    {
+      "songId": "17286ec7-3aa8-4990-b7be-abe08b1156b3",
+      "path": "songs/Vieni, soffio di Dio.crd",
+      "blobBefore": "d84e124af399f6f3016174329ba0c4e5d1015eca",
+      "blobCandidate": "d84e124af399f6f3016174329ba0c4e5d1015eca"
+    },
+    {
+      "songId": "1cdcbf15-70d2-47f9-8fc9-5aea4aa9d529",
+      "path": "songs/Vivere la vita.crd",
+      "blobBefore": "e8da1a982168ff9d9688d499d9a7f4fabf5e602d",
+      "blobCandidate": "e8da1a982168ff9d9688d499d9a7f4fabf5e602d"
+    },
+    {
+      "songId": "cf0f8ba9-7c0e-417e-bc70-f6e580c5258c",
+      "path": "songs/Vocazione.crd",
+      "blobBefore": "b379b6b690d3eb2c3e63931a3067f483745fe1c0",
+      "blobCandidate": "b379b6b690d3eb2c3e63931a3067f483745fe1c0"
+    },
+    {
+      "songId": "fc2b4188-4151-4649-a75c-6a8bc759e57d",
+      "path": "songs/Voi siete di Dio.crd",
+      "blobBefore": "e55b6324b6899e327e3bfc682b1923e6a2e86ebf",
+      "blobCandidate": "e55b6324b6899e327e3bfc682b1923e6a2e86ebf"
+    },
+    {
+      "songId": "d2f947d4-1d4a-455f-b010-deb6bd127b78",
+      "path": "songs/alleluia e risorto il signor.crd",
+      "blobBefore": "8ad8d9868e10b543328819c4df6fd040b88d0588",
+      "blobCandidate": "8ad8d9868e10b543328819c4df6fd040b88d0588"
+    },
+    {
+      "songId": "17922f6d-3928-481e-abe0-7b686bea6bae",
+      "path": "songs/dal tronco di Jesse.crd",
+      "blobBefore": "b21acfe0bf081b620bbf03250b437ff65f829834",
+      "blobCandidate": "b21acfe0bf081b620bbf03250b437ff65f829834"
+    },
+    {
+      "songId": "e218f271-9e0d-43c7-973e-6bca77b60a6b",
+      "path": "songs/deck the halls.crd",
+      "blobBefore": "a5810f80de50bdd87119baf281983872ddf85133",
+      "blobCandidate": "d1ef9f15400d3e7778abdc0e84d804d81f30d10e"
+    },
+    {
+      "songId": "57b5982b-d1e2-4e38-ba4e-76d072478919",
+      "path": "songs/È Natale (Forza venite gente).crd",
+      "blobBefore": "5bf3d5f3cb72e08b3c976d6025834eb6596eaaf6",
+      "blobCandidate": "5bf3d5f3cb72e08b3c976d6025834eb6596eaaf6"
+    },
+    {
+      "songId": "55c8ca09-e1cd-462a-b39b-cd8098d7f03c",
+      "path": "songs/È bello lodarti.crd",
+      "blobBefore": "4554f7a3f493e1e51c47ae46b059bfcae74bfb80",
+      "blobCandidate": "4554f7a3f493e1e51c47ae46b059bfcae74bfb80"
+    },
+    {
+      "songId": "692a323e-d4b6-4582-995a-ce3437a7115b",
+      "path": "songs/È tempo di grazia.crd",
+      "blobBefore": "417a15f7de1ee59015c39eac52ee720eeaa6fbb5",
+      "blobCandidate": "0cf16e276b99bc09045f8ef9d58c5b6bf2f2f679"
+    }
+  ],
+  "retiredSongIds": [
+    "79486f3d-cd22-48d8-a0ca-d28dc8345f6e"
+  ]
+}

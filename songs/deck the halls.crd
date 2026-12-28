@@ -1,9 +1,9 @@
 deck the halls
 
-[Intro]
+{comment:Intro}
 [G]  [D]  [A]  [D]
 
-[First verse]
+{comment:First verse}
 [D]Deck the hall with boughs of holly,
 [Em]Fa la la la l[D]a, la la [A]la l[D]a.
 
@@ -15,7 +15,7 @@ Fa la la [E]la la, la l[A]a l[E]a l[A]a.
 [G]Fa la la la [D]la, la la [A]la [D]la.
 
 
-[Second verse]
+{comment:Second verse}
 [D]See the blazing Yule before us,
 [Em]Fa la la la [D]la, la la [A]la l[D]a.
 
@@ -27,7 +27,7 @@ Fa la la [E]la la, la [A]la [E]la [A]la.
 [G]Fa la la la [D]la, la la [A]la [D]la.
 
 
-[Third verse]
+{comment:Third verse}
 [D]Fast away the old year passes,
 [Em]Fa la la la [D]la, la la [A]la [D]la.
 

@@ -23,6 +23,8 @@ Per aggiunte e rinomine seguire il [contratto dei dati](docs/03_data_model.md) e
 
 ## Documentazione
 
+- [Stato operativo e checkpoint](docs/STATUS.md).
+
 - [Progetto](docs/00_project.md), [requisiti](docs/01_requirements.md), [architettura](docs/02_architecture.md), [interfaccia](docs/04_ui_ux.md).
 - [Decisioni](docs/05_decisions.md), [roadmap](docs/06_roadmap.md), [collaudo](docs/07_test_plan.md), [cronologia](docs/08_changelog.md).
 - [Raccolte](docs/16_raccolte.md), [playlist](docs/17_playlist.md), [preferenze](docs/18_preferenze.md).

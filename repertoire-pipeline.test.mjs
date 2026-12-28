@@ -13,10 +13,10 @@ const MAIN='refs/heads/main', DATA='refs/heads/repertoire-data'
 const exec=(cwd,...args)=>execFileSync('git',args,{cwd,stdio:['ignore','pipe','pipe']})
 const git=(cwd,...args)=>exec(cwd,...args).toString().trim()
 const put=(dir,name,bytes)=>fs.writeFileSync(path.join(dir,name),bytes)
+// Fixture clones must disable conversion before their first checkout; production checks exact bytes.
 function identity(dir) {
   git(dir,'config','user.name','Local fixture')
   git(dir,'config','user.email','fixture@example.invalid')
-  git(dir,'config','core.autocrlf','false')
 }
 function commit(dir,message) {
   git(dir,'add','-A');git(dir,'commit','-qm',message);return git(dir,'rev-parse','HEAD')
@@ -26,13 +26,13 @@ function fixture(t) {
   t.after(()=>fs.rmSync(temp,{recursive:true,force:true}))
   const remote=path.join(temp,'remote'), author=path.join(temp,'author'), runner=path.join(temp,'runner')
   git(temp,'init','--bare','-q','-b','main',remote)
-  git(temp,'clone','-q',remote,author);identity(author)
+  git(temp,'clone','-q','--config','core.autocrlf=false',remote,author);identity(author)
   fs.mkdirSync(path.join(author,'songs'))
   put(author,'collections.json',JSON.stringify([{collectionId:id,label:'Fixture',root:'.'}]))
   put(author,'song-ids.json',JSON.stringify([[song,'songs/one.crd']]))
   put(author,'songs/one.crd','{title: One}\n[C]Synthetic\n')
   const s1=commit(author,'First');git(author,'push','origin',MAIN)
-  git(temp,'clone','-q',remote,runner);identity(runner)
+  git(temp,'clone','-q','--config','core.autocrlf=false',remote,runner);identity(runner)
   const ref=name=>{try{return git(remote,'rev-parse','--verify',name)}catch{return null}}
   const syncAuthor=()=>git(author,'pull','--ff-only','origin','main')
   const edit=(name,bytes)=>{syncAuthor();put(author,name,bytes);const sha=commit(author,'Edit '+name);git(author,'push','origin',MAIN);return sha}
@@ -95,7 +95,7 @@ test('PIPE05 concurrent main advance before push triggers full retry, latest sou
 test('PIPE06 concurrent data advance: retry does not restage identical content',async t=>{
   const f=fixture(t);await f.run({operation:'bootstrap',write:true})
   f.edit('songs/one.crd','{title: Changed}\n[C]Synthetic')
-  const peer=path.join(f.temp,'peer');git(f.temp,'clone','-q',f.remote,peer);identity(peer)
+  const peer=path.join(f.temp,'peer');git(f.temp,'clone','-q','--config','core.autocrlf=false',f.remote,peer);identity(peer)
   let calls=0
   const r=await f.run({write:true,beforePush:async()=>{if(++calls===1) await runPipeline({root:peer,write:true})}})
   assert.equal(r.status,'unchanged');assert.equal(calls,1)

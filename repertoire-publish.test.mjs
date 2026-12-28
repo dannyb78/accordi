@@ -14,6 +14,8 @@ const head = dir => git(dir,'rev-parse','HEAD')
 function init(dir) {
   fs.mkdirSync(dir)
   git(dir,'init','-q','-b','main')
+  // Preserve fixture bytes even after historical checkouts on CRLF-configured hosts.
+  git(dir,'config','core.autocrlf','false')
   git(dir,'config','user.name','Local fixture')
   git(dir,'config','user.email','fixture@example.invalid')
 }
@@ -131,7 +133,7 @@ test('PUB11 local bare Git: atomic pair and normal push rejects competing public
   const f=fixture(t),d=await publishFirst(f)
   const remote=f.output('bare');git(f.root,'init','--bare','-q','-b','main',remote)
   git(d.data,'push',remote,'HEAD:refs/heads/main')
-  const peer=f.output('peer');git(f.root,'clone','-q',remote,peer)
+  const peer=f.output('peer');git(f.root,'clone','-q','--config','core.autocrlf=false',remote,peer)
   git(peer,'config','user.name','Peer');git(peer,'config','user.email','peer@example.invalid')
   put(f.src,'songs/one.crd','{title: Two}\n[D]Synthetic');commit(f.src,'Second')
   await f.prepare('candidate-a',d)

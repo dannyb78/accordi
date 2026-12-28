@@ -27,15 +27,14 @@
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
 | Alta | [#137](https://github.com/dannyb78/accordi/issues/137) CI Draft/Ready | M03.5, verifica quantitativa D45 |
-| Alta | [#172](https://github.com/dannyb78/accordi/issues/172) D56 | D56 integrata in I04; riconciliazione amministrativa M03 |
 | Alta | [#185](https://github.com/dannyb78/accordi/issues/185) pacchetti | Dopo M03, milestone da definire; compatibilità I02 acquisita |
-| Media | #177 ritardo/scala velocità; #175 layout | Dopo M02, sequenza D57–D59; possibile PR comune |
+| Media | #177 ritardo/scala velocità; #175 layout | Dopo M03, sequenza D57–D59; possibile PR comune |
 | Media | #164 editor CRD; #76 importazione | v0.8 |
 | Alta | #165 notazione italiana/internazionale | Dopo M03, milestone da confermare |
 | Media | #166 modalità scura | v0.9 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |
 | Bassa | #12 RF21 | Fuori v0.8, nessuna milestone; #101 sospesa |
-| Bassa | #98 ottimizzazione pipeline | Misurare dopo M02 |
+| Bassa | #98 ottimizzazione pipeline | M03.5, cache npm/Chromium e misure cold/warm |
 | Bassa | #132 bozze offline | Evoluzione separata, non bloccante M04.4 |
 | Bassa | #168 fullscreen | v0.9 |
 | Bassa | #95 import/export archivio | v1.0, distinto da playlist |
@@ -44,7 +43,7 @@
 | Molto bassa | #77 accordatore | Suggestione, nessuna milestone |
 | Molto bassa | #41 accessi/repository | Dopo v1.0 |
 
-Le 19 Issue aperte corrispondono alla ricognizione. [Elenco vivo](https://github.com/dannyb78/accordi/issues). #150/#151/#154 chiuse (I01); #155/#157 chiuse per superamento architetturale. #6 assorbita da #12. #173/#176 assorbite documentalmente da #182. D49 prevale sulle precedenti priorità incompatibili; nessuna nuova attività o pubblicazione implicita.
+Le 18 Issue aperte corrispondono alla ricognizione. [Elenco vivo](https://github.com/dannyb78/accordi/issues). #150/#151/#154 chiuse (I01); #155/#157 chiuse per superamento architetturale. #6 assorbita da #12. #173/#176 assorbite documentalmente da #182. D49 prevale sulle precedenti priorità incompatibili; nessuna nuova attività o pubblicazione implicita.
 
 ## Dipendenze e verifiche trasversali
 
@@ -63,4 +62,4 @@ Le 19 Issue aperte corrispondono alla ricognizione. [Elenco vivo](https://github
 
 ## M03 – Sequenza operativa
 
-M03.1 documenti; M03.2 branch; M03.3 PR; M03.4 Issue e priorità; M03.5 workflow e #137; M03.6 codice/script/dipendenze; M03.7 configurazioni/artefatti; M03.8 verifica finale. D61 e RF16 alta priorità dopo M03. Nessuna cancellazione o implementazione implicita.
+M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità in consolidamento; M03.5 workflow e #137; M03.6 codice/script/dipendenze; M03.7 configurazioni/artefatti; M03.8 verifica finale. D61 (#185) e RF16 (#165) alta priorità dopo M03, in quest'ordine; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.

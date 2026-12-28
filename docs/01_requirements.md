@@ -28,3 +28,6 @@ RF12 (#22) e RF23 (#67) accettate e chiuse dopo collaudo utente; RF19 e RF22 com
 RF21 (#12): priorità bassa, fuori v0.8, milestone da definire. Strumento permanente per elencare i CRD non conformi del repertorio effettivo, indicare file, riga e motivo, distinguere anomalie sintattiche da dubbi musicali, scegliere progressivamente il prossimo brano da correggere manualmente e aggiornare l'elenco dopo le correzioni. Nessuna correzione automatica o blocco della consultazione. Sede e modalità da decidere (autonomo o integrato, eventualmente con editor CRD). Nessun audit del repertorio di prova. PR #101 aperta e sospesa, senza merge o workflow; precedente mandato AC01 revocato. Nessun impatto M02. Precisazioni recuperate dalla PR #160, superata da D49 e dal presente consolidamento.
 
 RF16: priorità alta approvata il 28 dicembre 2026; implementazione dopo M03, preservando CRD, trasposizione, bassi e suffissi. Nessun contratto tecnico anticipato.
+
+## AC00 · M03.4 · 28 dicembre 2026
+D61 (#185) e RF16 (#165) ad alta priorità dopo M03, versione da ratificare. D56 (#172) completata; nessun nuovo requisito. #132 mantiene la priorità bassa della roadmap vigente.

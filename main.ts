@@ -2,7 +2,7 @@
 import {originals,readPreferences,resolvePreferences,hasPreferenceChanges,type MusicalValues} from './preferences'
 declare const PREFERENCE_SNAPSHOT:string
 const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
-import {setupLists, type Place} from './playlist-ui'
+import {setupLists, type Place, type AppRelease} from './playlist-ui'
 declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean, LIVE_SHARED_DATA:boolean
 import { readTitle } from './metadata'
 import './style.css'
@@ -18,10 +18,10 @@ declare const REPERTOIRE_BASE_URL: string
 declare const SONG_COLLECTIONS: readonly Collection[]
 declare const PERSISTENT_REPERTOIRE: boolean
 declare const APP_RELEASE: string
-const appRelease: {revision?:string,dataRevision?:string,builtAt?:string} = (() => {
+const appRelease: AppRelease = (() => {
   try {
     const value = JSON.parse(APP_RELEASE)
-    return value && typeof value === 'object' ? value as {revision?:string,dataRevision?:string,builtAt?:string} : {}
+    return value && typeof value === 'object' ? value as AppRelease : {}
   } catch { return {} }
 })()
 function startApplication(repertoire:ReturnType<typeof createRepertoireLoader>, remoteBase?: string) {

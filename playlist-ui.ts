@@ -4,6 +4,7 @@ import {updatePreference,readPreferences,serializePreferences,type PreferencesDo
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
 
+export type AppRelease = {version?:string,buildId?:string,revision?:string,dataRevision?:string,builtAt?:string}
 export type Place = {page:'settings'|'lists'|'list', id?:string, index?:number}
 type Draft = {data:PlaylistDocument, base:string, id:string}
 
@@ -46,7 +47,7 @@ function download(data:PlaylistDocument) {
 export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>, snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
     preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
-    release:{revision?:string,dataRevision?:string,builtAt?:string}={},
+    release:AppRelease={},
     repertoireSettings?: (panel: HTMLElement, confirm: typeof ask) => void) {
   let data = readPlaylists(snapshot)
   const store = playlistStore(data,simulation,enabled,preferences)
@@ -230,6 +231,10 @@ export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>,
   function settings() {
     element(panel,'h2','Impostazioni')
     element(panel,'h3','Release applicativa')
+    if (typeof release.version === 'string' && release.version)
+      element(panel,'p','Versione: '+release.version)
+    if (typeof release.buildId === 'string' && release.buildId)
+      element(panel,'p','Identificativo build: '+release.buildId)
     const revision = typeof release.revision === 'string' && release.revision ? release.revision : 'non disponibile'
     element(panel,'p','Revisione app: '+revision.slice(0,7))
     if (typeof release.dataRevision === 'string' && release.dataRevision)

@@ -44,6 +44,15 @@ try{
   await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:20000})
   const rows=page.locator('#results button')
   assert.deepEqual((await rows.evaluateAll(elements=>elements.map(e=>e.value))).sort(),ids)
+  const assertIdentity=async p=>{
+    await p.locator('#settings').click()
+    await p.getByText('Versione: '+config.version,{exact:true}).waitFor()
+    await p.getByText('Identificativo build: '+config.buildId,{exact:true}).waitFor()
+    await p.getByText('Revisione app: '+config.appRevision.slice(0,7),{exact:true}).waitFor()
+    await p.getByText('Build (UTC): '+config.builtAt.replace('T',' ').replace(/\.\d+Z$/,' UTC'),{exact:true}).waitFor()
+    await p.locator('#library').click()
+  }
+  await assertIdentity(page)
   for(const name of ['avvisi.txt','sorgenti.zip']){
     assert.equal(await page.locator('a[href="./'+name+'"]').count(),1)
     const result=await context.request.get(url+name)
@@ -58,6 +67,7 @@ try{
   assert.ok(result.fromServiceWorker())
   await offline.getByText('Disponibile offline',{exact:true}).waitFor({timeout:20000})
   assert.deepEqual((await offline.locator('#results button').evaluateAll(elements=>elements.map(e=>e.value))).sort(),ids)
+  await assertIdentity(offline)
   if(ids.length){
     const first=collection.catalog[0]
     await offline.locator('#results button[value="'+first.id+'"]').click()

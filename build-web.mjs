@@ -8,6 +8,7 @@ const official = process.argv.includes('--official')
 const release = process.argv.includes('--release')
 if (official && release) throw Error('Modalità release incompatibili')
 const appRelease = {
+  ...(official ? {version: process.env.APP_VERSION, buildId: process.env.CHORDS_RELEASE} : {}),
   revision: process.env.APP_REVISION || 'local',
   dataRevision: process.env.DATA_REVISION || '',
   builtAt: process.env.APP_BUILD_TIME || new Date().toISOString()
@@ -27,7 +28,7 @@ if (!catalog.length || Object.keys(files).length !== catalog.length ||
 
 const input = process.env.REPERTOIRE_BUILD_INPUT ? JSON.parse(fs.readFileSync(process.env.REPERTOIRE_BUILD_INPUT, 'utf8')) : undefined
 if (input && (!Array.isArray(input.collections) || !input.collections.length)) throw Error('Invalid build input')
-if (official && (!input || input.persistentRepertoire !== true ||
+if (official && (!process.env.APP_VERSION || !process.env.CHORDS_RELEASE || !input || input.persistentRepertoire !== true ||
     typeof input.repertoireBaseUrl !== 'string' || typeof input.playlistSnapshot !== 'string' ||
     typeof input.preferenceSnapshot !== 'string'))
   throw Error('Configurazione ufficiale incompleta: usare build-release.mjs')

@@ -1,5 +1,7 @@
 # v0.7 · Preferenze condivise per brano (RF12 e RF23)
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 D22 approvata da Daniele il 23 dicembre 2026. RF12 [#22](https://github.com/dannyb78/accordi/issues/22), alta: tonalità condivisa sincronizzata fra dispositivi. RF23 [#67](https://github.com/dannyb78/accordi/issues/67), bassa non bloccante: velocità autoscroll e comando Salva esplicito, senza prompt all'uscita. Lettura pubblica, scrittura solo amministratore D21; modifiche ospite temporanee. Nessuna modifica CRD. Login, ruoli e preferenze individuali rinviati.
 
 ## M01 · AC02

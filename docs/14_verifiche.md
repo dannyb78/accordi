@@ -1,5 +1,7 @@
 # M07 · Verifica preliminare della distribuzione
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 AC02 · 22 dicembre 2026 · [Issue #28](https://github.com/dannyb78/accordi/issues/28) · base 2b06035. Analisi tecnica. Nessuna autorizzazione alla pubblicazione o concessione di licenza con questo documento.
 
 ## Aggiornamento D17 e D18 · 22 dicembre 2026

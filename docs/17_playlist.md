@@ -1,5 +1,7 @@
 # v0.6b · Playlist (RF09–RF11)
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 ## Perimetro
 
 Dopo v0.6a accettata, realizzare la gestione semplice di liste ordinate di brani con file JSON su GitHub. RF09, RF10, RF11 già approvati in 01_requirements.md. D13–D16: sola scrittura amministrativa di Daniele, consultazione conforme al perimetro di distribuzione approvato. Usare (collectionId, songId), secondo D19. Nessuna modifica ai CRD tramite playlist. [Issue #55](https://github.com/dannyb78/accordi/issues/55).

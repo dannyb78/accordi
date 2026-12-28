@@ -1,5 +1,7 @@
 # 03 · Dati locali v0.3
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 ## Contratto AC01 → AC03
 
 `npm run build` produce `dist/catalog.json`, un array ordinato per percorso (ordine delle stringhe JavaScript). Questo indice resta compatibile con la prima raccolta. Vite espone tutte le raccolte tramite `SONG_COLLECTIONS`. Esempio sintetico escluso dall’indice reale
@@ -22,7 +24,7 @@ In main.ts si usa il [contratto delle raccolte](16_raccolte.md). La coppia `{col
 
 Ogni coppia contiene UUID e percorso oppure null per gli ID ritirati. Non rigenerare il registro. Controllare il diff insieme a songs/ in ogni PR. La scansione ricorsiva legge .crd anche maiuscolo in UTF-8 all’avvio di Vite e in build. Riavviare dev dopo cambi all’archivio.
 
-1. Per aggiungere, copiare il file in songs/ e lanciare `npm run build`. Versionare insieme CRD e registro aggiornato. L’UUID è casuale solo alla prima registrazione. Due copie di lavoro devono condividere il registro aggiornato prima di usare i nuovi ID.
+1. Per aggiungere, copiare il file in songs/ e lasciare la registrazione al workflow repertoire.yml secondo I05/I06. Per una verifica locale senza scritture usare `node --input-type=module -e "import {loadCollections} from './collections.mjs'; console.log(loadCollections('.',{readOnly:true}).map(c=>c.catalog.length))"` (rifiuta UUID mancanti). L’UUID è casuale solo alla prima registrazione. Due copie di lavoro devono condividere il registro aggiornato prima di usare i nuovi ID.
 2. Per modificare lo stesso brano lasciare invariata la coppia. Per rinominare, spostare il file e cambiare solo il percorso della coppia esistente prima della build. Aggiornare anche sample.json se coinvolto. Nessuna corrispondenza automatica per somiglianza.
 3. Per un ritiro autorizzato sostituire il percorso con null senza cancellare la coppia. Un altro brano allo stesso percorso riceverà un nuovo UUID. Anche per una sostituzione diretta ritirare prima il vecchio ID, poiché a percorso invariato la build presume continuità.
 4. Percorsi mancanti, associazioni doppie o ID ripetuti bloccano la build. Correggere il registro confrontandolo con Git prima di riprovare. Un percorso mancante nel campione richiede anche la revisione del campione.

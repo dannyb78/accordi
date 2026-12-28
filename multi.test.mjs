@@ -1,16 +1,15 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import {compileFixture} from './viewer.test.mjs'
+import {compileFixture,openOffline} from './pwa-test-fixture.mjs'
 import {fake} from './wake.test.mjs'
 
-const html=new URL('./dist/multi/dist/ChordsViewer.html',import.meta.url)
 const config=['Mare','Montagna','Da riempire'].map((label,i)=>({
   label,root:'set-'+i,collectionId:'ab71cb23-4aea-41f0-b938-1583b515402'+i
 }))
 const songId='d214bd1d-f4e2-4595-986b-277af0181386'
 const path='songs/Prima luce.crd'
 
-export function buildMulti(root='dist/multi'){
+export function buildMulti(root='dist/multi',build=true){
   const titles=['Vento','Sentiero','Ombre','Pioggia','Riflessi','Brezza']
   const keys=['C','D','G','A','Em','Am']
   const progressions=['C G/B Am F','D A/C# Bm G','G D/F# Em C','A E/G# F#m D','Em C G D','Am F C G']
@@ -42,22 +41,19 @@ export function buildMulti(root='dist/multi'){
     fs.writeFileSync(dir+'/song-ids.json',JSON.stringify(ids))
   }
   fs.writeFileSync(root+'/collections.json',JSON.stringify(config))
-  compileFixture(root)
+  if(build)compileFixture(root)
 }
 
-export async function testMulti(browser,width){
+export async function testMulti(browser,width,url){
   const [sea,hill,empty]=config.map(s=>s.collectionId)
   for(const web of [false,true]){
-    const page=await browser.newPage({viewport:{width,height:800},offline:true,isMobile:width<1000,hasTouch:width<1000})
+    const page=await browser.newPage({viewport:{width,height:800},isMobile:width<1000,hasTouch:width<1000})
     page.setDefaultTimeout(5000)
     page.on('pageerror',err=>{throw err})
     await page.addInitScript(fake)
-    // Stesso HTML intercettato in locale per provare History senza server.
-    const url=web?'http://localhost/accordi/':html.href
-    if(web)await page.route(url,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(html)}))
     const requests=[]
     page.on('request',req=>requests.push(req.url()))
-    await page.goto(url)
+    await openOffline(page,url)
     assert.equal(await page.locator('#collection option').count(),3)
     const pick=id=>page.selectOption('#collection',id)
     const search=term=>page.fill('#query',term)
@@ -139,7 +135,7 @@ export async function testMulti(browser,width){
         assert.equal(await page.evaluate(()=>history.state),null)
       }
     }
-    assert.deepEqual(requests,[url])
+    assert.ok(requests.every(request=>request.startsWith(url)))
     await page.close()
   }
   console.log(width,'M02 · raccolte offline e cronologia OK')

@@ -1,4 +1,6 @@
 # AC02 — Consolidamento architetturale M02 — Piano operativo
+
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
 Data: 24 dicembre 2026. Baseline: 160200dd1725788027b2663f4ee9fcc470fa6cb3.
 Documento di coordinamento per AC00, da integrare previa revisione. Nessuna implementazione o pubblicazione implicita.
 

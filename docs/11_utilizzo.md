@@ -1,5 +1,7 @@
 # v0.4 · Utilizzo musicale
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 > Aggiornamento [D13–D16](05_decisions.md). v0.4 chiusa, RF12 rinviato alla v0.7 per il solo amministratore. Il mandato precedente è conservato come storico. Per il piano corrente seguire la [roadmap](06_roadmap.md).
 
 Priorità alta per tutte e tre le funzioni. L’ordine segue le dipendenze.

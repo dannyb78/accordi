@@ -1,5 +1,7 @@
 # v0.5 · Prima distribuzione HTTPS
 
+> **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
+
 AC02 · 22 dicembre 2026 · [Issue #28](https://github.com/dannyb78/accordi/issues/28) · base main a7bb539. Proposta tecnica secondo [D13–D16](05_decisions.md). Nessun deploy o cambio di configurazione. Il collaudo locale resta valido nel suo perimetro.
 
 ## Stato dopo M06

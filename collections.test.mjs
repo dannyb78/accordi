@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import fs from 'node:fs'
 import { join, resolve } from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { compileFixture } from './pwa-test-fixture.mjs'
 import { loadCollections } from './collections.mjs'
 import { resolveSong } from './collections.ts'
 
 const read = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const path = "songs/L'alba è qui.CRD"
 function fixture(t) {
+  fs.mkdirSync('dist',{recursive:true})
   const dir = fs.mkdtempSync('dist/m01-')
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}))
   const config = ['privata-a','privata-b'].map((root,i) => ({
@@ -25,19 +26,15 @@ function fixture(t) {
   return {dir,config,songId,write,load:()=>loadCollections(dir)}
 }
 
-test('manifesto, indici e compatibilità della prima raccolta', () => {
+test('identità, sorgenti e compatibilità della prima raccolta', () => {
   const data = loadCollections()
   assert.equal(data.length,1)
   assert.equal(data[0].label,'coro Palazzaccio')
   assert.equal(data[0].collectionId,'e30de93f-54af-498e-9038-b7e550426937')
-  assert.deepEqual(read('dist/catalog.json'),data[0].catalog)
-  const manifest = read('dist/collections.json')
-  assert.equal(manifest.length,data.length)
-  data.forEach(({collectionId,label,catalog},i)=>{
-    const index = 'collections/'+collectionId+'/catalog.json'
-    assert.deepEqual(manifest[i],{collectionId,label,index})
-    assert.deepEqual(read('dist/'+index),catalog)
-  })
+  assert.deepEqual(data,loadCollections('.',{readOnly:true}))
+  assert.equal(new Set(data[0].catalog.map(row=>row.id)).size,data[0].catalog.length)
+  for(const row of data[0].catalog)assert.equal(data[0].sources[row.path],fs.readFileSync(row.path,'utf8'))
+
 })
 
 test('stesso UUID, percorso e titolo, sorgenti separate anche nella build', t => {
@@ -49,24 +46,15 @@ test('stesso UUID, percorso e titolo, sorgenti separate anche nella build', t =>
   assert.equal(resolveSong(data,refs[0]).raw,'{title:Alba}\na')
   assert.equal(resolveSong(data,refs[1]).raw,'{title:Alba}\nb')
   assert.equal(resolveSong(data,{collectionId:'assente',songId}),undefined)
-  for (const file of ['vite.config.mjs','playlists.ts','preferences.ts','catalog.mjs','collections.mjs','metadata.ts'])
-    fs.copyFileSync(file,join(dir,file))
-  fs.writeFileSync(join(dir,'preferences.json'),JSON.stringify({version:1,preferences:[]}))
-  fs.writeFileSync(join(dir,'playlists.json'),JSON.stringify({version:1,playlists:[]}))
-  fs.writeFileSync(join(dir,'index.html'),'<script type="module" src="./entry.js"></script>')
-  fs.writeFileSync(join(dir,'entry.js'),'globalThis.data = SONG_COLLECTIONS')
-  execFileSync(process.execPath,[resolve('node_modules/vite/bin/vite.js'),'build'],{cwd:dir})
-  const manifest = read(join(dir,'dist/collections.json'))
-  assert.equal(manifest.length,2)
-  assert.notEqual(manifest[0].index,manifest[1].index)
-  for (const [i,row] of manifest.entries()) {
-    assert.equal(row.collectionId,refs[i].collectionId)
-    assert.deepEqual(read(join(dir,'dist',row.index)),data[i].catalog)
-  }
-  const assets = join(dir,'dist/assets')
-  const js = fs.readFileSync(join(assets,fs.readdirSync(assets).find(x=>x.endsWith('.js'))),'utf8')
-  assert.doesNotMatch(js+JSON.stringify(manifest),/privata-/)
+  assert.deepEqual(compileFixture(dir),data)
+  const input=read(join(dir,'build-input.json'))
+  assert.deepEqual(input.collections,JSON.parse(JSON.stringify(data)))
+  const assets=join(dir,'dist-web/assets')
+  const js=fs.readFileSync(join(assets,fs.readdirSync(assets).find(x=>x.endsWith('.js'))),'utf8')
+  assert.doesNotMatch(js+JSON.stringify(input),/privata-/)
   for (const ref of refs) assert.ok(js.includes(ref.collectionId))
+  assert.ok(js.includes(songId))
+  assert.ok(js.includes('title:Alba'))
 
   fs.renameSync(join(dir,config[0].root),join(dir,'Nuova è'))
   config[0].root = 'Nuova è'

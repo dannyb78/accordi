@@ -1,5 +1,4 @@
 import fs from 'node:fs'
-import {execFileSync} from 'node:child_process'
 import {createServer} from 'node:http'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
@@ -8,9 +7,10 @@ import {fake} from './wake.test.mjs'
 import {loadCollections} from './collections.mjs'
 import {serializePreferences} from './preferences.ts'
 import {serializePlaylists} from './playlists.ts'
+import {compileFixture,serveFixture,openOffline,resource as fixtureResource} from './pwa-test-fixture.mjs'
 
 // Tutto sotto dist, mai nel pacchetto della demo.
-buildMulti('dist/preferences')
+buildMulti('dist/preferences',false)
 const root = 'dist/preferences/'
 const sets = loadCollections(root)
 const ref = i=>({collectionId:sets[i].collectionId,songId:sets[0].catalog.find(s=>s.title==='Prima luce').id})
@@ -25,29 +25,11 @@ const music = serializePreferences({version:1,preferences:[
 ]})
 fs.writeFileSync(root+'preferences.json',music)
 fs.writeFileSync(root+'playlists.json',snapshot)
-const build = file=>execFileSync(process.execPath,[file],{cwd:root})
-const config = root+'vite.config.mjs'
-fs.writeFileSync(config,fs.readFileSync(config,'utf8').replace('define: {','define: { PLAYLIST_SIMULATION:true,'))
-execFileSync(process.execPath,['../../node_modules/vite/bin/vite.js','build','--base','./'],{cwd:root,env:{...process.env,APP_REVISION:'test-app',DATA_REVISION:'test-data',APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'}})
-build('inline.mjs')
-const html = new URL('./'+root+'dist/ChordsViewer.html',import.meta.url).href
-fs.cpSync('web',root+'web',{recursive:true})
-// La copia di prova non deve poter inviare richieste remote se riutilizzata.
-fs.writeFileSync(root+'playlist-store.ts',fs.readFileSync(root+'playlist-store.ts','utf8')
-  .replace('enabled && location.protocol', "enabled && location.origin==='https://m03.invalid' && location.protocol"))
-fs.copyFileSync('build-web.mjs',root+'build-web.mjs')
-fs.writeFileSync(root+'build-input.json',JSON.stringify({collections:sets,playlistSnapshot:snapshot,preferenceSnapshot:music,playlistAdmin:true,liveSharedData:true}))
-execFileSync(process.execPath,['build-web.mjs'],{cwd:root,env:{
-  ...process.env,REPERTOIRE_BUILD_INPUT:'build-input.json',APP_REVISION:'test-app',DATA_REVISION:'test-data',
-  APP_BUILD_TIME:'2026-12-23T00:00:00.000Z'
-}})
-const assets = root+'dist-web/'
-const types = {js:'text/javascript',css:'text/css',html:'text/html',png:'image/png',webmanifest:'application/manifest+json'}
-function resource(path){
-  const name = path==='/'?'index.html':path.slice(1)
-  if (!/^(assets\/)?[\w.-]+$/.test(name) || !fs.existsSync(assets+name)) return {status:404}
-  return {body:fs.readFileSync(assets+name),contentType:types[name.split('.').pop()]}
-}
+compileFixture('dist/preferences-simulation',{dataRoot:root,simulation:true})
+compileFixture('dist/preferences-api',{dataRoot:root,api:true})
+const assets = 'dist/preferences-api/dist-web'
+const simulation = 'dist/preferences-simulation/dist-web'
+const resource = path=>fixtureResource(assets,path)
 const browser = await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium'})
 const server = createServer((req,res)=>{
   const item = resource(req.url)
@@ -56,6 +38,7 @@ const server = createServer((req,res)=>{
 })
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
 const local = 'http://127.0.0.1:'+server.address().port+'/'
+const simulationServer = await serveFixture(simulation)
 const secure = 'https://m03.invalid/'
 const token = 'finto-'+crypto.randomUUID()
 
@@ -134,20 +117,17 @@ async function check(width,mode) {
   const checkText = text=>page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor()
   const fit = async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   const state = mode==='api' ? await mock(page) : null
-  if (mode==='file') {
-    page.on('request',req=>assert.ok(req.url().startsWith('file:')))
-    await page.context().setOffline(true)
+  if (mode==='simulation') {
+    page.on('request',req=>assert.ok(req.url().startsWith(simulationServer.url)))
   }
-  await page.goto(state?secure:mode==='file'?html:local)
-  if (mode==='file') {
+  if(mode==='simulation')await openOffline(page,simulationServer.url)
+  else await page.goto(state?secure:local)
+  if (mode==='simulation') {
     await page.locator('#connectionState[data-state=offline-ready]').waitFor()
     assert.equal(await page.locator('#connectionOffline').isVisible(),true)
   }
   if (mode==='pwa') {
-    await page.locator('#connectionState[data-state=online]').waitFor()
-    await page.context().setOffline(true)
-    await page.reload()
-    await page.locator('#connectionState[data-state=offline-ready]').waitFor()
+    await openOffline(page,local)
   }
   if (mode==='api') await page.locator('#connectionState[data-state=online]').waitFor()
   const wakeInMenu = async()=>{
@@ -189,7 +169,7 @@ async function check(width,mode) {
   assert.match(await page.textContent('article'),/pontile/)
   await fit()
   await click('‹ Precedente')
-  if (mode!=='file') {
+  {
     await page.goBack()
     await checkText('Non disponibile')
     await page.goForward()
@@ -359,7 +339,8 @@ async function embedded() {
   await page.route('**/*',r=>r.abort())
   await page.route(secure,r=>r.fulfill({contentType:'text/html',body:'<iframe sandbox="allow-scripts"></iframe>'}))
   await page.goto(secure)
-  await page.locator('iframe').evaluate((frame,source)=>{frame.srcdoc=source},fs.readFileSync(new URL(html),'utf8'))
+  await page.route('https://fixture.invalid/**',r=>r.fulfill(fixtureResource(simulation,new URL(r.request().url()).pathname)))
+  await page.locator('iframe').evaluate(frame=>{frame.src='https://fixture.invalid/'})
   const frame = page.frameLocator('iframe')
   const click = name=>frame.getByRole('button',{name,exact:true}).click()
   await click('Impostazioni')
@@ -386,14 +367,15 @@ async function values(page,t,v) {
 }
 
 async function checkMusic(width,web) {
-  const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:'block',offline:!web})
+  const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:web?'block':'allow'})
   page.setDefaultTimeout(5000)
   const dialogs = []
   page.on('dialog',d=>{dialogs.push(d.type());d.dismiss()})
   page.on('pageerror',err=>{throw err})
   const state = web ? await mock(page) : null
   const pref = state?.music
-  await page.goto(web?secure:html)
+  if(web)await page.goto(secure)
+  else await openOffline(page,simulationServer.url)
   const click = id=>page.click('#'+id)
   const open = async term=>{
     await page.fill('#query',term)
@@ -507,10 +489,10 @@ try {
   for (const width of [360,768,1280]) {
     await checkMusic(width,false)
     await checkMusic(width,true)
-    console.log(width,'preferenze HTML e API simulate OK')
+    console.log(width,'preferenze PWA e API simulate OK')
   }
-  for (const width of [360,768,1280]) for (const mode of ['file','api','pwa']) {
+  for (const width of [360,768,1280]) for (const mode of ['simulation','api','pwa']) {
     await check(width,mode)
     console.log(width,mode,'OK')
   }
-} finally { await browser.close(); server.close() }
+} finally { await browser.close(); server.close(); simulationServer.close() }

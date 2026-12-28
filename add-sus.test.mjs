@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {parseLine,restore,shift} from './music.ts'
-import {compileFixture} from './viewer.test.mjs'
+import {compileFixture,openOffline} from './pwa-test-fixture.mjs'
 
 const root='dist/add-sus'
 // Attesi indipendenti dall'adattatore: originale, +2, −2.
@@ -50,8 +50,8 @@ export function buildChordTest(){
   compileFixture(root)
 }
 
-export async function testChords(page){
-  await page.goto(new URL('./dist/add-sus/dist/ChordsViewer.html',import.meta.url).href)
+export async function testChords(page,url){
+  await openOffline(page,url)
   for(const index of [0,1]){
     await page.locator('#results button').nth(index).click()
     const original=await page.locator('article').innerHTML()

@@ -16,7 +16,7 @@
 | v0.6b [Playlist](https://github.com/dannyb78/accordi/issues/55) · accettata (M01–M04) | Preview v0.6b pubblicata e collaudata: salvataggio reale, propagazione automatica e secondo dispositivo offline verificati. [Piano operativo](17_playlist.md) |
 | v0.7 RF12/RF23 · accettate | D24, D36, D49; dati condivisi indipendenti, #22/#67 chiuse. [Specifiche](18_preferenze.md); bozze offline #132 fuori perimetro. |
 | M02 Consolidamento architetturale · accettata; riserva #137 superata | [Piano M02](20_consolidamento_m02.md); stato in STATUS. Prima di v0.8. |
-| M03 Pulizia generale · in corso | Documenti, branch, PR, Issue, workflow, codice, configurazioni e verifica finale; prima dello sviluppo funzionale. |
+| M03 Pulizia generale · verifica conclusiva completata, accettazione pendente | Documenti, branch, PR, Issue, workflow, codice, configurazioni e verifica finale; prima dello sviluppo funzionale. |
 | v0.8 Gestione repertorio | Editor CRD (#164), gestione conflitti, importazione singolo CRD (#76); RF21 rinviata senza milestone |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
@@ -60,7 +60,7 @@ Le 16 Issue residue dopo chiusura #137/#98 corrispondono alla ricognizione. [Ele
 
 ## M03 – Sequenza operativa
 
-M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 audit codice/script/dipendenze completato senza modifiche applicative; M03.7 configurazioni/artefatti verificati, auto-eliminazione branch attivata, esito in STATUS; M03.8 verifica finale. D61 (#185) e RF16 (#165) alta priorità dopo M03, in quest'ordine; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
+M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 audit codice/script/dipendenze completato senza modifiche applicative; M03.7 configurazioni/artefatti verificati, auto-eliminazione branch attivata, esito in STATUS; M03.8 verifica finale completata, accettazione Daniele pendente; D62 in decisioni. D61 (#185) e RF16 (#165) alta priorità dopo M03, in quest'ordine; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
 
 ## Esito M03.5
 M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza step, una regressione Ready positiva (#194). Run 52314409321 tentativi 1 e 2 sullo stesso head b256cd0: regressione e rivalidazione positive; preparazione/cache 40→22 s (npm hit in entrambe, Chromium miss→hit), regressione 417→411 s. Cache npm 33 MB, Chromium 308 MB; beneficio circoscritto, campione due run, cache PR non condivisa automaticamente fra PR. Mantenute entrambe solo CI PR; official e repertoire invariati. Nessun deploy.

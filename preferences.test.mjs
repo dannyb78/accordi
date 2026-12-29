@@ -104,7 +104,7 @@ test('SHA separato dallo snapshot, conflitto e UTF-8/base64',()=>{
   assert.deepEqual(draft,doc({...a,...both}))
 })
 
-import {speedAt,positionAt,readerValues,saveReaderValues} from './preferences.ts'
+import {speedAt,positionAt,readerValues,saveReaderValues,defaultSpeed,storeDefaultSpeed} from './preferences.ts'
 test('D58 · cursore continuo, 60 velocità fisiche e compatibilità storica',()=>{
   const positions=Array.from({length:101},(_,i)=>speedAt(i))
   assert.deepEqual([positions[0],positions[50],positions[100]],[1,10,60])
@@ -131,4 +131,43 @@ test('D58 · velocità ereditata, 15 esplicito, reset indipendenti e totale',()=
   assert.deepEqual(resetPreference(explicit,a,'scrollPxPerSecond'),transposed)
   assert.deepEqual(resetPreference(explicit,a),empty)
   assert.deepEqual(saveReaderValues(explicit,a,initial),empty)
+})
+
+test('v0.8.2 · default per dispositivo, validazione e storage indisponibile',()=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage')
+  const map=new Map()
+  try {
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)}})
+    assert.equal(defaultSpeed(),15)
+    for(const n of [1,10,15,23,60]){
+      assert.equal(storeDefaultSpeed(n),true)
+      assert.equal(defaultSpeed(),n)
+      assert.deepEqual(readerValues(empty,a,active),{transpose:0,scrollPxPerSecond:n,explicitSpeed:false})
+    }
+    for(const n of [0,61,90,1.5,NaN])assert.equal(storeDefaultSpeed(n),false)
+    assert.equal(defaultSpeed(),60)
+    map.set('chords-viewer:default-speed','invalid')
+    assert.equal(defaultSpeed(),15)
+    Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('Storage bloccato')}})
+    assert.equal(defaultSpeed(),15)
+    assert.equal(storeDefaultSpeed(30),false)
+  } finally {
+    if(previous)Object.defineProperty(globalThis,'localStorage',previous)
+    else delete globalThis.localStorage
+  }
+})
+test('v0.8.2 · eredità locale, esplicito uguale al default, storico e reset',()=>{
+  const inherited=readerValues(doc({...a,transpose:3}),a,active,23)
+  assert.deepEqual(inherited,{transpose:3,scrollPxPerSecond:23,explicitSpeed:false})
+  const explicit=saveReaderValues(empty,a,{...inherited,explicitSpeed:true})
+  assert.deepEqual(explicit,doc({...a,transpose:3,scrollPxPerSecond:23}))
+  assert.equal(readerValues(explicit,a,active,42).scrollPxPerSecond,23)
+  const historical=doc({...a,transpose:2,scrollPxPerSecond:90})
+  const values=readerValues(historical,a,active,23)
+  assert.equal(values.scrollPxPerSecond,90)
+  assert.deepEqual(saveReaderValues(historical,a,{...values,transpose:3}),doc({...a,transpose:3,scrollPxPerSecond:90}))
+  const reset=saveReaderValues(historical,a,inherited)
+  assert.deepEqual(reset,doc({...a,transpose:3}))
+  assert.equal(readerValues(reset,a,active,42).scrollPxPerSecond,42)
+  assert.deepEqual(saveReaderValues(reset,a,{...inherited,transpose:0}),empty)
 })

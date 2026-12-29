@@ -1,7 +1,7 @@
 import type {SongRef} from './collections.js'
 import type {createRepertoireLoader} from './repertoire-loader.ts'
 import {defaultNotation,storeNotation} from './music'
-import {saveReaderValues,readPreferences,serializePreferences,type PreferencesDocument,type ReaderValues} from './preferences'
+import {saveReaderValues,readPreferences,serializePreferences,defaultSpeed,storeDefaultSpeed,speedAt,positionAt,type PreferencesDocument,type ReaderValues} from './preferences'
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
 
@@ -236,8 +236,8 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     element(panel,'h2','Impostazioni')
     const notation = element(element(panel,'label','Notazione all’apertura su questo dispositivo'),'select')
     notation.id = 'defaultNotation'
-    notation.add(new Option('Internazionale (INTL)','INTL'))
-    notation.add(new Option('Italiana (IT)','IT'))
+    notation.add(new Option('Internazionale (C)','INTL'))
+    notation.add(new Option('Italiana (Do)','IT'))
     notation.value = defaultNotation()
     const result = element(panel,'small')
     result.role = 'status'
@@ -245,6 +245,36 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       const saved = storeNotation(notation.value==='IT' ? 'IT' : 'INTL')
       if (!saved) notation.value = defaultNotation()
       result.textContent = saved ? 'Salvata per la prossima apertura' : 'Salvataggio locale non disponibile'
+    }
+    const speedLabel = element(panel,'label','Velocità predefinita su questo dispositivo')
+    const speedValue = element(speedLabel,'span')
+    const speedSlider = element(speedLabel,'input')
+    speedSlider.id = 'defaultSpeed'
+    speedSlider.type = 'range'
+    speedSlider.min = '0'
+    speedSlider.max = '100'
+    speedSlider.step = '1'
+    speedSlider.setAttribute('aria-label','Velocità predefinita in pixel al secondo')
+    const speedStatus = element(panel,'small')
+    speedStatus.role = 'status'
+    function showSpeed(value:number) {
+      speedSlider.valueAsNumber = positionAt(value)
+      speedSlider.setAttribute('aria-valuetext',value+' px/s')
+      speedValue.textContent = ' · '+value+' px/s'
+    }
+    function selectSpeed(value:number) {
+      const saved = storeDefaultSpeed(value)
+      showSpeed(defaultSpeed())
+      speedStatus.textContent = saved ? 'Salvata su questo dispositivo' : 'Salvataggio locale non disponibile'
+    }
+    showSpeed(defaultSpeed())
+    speedSlider.oninput = () => selectSpeed(speedAt(speedSlider.valueAsNumber))
+    speedSlider.onkeydown = event => {
+      const delta = ['ArrowUp','ArrowRight'].includes(event.key) ? 1 :
+        ['ArrowDown','ArrowLeft'].includes(event.key) ? -1 : 0
+      if (!delta && event.key!=='End' && event.key!=='Home') return
+      event.preventDefault()
+      selectSpeed(event.key==='End'?60:event.key==='Home'?1:Math.max(1,Math.min(60,defaultSpeed()+delta)))
     }
     element(panel,'h3','Release applicativa')
     if (typeof release.version === 'string' && release.version)

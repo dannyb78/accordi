@@ -72,9 +72,9 @@ export function serializePreferences(data: PreferencesDocument) {
 const matches = (ref: SongRef) => (row: SongRef) =>
   row.collectionId === ref.collectionId && row.songId === ref.songId
 
-function values(row?: Preference): MusicalValues {
+function values(row?: Preference, inheritedSpeed:number = originals.scrollPxPerSecond): MusicalValues {
   return { transpose: row?.transpose ?? originals.transpose,
-    scrollPxPerSecond: row?.scrollPxPerSecond ?? originals.scrollPxPerSecond }
+    scrollPxPerSecond: row?.scrollPxPerSecond ?? inheritedSpeed }
 }
 
 // Il chiamante usa resolveSong sul catalogo installato, come per playlistRows.
@@ -88,9 +88,9 @@ export function hasPreferenceChanges(base: MusicalValues, draft: MusicalValues) 
 
 // A stored 15 is distinct from inheriting today's default.
 export type ReaderValues = MusicalValues & { explicitSpeed: boolean }
-export function readerValues(data: PreferencesDocument | undefined, ref: SongRef, resolve: (ref: SongRef) => unknown): ReaderValues {
+export function readerValues(data: PreferencesDocument | undefined, ref: SongRef, resolve: (ref: SongRef) => unknown, inheritedSpeed = defaultSpeed()): ReaderValues {
   const row = data && resolve(ref) ? data.preferences.find(matches(ref)) : undefined
-  return {...values(row), explicitSpeed:row?.scrollPxPerSecond !== undefined}
+  return {...values(row,inheritedSpeed), explicitSpeed:row?.scrollPxPerSecond !== undefined}
 }
 
 export function updatePreference(data: PreferencesDocument, ref: SongRef, patch: Partial<MusicalValues>): PreferencesDocument {
@@ -133,6 +133,21 @@ export function saveReaderValues(data: PreferencesDocument, ref: SongRef, draft:
 
 // The slider uses 100 equal intervals. Its midpoint represents 10 px/s.
 export const speedAt = (position:number) => position <= 50 ? 1 + Math.round(position * 9 / 50) : position - 40
+const defaultSpeedKey = 'chords-viewer:default-speed'
+function validDefaultSpeed(value:number) {
+  return Number.isInteger(value) && value>=1 && value<=60
+}
+export function defaultSpeed():number {
+  try {
+    const value = Number(localStorage.getItem(defaultSpeedKey))
+    return validDefaultSpeed(value) ? value : originals.scrollPxPerSecond
+  } catch { return originals.scrollPxPerSecond }
+}
+export function storeDefaultSpeed(value:number):boolean {
+  if (!validDefaultSpeed(value)) return false
+  try { localStorage.setItem(defaultSpeedKey,String(value)); return true }
+  catch { return false }
+}
 export const positionAt = (speed:number) => speed <= 10 ? Math.round((speed-1)*50/9) : Math.min(100,speed+40)
 
 function blobSha(sha: string) {

@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import {originals,readPreferences,readerValues,hasPreferenceChanges,positionAt,speedAt,type ReaderValues} from './preferences'
+import {originals,readPreferences,readerValues,hasPreferenceChanges,positionAt,speedAt,defaultSpeed,type ReaderValues} from './preferences'
 declare const PREFERENCE_SNAPSHOT:string
 const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
 import {setupLists, type Place, type AppRelease} from './playlist-ui'
@@ -136,14 +136,16 @@ chordToggle.addEventListener('click', () => {
 })
 updateChordVisibility()
 const play = document.querySelector<HTMLButtonElement>('#play')!
-const speed = document.querySelector<HTMLInputElement>('input[type=range]')!
+const speed = document.querySelector<HTMLInputElement>('#readerSpeed')!
 const reset = document.querySelector('#reset')!
 let steps = 0
 const notationButton = document.querySelector<HTMLButtonElement>('#notation')!
 let notation = defaultNotation()
 function showNotation() {
-  notationButton.textContent = notation
-  notationButton.setAttribute('aria-label','Notazione '+notation+'. Passa a '+(notation==='IT'?'INTL':'IT'))
+  notationButton.dataset.notation = notation
+  const label = notation==='IT' ? 'Notazione italiana (Do). Passa a internazionale (C)' : 'Notazione internazionale (C). Passa a italiana (Do)'
+  notationButton.setAttribute('aria-label',label)
+  notationButton.title = label
 }
 showNotation()
 notationButton.onclick = () => {
@@ -160,7 +162,8 @@ notationButton.onclick = () => {
   if (before!==undefined && after!==undefined) scrollTo(0,y+after-before)
 }
 
-let physicalSpeed:number = originals.scrollPxPerSecond
+let readerDefaultSpeed = defaultSpeed()
+let physicalSpeed:number = readerDefaultSpeed
 let explicitSpeed = false
 let frame:number | undefined
 function setPlayState(state:'stopped'|'waiting'|'playing', seconds=0) {
@@ -290,8 +293,8 @@ const feedback = document.querySelector('#feedback')!
 const saveMusic = document.querySelector<HTMLButtonElement>('#saveMusic')!
 const speedReset = document.querySelector<HTMLButtonElement>('#speedReset')!
 const original = document.querySelector<HTMLButtonElement>('#original')!
-const inherited:ReaderValues = {...originals,explicitSpeed:false}
-let base = inherited
+const inherited = ():ReaderValues => ({...originals,scrollPxPerSecond:readerDefaultSpeed,explicitSpeed:false})
+let base = inherited()
 function changedValues(a:ReaderValues,b:ReaderValues) {
   return a.explicitSpeed!==b.explicitSpeed || hasPreferenceChanges(a,b)
 }
@@ -300,7 +303,7 @@ let opening = 0
 
 function shared(ref:SongRef) {
   const data = lists?.preferences() ?? preferenceSnapshot
-  return readerValues(data,ref,repertoire.resolve)
+  return readerValues(data,ref,repertoire.resolve,readerDefaultSpeed)
 }
 function values() {
   return {transpose:steps,scrollPxPerSecond:physicalSpeed,explicitSpeed}
@@ -312,7 +315,7 @@ function refreshTools() {
   saveMusic.hidden = !admin
   saveMusic.disabled = saving || !changed || !lists?.ready()
   original.hidden = !admin
-  original.disabled = !changedValues(inherited,values())
+  original.disabled = !changedValues(inherited(),values())
   bar.hidden = !admin && !changed && !notice
   feedback.textContent = saving ? 'Salvataggio…' : notice ||
     (admin && !lists?.ready() ? 'Verifica la sessione' : changed ? (admin ? 'Modifiche locali' : 'Modifiche temporanee') : 'Condivise')
@@ -323,7 +326,8 @@ function setSpeed(value:number, explicit:boolean) {
   speed.valueAsNumber = positionAt(value)
   speed.setAttribute('aria-valuetext',value+' px/s'+(value>60?' (valore storico)':''))
   speedReset.textContent = String(value)
-  speedReset.setAttribute('aria-label',value+' px/s. Ripristina 15 px/s')
+  speedReset.title = 'Ripristina velocità predefinita ('+readerDefaultSpeed+' px/s)'
+  speedReset.setAttribute('aria-label',value+' px/s. '+speedReset.title)
 }
 function applyValues(next:ReaderValues) {
   steps = next.transpose
@@ -347,9 +351,9 @@ speed.onkeydown = event=>{
 speed.onclick = event=>{
   if (event.detail && (!explicitSpeed || physicalSpeed>60)) changeSpeed(speedAt(speed.valueAsNumber))
 }
-speedReset.onclick = ()=>changeSpeed(originals.scrollPxPerSecond,false)
+speedReset.onclick = ()=>changeSpeed(readerDefaultSpeed,false)
 setSpeed(physicalSpeed,false)
-original.onclick = ()=>{applyValues(inherited);notice='';render()}
+original.onclick = ()=>{applyValues(inherited());notice='';render()}
 saveMusic.onclick = async()=>{
   if (!lists?.active() || !current || saving || saveMusic.disabled) return
   const ref = current, attempt = opening, draft = values()
@@ -545,6 +549,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   stop()
   opening++
   notice = ''
+  readerDefaultSpeed = defaultSpeed()
   base = shared(ref)
   if (preferenceSnapshot) applyValues(base)
   else steps = originals.transpose

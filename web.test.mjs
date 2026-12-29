@@ -142,7 +142,7 @@ try {
     assert.equal(await page.locator('#results button:visible').count(),1)
     await page.click('#results button:visible')
     assert.match(await page.innerText('article'), /D\/F#/)
-    assert.equal(await page.textContent('#notation'),'INTL')
+    assert.equal(await page.getAttribute('#notation','data-notation'),'INTL')
     await page.click('#notation')
     assert.match(await page.innerText('article'), /Re\/Fa#/)
     await page.click('#notation')
@@ -214,7 +214,7 @@ try {
         resetInside:!resetVisible || (resetBox.left >= controlsBox.left && resetBox.right <= controlsBox.right && resetBox.bottom <= controlsBox.bottom + 1)
       }
     })
-    assert.ok(controlLayout.rows <= 2, `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
+    assert.ok(controlLayout.rows === (width<=615?2:1), `Comandi su più di due righe a ${width}px: ${JSON.stringify(controlLayout)}`)
     if (width<=900) {
       assert.ok(controlLayout.speedWidth <= 150, `Barra velocità troppo larga a ${width}px: ${JSON.stringify(controlLayout)}`)
       assert.ok(controlLayout.resetInside, `Ripristino velocità fuori dal layout a ${width}px: ${JSON.stringify(controlLayout)}`)
@@ -236,7 +236,13 @@ try {
     const singButton = await page.locator('#toggleChords').boundingBox()
     const playButton = await page.locator('#play').boundingBox()
     assert.ok(singButton && playButton)
-    assert.equal(await page.locator('.controls > :last-child').getAttribute('id'),'toggleChords')
+    assert.deepEqual(await page.locator('.controls > [role=group]').evaluateAll(groups=>groups.map(g=>g.getAttribute('aria-label'))),
+      ['Traspositore','Dimensione caratteri','Autoscroll','Visualizzazione'])
+    assert.equal(await page.locator('.display-buttons > :last-child').getAttribute('id'),'toggleChords')
+    assert.equal(await page.locator('.display-buttons > :first-child').getAttribute('id'),'notation')
+    assert.equal(await page.textContent('#notation'),'Do/C')
+    assert.equal(await page.locator('.scroll-control .control-caption').textContent(),'Autoscroll')
+    assert.deepEqual(await page.locator('.scroll-buttons').evaluate(e=>[...e.querySelectorAll('button,input')].map(c=>c.id)),['play','readerSpeed','speedReset'])
 
     const measureControls = () => page.locator('.controls').evaluate(el=>{
       const buttons = [...el.querySelectorAll('button,input[type=range]')]
@@ -259,6 +265,16 @@ try {
       }
       return {overlaps,outside}
     })
+    const before = await page.locator('.controls').boundingBox()
+    await page.click('#notation')
+    assert.equal(await page.getAttribute('#notation','data-notation'),'IT')
+    assert.equal(await page.locator('#notation [data-name=IT]').evaluate(e=>getComputedStyle(e).textDecorationLine),'underline')
+    assert.deepEqual(await page.locator('.controls').boundingBox(),before)
+    await page.click('#notation')
+    await page.click('#play')
+    assert.equal(await page.textContent('#play'),'5')
+    assert.deepEqual(await page.locator('.controls').boundingBox(),before)
+    await page.click('#play')
     const geometry = await measureControls()
     assert.deepEqual(geometry.overlaps,[],`Controlli sovrapposti a ${width}px`)
     assert.deepEqual(geometry.outside,[],`Controlli fuori viewport a ${width}px`)
@@ -422,7 +438,7 @@ try {
     assert.equal(await page.getAttribute('#play','data-state'),'playing')
     assert.ok(await page.evaluate(()=>scrollY)>=y-1)
     await verifyBack(page,'')
-    assert.equal(await page.textContent('#notation'),'IT')
+    assert.equal(await page.getAttribute('#notation','data-notation'),'IT')
     await page.goBack()
     assert.equal(page.url(),previous)
     assert.deepEqual(errors,[])

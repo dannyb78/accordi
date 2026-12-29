@@ -55,7 +55,6 @@
 
 </div>
 <div class="controls">
-  <div class="reader-tools">
   <div class="transpose-control" role="group" aria-label="Traspositore">
     <span class="control-caption">Traspositore</span>
     <div class="transpose-buttons">
@@ -71,11 +70,18 @@
       <button id="fontUp" type="button" aria-label="Aumenta dimensione caratteri" title="Aumenta caratteri">A+</button>
     </div>
   </div>
-  <button id="notation" type="button" title="Cambia notazione">INTL</button>
+  <div class="scroll-control" role="group" aria-label="Autoscroll">
+    <span class="control-caption">Autoscroll</span>
+    <div class="scroll-buttons">
+      <button id="play" type="button" aria-pressed="false" data-active="false">Avvia</button>
+      <label><span class="visually-hidden">Velocità</span><input id="readerSpeed" type="range" min="0" max="100" step="1" value="55" aria-valuetext="15 px/s" aria-label="Velocità in pixel al secondo"></label>
+      <button id="speedReset" type="button" title="Ripristina velocità predefinita">15</button>
+    </div>
   </div>
-  <button id="play" type="button" aria-pressed="false" data-active="false">Avvia</button>
-  <label>Velocità<input type="range" min="0" max="100" step="1" value="55" aria-valuetext="15 px/s" aria-label="Velocità in pixel al secondo"></label>
-  <button id="speedReset" type="button" title="Ripristina 15 px/s">15</button>
+  <div class="display-control" role="group" aria-label="Visualizzazione">
+    <span class="control-caption">Visualizzazione</span>
+    <div class="display-buttons">
+      <button id="notation" type="button" data-notation="INTL" title="Cambia notazione"><span aria-hidden="true" data-name="IT">Do</span><span aria-hidden="true">/</span><span aria-hidden="true" data-name="INTL">C</span></button>
   <button id="toggleChords" type="button" aria-pressed="false" aria-label="Modalità canta" title="Nascondi accordi">
     <svg id="chordIconNote" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M10 18V5l11-2v13"/>
@@ -87,6 +93,8 @@
       <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
     </svg>
   </button>
+    </div>
+  </div>
 </div></nav>
 <div id="preferenceBar" hidden>
   <span id="feedback" role="status"></span>

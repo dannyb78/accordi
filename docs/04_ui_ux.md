@@ -171,3 +171,13 @@ Su Motorola Edge 60 Neo e Samsung Tab S9 FE, in verticale e orizzontale, usare i
 3. Provare 1, 10, 15, 60 e una voce storica 90. Verificare eredità, salvataggio della sola trasposizione, reset separati e totale. Nessuna scrittura sul repository condiviso.
 4. Cambiare notazione durante lo scorrimento, anche con bassi e alterazioni. Verificare la stessa riga, cambio brano, Canta, default locale e riapertura.
 5. Con due finestre e una bozza simulata verificare installazione, disponibilità e istruzioni senza ricaricamento. Salvare, chiudere entrambe, riaprire, verificare versione e avvio offline.
+
+## v0.8.2 · Rifiniture lettore
+
+B01 approvato da Daniele dopo il collaudo v0.8.1 (12/12 verifiche sui due dispositivi). Sostituisce la disposizione precedente e la dicitura IT/INTL nel lettore.
+
+- Traspositore (−, valore, +), Carattere (A−, A+), Autoscroll (Avvia/Pausa, cursore, valore/reset), Visualizzazione (Do/C, Canta). Intestazioni comuni e distanze ridotte nei gruppi. Una o due righe, Canta ultimo.
+- Do e C sono sempre visibili sullo stesso pulsante, con la scelta attiva evidenziata e sottolineata. L'etichetta accessibile esplicita stato e azione. Le regole RF16 restano invariate.
+- Il [default locale della velocità](18_preferenze.md#v082--default-locale-della-velocità) è configurabile in Impostazioni, con la stessa scala D58. Il pulsante di reset indica il valore corrente e il default nel titolo.
+
+Collaudo fisico del candidato: su Edge 60 Neo e Tab S9 FE in verticale e orizzontale, verificare gruppi, assenza di sovrapposizioni e stabilità del countdown, Do/C durante lo scorrimento e Canta. Impostare 23 px/s, aprire un brano senza velocità esplicita e uno con valore esplicito, provare reset parziale e totale con scritture simulate; riaprire l'app offline, verificare default conservato e isolamento tra dispositivi. Le altre prove accettate della v0.8.1 restano valide.

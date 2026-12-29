@@ -8,6 +8,12 @@ Campo assente significa 15 px/s ereditati. Un valore esplicito di 15 rimane memo
 
 **Vincolo di distribuzione.** Il validatore v0.8.0 respinge l'intero documento con una sola velocità 1–4. Prima di scrivere nel relativo intervallo aggiornare e verificare tutte le installazioni, incluse le PWA normalmente offline. Una vecchia copia può restare utilizzabile ma non acquisire nuovi aggiornamenti condivisi. Nessuna migrazione automatica dei dati.
 
+## v0.8.2 · Default locale della velocità
+
+B02 anticipa esclusivamente questo aspetto di D60. In Impostazioni il cursore D58 salva un intero 1–60 nella memoria locale del dispositivo (chiave `chords-viewer:default-speed`). Default iniziale 15 px/s, utilizzato anche in caso di valore invalido o memoria inaccessibile. Il valore viene acquisito all'apertura del brano, con priorità alla velocità condivisa esplicita. Un valore esplicito uguale al default locale resta esplicito. I valori 61–90 restano validi nel documento v1 e vengono preservati come in D58.
+
+Il reset della velocità e Originali ripristinano l'ereditarietà. Il salvataggio esplicito di un reset rimuove il campo velocità e mantiene l'eventuale trasposizione; se entrambi sono assenti rimuove la voce. La modifica del default non scrive preferenze condivise e non richiede accesso amministrativo; resta disponibile offline. Dispositivi diversi possono avere default diversi. Nessuna modifica allo schema o ai contratti D21–D24. Ritardo configurabile e font predefinito restano fuori perimetro.
+
 > **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
 
 D22 approvata da Daniele il 23 dicembre 2026. RF12 [#22](https://github.com/dannyb78/accordi/issues/22), alta: tonalità condivisa sincronizzata fra dispositivi. RF23 [#67](https://github.com/dannyb78/accordi/issues/67), bassa non bloccante: velocità autoscroll e comando Salva esplicito, senza prompt all'uscita. Lettura pubblica, scrittura solo amministratore D21; modifiche ospite temporanee. Nessuna modifica CRD. Login, ruoli e preferenze individuali rinviati.

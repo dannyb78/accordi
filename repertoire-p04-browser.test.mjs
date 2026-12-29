@@ -1,4 +1,4 @@
-// Synthetic v0.8.1 package. No external server or shared data writes.
+// Synthetic v0.8.2 package. No external server or shared data writes.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {join} from 'node:path'
@@ -22,7 +22,7 @@ try {
   fs.writeFileSync(join(input,'manifest.json'),JSON.stringify(manifest))
   fs.writeFileSync(join(input,'playlists.json'),playlists)
   fs.writeFileSync(join(input,'preferences.json'),preferences)
-  fs.writeFileSync(join(input,'release-config.json'),JSON.stringify({...config,version:'v0.8.1',
+  fs.writeFileSync(join(input,'release-config.json'),JSON.stringify({...config,version:'v0.8.2',
     sourceRevision:manifest.sourceRevision,snapshotSha256:manifest.snapshot.sha256,
     playlistsSha256:sha256(playlists),preferencesSha256:sha256(preferences)}))
   await buildRelease(input,output)
@@ -33,7 +33,7 @@ try {
   const js=fs.readdirSync(join(web,'assets')).find(name=>name.endsWith('.js'))
   const bundle=fs.readFileSync(join(web,'assets',js),'utf8')
   for(const marker of [manifest.snapshot.sha256,'chords-repertoire-v2',ids.b3]) assert.ok(bundle.includes(marker),marker)
-  console.log('P04-B04 · build isolata v0.8.1, schema 2 e marker verificati')
+  console.log('P04-B04 · build isolata v0.8.2, schema 2 e marker verificati')
   if(!process.argv.includes('--build-only')) {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'})
     for(const width of [360,768,1280]) {
@@ -101,19 +101,22 @@ try {
         assert.equal(await page.inputValue('#query'),'Altro')
         await page.click('#settings')
         await page.selectOption('#defaultNotation','IT')
+        await page.fill('#defaultSpeed','63')
         await page.click('#library')
         await page.locator('#results button:visible').first().click()
-        assert.equal(await page.textContent('#notation'),'INTL')
+        assert.equal(await page.getAttribute('#notation','data-notation'),'INTL')
         await page.reload()
         await page.waitForSelector('#notation:visible')
-        assert.equal(await page.textContent('#notation'),'IT')
+        assert.equal(await page.getAttribute('#notation','data-notation'),'IT')
+        assert.equal(await page.textContent('#speedReset'),'23')
         await page.click('#notation')
         await page.click('#library')
         await page.locator('#results button:visible').first().click()
-        assert.equal(await page.textContent('#notation'),'INTL')
+        assert.equal(await page.getAttribute('#notation','data-notation'),'INTL')
         await page.reload()
         await page.waitForSelector('#notation:visible')
-        assert.equal(await page.textContent('#notation'),'IT')
+        assert.equal(await page.getAttribute('#notation','data-notation'),'IT')
+        assert.equal(await page.textContent('#speedReset'),'23')
         assert.deepEqual(errors,[])
         console.log('P04-B05 · navigazione e playlist',width)
       } finally { await ctx.close() }

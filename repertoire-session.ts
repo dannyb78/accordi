@@ -4,13 +4,14 @@ import { createRepertoireSync, persistentRepertoireTransport } from './repertoir
 import type { createRepertoireLoader } from './repertoire-loader.ts'
 
 type Loader = ReturnType<typeof createRepertoireLoader>
-export type RepertoireSessionStorage = {
-  read(): Promise<RepertoireStartup>
+type SessionLoader<S> = {identity(): RepertoireHighWater | undefined; adoptPersisted(snapshot: S, id: RepertoireHighWater): boolean}
+export type RepertoireSessionStorage<S = import('./repertoire.ts').RepertoireSnapshot> = {
+  read(): Promise<RepertoireStartup<S>>
   activate(id: RepertoireHighWater, guard: () => boolean): Promise<ActivationResult>
   rollback(id: RepertoireHighWater, guard: () => boolean): Promise<RollbackResult>
 }
 type Sync = ReturnType<typeof createRepertoireSync>
-type Hooks = {
+export type RepertoireSessionHooks = {
   safe(): boolean
   adopted(): void
   changed(): void
@@ -29,7 +30,7 @@ export function nativeRepertoireSessionStorage(): RepertoireSessionStorage {
   }
 }
 
-export function createRepertoireSession(loader: Loader, storage: RepertoireSessionStorage, sync: Sync, hooks: Hooks) {
+export function createRepertoireSession<S>(loader: SessionLoader<S>, storage: RepertoireSessionStorage<S>, sync: Sync, hooks: RepertoireSessionHooks) {
   let previous: RepertoireHighWater | undefined
   let pending = false, localKnown = false
   let localStatus = 'Verifica copia locale…', remoteStatus = 'Verifica remota non ancora eseguita'
@@ -39,7 +40,7 @@ export function createRepertoireSession(loader: Loader, storage: RepertoireSessi
   let queued = false, checking: Promise<void> | undefined
   let refreshing: Promise<void> | undefined
 
-  function describe(state: RepertoireStartup) {
+  function describe(state: RepertoireStartup<S>) {
     previous = state.previousIdentity
     pending = !!state.pendingPresent
     localKnown = !state.issues.includes('storage-unavailable')
@@ -162,11 +163,16 @@ export function createRepertoireSession(loader: Loader, storage: RepertoireSessi
 }
 
 // Browser wiring is only instantiated for an explicitly configured data URL.
-export function setupRepertoireSession(loader: Loader, baseUrl: string, hooks: Omit<Hooks,'notifyPeers'>) {
+export function setupRepertoireSession(loader: Loader, baseUrl: string, hooks: Omit<RepertoireSessionHooks,'notifyPeers'>) {
+  return wireRepertoireSession(loader,nativeRepertoireSessionStorage(),persistentRepertoireTransport(baseUrl),hooks,'chords-repertoire-v1')
+}
+
+export function wireRepertoireSession<S>(loader: SessionLoader<S>, storage: RepertoireSessionStorage<S>,
+    transfer: Parameters<typeof createRepertoireSync>[0], hooks: Omit<RepertoireSessionHooks,'notifyPeers'>, channelName: string) {
   let channel: BroadcastChannel | undefined
-  try { channel = new BroadcastChannel('chords-repertoire-v1') } catch { /* Event checks remain available. */ }
-  const session = createRepertoireSession(loader, nativeRepertoireSessionStorage(),
-    createRepertoireSync(persistentRepertoireTransport(baseUrl), () => navigator.onLine), {
+  try { channel = new BroadcastChannel(channelName) } catch { /* Event checks remain available. */ }
+  const session = createRepertoireSession(loader, storage,
+    createRepertoireSync(transfer, () => navigator.onLine), {
       ...hooks, notifyPeers: () => { try { channel?.postMessage('changed') } catch { /* Local state is authoritative. */ } }
     })
   if (channel) channel.onmessage = event => {

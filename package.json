@@ -11,7 +11,7 @@
   "name": "chords-viewer",
   "scripts": {
     "test": "npm run test:repertoire:p02 && npm run build:web && node --test catalog.test.mjs collections.test.mjs playlists.test.mjs preferences.test.mjs repertoire.test.mjs && node test.mjs",
-    "test:repertoire-sync": "node --test repertoire-sync.test.mjs repertoire-session.test.mjs && node repertoire-sync-store.test.mjs && node repertoire-sync-ui.test.mjs",
+    "test:repertoire-sync": "node --test repertoire-sync.test.mjs repertoire-session.test.mjs && node repertoire-sync-store.test.mjs && node repertoire-sync-ui.test.mjs && npm run test:repertoire:p03",
     "test:playlists": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck playlists.ts && node --test playlists.test.mjs",
     "test:preferences": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck preferences.ts && node --test preferences.test.mjs",
     "build:web": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions main.ts && node build-web.mjs",
@@ -20,6 +20,7 @@
     "test:release": "node --test release.test.mjs && python -m unittest release_package_test",
     "test:release:package": "node release-package.integration.mjs",
     "test:ci": "node ci-regression.mjs",
-    "test:repertoire:p02": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions repertoire-loader-v2.ts && node --test repertoire-p02.test.mjs"
+    "test:repertoire:p02": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions repertoire-loader-v2.ts && node --test repertoire-p02.test.mjs",
+    "test:repertoire:p03": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions repertoire-session-v2.ts && node --test repertoire-p03.test.mjs && node repertoire-p03-browser.test.mjs"
   }
 }

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { readReleaseInput } from './release-input.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
-export const applicationFiles = ('LICENSE LICENSING.md package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs prepare-official.py ' +
+export const applicationFiles = ('LICENSE LICENSING.md repertoire-navigation.ts package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs prepare-official.py ' +
   'index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts ' +
   'repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts music.ts ' +
   'web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png').split(' ')

@@ -1,10 +1,10 @@
 # D61 · P04 — Navigazione gerarchica
 
-29 dicembre 2026 · Issue #185 · v0.8.0. Candidato **P04-A, preparazione UI**.
+29 dicembre 2026 · Issue #185 · v0.8.0. Candidato **P04-B, integrazione runtime**.
 Base P02 #205 `1e94db152e1adb66ae46f0444b0096cd2104eda7`, main
 `8f8bd76d7c6c5372db1b18390276a2296e17c98b`, P01 #204
 `1cae109539e82ce2c5316681f2b935f75196ae7b`. [Contratto P02](23_p02_schema.md).
-Non integrare isolatamente e non rendere Ready prima del raccordo P03/P05.
+PR Draft #207 su P02. Integrare solo nel candidato unitario con P01, P03 e P05.
 
 ## Componente indipendente
 
@@ -36,39 +36,52 @@ Non integrare isolatamente e non rendere Ready prima del raccordo P03/P05.
   l'unica mappa esistente di filtro/posizione per collectionId.
 - `index.html` e `style.css` includono il selettore pacchetto, inizialmente
   nascosto, e adeguano scroll-margin al numero di livelli visibili. Il
-  codice applicativo non lo attiva ancora. Nessun cambiamento al lettore.
+  runtime lo attiva con il loader gerarchico. Il lettore mostra il contesto della raccolta.
 
-## Raccordo preventivo AC02 (P04-B, non implementato)
+## P04-B · integrazione eseguita
 
-Dopo il checkpoint stabile P03, concordare le modifiche a `main.ts`:
+Raccordo AC02 in #185. Dipendenze della copia congiunta di prova:
+[P03](23_p03_persistenza.md) #206 `5ed027e4bbac07fd08bf31329fbc5693081ac389`
+e [P05](23_p05_pipeline.md) #208 `2a371576637a298ce37b20f01bb9fc0805586bb6`.
+I moduli di questi due branch non sono duplicati in #207. La PR da sola
+non è compilabile sulla base P02. Mantenere Draft fino al candidato unitario.
 
-1. Il loader attivo di P03 deve esporre le API P02 normalizzate, incluse
-   `resolve(ref)` e `collections()` globali, anche per fallback schema 1.
-   Nessuna duplicazione del lifecycle o gestione IDB in P04.
-2. In `startApplication` collegare `bindLibraryPickers` agli elementi
-   `#packagePicker/#package`, `#collectionPicker/#collection` e alla callback
-   `selectCollection(id)`. Non usare più la precedente `picker.onchange` o
-   ricostruzione diretta degli option. `rebuildViews` conserva la mappa
-   esistente di filtro/posizione e usa `refresh(preferred)` come unica fonte
-   di selezione; `selectCollection` usa il metodo omonimo dei pickers anche
-   per apertura diretta da history. Gestire la selezione iniziale nel
-   modello attivo. Non aggiungere voci History API per cambio selettore.
-3. `rebuildRepertoireLibrary` richiama refresh soltanto dopo l'adozione al
-   confine sicuro esistente; preservare query, posizione e focus per
-   collectionId, evitando di sovrascrivere la posizione della destinazione.
-   `openSong`, `restoreView`, `showCatalog` mantengono SongRef composto,
-   stato della playlist e avviso per riferimento non risolvibile. Nessun
-   ripiego per UUID del brano/titolo. Se si apre da playlist, non cambiare
-   il contesto libreria. Preservare lettore, wake e preferenze.
-4. In `playlist-ui.ts` usare il contesto globale `collectionDisplayName`
-   per gruppi e righe omonime, anche nel lettore; l'elenco di inserimento
-   e `resolve(ref)` restano globali. Non modificare editor dei dati, store,
-   formati o regole di sequenza. Verificare che gli optgroup siano
-   distinguibili e che tutti gli ID siano invariati.
-5. Coordinarsi con P05 per includere il nuovo modulo applicativo nella
-   allowlist sorgenti/packaging e aggiungere i test P04 alla sequenza
-   `npm test`/D45 senza togliere copertura. `package.json`, pipeline e
-   workflow non toccati in P04-A per evitare sovrapposizioni.
+- `main.ts` usa il flag PACKAGE_REPERTOIRE di P05. Il testo incorporato
+  viene codificato in UTF-8 senza ricostruire il JSON e passato con il
+  manifest originale a createPersistentPackageRepertoireLoader. I test
+  legacy senza flag mantengono il loader precedente.
+- setupPackageRepertoireSession collega gli hook safe/adopted/changed di
+  P03 solo dopo il ripristino della cronologia. Il primo controllo legge lo
+  stato col confine chiuso. Se esiste già un pending, la promozione attende
+  il rientro esplicito in libreria. P03 conserva la gestione dello storage,
+  delle transazioni e degli aggiornamenti. Il lettore aperto resta protetto.
+- Il selettore aggiorna la mappa esistente di filtro e posizione per
+  collectionId. Nessun nuovo stato history per il cambio di selettore.
+  L'adozione aggiorna i selettori e conserva il focus per brano disponibile.
+  Cronologia e playlist continuano a usare i due ID originali. Le playlist
+  usano la vista globale readonly, incluse le etichette contestuali per
+  righe e inserimento. Nessun cambio a salvataggi o formati.
+- build-release.mjs e prepare-official.py includono repertoire-navigation.ts.
+  Le copie temporanee di test importano l'elenco dei moduli da
+  repertoire-p04-files.mjs. Nessuna fixture entra tra le sorgenti di release.
+  D45 esegue P04-A, P04-B e browser tramite npm run test:web.
+
+## Prove P04-B sulla composizione locale
+
+- TypeScript strict e build della fixture legacy con npm run build:web positivi.
+- Node 24, `node --test repertoire-p04-runtime.test.mjs`, 3/3 positivi.
+  Allineamento delle due liste sorgenti e fallback integrato schemi 1 e 2
+  con storage indisponibile, testo UTF-8, selezione, playlist e preferenze.
+- Build isolate sintetiche v0.8.0 con buildRelease e i due schemi positive.
+  Verificati clientSchemaVersion 2, impronta incorporata e marker DB v2.
+  Per schema 2 usare `node repertoire-p04-browser.test.mjs --build-only`.
+  La modalità ordinaria aggiunge Chromium a 360/768/1280 px per filtri,
+  raccolta vuota, cronologia, preferenze, playlist trasversale e riferimenti
+  mancanti. Chromium e IndexedDB nativo restano da eseguire in P06/P07.
+- Verificata la composizione a tre vie dei file condivisi package.json,
+  build-release.mjs e prepare-official.py con P03/P05. Nessun merge Git,
+  modifica ai workflow, pubblicazione o caricamento reale. Per annullare
+  il blocco prima dell'integrazione escludere la PR dal candidato.
 
 ## Verifiche P04-A effettive
 
@@ -90,7 +103,7 @@ browser, offline fisico o regressione completa dichiarato. Nessuna CI Ready.
 
 ## P06 · condizioni e verifiche residue
 
-Candidato congiunto P01/P02/P03/P04-B/P05, test P04 nella regressione D45,
+Candidato congiunto P01/P02/P03/P04-B/P05, regressione D45,
 fixture sintetica 2 pacchetti/4 raccolte (una vuota, titoli/UUID collidenti),
 poi repertorio reale Palazzaccio + Scout (2 pacchetti, 4 raccolte, locale
 fino alle autorizzazioni operative distinte). Verificare 360/768/1280 px,

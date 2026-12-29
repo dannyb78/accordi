@@ -1,3 +1,4 @@
+import { packageRuntimeFiles } from './repertoire-p04-files.mjs'
 // I02.6 integration: real loopback HTTP, PWA shell, native IndexedDB,
 // synthetic repertoire only. No hooks into the application or external API.
 import assert from 'node:assert/strict'
@@ -50,7 +51,7 @@ try {
   await new Promise(r=>server.listen(0,'127.0.0.1',r))
   const url='http://127.0.0.1:'+server.address().port+'/'
   for(const file of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts',
-    'repertoire-sync.ts','repertoire-session.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
+    'repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts','style.css','index.html','package.json','build-web.mjs'])
     fs.cpSync(file,join(root,file),{recursive:true})
   const buildFile=join(root,'build-web.mjs')

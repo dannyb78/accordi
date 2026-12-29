@@ -14,7 +14,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 REVISION = '445f38ee269313be8ba7bc00aa4636af277075da'
 UPSTREAM_SHA = '560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157'
-SOURCES = """LICENSE LICENSING.md package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs
+SOURCES = """LICENSE LICENSING.md repertoire-navigation.ts package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs
 prepare-official.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts
 repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts music.ts
 web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png""".split()

@@ -18,12 +18,12 @@ const both = {transpose:-2,scrollPxPerSecond:35}
 test('documento vuoto, campo singolo, estremi inclusi, lettura offline',()=>{
   assert.deepEqual(readPreferences(serializePreferences(empty)),empty)
   assert.deepEqual(resolvePreferences(empty,a,active),originals)
-  for(const transpose of [-12,0,12]) for(const scrollPxPerSecond of [5,28,90]) {
+  for(const transpose of [-12,0,12]) for(const scrollPxPerSecond of [1,2,3,4,5,15,28,60,61,90]) {
     const data = updatePreference(empty,a,{transpose,scrollPxPerSecond})
     const copy = readPreferences(serializePreferences(data))
     assert.deepEqual(resolvePreferences(copy,a,active),{transpose,scrollPxPerSecond})
   }
-  assert.deepEqual(resolvePreferences(doc({...a,transpose:3}),a,active),{transpose:3,scrollPxPerSecond:28})
+  assert.deepEqual(resolvePreferences(doc({...a,transpose:3}),a,active),{transpose:3,scrollPxPerSecond:15})
   assert.deepEqual(resolvePreferences(doc({...a,scrollPxPerSecond:5}),a,active),{transpose:0,scrollPxPerSecond:5})
 })
 
@@ -33,7 +33,7 @@ test('validazione chiusa, duplicati e limiti in byte',()=>{
     doc(null),doc(a),doc(row,{...a,transpose:4}),doc({...row,sourceSha256:'x'}),
     ...['',null,2,'a b','a'.repeat(129)].flatMap(id=>[doc({...row,collectionId:id}),doc({...row,songId:id})]),
     ...[-13,13,1.5,'1',true,null].map(transpose=>doc({...row,transpose})),
-    ...[4,91,5.1,'5',false,null].map(scrollPxPerSecond=>doc({...row,scrollPxPerSecond}))]){
+    ...[0,-1,91,5.1,'5',false,null].map(scrollPxPerSecond=>doc({...row,scrollPxPerSecond}))]){
     assert.throws(()=>serializePreferences(data))
     assert.throws(()=>readPreferences(JSON.stringify(data)))
   }
@@ -102,4 +102,33 @@ test('SHA separato dallo snapshot, conflitto e UTF-8/base64',()=>{
   assert.throws(()=>preparePreferencesUpdate(draft,undefined,undefined),/SHA/)
   assert.throws(()=>preparePreferencesUpdate(doc(a),sha,sha))
   assert.deepEqual(draft,doc({...a,...both}))
+})
+
+import {speedAt,positionAt,readerValues,saveReaderValues} from './preferences.ts'
+test('D58 · cursore continuo, 60 velocità fisiche e compatibilità storica',()=>{
+  const positions=Array.from({length:101},(_,i)=>speedAt(i))
+  assert.deepEqual([positions[0],positions[50],positions[100]],[1,10,60])
+  assert.deepEqual([...new Set(positions)],Array.from({length:60},(_,i)=>i+1))
+  for(let n=1;n<=60;n++)assert.equal(speedAt(positionAt(n)),n)
+  for(let n=61;n<=90;n++){
+    const data=doc({...a,scrollPxPerSecond:n})
+    const current=readerValues(data,a,active)
+    assert.equal(current.scrollPxPerSecond,n)
+    assert.equal(positionAt(n),100)
+    assert.deepEqual(saveReaderValues(data,a,{...current,transpose:4}),doc({...a,transpose:4,scrollPxPerSecond:n}))
+  }
+})
+test('D58 · velocità ereditata, 15 esplicito, reset indipendenti e totale',()=>{
+  const initial=readerValues(empty,a,active)
+  assert.deepEqual(initial,{transpose:0,scrollPxPerSecond:15,explicitSpeed:false})
+  const transposed=saveReaderValues(empty,a,{...initial,transpose:2})
+  assert.deepEqual(transposed,doc({...a,transpose:2}))
+  const explicit=saveReaderValues(transposed,a,{...initial,transpose:2,explicitSpeed:true})
+  assert.deepEqual(explicit,doc({...a,transpose:2,scrollPxPerSecond:15}))
+  assert.equal(readerValues(explicit,a,active).explicitSpeed,true)
+  assert.deepEqual(updatePreference(explicit,a,{transpose:0}),doc({...a,scrollPxPerSecond:15}))
+  assert.deepEqual(resetPreference(explicit,a,'transpose'),doc({...a,scrollPxPerSecond:15}))
+  assert.deepEqual(resetPreference(explicit,a,'scrollPxPerSecond'),transposed)
+  assert.deepEqual(resetPreference(explicit,a),empty)
+  assert.deepEqual(saveReaderValues(explicit,a,initial),empty)
 })

@@ -16,7 +16,7 @@
           "collectionId": { "$ref": "#/$defs/key" },
           "songId": { "$ref": "#/$defs/key" },
           "transpose": { "type": "integer", "minimum": -12, "maximum": 12 },
-          "scrollPxPerSecond": { "type": "integer", "minimum": 5, "maximum": 90 }
+          "scrollPxPerSecond": { "type": "integer", "minimum": 1, "maximum": 90 }
         }
       }
     }

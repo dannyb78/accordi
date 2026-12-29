@@ -259,7 +259,7 @@ try {
     await q.close();await p.close()
     await activation(observer,versions[1])
     await ctx.setOffline(true)
-    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);assert.equal(await b.textContent('#reset'),'+4');assert.equal(await b.inputValue('input[type=range]'),'35');await cacheCheck(b,versions[1])
+    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);assert.equal(await b.textContent('#reset'),'+4');assert.equal(await b.textContent('#speedReset'),'35');await cacheCheck(b,versions[1])
     served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
     await activation(observer,versions[2])
     await ctx.setOffline(true);const r=await ctx.newPage();assert((await r.goto(url)).fromServiceWorker());await click(r,'Playlist');await click(r,'Lista M04 A · 3');await r.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await r.textContent('article'),/EstA/);assert.equal(await r.textContent('#reset'),'+2');await cacheCheck(r,versions[2]);await ctx.close()

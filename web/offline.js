@@ -11,8 +11,7 @@ status.after(notice)
 let offlineReady = false
 let offlineChecking = true
 let dataSync = 'idle'
-let updateInstalling = false
-let updateAvailable = false
+let updateState = 'idle'
 
 function renderConnection() {
   let state, label
@@ -21,10 +20,9 @@ function renderConnection() {
     label = offlineReady
       ? 'Offline: repertorio locale disponibile'
       : 'Offline: repertorio locale non disponibile'
-  } else if (dataSync === 'syncing' || updateInstalling || offlineChecking) {
+  } else if (dataSync === 'syncing' || offlineChecking) {
     state = 'syncing'
-    label = updateInstalling ? 'Aggiornamento applicazione in corso' :
-      offlineChecking ? 'Preparazione della disponibilità offline in corso' :
+    label = offlineChecking ? 'Preparazione della disponibilità offline in corso' :
       'Sincronizzazione dei dati condivisi in corso'
   } else if (dataSync === 'error') {
     state = 'sync-error'
@@ -42,14 +40,42 @@ function renderConnection() {
   document.querySelector('#connectionUnavailable').toggleAttribute('hidden',state !== 'offline-unavailable')
 }
 function renderUpdate() {
-  const available = updateAvailable
-  update.dataset.available = String(available)
-  const label = available
-    ? 'Aggiornamento applicazione disponibile'
-    : 'Nessun aggiornamento applicazione disponibile'
+  const ready = updateState === 'ready'
+  update.dataset.state = updateState
+  update.dataset.available = String(ready)
+  const label = {
+    idle:'Nessun aggiornamento applicazione disponibile',
+    installing:'Installazione aggiornamento applicazione in corso',
+    ready:'Aggiornamento pronto. Come riavviare in sicurezza',
+    error:'Aggiornamento applicazione non riuscito. Versione attuale mantenuta'
+  }[updateState]
+  update.setAttribute('role',ready ? 'button' : 'img')
+  if (ready) update.tabIndex = 0
+  else update.removeAttribute('tabindex')
   update.setAttribute('aria-label',label)
   update.title = label
 }
+function instructions() {
+  if (updateState !== 'ready' || document.querySelector('dialog[open]')) return
+  const dialog = document.createElement('dialog')
+  dialog.setAttribute('aria-label','Aggiornamento pronto')
+  const message = document.createElement('p')
+  message.textContent = 'Aggiornamento pronto. Al termine dell’esecuzione, salva le modifiche in ogni finestra. Chiudi tutte le finestre e le schede di Chords Viewer, poi riapri l’app e verifica la versione in Impostazioni.'
+  const close = document.createElement('button')
+  close.textContent = 'Chiudi avviso'
+  close.onclick = () => dialog.close()
+  dialog.onclose = () => dialog.remove()
+  dialog.append(message,close)
+  document.body.append(dialog)
+  dialog.showModal()
+}
+update.addEventListener('click',instructions)
+update.addEventListener('keydown',event=>{
+  if (updateState === 'ready' && ['Enter',' '].includes(event.key)) {
+    event.preventDefault()
+    instructions()
+  }
+})
 function setOfflineReady(ready) {
   offlineReady = !!ready
   offlineChecking = false
@@ -104,11 +130,14 @@ renderUpdate()
 function monitor(registration) {
   let updateFailed = false
   function show() {
-    updateInstalling = !!registration.installing
-    updateAvailable = !!(registration.waiting && registration.active)
-    notice.textContent = updateAvailable
-      ? 'Aggiornamento pronto. Chiudi tutte le finestre di Chords Viewer e riapri.'
-      : updateFailed ? 'Aggiornamento non riuscito. Versione attuale mantenuta.' : ''
+    const waiting = registration.waiting
+    const installing = registration.installing
+    const ready = registration.active && waiting && waiting.state === 'installed'
+    updateState = ready ? 'ready' :
+      registration.active && installing && installing.state === 'installing' ? 'installing' :
+      updateFailed ? 'error' : 'idle'
+    notice.textContent = ready ? 'Aggiornamento pronto. Apri le istruzioni per il riavvio.' :
+      updateFailed ? 'Aggiornamento non riuscito. Versione attuale mantenuta.' : ''
     renderConnection()
     renderUpdate()
   }
@@ -116,8 +145,7 @@ function monitor(registration) {
     const worker = registration.installing
     if (!worker) { show(); return }
     updateFailed = false
-    updateInstalling = true
-    renderConnection()
+    show()
     const upgrading = !!registration.active
     worker.addEventListener('statechange',()=>{
       if (worker.state === 'redundant' && !registration.waiting) {
@@ -128,6 +156,8 @@ function monitor(registration) {
       if (worker.state === 'activated') checkOffline(registration)
     })
   }
+  registration.waiting?.addEventListener('statechange',show)
+  navigator.serviceWorker.addEventListener('controllerchange',show)
   registration.addEventListener('updatefound',watch)
   watch()
   show()
@@ -136,9 +166,10 @@ function monitor(registration) {
         registration.installing || registration.waiting) return
     try {
       await registration.update()
+      updateFailed = false
       show()
     } catch {
-      if (!registration.waiting) notice.textContent = 'Verifica aggiornamenti non riuscita.'
+      if (!registration.waiting) { updateFailed = true; show() }
     }
   }
   window.addEventListener('online',()=>{

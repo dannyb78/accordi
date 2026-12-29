@@ -150,3 +150,24 @@ Ottimizzazioni approvate, priorita media, dopo M02:
 - Preservare Canta come ultimo comando.
 
 Nessuna ulteriore modifica CSS nella PR #153.
+
+## v0.8.1 · Lettore e libreria
+
+Candidato AC03 del 29 dicembre 2026. Sostituisce le precedenti misure del lettore e le indicazioni storiche su avvio e velocità. Riferimenti #175, #177 e #165.
+
+- Pacchetto e Raccolta usano una colonna comune per le etichette. I livelli con una sola scelta restano impliciti.
+- Avvia e ripresa attendono cinque secondi. Il pulsante mostra 5…1 e poi Pausa. Un solo ciclo di animazione governa attesa e scorrimento. Pulsante, uscita, navigazione, cambio brano, Canta e pagina nascosta annullano senza ripartenza. Scorrimento manuale, velocità, carattere, notazione e trasposizione conservano lo stato.
+- [Velocità e compatibilità D58](18_preferenze.md#v081--d58). Le dimensioni di Avvia e del comando numerico rimangono stabili. Canta chiude la fila musicale e mantiene i soli comandi del carattere e di ritorno alla modalità accordi.
+- La notazione iniziale INTL si configura in Impostazioni sul dispositivo. Il comando IT/INTL indica la notazione corrente e la alterna per tutta la pagina, anche tra brani. Ricaricando si legge il valore configurato. La conversione avviene dopo la trasposizione, sulla fondamentale e sul basso. Suffissi, frazioni numeriche e sigle non riconosciute restano intatti. Il lettore conserva la prima riga visibile se cambia l'impaginazione.
+- L'icona applicativa è attenuata a riposo, animata e inattiva durante l'installazione, evidenziata e azionabile quando il worker è in attesa. Errore distinto. Il comando mostra le istruzioni per la chiusura manuale di tutte le finestre dopo il salvataggio. Nessuna attivazione forzata. La sincronizzazione dati rimane separata.
+- B06, decisione proposta ad AC00. Il worker attuale elimina le cache applicative precedenti durante activate. Forzare skipWaiting richiederebbe coordinare lettori, bozze, salvataggi e finestre concorrenti, conservare gli asset necessari ai vecchi client e verificare versione effettiva e offline dopo il cambio di controllo. Rinviare questo protocollo a un blocco dedicato.
+
+### Prova fisica prima del rilascio
+
+Su Motorola Edge 60 Neo e Samsung Tab S9 FE, in verticale e orizzontale, usare il candidato isolato con dati sintetici e scritture simulate.
+
+1. Alternare i due pacchetti, verificare gli allineamenti, il filtro e la posizione. Aprire una playlist tra raccolte e tornare in libreria.
+2. Avviare, annullare a metà, riprendere, modificare velocità e trasposizione durante l'attesa. Provare cambio brano, Canta, secondo piano e ritorno. Controllare Wake Lock e assenza di spostamenti dei comandi.
+3. Provare 1, 10, 15, 60 e una voce storica 90. Verificare eredità, salvataggio della sola trasposizione, reset separati e totale. Nessuna scrittura sul repository condiviso.
+4. Cambiare notazione durante lo scorrimento, anche con bassi e alterazioni. Verificare la stessa riga, cambio brano, Canta, default locale e riapertura.
+5. Con due finestre e una bozza simulata verificare installazione, disponibilità e istruzioni senza ricaricamento. Salvare, chiudere entrambe, riaprire, verificare versione e avvio offline.

@@ -53,3 +53,21 @@ export function shift(symbol: string, steps: number) {
   const [note, low] = chord.transpose(steps).toString().split('/')
   return simplifyNote(note) + suffix + (slash ? '/' + (low ? simplifyNote(low) : slash) : '')
 }
+
+const italian = {C:'Do',D:'Re',E:'Mi',F:'Fa',G:'Sol',A:'La',B:'Si'}
+export type Notation = 'INTL' | 'IT'
+export function displayChord(symbol:string, steps:number, notation:Notation) {
+  const shifted = shift(symbol,steps)
+  if (!shifted || notation==='INTL') return shifted
+  return shifted.replace(/(^|\/)([A-G])/g,(_,prefix,note:keyof typeof italian)=>prefix+italian[note])
+}
+
+const notationKey = 'chords-viewer:notation'
+export function defaultNotation():Notation {
+  try { return localStorage.getItem(notationKey)==='IT' ? 'IT' : 'INTL' }
+  catch { return 'INTL' }
+}
+export function storeNotation(value:Notation) {
+  try { localStorage.setItem(notationKey,value); return true }
+  catch { return false }
+}

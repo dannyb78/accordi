@@ -65,6 +65,7 @@ export async function testWake(browser,width,longestId,url){
   await state(page,true,'Attivo')
   await page.click('#up')
   await page.click('#play')
+  await page.waitForSelector('#play[data-state=playing]',{timeout:8000})
   await page.waitForTimeout(300)
   assert.ok(await page.evaluate(()=>scrollY>0 && document.documentElement.scrollWidth<=innerWidth))
   assert.equal(await page.textContent('#reset'),'+1')

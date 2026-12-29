@@ -387,7 +387,7 @@ try{
   await state(page,[4,5,null,5])
   await list(page);await page.getByRole('button',{name:/^2\. /}).click();await page.waitForSelector('main:visible')
   assert.equal(await page.textContent('#reset'),'+3')
-  assert.equal(await page.locator('input[type=range]').inputValue(),'40')
+  assert.equal(await page.textContent('#speedReset'),'40')
   await page.reload();await page.waitForSelector('main:visible')
   assert.equal(await page.textContent('#reset'),'+3')
   assert.deepEqual(await page.evaluate(()=>history.state.chordsViewerSong),control)

@@ -42,7 +42,7 @@
     return {reading,library:!document.querySelector('#catalog')?.hidden,
       play:document.querySelector('#play')?.dataset.active==='true',
       transpose:document.querySelector('#reset')?.textContent?.trim()||'?',
-      speed:document.querySelector('input[type=range]')?.value||'?',
+      speed:document.querySelector('#speedReset')?.textContent||document.querySelector('input[type=range]')?.value||'?',
       ref:ref && typeof ref.songId==='string' && typeof ref.collectionId==='string'?ref.collectionId+'/'+ref.songId:'',
       article:reading?article?.textContent||'':'',y:Math.round(scrollY)}
   }

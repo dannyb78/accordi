@@ -2,7 +2,7 @@
 
 Issue #12 · AC01, coordinamento AC00 · 29 dicembre 2026.
 
-## Checkpoint del candidato D63 (non ancora accettato)
+## Checkpoint D63 accettato
 
 Base main ebcf354b2225b004584859652224481b4f7eefac; repertoire-data 5e0919e2e5a9ff97f51489e27e364d2b5e0ee0fc, revisione 3. Candidato: 175 brani, 17 CRD modificati, 158 invariati, 175 UUID attivi e 1 ritirato. Nessuna modifica applicativa, workflow, registro, playlist o preferenza.
 
@@ -12,13 +12,13 @@ Base main ebcf354b2225b004584859652224481b4f7eefac; repertoire-data 5e0919e2e5a9
 - Audit statico comparativo: 272 token non trasponibili e 2 anomalie strutturali negli originali disponibili; zero nel candidato. Originale Cristo assente dallo ZIP, verificato nel precedente checkpoint A.
 - Runtime Node: 13.669 token accordo, 341.725 verifiche di trasposizione (-12..+12), 4.375 rendering su DOM simulato, zero difformità; 6 fallback conservativi preesistenti di Siyahamba, senza perdita di contenuto. Test ufficiali Node catalogo/playlist/preferenze 12/12; generazione locale snapshot schema 1 ripetibile, 175 brani; registri invariati.
 - Sul candidato byte-identico al tree previsto (175/175 blob), ripetuti i 12 test Node con esito positivo e la generazione deterministica dello snapshot: 250522 byte, SHA-256 00ae1eabc966de85343cedfc812b7120c6494f002aaf14a4d92fe9718c4967d0. Prova locale, non una revisione pubblicata.
-- Riserva: Chromium reale non disponibile nell’ambiente. Verificare rendering 360/768/1280, 120 code, regressione completa CI sul candidato effettivo, diritti di distribuzione. Nessuna accettazione o pubblicazione implicita.
+- Collaudo conclusivo: CI 52409061249 tentativo 2 positiva; Chromium reale 450/450 casi, 9000 controlli terminali positivi, eseguiti da Daniele. Riserva diritti valutata da Daniele, pubblicazione autorizzata. Merge #202 e verifica di identità integrale del tree con il candidato: 8897b7550f2ff2c98b7327f011f1f952e7959773.
 
 ## Registro di riferimento incrementale
 
 [Baseline D63](24_bonifica_crd_baseline.json): per ogni SongRef (collectionId comune e songId) contiene percorso, blob Git SHA-1 precedente e blob candidato, più ID ritirato. È un riferimento di audit, non un nuovo contratto runtime né un registro di identità alternativo. Non contiene accordi, testi o copie del repertorio.
 
-Lo stato è **candidate_pending_acceptance**: AC00 deve registrare la revisione Git effettivamente accettata (acceptedCommit) e lo stato accepted solo dopo il collaudo, l'integrazione e la verifica che il tree reale dei CRD corrisponda al candidato. Se il candidato cambia, aggiornare i blob interessati e reiterare le verifiche pertinenti. Non usare data di modifica locale o timestamp ZIP come fonte di confronto.
+Lo stato è **accepted**, con acceptedCommit 8897b7550f2ff2c98b7327f011f1f952e7959773. AC00 ha verificato l'identità integrale del tree con il candidato collaudato. Se il candidato cambia, aggiornare i blob interessati e reiterare le verifiche pertinenti. Non usare data di modifica locale o timestamp ZIP come fonte di confronto.
 
 Dopo accettazione, in un checkout locale aggiornato e pulito:
 ```bash

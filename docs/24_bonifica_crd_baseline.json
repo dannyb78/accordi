@@ -1,12 +1,12 @@
 {
   "formatVersion": 1,
-  "status": "candidate_pending_acceptance",
+  "status": "accepted",
   "auditDate": "2026-12-29",
   "sourceMainBefore": "ebcf354b2225b004584859652224481b4f7eefac",
   "repertoireDataBefore": "5e0919e2e5a9ff97f51489e27e364d2b5e0ee0fc",
   "collectionId": "e30de93f-54af-498e-9038-b7e550426937",
   "hashType": "git-blob-sha1",
-  "acceptedCommit": null,
+  "acceptedCommit": "8897b7550f2ff2c98b7327f011f1f952e7959773",
   "songs": [
     {
       "songId": "4c8d164a-c580-46d9-97ba-6bbc48f6d023",

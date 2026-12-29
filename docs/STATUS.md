@@ -26,3 +26,6 @@ Daniele conferma acquisizione automatica e apertura offline di Cristo speranza d
 
 ## D61 · Checkpoint architetturale
 A–G ratificate da Daniele; H versione v0.8.0 proposta. P01/P02 autorizzati solo per contratto e preparazione tecnica; AC01 priorità D63, AC02 coordinamento, AC03 in attesa del contratto. Nessuna implementazione o migrazione autorizzata; R1 separato. [Piano](23_pacchetti.md).
+
+## D63 · Accettazione tecnica e integrazione · 29 dicembre 2026
+PR #202 integrata, commit 8897b7550f2ff2c98b7327f011f1f952e7959773. Tree identico al candidato 2eabeae4950e89ecf0f74900f88af0ce16b4621d; 175 CRD, 17 corretti, registri e dati condivisi invariati. CI 52409061249 tentativo 2 positiva; Chromium reale 450/450 riportati da Daniele. Baseline audit accepted in docs/24_bonifica_crd_baseline.json. Pubblicazione autorizzata, run 52415092183 da verificare prima della chiusura #12. D61 P01/P02 riconciliazione ancora necessaria; nessuna autorizzazione implementativa implicita.

@@ -64,3 +64,6 @@ M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità com
 
 ## Esito M03.5
 M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza step, una regressione Ready positiva (#194). Run 52314409321 tentativi 1 e 2 sullo stesso head b256cd0: regressione e rivalidazione positive; preparazione/cache 40→22 s (npm hit in entrambe, Chromium miss→hit), regressione 417→411 s. Cache npm 33 MB, Chromium 308 MB; beneficio circoscritto, campione due run, cache PR non condivisa automaticamente fra PR. Mantenute entrambe solo CI PR; official e repertoire invariati. Nessun deploy.
+
+### D63 · Checkpoint 29 dicembre 2026
+Bonifica tecnicamente accettata e integrata (#202); pubblicazione indipendente autorizzata, verifica conclusiva #12 pendente. D61 richiede riconciliazione P01/P02 e autorizzazione implementativa.

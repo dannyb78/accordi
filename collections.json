@@ -2,6 +2,29 @@
   {
     "collectionId": "e30de93f-54af-498e-9038-b7e550426937",
     "label": "coro Palazzaccio",
-    "root": "."
+    "root": "songs/coro palazzaccio/coro palazzaccio",
+    "packageId": "e1e5c56e-8d4a-4659-bce3-55fc64b788ea",
+    "status": "active"
+  },
+  {
+    "collectionId": "7605fb91-37ff-496f-8552-efdb92bfd38e",
+    "packageId": "f3494dcd-ffce-47c9-a06f-dbc5736f10d8",
+    "label": "Canti Scout",
+    "status": "active",
+    "root": "songs/scout/01_CANTI_SCOUT"
+  },
+  {
+    "collectionId": "6a6535eb-582d-4545-a589-239b13c4f978",
+    "packageId": "f3494dcd-ffce-47c9-a06f-dbc5736f10d8",
+    "label": "Canti liturgici",
+    "status": "active",
+    "root": "songs/scout/02_CANTI_LITURGICI"
+  },
+  {
+    "collectionId": "965b5457-275c-4305-b012-d79bad6441b6",
+    "packageId": "f3494dcd-ffce-47c9-a06f-dbc5736f10d8",
+    "label": "Canti vari",
+    "status": "active",
+    "root": "songs/scout/03_CANTI_VARI"
   }
 ]

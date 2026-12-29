@@ -60,6 +60,24 @@ class PagesSite(unittest.TestCase):
     def test_valid(self):
         self.assertEqual(self.verify(),v.p.sha((self.site/'release.json').read_bytes()))
 
+    def test_schema2_requires_compatible_client_marker(self):
+        self.config['version']='v0.8.0'
+        self.manifest['schemaVersion']=2
+        (self.inputs/'release-config.json').write_text(json.dumps(self.config))
+        (self.inputs/'manifest.json').write_text(json.dumps(self.manifest))
+        self.rehash()
+        with self.assertRaisesRegex(ValueError,'Metadati'):
+            self.verify()
+        release=json.loads((self.site/'release.json').read_text())
+        release['clientSchemaVersion']=2
+        (self.site/'release.json').write_text(json.dumps(release))
+        self.verify()
+        self.config['version']='v0.7.2'
+        (self.inputs/'release-config.json').write_text(json.dumps(self.config))
+        self.rehash()
+        with self.assertRaisesRegex(ValueError,'Manifest input incoerente'):
+            self.verify()
+
     def test_extra_file(self):
         (self.site/'unexpected.txt').write_bytes(b'X')
         self.rehash()

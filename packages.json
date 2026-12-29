@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "packages": [
+    {
+      "packageId": "e1e5c56e-8d4a-4659-bce3-55fc64b788ea",
+      "label": "Coro Palazzaccio",
+      "status": "active"
+    },
+    {
+      "packageId": "f3494dcd-ffce-47c9-a06f-dbc5736f10d8",
+      "label": "Canzoniere Reparto Maestrale",
+      "status": "active"
+    }
+  ]
+}

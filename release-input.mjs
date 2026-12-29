@@ -2,13 +2,14 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { readManifest, verifySnapshot } from './repertoire.ts'
+import { readSupportedManifest as readManifest, verifySupportedSnapshot as verifySnapshot } from './repertoire-v2.ts'
+import { applicationScope, assertScope } from './repertoire-scope.mjs'
+import { normalizeRepertoire } from './repertoire-model.ts'
 import { readPlaylists, serializePlaylists } from './playlists.ts'
 import { readPreferences, serializePreferences } from './preferences.ts'
 
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 const hex = (v, n) => typeof v === 'string' && v.length === n && /^[0-9a-f]+$/.test(v)
-const approvedCollection = 'e30de93f-54af-498e-9038-b7e550426937'
 const decode = bytes => new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 function need(ok, message) { if (!ok) throw Error(message) }
 function regular(root, relative) {
@@ -46,11 +47,16 @@ export async function readReleaseInput(directory) {
   need(manifest.sourceRevision === config.sourceRevision && manifest.snapshot.sha256 === config.snapshotSha256, 'Snapshot diverso dalla selezione autorizzata')
   const bytes = regular(root,manifest.snapshot.path)
   const snapshot = await verifySnapshot(bytes,manifest)
-  if (config.mode === 'official') need(snapshot.collections.length === 1 &&
-    snapshot.collections[0].collectionId === approvedCollection, 'Raccolta non ammessa alla distribuzione ufficiale')
+  if (config.mode==='official') assertScope(snapshot,applicationScope())
+  const [,major,minor]=/^v?(\d+)\.(\d+)/.exec(config.version).map(Number)
+  const packageRepertoire=major>0 || minor>=8 || (config.mode==='fixture' && manifest.schemaVersion===2)
+  need(manifest.schemaVersion===1 || packageRepertoire,'Client non compatibile con schema 2')
+  if(packageRepertoire)normalizeRepertoire(snapshot) // anche fallback legacy deve essere mappabile
+  const collections=snapshot.schemaVersion===2?snapshot.collections.map(({packageId,...c})=>c):snapshot.collections
   const playlists = regular(root,'playlists.json'), preferences = regular(root,'preferences.json')
   need(sha256(playlists) === config.playlistsSha256 && sha256(preferences) === config.preferencesSha256, 'Dati condivisi diversi dalla selezione autorizzata')
-  return { config, manifest, input: { collections: snapshot.collections, persistentRepertoire: true,
+  return { config, manifest, input: { collections, persistentRepertoire: true,
+    ...(packageRepertoire?{packageRepertoire:true,repertoireInitialText:decode(bytes),repertoireInitialManifest:manifest}:{}),
     repertoireBaseUrl: url.href, fixtureRelease: config.mode === 'fixture',
     playlistSnapshot: serializePlaylists(readPlaylists(decode(playlists))),
     preferenceSnapshot: serializePreferences(readPreferences(decode(preferences))),

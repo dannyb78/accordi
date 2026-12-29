@@ -1,3 +1,4 @@
+import { packageRuntimeFiles } from './repertoire-p04-files.mjs'
 
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -62,7 +63,7 @@ let browser,server
 try{
   for(const p of [
     'web','metadata.ts','collections.ts',
-    'repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',
+    'repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,
     'music.ts','main.ts','playlist-ui.ts',
     'playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts',

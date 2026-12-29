@@ -6,14 +6,18 @@ import { test } from 'node:test'
 import { generate } from './catalog.mjs'
 import { loadCollections } from './collections.mjs'
 import { metadata, readTitle } from './metadata.ts'
+// P01 continua a essere eseguito dalla suite npm test esistente, senza modificare package.json (P02).
+import './archive-registry.test.mjs'
 
 test('catalogo PWA completo e ripetibile', () => {
   const built = loadCollections('.',{readOnly:true})[0].catalog
-  const registry = fs.readFileSync('song-ids.json')
-  assert.deepEqual(generate('.',{readOnly:true}), built)
-  assert.deepEqual(fs.readFileSync('song-ids.json'), registry)
-  const paths = fs.readdirSync('songs', {recursive:true})
-    .filter(p => /\.crd$/i.test(p) && fs.statSync(join('songs',p)).isFile())
+  const root = JSON.parse(fs.readFileSync('collections.json','utf8'))[0].root
+  const registryPath = join(root,'song-ids.json')
+  const registry = fs.readFileSync(registryPath)
+  assert.deepEqual(generate(root,{readOnly:true,direct:true}), built)
+  assert.deepEqual(fs.readFileSync(registryPath), registry)
+  const paths = fs.readdirSync(root, {recursive:true})
+    .filter(p => /\.crd$/i.test(p) && fs.statSync(join(root,p)).isFile())
     .map(p => 'songs/' + p.replaceAll('\\','/')).sort()
   assert.deepEqual(built.map(song => song.path), paths)
   const lookup = new Map(JSON.parse(registry))
@@ -21,7 +25,7 @@ test('catalogo PWA completo e ripetibile', () => {
   for (const song of built) {
     assert.equal(lookup.get(song.id), song.path)
     assert.ok(song.title.trim())
-    assert.deepEqual(song, {id:song.id, ...metadata(song.path, fs.readFileSync(song.path,'utf8'))})
+    assert.deepEqual(song, {id:song.id, ...metadata(song.path, fs.readFileSync(join(root,song.path.slice('songs/'.length)),'utf8'))})
   }
 })
 

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { readManifest } from './repertoire.ts'
+import { readSupportedManifest as readManifest } from './repertoire-v2.ts'
 import assert from 'node:assert/strict'
 import { readReleaseInput, sha256 } from './release-input.mjs'
 

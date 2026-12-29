@@ -1,3 +1,4 @@
+import { packageRuntimeFiles } from './repertoire-p04-files.mjs'
 // Fixture private della regressione: stesso builder PWA, nessun deploy o API reale.
 import fs from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -9,7 +10,7 @@ export function compileFixture(root,{dataRoot=root,simulation=false,api=false,re
   fs.mkdirSync(root,{recursive:true})
   const collections=loadCollections(dataRoot,{readOnly:dataRoot==='.'})
   const read=(name,empty)=>fs.existsSync(dataRoot+'/'+name)?fs.readFileSync(dataRoot+'/'+name,'utf8'):JSON.stringify(empty)
-  for(const name of ['main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts','music.ts','index.html','style.css','build-web.mjs','web','package.json'])
+  for(const name of ['main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','index.html','style.css','build-web.mjs','web','package.json'])
     fs.cpSync(name,root+'/'+name,{recursive:true})
   if(simulation){
     const file=root+'/build-web.mjs'

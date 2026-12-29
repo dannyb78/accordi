@@ -2,3 +2,12 @@ node_modules/
 dist/
 dist-web/
 __pycache__/
+
+# D61: solo raccolte Scout autorizzate.
+/songs/scout/*
+!/songs/scout/01_CANTI_SCOUT/
+!/songs/scout/02_CANTI_LITURGICI/
+!/songs/scout/03_CANTI_VARI/
+/songs/scout/*/*
+!/songs/scout/*/*.crd
+!/songs/scout/*/song-ids.json

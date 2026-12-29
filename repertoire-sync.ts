@@ -6,9 +6,10 @@ const NETWORK_TIMEOUT = 30_000
 const MANIFEST_LIMIT = 16 * 1024
 
 type Preflight = 'download' | 'unchanged' | 'obsolete'
-export type RepertoireTransport = {
-  inspect(manifest: RepertoireManifest): Promise<Preflight>
-  stage(manifest: RepertoireManifest, bytes: Uint8Array<ArrayBuffer>): Promise<StageResult>
+type ManifestShape = Omit<RepertoireManifest,'schemaVersion'> & {schemaVersion: number}
+export type RepertoireTransport<M = RepertoireManifest> = {
+  inspect(manifest: M): Promise<Preflight>
+  stage(manifest: M, bytes: Uint8Array<ArrayBuffer>): Promise<StageResult>
 }
 export type RepertoireSyncResult = StageResult | 'offline' | 'throttled' | 'error'
 
@@ -41,6 +42,12 @@ async function readBytes(response: Response, max: number): Promise<Uint8Array<Ar
 // revision-specific relative path validated by readManifest.
 export function createRepertoireTransport(baseUrl: string, storage: RepertoireTransport,
     request: typeof fetch = fetch, timeout = NETWORK_TIMEOUT) {
+  return createVersionedRepertoireTransport(baseUrl,storage,{readManifest,verifySnapshot},request,timeout)
+}
+
+export function createVersionedRepertoireTransport<M extends ManifestShape>(baseUrl: string, storage: RepertoireTransport<M>,
+    codec: {readManifest(text: string): M; verifySnapshot(bytes: Uint8Array<ArrayBuffer>, manifest: M): Promise<unknown>},
+    request: typeof fetch = fetch, timeout = NETWORK_TIMEOUT) {
   const base = new URL(baseUrl)
   if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password ||
       base.search || base.hash || !base.pathname.endsWith('/')) throw new Error('Invalid repertoire base URL')
@@ -55,11 +62,11 @@ export function createRepertoireTransport(baseUrl: string, storage: RepertoireTr
     } finally { clearTimeout(timer) }
   }
   return async (): Promise<StageResult> => {
-    const manifest = readManifest(new TextDecoder('utf-8', { fatal: true }).decode(await get('manifest.json', MANIFEST_LIMIT)))
+    const manifest = codec.readManifest(new TextDecoder('utf-8', { fatal: true }).decode(await get('manifest.json', MANIFEST_LIMIT)))
     const preflight = await storage.inspect(manifest)
     if (preflight !== 'download') return preflight
     const bytes = await get(manifest.snapshot.path, manifest.snapshot.bytes)
-    await verifySnapshot(bytes, manifest)
+    await codec.verifySnapshot(bytes, manifest)
     return storage.stage(manifest, bytes)
   }
 }

@@ -27,13 +27,16 @@ function fixture(t) {
 }
 
 test('identità, sorgenti e compatibilità della prima raccolta', () => {
-  const data = loadCollections()
-  assert.equal(data.length,1)
+  const data = loadCollections('.',{readOnly:true})
+  const active = read('collections.json').filter(c=>c.status==='active')
+  assert.deepEqual(data.map(c=>c.collectionId),active.map(c=>c.collectionId))
   assert.equal(data[0].label,'coro Palazzaccio')
   assert.equal(data[0].collectionId,'e30de93f-54af-498e-9038-b7e550426937')
   assert.deepEqual(data,loadCollections('.',{readOnly:true}))
-  assert.equal(new Set(data[0].catalog.map(row=>row.id)).size,data[0].catalog.length)
-  for(const row of data[0].catalog)assert.equal(data[0].sources[row.path],fs.readFileSync(row.path,'utf8'))
+  for(const [i,{catalog,sources}] of data.entries()){
+    assert.equal(new Set(catalog.map(row=>row.id)).size,catalog.length)
+    for(const row of catalog)assert.equal(sources[row.path],fs.readFileSync(join(active[i].root,row.path.slice('songs/'.length)),'utf8'))
+  }
 
 })
 

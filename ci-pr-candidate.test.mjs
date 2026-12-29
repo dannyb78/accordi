@@ -55,8 +55,8 @@ test('dispatch senza PR prova solo checkout scelto',t=>{
 })
 test('sequenza condivisa conserva gruppi I04/I05 e dati protetti',()=>{
   const text=steps.map(s=>s.join(' ')).join('\n')
-  for(const s of ['npm test','npm run test:web','npm run test:repertoire-sync','repertoire-store.test.mjs','repertoire-recovery.test.mjs','multi-web.test.mjs','playlist-ui.test.mjs','playlist-pwa.test.mjs','shared-data-pwa.test.mjs','npm run test:release','repertoire-publish.test.mjs','repertoire-pipeline.test.mjs','release-pages-input.test.mjs','release-update-cleanup.test.mjs','release_pages_site_test','release-package.integration.mjs @archive --browser'])assert.ok(text.includes(s),s)
-  assert.deepEqual(protectedPaths,['songs/','song-ids.json','collections.json','playlists.json','preferences.json'])
+  for(const s of ['npm test','npm run test:web','npm run test:repertoire-sync','repertoire-store.test.mjs','repertoire-recovery.test.mjs','multi-web.test.mjs','playlist-ui.test.mjs','playlist-pwa.test.mjs','shared-data-pwa.test.mjs','npm run test:release','repertoire-publish.test.mjs','repertoire-pipeline.test.mjs','repertoire-p05.test.mjs','archive-registry.test.mjs','release-pages-input.test.mjs','release-update-cleanup.test.mjs','release_pages_site_test','release-package.integration.mjs @archive --browser'])assert.ok(text.includes(s),s)
+  assert.deepEqual(protectedPaths,['songs/','song-ids.json','collections.json','packages.json','repertoire-scope.json','playlists.json','preferences.json'])
 })
 
 test('regressione rifiuta archivio non autorizzato prima di eseguire comandi',t=>{

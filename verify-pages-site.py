@@ -1,6 +1,7 @@
 """Independent final gate, after I03 packaging and before the single Pages upload."""
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from zipfile import ZipFile
@@ -21,6 +22,9 @@ def verify(root, site, input_dir, vendor, notices):
         p.fail('Fixture non pubblicabile')
     expected = {'schemaVersion': 1, 'config': config, 'manifest': manifest,
                 'files': {n: p.sha(b) for n, b in sorted(actual.items())}}
+    version = re.match(r'^v?(\d+)\.(\d+)', config.get('version',''))
+    if version and (int(version[1]) > 0 or int(version[2]) >= 8):
+        expected['clientSchemaVersion'] = 2
     if release != expected:
         p.fail('Metadati o impronte artefatto diversi dagli input approvati')
     web = {n: b for n, b in actual.items() if n not in {'avvisi.txt', 'sorgenti.zip'}}
@@ -28,7 +32,7 @@ def verify(root, site, input_dir, vendor, notices):
     if actual['avvisi.txt'] != notices:
         p.fail('Avvisi diversi dalle dipendenze verificate')
     revision = manifest.get('repertoireRevision')
-    if type(revision) is not int or revision < 1 or manifest.get('schemaVersion') != 1 or manifest['snapshot']['path'] != f'snapshots/{revision}/repertoire.json' or manifest.get('sourceRevision') != config['sourceRevision'] or manifest['snapshot']['sha256'] != config['snapshotSha256']:
+    if type(revision) is not int or revision < 1 or manifest.get('schemaVersion') not in (1, 2) or (manifest.get('schemaVersion') == 2 and expected.get('clientSchemaVersion') != 2) or manifest['snapshot']['path'] != f'snapshots/{revision}/repertoire.json' or manifest.get('sourceRevision') != config['sourceRevision'] or manifest['snapshot']['sha256'] != config['snapshotSha256']:
         p.fail('Manifest input incoerente')
     input_snapshot = p.regular(input_dir/manifest['snapshot']['path'])
     if p.sha(input_snapshot) != config['snapshotSha256'] or len(input_snapshot) != manifest['snapshot']['bytes']:

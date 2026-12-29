@@ -34,6 +34,13 @@ if (official && (!process.env.APP_VERSION || !process.env.CHORDS_RELEASE || !inp
   throw Error('Configurazione ufficiale incompleta: usare build-release.mjs')
 const extra = {}
 if (input) {
+  if(input.packageRepertoire===true && !release) {
+    if(input.persistentRepertoire!==true || typeof input.repertoireInitialText!=='string' || !input.repertoireInitialManifest)
+      throw Error('Fallback pacchetti incompleto')
+    extra.PACKAGE_REPERTOIRE=true
+    extra.REPERTOIRE_INITIAL_TEXT=JSON.stringify(input.repertoireInitialText)
+    extra.REPERTOIRE_INITIAL_MANIFEST=JSON.stringify(input.repertoireInitialManifest)
+  }
   if (input.persistentRepertoire === true && !release) extra.PERSISTENT_REPERTOIRE = true
   if (input.repertoireBaseUrl !== undefined && !release) {
     const url = new URL(input.repertoireBaseUrl)
@@ -118,7 +125,7 @@ await build({
 <meta name="theme-color" content="#12353b">`)
     }
   }],
-  define: { PERSISTENT_REPERTOIRE: false, REPERTOIRE_BASE_URL: JSON.stringify(''), ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
+  define: { PACKAGE_REPERTOIRE: false, REPERTOIRE_INITIAL_TEXT: JSON.stringify(''), REPERTOIRE_INITIAL_MANIFEST: 'null', PERSISTENT_REPERTOIRE: false, REPERTOIRE_BASE_URL: JSON.stringify(''), ...extra, APP_RELEASE: JSON.stringify(JSON.stringify(appRelease)), SONG_COLLECTIONS: JSON.stringify(input ? input.collections : [{
     collectionId:'5bd965e1-67ca-4944-ae2f-77edfcbee8a8', label:'Raccolta test', catalog, sources:files
   }]) },
   build: { outDir: 'dist-web', emptyOutDir: true }

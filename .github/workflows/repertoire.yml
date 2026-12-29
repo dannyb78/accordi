@@ -5,15 +5,22 @@ on:
     paths:
       - 'songs/**'
       - 'song-ids.json'
+      - 'packages.json'
+      - 'collections.json'
+      - 'repertoire-scope.json'
   workflow_dispatch:
     inputs:
       operation:
         description: Operazione (bootstrap solo alla prima attivazione autorizzata)
         type: choice
-        options: [sync, bootstrap, rollback]
+        options: [sync, bootstrap, rollback, activate-schema2]
         default: sync
       source_revision:
         description: SHA storico completo su main, solo per rollback
+        type: string
+        default: ''
+      client_revision:
+        description: SHA della v0.8.0 ufficiale già pubblicata, solo per activate-schema2
         type: string
         default: ''
       publish:
@@ -38,13 +45,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Controlli sintetici pubblicazione, senza Vite
-        run: node --test repertoire-publish.test.mjs repertoire-pipeline.test.mjs
+        run: node --test repertoire-publish.test.mjs repertoire-pipeline.test.mjs repertoire-p05.test.mjs
+
+      - name: Dry-run effettivo su input remoti
+        if: github.event_name == 'workflow_dispatch' && !inputs.publish
+        env:
+          OPERATION: ${{ inputs.operation || 'sync' }}
+          HISTORICAL_SHA: ${{ inputs.source_revision || '' }}
+          APP_SHA: ${{ github.sha }}
+          CLIENT_SHA: ${{ inputs.client_revision || '' }}
+        run: node repertoire-pipeline.mjs "$OPERATION" "$HISTORICAL_SHA" --dry-run "$APP_SHA" --manual "$CLIENT_SHA"
 
   publish:
     needs: verify
@@ -71,8 +88,9 @@ jobs:
           OPERATION: ${{ inputs.operation || 'sync' }}
           HISTORICAL_SHA: ${{ inputs.source_revision || '' }}
           APP_SHA: ${{ github.sha }}
+          CLIENT_SHA: ${{ inputs.client_revision || '' }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           trigger=--manual
           if [[ "$EVENT_NAME" == push ]]; then trigger=--auto; fi
-          node repertoire-pipeline.mjs "$OPERATION" "$HISTORICAL_SHA" --write "$APP_SHA" "$trigger"
+          node repertoire-pipeline.mjs "$OPERATION" "$HISTORICAL_SHA" --write "$APP_SHA" "$trigger" "$CLIENT_SHA"

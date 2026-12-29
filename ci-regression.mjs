@@ -8,12 +8,12 @@ export const steps=[
   ['node','repertoire-store.test.mjs'],['node','repertoire-recovery.test.mjs'],
   ['node','multi-web.test.mjs'],['node','playlist-ui.test.mjs'],['node','playlist-pwa.test.mjs'],['node','shared-data-pwa.test.mjs'],
   ['npm','run','test:release'],
-  ['node','--test','repertoire-publish.test.mjs','repertoire-pipeline.test.mjs','release-pages-input.test.mjs','release-update-cleanup.test.mjs','repertoire-i04-observer.test.mjs','ci-pr-candidate.test.mjs','release-recovery-check.test.mjs'],
+  ['node','--test','repertoire-publish.test.mjs','repertoire-pipeline.test.mjs','repertoire-p05.test.mjs','archive-registry.test.mjs','release-pages-input.test.mjs','release-update-cleanup.test.mjs','repertoire-i04-observer.test.mjs','ci-pr-candidate.test.mjs','release-recovery-check.test.mjs'],
   ['python','-m','unittest','release_pages_site_test','release_legacy_recovery_test'],
   ['node','release-candidate.integration.mjs','--prepare-only'],
   ['node','release-package.integration.mjs','@archive','--browser']
 ]
-export const protectedPaths=['songs/','song-ids.json','collections.json','playlists.json','preferences.json']
+export const protectedPaths=['songs/','song-ids.json','collections.json','packages.json','repertoire-scope.json','playlists.json','preferences.json']
 export function runRegression(archive){
   if(!archive || createHash('sha256').update(fs.readFileSync(archive)).digest('hex')!=='560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157') throw Error('Archivio upstream mancante o non corrispondente')
   if(!process.env.npm_execpath)throw Error('Usare npm run test:ci -- ARCHIVIO_UPSTREAM')

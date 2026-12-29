@@ -1,3 +1,4 @@
+import { packageRuntimeFiles } from './repertoire-p04-files.mjs'
 // I02.7c: temporary LAN-only HTTPS test server for an already prepared private archive.
 // No firewall changes, credentials, uploads or access to original CRD files.
 import assert from 'node:assert/strict'
@@ -95,7 +96,7 @@ try{
 
   fs.mkdirSync(build)
   for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts',
-    'repertoire-sync.ts','repertoire-session.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
+    'repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts','style.css','index.html','package.json','build-web.mjs'])
     fs.cpSync(path.join(repo,name),path.join(build,name),{recursive:true})
   fs.symlinkSync(path.join(repo,'node_modules'),path.join(build,'node_modules'),process.platform==='win32'?'junction':'dir')

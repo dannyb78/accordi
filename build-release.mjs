@@ -6,12 +6,16 @@ import { execFileSync } from 'node:child_process'
 import { readReleaseInput } from './release-input.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
-export const applicationFiles = ('LICENSE LICENSING.md package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs prepare-official.py ' +
+export const applicationFiles = ('LICENSE LICENSING.md repertoire-navigation.ts package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs prepare-official.py ' +
   'index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts ' +
-  'repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts music.ts ' +
+  'repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts music.ts '+
+  'repertoire-v2.ts repertoire-legacy.ts repertoire-model.ts repertoire-loader-v2.ts repertoire-store-v2.ts repertoire-session-v2.ts repertoire-scope.mjs repertoire-scope.json ' +
   'web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png').split(' ')
 export async function buildRelease(directory, destination) {
   const {config, manifest, input} = await readReleaseInput(directory)
+  if(input.packageRepertoire && !['PACKAGE_REPERTOIRE','createPersistentPackageRepertoireLoader','setupPackageRepertoireSession'].every(
+    name=>fs.readFileSync(path.join(root,'main.ts'),'utf8').includes(name)))
+    throw Error('Client P04 compatibile non integrato')
   destination = path.resolve(destination)
   if (fs.existsSync(destination)) throw Error('Destinazione già esistente')
   const tmp = fs.mkdtempSync(path.join(root,'.release-'))
@@ -43,7 +47,7 @@ export async function buildRelease(directory, destination) {
       fs.mkdirSync(path.dirname(file),{recursive:true})
       fs.copyFileSync(path.join(tmp,name),file)
     }
-    fs.writeFileSync(path.join(tmp,'result','metadata.json'),JSON.stringify({config,manifest},null,2)+'\n')
+    fs.writeFileSync(path.join(tmp,'result','metadata.json'),JSON.stringify({config,manifest,...(input.packageRepertoire?{clientSchemaVersion:2}:{})},null,2)+'\n')
     fs.renameSync(path.join(tmp,'result'),destination)
   } finally { fs.rmSync(tmp,{recursive:true,force:true}) }
 }

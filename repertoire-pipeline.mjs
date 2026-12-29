@@ -6,13 +6,13 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { prepareRegistry, preparePublication } from './repertoire-publish.mjs'
-import { readManifest, verifySnapshot } from './repertoire.ts'
+import { readSupportedManifest as readManifest, verifySupportedSnapshot as verifySnapshot } from './repertoire-v2.ts'
 
 const MAIN = 'refs/heads/main'
 const DATA = 'refs/heads/repertoire-data'
 const SHA = /^[a-f0-9]{40}$/
 const identity = ['-c','user.name=github-actions[bot]','-c','user.email=41898282+github-actions[bot]@users.noreply.github.com']
-const inputs = ['repertoire-pipeline.mjs','repertoire-publish.mjs','build-repertoire.mjs','catalog.mjs','collections.mjs','metadata.ts','repertoire.ts']
+const inputs = ['repertoire-pipeline.mjs','repertoire-publish.mjs','build-repertoire.mjs','catalog.mjs','collections.mjs','metadata.ts','repertoire.ts','collections.ts','archive-registry.mjs','repertoire-v2.ts','repertoire-legacy.ts','repertoire-model.ts','repertoire-scope.mjs']
 function need(ok, message) { if (!ok) throw Error(message) }
 function git(cwd, args, options = {}) {
   return execFileSync('git', args, { cwd, stdio: ['pipe','pipe','pipe'], maxBuffer: 32*1024*1024, ...options }).toString().trim()
@@ -78,16 +78,36 @@ function rollbackCovered(root, dataSha, appSha) {
   try { git(root,['merge-base','--is-ancestor',appSha,watermark]);return true }
   catch(error) { if(error.status===1)return false;throw error }
 }
-async function attempt({ root, operation='sync', historicalSha='', write=false, appSha='', automatic=false, beforePush } = {}) {
+// Gate di una sola transizione: prova della release realmente pubblicata,
+// selezionata esplicitamente dall'operatore. CLI legge esclusivamente Pages ufficiale.
+export function checkSchema2Client(root,main,clientSha,release) {
+  need(SHA.test(clientSha) && release?.schemaVersion===1 && release.config?.mode==='official' &&
+    release.config.appRevision===clientSha && release.config.version==='v0.8.0' &&
+    release.clientSchemaVersion===2 && release.manifest?.schemaVersion===1,
+    'Client schema 2 ufficiale non verificato')
+  const m=readManifest(JSON.stringify(release.manifest))
+  need(release.config.sourceRevision===m.sourceRevision && release.config.snapshotSha256===m.snapshot.sha256,'Manifest fallback client incoerente')
+  git(root,['merge-base','--is-ancestor',m.sourceRevision,clientSha])
+  git(root,['merge-base','--is-ancestor',clientSha,main])
+}
+async function liveClient() {
+  const r=await fetch('https://dannyb78.github.io/accordi/release.json',{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)})
+  need(r.ok,'Release ufficiale non disponibile')
+  return r.json()
+}
+async function attempt({ root, operation='sync', historicalSha='', write=false, appSha='', automatic=false, beforePush,
+  clientSha='', readClient=liveClient } = {}) {
   own(root)
-  need(['sync','bootstrap','rollback'].includes(operation),'Operazione non valida')
+  need(['sync','bootstrap','rollback','activate-schema2'].includes(operation),'Operazione non valida')
   need(operation === 'rollback' ? SHA.test(historicalSha) : historicalSha === '', 'SHA storico non ammesso')
   need(!automatic || (operation==='sync' && SHA.test(appSha)), 'Evento automatico non valido')
+  need(operation==='activate-schema2' ? SHA.test(clientSha) : clientSha==='', 'SHA client non ammesso')
   clean(root)
   const refs = remoteHeads(root)
   need(operation === 'bootstrap' ? !refs.data : refs.data, operation === 'bootstrap' ? 'Branch dati già presente' : 'Branch dati assente: bootstrap esplicito richiesto')
   fetchExact(root,refs)
   codeMatches(root,appSha,refs.main)
+  if(operation==='activate-schema2')checkSchema2Client(root,refs.main,clientSha,await readClient())
   if (automatic && rollbackCovered(root,refs.data,appSha)) {
     stable(root,refs)
     return {status:'covered-by-rollback',dataSha:refs.data,write:false}
@@ -101,25 +121,31 @@ async function attempt({ root, operation='sync', historicalSha='', write=false, 
     if (operation === 'rollback') git(root,['merge-base','--is-ancestor',historicalSha,refs.main])
     worktree(root,source,sourceSha);worktrees.push(source)
     if (refs.data) { worktree(root,data,refs.data);worktrees.push(data) }
+    const schema=operation==='activate-schema2'?2:refs.data?readManifest(readAt(data,'manifest.json').toString('utf8')).schemaVersion:1
+    if(operation==='activate-schema2')need(readManifest(readAt(data,'manifest.json').toString('utf8')).schemaVersion===1,'Schema 2 già attivo')
     let registered = 0
     if (operation !== 'rollback') {
       const proposed = path.join(temp,'registry.json')
-      const registry = prepareRegistry({source,sourceSha,output:proposed})
+      const registry = prepareRegistry({source,sourceSha,output:proposed,schema})
       registered = registry.added
       if (registered) {
-        fs.copyFileSync(proposed,path.join(source,'song-ids.json'))
-        need(git(source,['status','--porcelain','--untracked-files=all']) === 'M song-ids.json','Modifica inattesa durante registrazione')
-        git(source,['add','--','song-ids.json'])
+        const paths=registry.paths??['song-ids.json']
+        need(paths.length && new Set(paths).size===paths.length && paths.every(n=>n==='song-ids.json' || /^songs\/.+\/song-ids\.json$/.test(n)),'Percorsi registri non validi')
+        for(const name of paths)fs.copyFileSync(registry.paths?path.join(proposed,name):proposed,path.join(source,name))
+        // Git -z evita quoting e ambiguità con spazi e Unicode.
+        const changed=git(source,['diff','--name-only','-z']).split('\0').filter(Boolean).sort()
+        need(JSON.stringify(changed)===JSON.stringify([...paths].sort()) && !git(source,['ls-files','--others','--exclude-standard']),'Modifica inattesa durante registrazione')
+        git(source,['add','--',...paths])
         git(source,[...identity,'commit','-m','AC01: registra nuovi UUID repertorio (#57)'])
         const registeredSha = git(source,['rev-parse','HEAD'])
-        need(git(source,['rev-parse','HEAD^']) === sourceSha &&
-          git(source,['diff-tree','--no-commit-id','--name-only','-r','HEAD']) === 'song-ids.json','Commit UUID non valido')
+        need(git(source,['rev-parse','HEAD^'])===sourceSha &&
+          JSON.stringify(git(source,['diff-tree','--no-commit-id','--name-only','-r','-z','HEAD']).split('\0').filter(Boolean).sort())===JSON.stringify([...paths].sort()),'Commit UUID non valido')
         sourceSha = registeredSha
       }
     }
     const prepared = await preparePublication({
       source,sourceSha,mainSha:operation === 'rollback' ? refs.main : sourceSha,
-      data:refs.data ? data : null,dataSha:refs.data,output:stage,rollback:operation === 'rollback'
+      data:refs.data ? data : null,dataSha:refs.data,output:stage,rollback:operation === 'rollback',activateSchema2:operation==='activate-schema2'
     })
     if (prepared.status === 'unchanged') {
       need(!registered,'Registrazione senza aggiornamento repertorio')
@@ -133,6 +159,7 @@ async function attempt({ root, operation='sync', historicalSha='', write=false, 
     // No push when dry run; both commits exist locally only.
     if (!write) return {...prepared,status:'validated',registered,commit,write:false}
     if (beforePush) await beforePush({refs,sourceSha,commit})
+    if(operation==='activate-schema2')checkSchema2Client(root,refs.main,clientSha,await readClient())
     stable(root,refs)
     const refspecs = [...(registered ? [sourceSha+':'+MAIN] : []),commit+':'+DATA]
     git(root,['push','--atomic','--no-follow-tags','origin',...refspecs])
@@ -166,7 +193,7 @@ export async function runPipeline(options = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
-  const [operation,historicalSha='',mode='--dry-run',appSha='',trigger='--manual']=process.argv.slice(2)
-  need(['--dry-run','--write'].includes(mode) && ['--auto','--manual'].includes(trigger) && process.argv.length <= 7,'Uso: sync|bootstrap|rollback SHA_STORICO --dry-run|--write APP_SHA --auto|--manual')
-  console.log(JSON.stringify(await runPipeline({root:process.cwd(),operation,historicalSha,write:mode==='--write',appSha,automatic:trigger==='--auto'})))
+  const [operation,historicalSha='',mode='--dry-run',appSha='',trigger='--manual',clientSha='']=process.argv.slice(2)
+  need(['--dry-run','--write'].includes(mode) && ['--auto','--manual'].includes(trigger) && process.argv.length <= 8,'Uso: sync|bootstrap|rollback|activate-schema2 SHA_STORICO --dry-run|--write APP_SHA --auto|--manual [CLIENT_SHA]')
+  console.log(JSON.stringify(await runPipeline({root:process.cwd(),operation,historicalSha,write:mode==='--write',appSha,automatic:trigger==='--auto',clientSha})))
 }

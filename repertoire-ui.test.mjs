@@ -248,7 +248,7 @@ ${hookBoundary}`))
 
       const values=async(t,v)=>{
         assert.equal(Number(await page.textContent('#reset')),t)
-        assert.equal(await page.inputValue('input[type=range]'),String(v))
+        assert.equal(await page.textContent('#speedReset'),String(v))
         assert.equal(await page.textContent('#play'),'Avvia')
       }
 
@@ -275,7 +275,7 @@ ${hookBoundary}`))
 
       await click('Successivo \u203a')
       assert.match(await page.textContent('article'),/Basalto/)
-      await values(3,28)
+      await values(3,15)
       assert.equal(await pending(),true)
 
       await click('Libreria')
@@ -304,7 +304,7 @@ ${hookBoundary}`))
       await click('Successivo \u203a')
       assert.match(await page.textContent('#sequence'),/3 \/ 4/)
       assert.match(await page.textContent('article'),/Basalto/)
-      await values(3,28)
+      await values(3,15)
 
       await click('Successivo \u203a')
       assert.match(await page.textContent('#sequence'),/4 \/ 4/)
@@ -496,7 +496,7 @@ ${hookBoundary}`))
     await readSong()
     assert.match(await page.textContent('article'),/Ambra/)
     assert.equal(Number(await page.textContent('#reset')),-2)
-    assert.equal(await page.inputValue('input[type=range]'),'35')
+    assert.equal(await page.textContent('#speedReset'),'35')
     // Reload on song history: resolve using persisted snapshot before restoreView.
     await reload()
     assert.match(await page.textContent('article'),/Ambra/)

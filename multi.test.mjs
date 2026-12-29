@@ -96,7 +96,7 @@ export async function testMulti(browser,width,url){
     assert.match(await page.textContent('main small'),/Montagna/)
     await page.click('#up')
     await page.click('#play')
-    await page.waitForFunction(()=>scrollY>0)
+    await page.waitForFunction(()=>scrollY>0,undefined,{timeout:10000})
     if(web){
       assert.deepEqual(await page.evaluate(()=>history.state.chordsViewerSong),{collectionId:hill,songId})
       await page.goBack()

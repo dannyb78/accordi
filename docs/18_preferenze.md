@@ -1,5 +1,13 @@
 # v0.7 · Preferenze condivise per brano (RF12 e RF23)
 
+## v0.8.1 · D58
+
+Il contratto ratificato in #177 sostituisce gli intervalli e i valori iniziali storici riportati sotto. Documento v1 invariato. Velocità persistita intera 1–90 px/s. La UI sceglie 1–60 su due tratti lineari, 1–10 nella prima metà e 10–60 nella seconda. Le frecce variano di un px/s. Un valore 61–90 rimane attivo e visibile sul pulsante numerico con cursore a fondo scala fino alla modifica esplicita, anche salvando la sola tonalità.
+
+Campo assente significa 15 px/s ereditati. Un valore esplicito di 15 rimane memorizzato. Il pulsante numerico ripristina la velocità ereditata, il numero di semitoni azzera la trasposizione, Originali ripristina entrambi. Salva per tutti persiste la bozza e rimuove la voce se entrambi i campi sono assenti. Restano D21–D24, controllo SHA, conflitti, ultimo documento valido e copia offline.
+
+**Vincolo di distribuzione.** Il validatore v0.8.0 respinge l'intero documento con una sola velocità 1–4. Prima di scrivere nel relativo intervallo aggiornare e verificare tutte le installazioni, incluse le PWA normalmente offline. Una vecchia copia può restare utilizzabile ma non acquisire nuovi aggiornamenti condivisi. Nessuna migrazione automatica dei dati.
+
 > **I07 (28 dicembre 2026):** le istruzioni e le evidenze relative a HTML autonomo, Demo/Preview sono storiche. Per i comandi operativi e le prove correnti vale [I07](22_dismissione_legacy.md#html-autonomo) e il [README](../README.md).
 
 D22 approvata da Daniele il 23 dicembre 2026. RF12 [#22](https://github.com/dannyb78/accordi/issues/22), alta: tonalità condivisa sincronizzata fra dispositivi. RF23 [#67](https://github.com/dannyb78/accordi/issues/67), bassa non bloccante: velocità autoscroll e comando Salva esplicito, senza prompt all'uscita. Lettura pubblica, scrittura solo amministratore D21; modifiche ospite temporanee. Nessuna modifica CRD. Login, ruoli e preferenze individuali rinviati.

@@ -179,7 +179,7 @@ try {
     await q.waitForFunction(()=>Object.values(localStorage).some(x=>x.includes('Lista M04 B')))
     await songAt(q)
     assert.equal(await q.textContent('#reset'),'-2')
-    assert.equal(await q.inputValue('input[type=range]'),'35')
+    assert.equal(await q.textContent('#speedReset'),'35')
     assert.equal(await q.textContent('#play'),'Avvia')
     // Risposta invalida conserva la copia, nessun invio.
     pref.invalid=true

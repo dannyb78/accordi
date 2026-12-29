@@ -3,7 +3,7 @@ import type { SongRef } from './collections'
 export type MusicalValues = { transpose: number, scrollPxPerSecond: number }
 export type Preference = SongRef & Partial<MusicalValues>
 export type PreferencesDocument = { version: 1, preferences: Preference[] }
-export const originals = Object.freeze({ transpose: 0, scrollPxPerSecond: 28 })
+export const originals = Object.freeze({ transpose: 0, scrollPxPerSecond: 15 })
 export const preferencesTarget = Object.freeze({
   repository: 'dannyb78/accordi', branch: 'main', path: 'preferences.json'
 })
@@ -32,7 +32,7 @@ function checkValues(values: Partial<MusicalValues>, at: string) {
   if (Object.hasOwn(values,'transpose'))
     check(typeof t === 'number' && Number.isInteger(t) && t >= -12 && t <= 12, 'Trasposizione non valida: ' + at)
   if (Object.hasOwn(values,'scrollPxPerSecond'))
-    check(typeof s === 'number' && Number.isInteger(s) && s >= 5 && s <= 90, 'Velocità non valida: ' + at)
+    check(typeof s === 'number' && Number.isInteger(s) && s >= 1 && s <= 90, 'Velocità non valida: ' + at)
 }
 
 function checkSize(text: string) {
@@ -86,29 +86,54 @@ export function hasPreferenceChanges(base: MusicalValues, draft: MusicalValues) 
   return base.transpose !== draft.transpose || base.scrollPxPerSecond !== draft.scrollPxPerSecond
 }
 
-// Una proprietà omessa conserva il valore precedente. L'originale lo azzera.
+// A stored 15 is distinct from inheriting today's default.
+export type ReaderValues = MusicalValues & { explicitSpeed: boolean }
+export function readerValues(data: PreferencesDocument | undefined, ref: SongRef, resolve: (ref: SongRef) => unknown): ReaderValues {
+  const row = data && resolve(ref) ? data.preferences.find(matches(ref)) : undefined
+  return {...values(row), explicitSpeed:row?.scrollPxPerSecond !== undefined}
+}
+
 export function updatePreference(data: PreferencesDocument, ref: SongRef, patch: Partial<MusicalValues>): PreferencesDocument {
   validate(data)
   object(ref,keys,'riferimento')
   checkRef(ref,'riferimento')
   object(patch,fields,'modifica')
   checkValues(patch,'modifica')
+  const row: Preference = {...ref,...data.preferences.find(matches(ref)),...patch}
+  if (row.transpose === originals.transpose) delete row.transpose
+  return replaceRow(data,ref,row)
+}
+
+function replaceRow(data: PreferencesDocument, ref: SongRef, row: Preference) {
   const preferences = data.preferences.slice()
   const i = preferences.findIndex(matches(ref))
-  const next = { ...values(preferences[i]), ...patch }
-  const row: Preference = { collectionId: ref.collectionId, songId: ref.songId }
-  if (next.transpose !== originals.transpose) row.transpose = next.transpose
-  if (next.scrollPxPerSecond !== originals.scrollPxPerSecond) row.scrollPxPerSecond = next.scrollPxPerSecond
-  if (hasPreferenceChanges(originals,next)) preferences[i < 0 ? preferences.length : i] = row
+  if (row.transpose !== undefined || row.scrollPxPerSecond !== undefined)
+    preferences[i < 0 ? preferences.length : i] = row
   else if (i >= 0) preferences.splice(i,1)
-  const result: PreferencesDocument = { version: 1, preferences }
+  const result: PreferencesDocument = {version:1,preferences}
   serializePreferences(result)
   return result
 }
 
 export function resetPreference(data: PreferencesDocument, ref: SongRef, field?: keyof MusicalValues) {
-  return updatePreference(data,ref,field === undefined ? originals : { [field]: originals[field] })
+  validate(data)
+  object(ref,keys,'riferimento')
+  checkRef(ref,'riferimento')
+  const row: Preference = {...ref,...data.preferences.find(matches(ref))}
+  if (!field || field==='transpose') delete row.transpose
+  if (!field || field==='scrollPxPerSecond') delete row.scrollPxPerSecond
+  return replaceRow(data,ref,row)
 }
+
+export function saveReaderValues(data: PreferencesDocument, ref: SongRef, draft: ReaderValues) {
+  const {transpose,scrollPxPerSecond,explicitSpeed} = draft
+  return explicitSpeed ? updatePreference(data,ref,{transpose,scrollPxPerSecond})
+    : updatePreference(resetPreference(data,ref,'scrollPxPerSecond'),ref,{transpose})
+}
+
+// The slider uses 100 equal intervals. Its midpoint represents 10 px/s.
+export const speedAt = (position:number) => position <= 50 ? 1 + Math.round(position * 9 / 50) : position - 40
+export const positionAt = (speed:number) => speed <= 10 ? Math.round((speed-1)*50/9) : Math.min(100,speed+40)
 
 function blobSha(sha: string) {
   check(typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha),'SHA del file non valido')

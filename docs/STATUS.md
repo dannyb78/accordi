@@ -3,9 +3,9 @@
 Aggiornamento 29 dicembre 2026. Verificare sempre lo stato live prima di operare.
 
 ## Baseline
-- Main di riferimento: `8f8bd76d7c6c5372db1b18390276a2296e17c98b` (D63 e R1 accettati).
-- Produzione v0.7.2, build `official-52268796713-2`, revisione applicativa `f68bcfbbe3ead3077942f4873d76980b5fe5bbb0`, URL https://dannyb78.github.io/accordi/.
-- Repertoire-data: `346d06c603dfaa5296f103e70da5e6532b0ad4eb`, schema 1 revisione 6, 175 brani.
+- Main di riferimento `5d55ffb3925532229fa3a1b7e7a996a89160a80a`, PR #209 integrata, D61 accettata da Daniele (#185 chiusa).
+- Produzione v0.8.0, build `official-52576391666-1`, URL https://dannyb78.github.io/accordi/.
+- Repertoire-data `bc02eb4bc81dbcc1d264d27506e3b6bb9025cd30`, schema 2 revisione 7, due pacchetti, quattro raccolte, 262 brani.
 - Workflow ufficiali: official.yml, repertoire.yml, test-pr.yml. Demo/Preview e HTML autonomo dismessi.
 
 ## Accettazioni e riserve
@@ -15,7 +15,7 @@ M02 conclusa tecnicamente e funzionalmente; I08 accettata; riserva #137 superata
 M03.1 completata (#194 integrata, CI 52306343744 positiva). M03.2–M03.3 completate: 135 → 17 → 6 branch, 129 eliminati con lease SHA e verifica remota; #186/#184/#183/#156 chiuse senza merge. PR #101/#179/#180/#181 preservate. M03.4: #172 chiusa, #165 alta, #98 riallineata alla CI corrente; consolidamento #195 integrato. M03.5 completata (#196); #137/#98 chiuse e 16 Issue aperte riconciliate. M03.6 audit statico completato: 88 file tecnici, 23 Markdown, quattro dipendenze dirette utilizzate, 29 file packaging allineati; nessuna modifica applicativa, conservati strumenti R3, nessuna nuova regressione. M03.7: eliminazione automatica head branch attivata da Daniele e verificata via API; tre residui #195–197 eliminati con lease, sei branch preservati, quattro PR aperte. Tre workflow attivi invariati, due artefatti Pages a scadenza automatica, nessuna Release. #198 integrata (fa60f86), CI 52352962577 positiva, auto-eliminazione confermata. D62 ruleset attivo verificato, salvataggi e propagazione D24 positivi secondo collaudo Daniele; commit playlist/preferenze verificati. Protezioni classiche non leggibili via API (403); tag non verificabili via connettore. M03.8: confronto dalla chiusura M02 fino a #198 limitato a documentazione e CI; successivi due commit dati utente preservati. Sei branch, quattro PR, 16 Issue. M03 accettata da Daniele e #199 integrata; auto-eliminazione verificata. Verifica pipeline repertorio con D62 positiva (vedi collaudo). Nessuna pubblicazione.
 
 ## Backlog e ripresa
-D61 #185, obiettivo v0.8.0. Candidato unitario #209, acquisizione Scout autorizzata P06-B (262 brani nel checkout); [regressione e preflight P07](23_p06_scout.md). Produzione schema 1 invariata; nessun merge o rilascio implicito. La bonifica D63 è conclusa. L'eventuale correzione musicale puntuale resta distinta. Notazione #165, D58/D60 e attività indipendenti rimangono nel backlog. #183/#172 chiuse, D56 integrata. #101 chiusa senza merge, RF21 superato.
+Candidato v0.8.1 AC03 (#175, #177, #165). [UI e collaudo](04_ui_ux.md#v081--lettore-e-libreria), [compatibilità delle preferenze](18_preferenze.md#v081--d58). D45 sul candidato unitario. Verifica fisica e autorizzazioni per merge e rilascio distinte. Prima di scrivere velocità 1–4 aggiornare tutti i dispositivi. Riavvio automatico da valutare separatamente. D60 rimane esclusa. Per le evidenze definitive di D61 vedere il commento di chiusura della #185. Le sezioni storiche seguenti descrivono checkpoint precedenti.
 
 ## Evidenze M03.5
 M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza step, una regressione Ready positiva (#194). Run 52314409321 tentativi 1 e 2 sullo stesso head b256cd0: regressione e rivalidazione positive; preparazione/cache 40→22 s (npm hit in entrambe, Chromium miss→hit), regressione 417→411 s. Cache npm 33 MB, Chromium 308 MB; beneficio circoscritto, campione due run, cache PR non condivisa automaticamente fra PR. Mantenute entrambe solo CI PR; official e repertoire invariati. Nessun deploy.

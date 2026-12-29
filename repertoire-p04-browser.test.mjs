@@ -1,4 +1,4 @@
-// Synthetic v0.8.0 package. No external server or shared data writes.
+// Synthetic v0.8.1 package. No external server or shared data writes.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {join} from 'node:path'
@@ -22,7 +22,7 @@ try {
   fs.writeFileSync(join(input,'manifest.json'),JSON.stringify(manifest))
   fs.writeFileSync(join(input,'playlists.json'),playlists)
   fs.writeFileSync(join(input,'preferences.json'),preferences)
-  fs.writeFileSync(join(input,'release-config.json'),JSON.stringify({...config,version:'v0.8.0',
+  fs.writeFileSync(join(input,'release-config.json'),JSON.stringify({...config,version:'v0.8.1',
     sourceRevision:manifest.sourceRevision,snapshotSha256:manifest.snapshot.sha256,
     playlistsSha256:sha256(playlists),preferencesSha256:sha256(preferences)}))
   await buildRelease(input,output)
@@ -33,7 +33,7 @@ try {
   const js=fs.readdirSync(join(web,'assets')).find(name=>name.endsWith('.js'))
   const bundle=fs.readFileSync(join(web,'assets',js),'utf8')
   for(const marker of [manifest.snapshot.sha256,'chords-repertoire-v2',ids.b3]) assert.ok(bundle.includes(marker),marker)
-  console.log('P04-B04 · build isolata v0.8.0, schema 2 e marker verificati')
+  console.log('P04-B04 · build isolata v0.8.1, schema 2 e marker verificati')
   if(!process.argv.includes('--build-only')) {
     browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium'})
     for(const width of [360,768,1280]) {
@@ -57,6 +57,11 @@ try {
         assert.ok(await page.isHidden('#collection'))
         await page.fill('#query','Altro')
         await page.selectOption('#package',ids.b)
+        const selectors = await page.locator('#package,#collection').evaluateAll(nodes=>nodes.map(el=>{
+          const {x,width,height}=el.getBoundingClientRect()
+          return [x,width,height]
+        }))
+        assert.deepEqual(selectors[0],selectors[1])
         assert.equal(await page.inputValue('#collection'),ids.b1)
         assert.equal(await page.inputValue('#query'),'')
         await page.fill('#query','Esercizio')
@@ -64,7 +69,7 @@ try {
         await page.waitForSelector('main:visible')
         assert.match(await page.textContent('article'),/B1 uno/)
         assert.equal(Number(await page.textContent('#reset')),3)
-        assert.equal(await page.inputValue('input[type=range]'),'35')
+        assert.equal(await page.textContent('#speedReset'),'35')
         await page.goBack()
         await page.waitForSelector('#catalog:visible')
         assert.equal(await page.inputValue('#query'),'Esercizio')
@@ -94,6 +99,21 @@ try {
         await page.waitForSelector('#catalog:visible')
         assert.equal(await page.inputValue('#package'),ids.a)
         assert.equal(await page.inputValue('#query'),'Altro')
+        await page.click('#settings')
+        await page.selectOption('#defaultNotation','IT')
+        await page.click('#library')
+        await page.locator('#results button:visible').first().click()
+        assert.equal(await page.textContent('#notation'),'INTL')
+        await page.reload()
+        await page.waitForSelector('#notation:visible')
+        assert.equal(await page.textContent('#notation'),'IT')
+        await page.click('#notation')
+        await page.click('#library')
+        await page.locator('#results button:visible').first().click()
+        assert.equal(await page.textContent('#notation'),'INTL')
+        await page.reload()
+        await page.waitForSelector('#notation:visible')
+        assert.equal(await page.textContent('#notation'),'IT')
         assert.deepEqual(errors,[])
         console.log('P04-B05 · navigazione e playlist',width)
       } finally { await ctx.close() }

@@ -1,12 +1,12 @@
 /// <reference types="vite/client" />
-import {originals,readPreferences,resolvePreferences,hasPreferenceChanges,type MusicalValues} from './preferences'
+import {originals,readPreferences,readerValues,hasPreferenceChanges,positionAt,speedAt,type ReaderValues} from './preferences'
 declare const PREFERENCE_SNAPSHOT:string
 const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
 import {setupLists, type Place, type AppRelease} from './playlist-ui'
 declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean, LIVE_SHARED_DATA:boolean
 import { readTitle } from './metadata'
 import './style.css'
-import { parseLine, shift } from './music'
+import { parseLine, displayChord, defaultNotation } from './music'
 import { setupWakeLock } from './wake'
 import { type Collection, type SongRef } from './collections.js'
 
@@ -139,35 +139,69 @@ const play = document.querySelector<HTMLButtonElement>('#play')!
 const speed = document.querySelector<HTMLInputElement>('input[type=range]')!
 const reset = document.querySelector('#reset')!
 let steps = 0
-let frame = 0
+const notationButton = document.querySelector<HTMLButtonElement>('#notation')!
+let notation = defaultNotation()
+function showNotation() {
+  notationButton.textContent = notation
+  notationButton.setAttribute('aria-label','Notazione '+notation+'. Passa a '+(notation==='IT'?'INTL':'IT'))
+}
+showNotation()
+notationButton.onclick = () => {
+  // Use the first visible line as anchor if longer Italian names reflow text.
+  const top = header.getBoundingClientRect().bottom
+  const lines = [...article.querySelectorAll<HTMLElement>('.line')]
+  const index = lines.findIndex(line=>line.getBoundingClientRect().bottom>top)
+  const before = lines[index]?.getBoundingClientRect().top
+  const y = scrollY
+  notation = notation==='IT' ? 'INTL' : 'IT'
+  showNotation()
+  render()
+  const after = article.querySelectorAll('.line')[index]?.getBoundingClientRect().top
+  if (before!==undefined && after!==undefined) scrollTo(0,y+after-before)
+}
 
-function setPlayState(active:boolean) {
-  play.textContent = active ? 'Pausa' : 'Avvia'
+let physicalSpeed:number = originals.scrollPxPerSecond
+let explicitSpeed = false
+let frame:number | undefined
+function setPlayState(state:'stopped'|'waiting'|'playing', seconds=0) {
+  const active = state!=='stopped'
+  play.textContent = state==='waiting' ? String(seconds) : active ? 'Pausa' : 'Avvia'
+  play.setAttribute('aria-label',state==='waiting' ? 'Annulla avvio fra '+seconds+' s' : play.textContent)
   play.setAttribute('aria-pressed',String(active))
   play.dataset.active = String(active)
+  play.dataset.state = state
 }
-
 function stop(){
-  cancelAnimationFrame(frame)
-  frame = 0
-  setPlayState(false)
+  if (frame!==undefined) cancelAnimationFrame(frame)
+  frame = undefined
+  setPlayState('stopped')
 }
-
+stop()
 play.addEventListener('click', () => {
-  if (frame) return stop()
-  let last = performance.now(), fraction = 0
+  if (frame!==undefined) return stop()
+  if (!current || !chordsVisible || document.hidden) return
+  const deadline = performance.now()+5000
+  let last = deadline, fraction = 0, remaining = 5
   function move(now:number){
-    fraction += Math.max(0, Math.min(now-last,100)) * speed.valueAsNumber / 1000
-    last = now
-    window.scrollBy(0, Math.floor(fraction))
-    fraction %= 1
-    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return stop()
+    if (document.hidden || !current || !chordsVisible) return stop()
+    if (now < deadline) {
+      const seconds = Math.min(5,Math.ceil((deadline-now)/1000))
+      if (seconds!==remaining) { remaining=seconds; setPlayState('waiting',seconds) }
+    } else {
+      if (remaining) { remaining=0; setPlayState('playing') }
+      fraction += Math.max(0, Math.min(now-last,100)) * physicalSpeed / 1000
+      last = now
+      if (fraction>=1) window.scrollBy(0,Math.floor(fraction))
+      fraction %= 1
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) return stop()
+    }
     frame = requestAnimationFrame(move)
   }
-  setPlayState(true)
+  setPlayState('waiting',remaining)
   frame = requestAnimationFrame(move)
 })
-document.addEventListener('visibilitychange',stop)
+document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop() })
+window.addEventListener('pagehide',stop)
 
 function span(parent:HTMLElement, name:string){
   const node = document.createElement('span')
@@ -224,7 +258,7 @@ function render(){
           const part = span(word,'part')
           if (!i && chord) {
             const b = document.createElement('b')
-            const result = shift(chord, steps)
+            const result = displayChord(chord,steps,notation)
             if (!result) warnings.add(chord)
             b.textContent = result ?? chord
             part.append(b)
@@ -256,39 +290,66 @@ const feedback = document.querySelector('#feedback')!
 const saveMusic = document.querySelector<HTMLButtonElement>('#saveMusic')!
 const speedReset = document.querySelector<HTMLButtonElement>('#speedReset')!
 const original = document.querySelector<HTMLButtonElement>('#original')!
-let base:MusicalValues = originals
+const inherited:ReaderValues = {...originals,explicitSpeed:false}
+let base = inherited
+function changedValues(a:ReaderValues,b:ReaderValues) {
+  return a.explicitSpeed!==b.explicitSpeed || hasPreferenceChanges(a,b)
+}
 let notice = '', saving = false
 let opening = 0
 
 function shared(ref:SongRef) {
   const data = lists?.preferences() ?? preferenceSnapshot
-  return data && resolvePreferences(data,ref,r=>repertoire.resolve(r)) || originals
+  return readerValues(data,ref,repertoire.resolve)
 }
 function values() {
-  return {transpose:steps,scrollPxPerSecond:speed.valueAsNumber}
+  return {transpose:steps,scrollPxPerSecond:physicalSpeed,explicitSpeed}
 }
 function refreshTools() {
   if (!current || !preferenceSnapshot) return
   const admin = !!lists?.active()
-  const changed = hasPreferenceChanges(base,values())
-  speedReset.hidden = false
-  speedReset.textContent = speed.value
-  speedReset.setAttribute('aria-label',speed.value+' px/s. Ripristina 28 px/s')
+  const changed = changedValues(base,values())
   saveMusic.hidden = !admin
   saveMusic.disabled = saving || !changed || !lists?.ready()
   original.hidden = !admin
-  original.disabled = !hasPreferenceChanges(originals,values())
+  original.disabled = !changedValues(inherited,values())
   bar.hidden = !admin && !changed && !notice
   feedback.textContent = saving ? 'Salvataggio…' : notice ||
     (admin && !lists?.ready() ? 'Verifica la sessione' : changed ? (admin ? 'Modifiche locali' : 'Modifiche temporanee') : 'Condivise')
 }
-function applyValues(next:MusicalValues) {
-  steps = next.transpose
-  speed.valueAsNumber = next.scrollPxPerSecond
+function setSpeed(value:number, explicit:boolean) {
+  physicalSpeed = value
+  explicitSpeed = explicit
+  speed.valueAsNumber = positionAt(value)
+  speed.setAttribute('aria-valuetext',value+' px/s'+(value>60?' (valore storico)':''))
+  speedReset.textContent = String(value)
+  speedReset.setAttribute('aria-label',value+' px/s. Ripristina 15 px/s')
 }
-speed.oninput = ()=>{notice='';refreshTools()}
-speedReset.onclick = ()=>{speed.valueAsNumber=originals.scrollPxPerSecond;notice='';refreshTools()}
-original.onclick = ()=>{applyValues(originals);notice='';render()}
+function applyValues(next:ReaderValues) {
+  steps = next.transpose
+  setSpeed(next.scrollPxPerSecond,next.explicitSpeed)
+}
+function changeSpeed(value:number, explicit=true) {
+  setSpeed(value,explicit)
+  notice=''
+  refreshTools()
+}
+speed.oninput = ()=>changeSpeed(speedAt(speed.valueAsNumber))
+speed.onkeydown = event=>{
+  const delta = ['ArrowUp','ArrowRight'].includes(event.key) ? 1 :
+    ['ArrowDown','ArrowLeft'].includes(event.key) ? -1 : 0
+  if (!delta && event.key!=='End' && event.key!=='Home') return
+  event.preventDefault()
+  changeSpeed(event.key==='End'?60:event.key==='Home'?1:Math.max(1,Math.min(60,physicalSpeed+delta)))
+}
+// A historical value and 60 share the right endpoint. A deliberate click
+// there can select 60 even if the native range did not emit input.
+speed.onclick = event=>{
+  if (event.detail && (!explicitSpeed || physicalSpeed>60)) changeSpeed(speedAt(speed.valueAsNumber))
+}
+speedReset.onclick = ()=>changeSpeed(originals.scrollPxPerSecond,false)
+setSpeed(physicalSpeed,false)
+original.onclick = ()=>{applyValues(inherited);notice='';render()}
 saveMusic.onclick = async()=>{
   if (!lists?.active() || !current || saving || saveMusic.disabled) return
   const ref = current, attempt = opening, draft = values()
@@ -299,11 +360,11 @@ saveMusic.onclick = async()=>{
     await lists.saveMusic(ref,draft)
     if (attempt===opening) {
       base = draft
-      notice = hasPreferenceChanges(draft,values()) ? '' :
+      notice = changedValues(draft,values()) ? '' :
         lists.simulation ? 'Salvato in memoria' : 'Salvato su GitHub'
     } else if (current) {
       // Un nuovo passaggio sullo stesso brano può già avere una propria bozza.
-      const untouched = !hasPreferenceChanges(base,values())
+      const untouched = !changedValues(base,values())
       base = shared(current)
       if (untouched) {
         applyValues(base)
@@ -394,7 +455,7 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
   },preferenceSnapshot,()=>{
     if (current && !saving) {
       const latest = shared(current)
-      const unchanged = !hasPreferenceChanges(base,values())
+      const unchanged = !changedValues(base,values())
       base = latest
       if (unchanged) {
         applyValues(latest)

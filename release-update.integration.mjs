@@ -212,7 +212,7 @@ try {
     assert.equal(await page.getByRole('button',{name:/^[13]\. Controllo PK13/}).count(),2)
     await page.getByRole('button',{name:/^1\. Controllo PK13/}).click();await page.locator('main:visible').waitFor()
     assert.match(await page.textContent('article'),new RegExp('Marcatore R'+revision))
-    assert.equal(await page.textContent('#reset'),'+3');assert.equal(await page.inputValue('input[type=range]'),'40')
+    assert.equal(await page.textContent('#reset'),'+3');assert.equal(await page.textContent('#speedReset'),'40')
     assert.equal(await page.textContent('#play'),'Avvia')
     const history=await page.evaluate(()=>window.history.state)
     assert.deepEqual(history.chordsViewerSong,ref)
@@ -220,7 +220,7 @@ try {
     const response=await page.reload();assert.ok(response?.fromServiceWorker())
     await page.locator('main:visible').waitFor();assert.deepEqual(await page.evaluate(()=>window.history.state),history)
     assert.match(await page.textContent('article'),new RegExp('Marcatore R'+revision));assert.equal(await page.textContent('#reset'),'+3')
-    assert.equal(await page.inputValue('input[type=range]'),'40')
+    assert.equal(await page.textContent('#speedReset'),'40')
   }
   // Prima acquisizione remota reale (trasporto API simulato, IDB nativa).
   let page=await open(ctx,false)

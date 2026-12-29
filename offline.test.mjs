@@ -55,7 +55,7 @@ export async function testOffline(browser,width,catalog,longest){
       assert.equal(await page.textContent('#reset'),'+1')
       if(song===original){
         await page.click('#play')
-        await page.waitForFunction(()=>scrollY>0)
+        await page.waitForFunction(()=>scrollY>0,undefined,{timeout:10000})
         await page.click('#play')
       } else {
         assert.match(await page.textContent('article'),/<em>Testo letterale<\/em>/)

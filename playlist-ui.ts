@@ -1,6 +1,7 @@
 import type {SongRef} from './collections.js'
 import type {createRepertoireLoader} from './repertoire-loader.ts'
-import {updatePreference,readPreferences,serializePreferences,type PreferencesDocument,type MusicalValues} from './preferences'
+import {defaultNotation,storeNotation} from './music'
+import {saveReaderValues,readPreferences,serializePreferences,type PreferencesDocument,type ReaderValues} from './preferences'
 import {playlistStore} from './playlist-store'
 import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
 
@@ -233,6 +234,18 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
   }
   function settings() {
     element(panel,'h2','Impostazioni')
+    const notation = element(element(panel,'label','Notazione all’apertura su questo dispositivo'),'select')
+    notation.id = 'defaultNotation'
+    notation.add(new Option('Internazionale (INTL)','INTL'))
+    notation.add(new Option('Italiana (IT)','IT'))
+    notation.value = defaultNotation()
+    const result = element(panel,'small')
+    result.role = 'status'
+    notation.onchange = () => {
+      const saved = storeNotation(notation.value==='IT' ? 'IT' : 'INTL')
+      if (!saved) notation.value = defaultNotation()
+      result.textContent = saved ? 'Salvata per la prossima apertura' : 'Salvataggio locale non disponibile'
+    }
     element(panel,'h3','Release applicativa')
     if (typeof release.version === 'string' && release.version)
       element(panel,'p','Versione: '+release.version)
@@ -490,14 +503,14 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     step(1,'Successivo ›')
     return ref
   }
-  async function saveMusic(ref:SongRef,values:MusicalValues) {
+  async function saveMusic(ref:SongRef,values:ReaderValues) {
     if (!active() || busy || !store.music || !musicData || !musicSha)
       throw Error('Riaccedi per verificare le preferenze')
     epoch++
     pending = undefined
     busy = true
     try {
-      const copy = updatePreference(musicData,ref,values)
+      const copy = saveReaderValues(musicData,ref,values)
       const revision = await store.music.save(copy,musicSha)
       if (!active()) throw Error('Sessione terminata. Verifica prima di riprovare')
       musicData = revision.document

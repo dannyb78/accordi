@@ -142,6 +142,54 @@ try {
     assert.equal(await page.locator('#results button:visible').count(),1)
     await page.click('#results button:visible')
     assert.match(await page.innerText('article'), /D\/F#/)
+    assert.equal(await page.textContent('#notation'),'INTL')
+    await page.click('#notation')
+    assert.match(await page.innerText('article'), /Re\/Fa#/)
+    await page.click('#notation')
+    assert.match(await page.innerText('article'), /D\/F#/)
+    if (width===320 || width===768 || width===1440) {
+      // Simulated monotonic clock, running the actual play/pause handlers.
+      const probe = await page.evaluate(()=>{
+        const get=id=>document.getElementById(id)
+        const play=get('play'), callbacks=new Map()
+        const raf=window.requestAnimationFrame, cancel=window.cancelAnimationFrame
+        const base=performance.now(), initialY=scrollY
+        let seq=0
+        window.requestAnimationFrame=fn=>{callbacks.set(++seq,fn);return seq}
+        window.cancelAnimationFrame=id=>callbacks.delete(id)
+        const result=[]
+        const step=ms=>{
+          const queue=[...callbacks.values()]
+          callbacks.clear()
+          queue.forEach(fn=>fn(base+ms))
+          result.push([play.textContent,callbacks.size,scrollY])
+        }
+        try {
+          play.click()
+          step(100)
+          get('up').click();get('fontUp').click();get('fontDown').click()
+          get('notation').click();get('notation').click();get('reset').click()
+          step(1100);step(2100);step(3100);step(4100)
+          play.click();step(5100)
+          play.click();play.click();play.click()
+          window.dispatchEvent(new Event('pagehide'))
+          step(6100)
+          play.click();get('toggleChords').click();get('toggleChords').click()
+          step(7100)
+          play.click()
+          Object.defineProperty(document,'hidden',{configurable:true,value:true})
+          document.dispatchEvent(new Event('visibilitychange'))
+          delete document.hidden
+          step(8100)
+          return {result,initialY}
+        } finally {
+          window.requestAnimationFrame=raf
+          window.cancelAnimationFrame=cancel
+        }
+      })
+      assert.deepEqual(probe.result,['5','4','3','2','1','Avvia','Avvia','Avvia','Avvia']
+        .map((label,i)=>[label,i<5?1:0,probe.initialY]))
+    }
     const controlLayout = await page.locator('.controls').evaluate(el => {
       const reset = el.querySelector('#speedReset')
       // Simula lo stato in cui il ripristino viene mostrato dopo il caricamento delle preferenze.
@@ -190,7 +238,7 @@ try {
     assert.ok(singButton && playButton)
     assert.equal(await page.locator('.controls > :last-child').getAttribute('id'),'toggleChords')
 
-    const geometry = await page.locator('.controls').evaluate(el=>{
+    const measureControls = () => page.locator('.controls').evaluate(el=>{
       const buttons = [...el.querySelectorAll('button,input[type=range]')]
         .map(node=>({id:node.id || 'speed',box:node.getBoundingClientRect()}))
         .filter(item=>item.box.width && item.box.height)
@@ -211,8 +259,16 @@ try {
       }
       return {overlaps,outside}
     })
+    const geometry = await measureControls()
     assert.deepEqual(geometry.overlaps,[],`Controlli sovrapposti a ${width}px`)
     assert.deepEqual(geometry.outside,[],`Controlli fuori viewport a ${width}px`)
+    if ([320,360,600,768,1024,1440].includes(width)) {
+      const portrait = page.viewportSize()
+      await page.setViewportSize({width:portrait.height,height:portrait.width})
+      const rotated = await measureControls()
+      assert.deepEqual(rotated,{overlaps:[],outside:[]})
+      await page.setViewportSize(portrait)
+    }
     if (width<=900) {
       assert.ok(playButton.width<=100,`Avvia troppo largo a ${width}px`)
       assert.ok(singButton.x>playButton.x)
@@ -268,10 +324,11 @@ try {
     // La fixture breve può non produrre overflow a 768 px: crea spazio di scorrimento controllato.
     await page.evaluate(()=>{document.body.style.paddingBottom='2000px'})
     await page.click('#play')
-    await page.waitForFunction(()=>scrollY>0)
+    await page.waitForFunction(()=>scrollY>0,undefined,{timeout:10000})
     assert.equal(await page.getAttribute('#play','aria-pressed'),'true')
     await page.click('#toggleChords')
     assert.equal(await page.getAttribute('#toggleChords','aria-pressed'),'true')
+    assert.equal(await page.locator('#notation').isVisible(),false)
     assert.equal(await page.locator('#play').isVisible(),false)
     assert.equal(await page.locator('.transpose-control').isVisible(),false)
     assert.equal(await page.locator('.controls label').isVisible(),false)
@@ -358,9 +415,14 @@ try {
     assert.equal(await page.locator('#play').getAttribute('data-active'),'false')
     assert.equal(await page.locator('#play').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(34, 70, 76)')
     await page.click('#play')
-    await page.waitForFunction(()=>scrollY>0)
+    await page.waitForFunction(()=>scrollY>0,undefined,{timeout:10000})
     assert.equal(await page.getAttribute('#play','aria-pressed'),'true')
+    const y = await page.evaluate(()=>scrollY)
+    await page.click('#notation')
+    assert.equal(await page.getAttribute('#play','data-state'),'playing')
+    assert.ok(await page.evaluate(()=>scrollY)>=y-1)
     await verifyBack(page,'')
+    assert.equal(await page.textContent('#notation'),'IT')
     await page.goBack()
     assert.equal(page.url(),previous)
     assert.deepEqual(errors,[])
@@ -422,7 +484,7 @@ try {
       assert.equal(await page.innerText('#reset'),'+1')
       await page.click('#reset')
       await page.click('#play')
-      await page.waitForFunction(()=>scrollY>0)
+      await page.waitForFunction(()=>scrollY>0,undefined,{timeout:10000})
       await verifyBack(page,'lunga')
     }
     assert.equal(await page.evaluate(async()=>{

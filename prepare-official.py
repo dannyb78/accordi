@@ -17,6 +17,7 @@ UPSTREAM_SHA = '560ecde4ed65dc922123055f5d5a9919df3ee3fdb38b0ba40b87c51ba70da157
 SOURCES = """LICENSE LICENSING.md package.json package-lock.json build-web.mjs build-release.mjs release-input.mjs
 prepare-official.py index.html style.css main.ts playlist-ui.ts playlists.ts playlist-store.ts preferences.ts wake.ts metadata.ts collections.ts
 repertoire-loader.ts repertoire.ts repertoire-store.ts repertoire-sync.ts repertoire-session.ts music.ts
+repertoire-v2.ts repertoire-legacy.ts repertoire-model.ts repertoire-loader-v2.ts repertoire-store-v2.ts repertoire-session-v2.ts repertoire-scope.mjs repertoire-scope.json
 web/manifest.webmanifest web/sw.js web/offline.js web/icon-192.png web/icon-512.png""".split()
 APP = re.compile(r'^(index\.html|offline\.js|sw\.js|manifest\.webmanifest|icon-(192|512)\.png|assets/index-[\w-]+\.(js|css))$')
 

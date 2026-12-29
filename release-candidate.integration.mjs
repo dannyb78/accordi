@@ -21,7 +21,7 @@ const git=(cwd,...args)=>execFileSync('git',args,{cwd,stdio:['ignore','pipe','pi
 const txt=(cwd,...args)=>git(cwd,...args).toString().trim()
 const head=txt(source,'rev-parse','HEAD')
 assert.equal(txt(source,'status','--porcelain','--untracked-files=no'),'','Checkout sorgente modificato')
-const names=[...new Set([...applicationFiles,'repertoire-pipeline.mjs','repertoire-publish.mjs','build-repertoire.mjs','catalog.mjs','collections.mjs','release-pages-input.mjs','release-pages-browser.mjs','verify-pages-site.py'])]
+const names=[...new Set([...applicationFiles,'repertoire-pipeline.mjs','repertoire-publish.mjs','build-repertoire.mjs','catalog.mjs','collections.mjs','archive-registry.mjs','release-pages-input.mjs','release-pages-browser.mjs','verify-pages-site.py'])]
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'accordi-i056-'))
 const remote=path.join(temp,'remote'),app=path.join(temp,'app'),output=path.join(temp,'input')
 const MAIN='refs/heads/main',DATA='refs/heads/repertoire-data'

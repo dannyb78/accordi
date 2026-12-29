@@ -44,7 +44,10 @@ function download(data:PlaylistDocument) {
   setTimeout(()=>URL.revokeObjectURL(file.href),1000)
 }
 
-export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>, snapshot:string, simulation:boolean, enabled:boolean,
+type PlaylistRepertoire = Pick<ReturnType<typeof createRepertoireLoader>, 'collections' | 'resolve'> & {
+  collectionLabel(id: string): string | undefined
+}
+export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simulation:boolean, enabled:boolean,
     visit:(place:Place,replace?:boolean)=>void, back:()=>void, library:()=>void,
     preferences:PreferencesDocument|undefined, onSession:()=>void, independent=false,
     release:AppRelease={},
@@ -167,7 +170,7 @@ export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>,
     }
   }
   let timer:HTMLElement|undefined
-  const label = (ref:SongRef)=>repertoire.collections().find(c=>c.collectionId===ref.collectionId)?.label
+  const label = (ref:SongRef)=>repertoire.collectionLabel(ref.collectionId)
   const active = ()=>!!sha && store.remaining()>0
 
   function tick() {
@@ -354,10 +357,10 @@ export function setupLists(repertoire:ReturnType<typeof createRepertoireLoader>,
     const choices:SongRef[] = []
     for (const collection of repertoire.collections()) {
       const group = element(select,'optgroup')
-      group.label = collection.label
+      group.label = repertoire.collectionLabel(collection.collectionId) ?? collection.label
       for (const song of collection.catalog) {
         choices.push({collectionId:collection.collectionId,songId:song.id})
-        group.append(new Option([collection.label,song.title,song.path].join(' · ')))
+        group.append(new Option([group.label,song.title,song.path].join(' · ')))
       }
     }
     function change(fn:()=>void) {

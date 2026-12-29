@@ -4,10 +4,13 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { loadCollections } from './collections.mjs'
-import { readManifest, validateSnapshot, verifySnapshot } from './repertoire.ts'
+import * as generators from './collections.mjs'
+import { readScope, assertScope, officialCollection as official } from './repertoire-scope.mjs'
+import { normalizeRepertoire } from './repertoire-model.ts'
+import { validateArchiveRegistries } from './archive-registry.mjs'
+import { encodeRepertoireV2, readSupportedManifest, verifySupportedSnapshot } from './repertoire-v2.ts'
+import { validateSnapshot } from './repertoire.ts'
 
-const official = 'e30de93f-54af-498e-9038-b7e550426937'
 const hex = /^[0-9a-f]{40}$/
 const decode = b => new TextDecoder('utf-8', { fatal: true }).decode(b)
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, maxBuffer: 32 * 1024 * 1024 })
@@ -54,14 +57,63 @@ function tree(root, expected, paths = []) {
   head(root, expected)
   return result
 }
-function sourceTree(source, sourceSha) {
+function scopeAt(root, mainSha) {
+  const entry=decode(git(root,'ls-tree',sha(mainSha),'--','repertoire-scope.json')).trim()
+  if (!entry) return {ids:[official],explicit:false}
+  const m=/^100644 blob ([0-9a-f]{40})\trepertoire-scope\.json$/.exec(entry)
+  need(m,'Scope Git non regolare')
+  return {ids:readScope(decode(git(root,'cat-file','blob',m[1]))),explicit:true}
+}
+function sourceTree(source, sourceSha, mainSha=sourceSha, schema=1, rollback=false) {
   const root = rootOf(source)
-  const files = tree(root, sourceSha, ['collections.json', 'song-ids.json', 'songs'])
-  need(files.has('collections.json') && files.has('song-ids.json'), 'Input sorgente incompleti')
-  const config = JSON.parse(decode(files.get('collections.json')))
-  need(Array.isArray(config) && config.length === 1 && config[0]?.root === '.' && config[0]?.collectionId === official, 'Raccolta non autorizzata')
-  for (const name of files.keys()) need(name === 'collections.json' || name === 'song-ids.json' || /^songs\/.+\.crd$/i.test(name), 'File sorgente non ammesso')
-  return { root, files }
+  const scope=scopeAt(root,mainSha)
+  const metadata=tree(root,sourceSha,['collections.json','packages.json'])
+  need(metadata.has('collections.json'),'Input sorgente incompleti')
+  const config=JSON.parse(decode(metadata.get('collections.json')))
+  const hierarchical=metadata.has('packages.json')
+  const allowed=schema===1?[official]:scope.ids
+  if (!hierarchical) {
+    // Solo sorgenti storiche legacy; non interpretare una gerarchia incompleta.
+    need(Array.isArray(config) && config.length===1 && config[0]?.root==='.' &&
+      config[0]?.collectionId===official && !Object.hasOwn(config[0],'packageId') && !Object.hasOwn(config[0],'status'),
+      'Raccolta non autorizzata')
+    need(schema===1 || rollback,'Attivazione schema 2 richiede la gerarchia P01')
+    const files=tree(root,sourceSha,['collections.json','song-ids.json','songs'])
+    need(files.has('song-ids.json'),'Input sorgente incompleti')
+    for (const name of files.keys()) need(name==='collections.json' || name==='song-ids.json' || /^songs\/.+\.crd$/i.test(name),'File sorgente non ammesso')
+    return {root,files,registries:['song-ids.json'],hierarchical:false,allowed}
+  }
+  need(scope.explicit,'Scope gerarchico esplicito mancante')
+  const packages=JSON.parse(decode(metadata.get('packages.json')))
+  // Validazione completa dei registri P01, senza scansione delle raccolte escluse.
+  need(typeof generators.loadHierarchicalCollections==='function','Generatore P01 mancante')
+  validateArchiveRegistries(packages,config)
+  const roots=[]
+  for(const c of config) {
+    need(typeof c.root==='string' && c.root.startsWith('songs/') &&
+      c.root.split('/').every(p=>p && p!=='.' && p!=='..' && !/[\\:*?\x00-\x1f]/.test(p)), 'Radice sorgente non valida')
+    const normalized=c.root.toLowerCase()
+    need(!roots.some(r=>r===normalized || r.startsWith(normalized+'/') || normalized.startsWith(r+'/')),'Radici sovrapposte')
+    roots.push(normalized)
+  }
+  const selected=config.filter(c=>c.status==='active' && allowed.includes(c.collectionId))
+  need(selected.length>0 && (rollback || selected.length===allowed.length),'Raccolta autorizzata mancante o ritirata')
+  const used=new Set(selected.map(c=>c.packageId))
+  const files=new Map([
+    ['packages.json',Buffer.from(JSON.stringify({version:1,packages:packages.packages.filter(p=>used.has(p.packageId))}))],
+    ['collections.json',Buffer.from(JSON.stringify(selected))]
+  ])
+  const registries=[]
+  for(const c of selected) {
+    const registry=c.root+'/song-ids.json';registries.push(registry)
+    const inputs=tree(root,sourceSha,[c.root])
+    need(inputs.has(registry),'Registro raccolta mancante')
+    for(const [name,bytes] of inputs) {
+      need(name===registry || (name.startsWith(c.root+'/') && /\.crd$/i.test(name)),'File sorgente non ammesso')
+      files.set(name,bytes)
+    }
+  }
+  return {root,files,registries,hierarchical:true,allowed}
 }
 function outside(output, roots) {
   const out = path.resolve(output)
@@ -87,31 +139,38 @@ function withSource(files, parent, fn) {
   try { copySource(files, tmp); return fn(tmp) }
   finally { fs.rmSync(tmp, { recursive: true, force: true }) }
 }
-function approved(snapshot) {
-  need(snapshot.collections.length === 1 && snapshot.collections[0].collectionId === official, 'Snapshot non autorizzato')
-}
-export function prepareRegistry({ source, sourceSha, output }) {
-  const { root, files } = sourceTree(source, sourceSha)
-  const target = outside(output, [root])
-  const before = JSON.parse(decode(files.get('song-ids.json')))
-  const next = withSource(files, path.dirname(target), tmp => {
-    const collections = loadCollections(tmp)
-    const snapshot = { schemaVersion: 1, repertoireRevision: 1, sourceRevision: sourceSha, collections }
-    validateSnapshot(snapshot); approved(snapshot)
-    const bytes = file(tmp, 'song-ids.json')
-    const after = JSON.parse(decode(bytes))
-    need(after.length >= before.length && JSON.stringify(after.slice(0, before.length)) === JSON.stringify(before), 'Registro esistente modificato')
-    return { bytes, added: after.length - before.length }
+export function prepareRegistry({ source, sourceSha, output, schema=1 }) {
+  const {root,files,registries,hierarchical,allowed}=sourceTree(source,sourceSha,sourceSha,schema)
+  const target=outside(output,[root])
+  const next=withSource(files,path.dirname(target),tmp=>{
+    const model=hierarchical ? generators.loadHierarchicalCollections(tmp) : {collections:generators.loadCollections(tmp)}
+    const collections=model.collections.map(({packageId,...c})=>c)
+    const snapshot={schemaVersion:1,repertoireRevision:1,sourceRevision:sourceSha,collections}
+    validateSnapshot(snapshot)
+    if(schema===1)assertScope(snapshot,allowed)
+    if(hierarchical)assertScope({schemaVersion:2,collections:model.collections},allowed)
+    const changes=[]
+    for(const name of registries) {
+      const before=JSON.parse(decode(files.get(name))), bytes=file(tmp,name),after=JSON.parse(decode(bytes))
+      need(after.length>=before.length && JSON.stringify(after.slice(0,before.length))===JSON.stringify(before),'Registro esistente modificato')
+      if(after.length>before.length) changes.push({name,bytes,added:after.length-before.length})
+    }
+    return changes
   })
-  if (!next.added) return { status: 'unchanged', added: 0, sourceSha }
-  fs.writeFileSync(target, next.bytes, { flag: 'wx' })
-  return { status: 'prepared', added: next.added, sourceSha }
+  const added=next.reduce((n,r)=>n+r.added,0)
+  if(!added)return {status:'unchanged',added:0,sourceSha}
+  if(!hierarchical)fs.writeFileSync(target,next[0].bytes,{flag:'wx'})
+  else for(const change of next) {
+    const dest=path.join(target,change.name)
+    fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,change.bytes,{flag:'wx'})
+  }
+  return {status:'prepared',added,sourceSha,...(hierarchical?{paths:next.map(c=>c.name)}:{})}
 }
-async function currentData(data, dataSha) {
+async function currentData(data, dataSha, allowed) {
   const root = rootOf(data)
   const files = tree(root, dataSha)
   need(files.has('manifest.json'), 'Manifest dati mancante')
-  const manifest = readManifest(decode(files.get('manifest.json')))
+  const manifest = readSupportedManifest(decode(files.get('manifest.json')))
   need(files.size === manifest.repertoireRevision + 1, 'Storico snapshot incompleto o estraneo')
   for (const name of files.keys()) {
     if (name === 'manifest.json') continue
@@ -120,34 +179,56 @@ async function currentData(data, dataSha) {
   }
   const bytes = files.get(manifest.snapshot.path)
   need(bytes, 'Snapshot corrente mancante')
-  const snapshot = await verifySnapshot(bytes, manifest)
-  approved(snapshot)
+  const snapshot = await verifySupportedSnapshot(bytes, manifest)
+  assertScope(snapshot,allowed)
   return { root, manifest, snapshot }
 }
-export async function preparePublication({ source, sourceSha, mainSha, data, dataSha, output, rollback = false }) {
-  const { root, files } = sourceTree(source, sourceSha)
-  sha(mainSha)
-  if (rollback) need(data && dataSha, 'Rollback senza storico')
-  else need(sourceSha === mainSha, 'Sorgente obsoleta rispetto alla selezione main')
-  ancestor(root, sourceSha, mainSha)
-  need(Boolean(data) === Boolean(dataSha), 'Selezione dati incompleta')
-  const current = data ? await currentData(data, dataSha) : null
-  if (current) ancestor(root, current.manifest.sourceRevision, mainSha)
-  const target = outside(output, [root, ...(current ? [current.root] : [])])
-  const collections = withSource(files, path.dirname(target), tmp => loadCollections(tmp, { readOnly: true }))
-  if (current && !rollback && JSON.stringify(collections) === JSON.stringify(current.snapshot.collections))
-    return { status: 'unchanged', revision: current.manifest.repertoireRevision, dataSha, sourceSha }
-  const revision = (current?.manifest.repertoireRevision ?? 0) + 1
-  need(Number.isSafeInteger(revision), 'Revisioni esaurite')
-  // Riutilizzare esattamente il generatore I02, non una seconda serializzazione.
-  withSource(files, path.dirname(target), tmp => {
-    execFileSync(process.execPath, [fileURLToPath(new URL('./build-repertoire.mjs', import.meta.url)), tmp, String(revision), sourceSha, target], { stdio: 'pipe' })
+export async function preparePublication({source,sourceSha,mainSha,data,dataSha,output,rollback=false,activateSchema2=false}) {
+  const root=rootOf(source)
+  head(root,sourceSha);sha(mainSha)
+  if(rollback)need(data&&dataSha,'Rollback senza storico')
+  else need(sourceSha===mainSha,'Sorgente obsoleta rispetto alla selezione main')
+  ancestor(root,sourceSha,mainSha)
+  need(Boolean(data)===Boolean(dataSha),'Selezione dati incompleta')
+  const scope=scopeAt(root,mainSha)
+  const current=data?await currentData(data,dataSha,scope.ids):null
+  need(!activateSchema2 || (!rollback && current?.manifest.schemaVersion===1),'Attivazione schema 2 non ammessa')
+  if(current)ancestor(root,current.manifest.sourceRevision,mainSha)
+  const schema=activateSchema2?2:(current?.manifest.schemaVersion??1)
+  const {files,hierarchical,allowed}=sourceTree(source,sourceSha,mainSha,schema,rollback)
+  const target=outside(output,[root,...(current?[current.root]:[])])
+  const model=withSource(files,path.dirname(target),tmp=>{
+    if(hierarchical)return generators.loadHierarchicalCollections(tmp,{readOnly:true})
+    const collections=generators.loadCollections(tmp,{readOnly:true})
+    return normalizeRepertoire({schemaVersion:1,repertoireRevision:1,sourceRevision:sourceSha,collections})
   })
-  const manifest = readManifest(decode(file(target, 'manifest.json')))
-  const snapshot = await verifySnapshot(file(target, manifest.snapshot.path), manifest)
-  approved(snapshot)
-  need(manifest.sourceRevision === sourceSha && manifest.repertoireRevision === revision, 'Generazione non coerente')
-  return { status: 'prepared', revision, dataSha: dataSha ?? null, sourceSha, sha256: manifest.snapshot.sha256 }
+  assertScope({schemaVersion:2,collections:model.collections},allowed)
+  const collections=schema===1?model.collections.map(({packageId,...c})=>c):model.collections
+  const unchanged=current && current.manifest.schemaVersion===schema &&
+    JSON.stringify(collections)===JSON.stringify(current.snapshot.collections) &&
+    (schema===1 || JSON.stringify(model.packages)===JSON.stringify(current.snapshot.packages))
+  if(unchanged&&!rollback&&!activateSchema2)
+    return {status:'unchanged',revision:current.manifest.repertoireRevision,dataSha,sourceSha}
+  const revision=(current?.manifest.repertoireRevision??0)+1
+  need(Number.isSafeInteger(revision),'Revisioni esaurite')
+  if(schema===1) {
+    // Stesso generatore I02, anche per la proiezione Palazzaccio gerarchica.
+    withSource(files,path.dirname(target),tmp=>{
+      execFileSync(process.execPath,[fileURLToPath(new URL('./build-repertoire.mjs',import.meta.url)),tmp,String(revision),sourceSha,target],{stdio:'pipe'})
+    })
+  } else {
+    const snapshot={schemaVersion:2,repertoireRevision:revision,sourceRevision:sourceSha,packages:model.packages,collections}
+    assertScope(snapshot,allowed)
+    const {manifest,bytes}=await encodeRepertoireV2(snapshot,revision-1,collections.map(c=>c.collectionId))
+    fs.mkdirSync(target);fs.mkdirSync(path.dirname(path.join(target,manifest.snapshot.path)),{recursive:true})
+    fs.writeFileSync(path.join(target,manifest.snapshot.path),bytes,{flag:'wx'})
+    fs.writeFileSync(path.join(target,'manifest.json'),JSON.stringify(manifest),{flag:'wx'})
+  }
+  const manifest=readSupportedManifest(decode(file(target,'manifest.json')))
+  const snapshot=await verifySupportedSnapshot(file(target,manifest.snapshot.path),manifest)
+  assertScope(snapshot,allowed)
+  need(manifest.sourceRevision===sourceSha && manifest.repertoireRevision===revision && manifest.schemaVersion===schema,'Generazione non coerente')
+  return {status:'prepared',revision,dataSha:dataSha??null,sourceSha,sha256:manifest.snapshot.sha256}
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

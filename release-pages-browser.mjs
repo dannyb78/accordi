@@ -13,6 +13,7 @@ const {config,manifest,input}=await readReleaseInput(process.argv[2])
 assert.equal(config.mode,'official')
 const release=JSON.parse(fs.readFileSync(path.join(root,'release.json'),'utf8'))
 assert.deepEqual(release.config,config);assert.deepEqual(release.manifest,manifest)
+assert.equal(release.clientSchemaVersion,input.packageRepertoire?2:undefined)
 const assets=new Map()
 for(const [name,hash] of Object.entries(release.files)){
   const bytes=fs.readFileSync(path.join(root,name))
@@ -42,6 +43,8 @@ try{
   const collection=input.collections[0]
   const ids=collection.catalog.map(s=>s.id).sort()
   await page.getByText('Disponibile offline',{exact:true}).waitFor({timeout:20000})
+  if(input.packageRepertoire)await page.waitForFunction(async()=>
+    (await indexedDB.databases()).some(db=>db.name==='chords-repertoire-v2'),{},{timeout:20000})
   const rows=page.locator('#results button')
   assert.deepEqual((await rows.evaluateAll(elements=>elements.map(e=>e.value))).sort(),ids)
   const assertIdentity=async p=>{

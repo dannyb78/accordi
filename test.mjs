@@ -7,8 +7,10 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {readTitle} from './metadata.ts'
 import {parseLine,restore,shift} from './music.ts'
+import {loadCollections} from './collections.mjs'
 
 const paths = JSON.parse(fs.readFileSync('sample.json'))
+const { sources: sampleSources } = loadCollections('.',{readOnly:true})[0]
 for(const [input,up,down] of [
   ['Caug','Daug','Bbaug'],['C+','D+','Bb+'],['F#m+','G#m+','Em+'],['Daug/F#','Eaug/G#','Caug/E'],
   ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/F','A7/C#'],
@@ -48,7 +50,8 @@ for(const [input,steps,expected] of [
 console.log('D56:',d56Count,'note/trasposizioni verificate')
 let count=0, fallback=0, segments=0, alternative=0
 const sources = paths.map(path=>{
-  const lines=fs.readFileSync(path,'utf8').split(/\r\n?|\n/)
+  assert.ok(Object.hasOwn(sampleSources,path),'Brano campione non presente: '+path)
+  const lines=sampleSources[path].split(/\r\n?|\n/)
   for(const line of lines){
     const result=parseLine(line)
     assert.equal(restore(result.pairs),line)
@@ -67,7 +70,9 @@ const sources = paths.map(path=>{
 console.log({count,fallback,segments,alternative})
 import {buildFixture,checkFixture,checkCatalog} from './viewer.test.mjs'
 import {compileFixture,serveFixture,openOffline} from './pwa-test-fixture.mjs'
-const catalog=compileFixture('dist/regression',{dataRoot:'.'})[0].catalog
+const archiveCollections=compileFixture('dist/regression',{dataRoot:'.'})
+const catalog=archiveCollections[0].catalog
+const archiveRoot=JSON.parse(fs.readFileSync('collections.json','utf8')).find(c=>c.collectionId===archiveCollections[0].collectionId).root
 compileFixture('dist/regression-rollback',{dataRoot:'.',releaseId:'rf13-rollback'})
 buildFixture()
 buildMulti()
@@ -83,8 +88,8 @@ try{
   page.on('request',r=>requests.push(r.url()))
   const url=archive.url
   await openOffline(page,url)
-  assert.ok(await page.isHidden('#collection'))
-  await checkCatalog(page,catalog)
+  assert.equal(await page.isHidden('#collection'),archiveCollections.length===1)
+  await checkCatalog(page,catalog,archiveRoot)
   await page.screenshot({path:'dist/catalog-'+width+'.png'})
   const open = async path=>{
     const song=catalog.find(s=>s.path===path)
@@ -97,7 +102,7 @@ try{
   for(const [index,path] of paths.entries()){
     await open(path)
     assert.equal(await page.locator('article').getByText(/^verse:/i).count(),0)
-    const original=fs.readFileSync(path,'utf8')
+    const original=sampleSources[path]
     for(const match of original.matchAll(/\{verse:([^}]+)\}/gi))
       assert.ok((await page.locator('.note').allTextContents()).includes(match[1].trim()))
     if(original.split(/\r\n?|\n/).some(l=>readTitle(l)?.incomplete))

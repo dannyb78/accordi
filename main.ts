@@ -14,6 +14,13 @@ import { createRepertoireLoader, createPersistentRepertoireLoader } from './repe
 
 import { setupRepertoireSession } from './repertoire-session.ts'
 
+import { createPersistentPackageRepertoireLoader, setupPackageRepertoireSession } from './repertoire-session-v2.ts'
+import { bindLibraryPickers, collectionDisplayName } from './repertoire-navigation.ts'
+import type { SupportedManifest } from './repertoire-v2.ts'
+
+declare const PACKAGE_REPERTOIRE: boolean
+declare const REPERTOIRE_INITIAL_TEXT: string
+declare const REPERTOIRE_INITIAL_MANIFEST: SupportedManifest
 declare const REPERTOIRE_BASE_URL: string
 declare const SONG_COLLECTIONS: readonly Collection[]
 declare const PERSISTENT_REPERTOIRE: boolean
@@ -24,23 +31,32 @@ const appRelease: AppRelease = (() => {
     return value && typeof value === 'object' ? value as AppRelease : {}
   } catch { return {} }
 })()
-function startApplication(repertoire:ReturnType<typeof createRepertoireLoader>, remoteBase?: string) {
+type AppLoader = ReturnType<typeof createRepertoireLoader> | Awaited<ReturnType<typeof createPersistentPackageRepertoireLoader>>
+function startApplication(repertoire: AppLoader, remoteBase?: string) {
 const picker = document.querySelector<HTMLSelectElement>('#collection')!
+const collectionField = document.querySelector<HTMLElement>('#collectionPicker')!
+const hierarchy = 'packages' in repertoire ? bindLibraryPickers(repertoire,
+  {field:document.querySelector<HTMLElement>('#packagePicker')!, select:document.querySelector<HTMLSelectElement>('#package')!},
+  {field:collectionField, select:picker}, selectCollection) : undefined
+function collectionLabel(id: string) {
+  return 'packages' in repertoire ? collectionDisplayName(repertoire,id) : views.get(id)?.collection.label
+}
 type CollectionView = {collection:Collection,filter:string,position:number}
 const views = new Map<string,CollectionView>()
 function rebuildViews(preferred?:string) {
   const previous = new Map(views)
   const collections = repertoire.collections()
   views.clear()
-  picker.replaceChildren()
+  if (!hierarchy) picker.replaceChildren()
   for (const collection of collections) {
     const old = previous.get(collection.collectionId)
     views.set(collection.collectionId,{collection,filter:old?.filter ?? '',position:old?.position ?? 0})
-    picker.add(new Option(collection.label,collection.collectionId))
+    if (!hierarchy) picker.add(new Option(collection.label,collection.collectionId))
   }
-  document.querySelector<HTMLElement>('#collectionPicker')!.hidden = collections.length <= 1
+  if (hierarchy) preferred = hierarchy.refresh(preferred)?.collectionId
+  else collectionField.hidden = collections.length <= 1
   const selected = views.get(preferred ?? '') ?? views.get(collections[0].collectionId)!
-  picker.value = selected.collection.collectionId
+  if (!hierarchy) picker.value = selected.collection.collectionId
   return selected
 }
 let view = rebuildViews()
@@ -357,7 +373,8 @@ function selectCollection(collectionId: string) {
   if (!next) return
   if (!catalog.hidden) view.position = scrollY
   view = next
-  picker.value = collectionId
+  if (!hierarchy) picker.value = collectionId
+  else if (hierarchy.selected()?.collectionId !== collectionId) hierarchy.selectCollection(collectionId)
   rows = buildRows(view.collection)
   query.value = view.filter
   filter()
@@ -365,7 +382,7 @@ function selectCollection(collectionId: string) {
 }
 
 let locationInLists:Place|undefined
-const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists(repertoire,PLAYLIST_SNAPSHOT,
+const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:repertoire.collections, resolve:repertoire.resolve, collectionLabel},PLAYLIST_SNAPSHOT,
   typeof PLAYLIST_SIMULATION !== 'undefined' && PLAYLIST_SIMULATION,
   typeof PLAYLIST_ADMIN !== 'undefined' && PLAYLIST_ADMIN,visit,leaveLists,()=>{
     if (!catalog.hidden) return
@@ -475,7 +492,7 @@ function openSong(ref: SongRef, fromHistory = false) {
   catalog.hidden = true
   header.hidden = reader.hidden = false
   const {song} = resolved
-  const caption = [...new Set([views.get(ref.collectionId)?.collection.label,song.artist,song.key].filter((value): value is string => !!value))].join(' · ')
+  const caption = [...new Set([collectionLabel(ref.collectionId),song.artist,song.key].filter((value): value is string => !!value))].join(' · ')
   const metadata = reader.querySelector('small')!
   metadata.textContent = caption
   metadata.hidden = !caption
@@ -490,8 +507,11 @@ results.addEventListener('click', event => {
     openSong({collectionId:button.dataset.collection,songId:button.value})
 })
 
+// Read initial status without promoting an existing staged revision. A
+// pre-existing pending snapshot waits for an explicit library return.
+let deferPending = !!hierarchy
 function safeRepertoireBoundary() {
-  return !catalog.hidden && !current && !saving && !returning && !document.hidden &&
+  return !deferPending && !catalog.hidden && !current && !saving && !returning && !document.hidden &&
     !lists?.blocksRepertoireActivation() && !document.querySelector('dialog[open]')
 }
 
@@ -567,6 +587,7 @@ function showCatalog(activate = true) {
   opening++
   current = undefined
   if (activate) {
+    if (repertoireSession) deferPending = false
     activateRepertoireInLibrary()
     if (repertoireSession) {
       void repertoireSession.libraryEntered()
@@ -613,10 +634,9 @@ function restoreView() {
   history.replaceState(null,'')
 }
 
-picker.onchange = () => selectCollection(picker.value)
+if (!hierarchy) picker.onchange = () => selectCollection(picker.value)
 query.oninput = filter
 clear.onclick = () => { query.value = ''; filter(); query.focus() }
-picker.value = view.collection.collectionId
 query.value = ''
 filter()
 if (web) {
@@ -624,14 +644,22 @@ if (web) {
   restoreView()
 }
 if (remoteBase) {
-  repertoireSession = setupRepertoireSession(repertoire,remoteBase,{
+  const hooks = {
     safe:safeRepertoireBoundary,
     adopted:rebuildRepertoireLibrary,
     changed:()=>drawRepertoireStatus?.()
-  })
-  // Restore history first; only a genuinely visible library is safe.
-  void repertoireSession.check()
-  void repertoireSession.refresh()
+  }
+  if ('packages' in repertoire) {
+    const session = repertoireSession = setupPackageRepertoireSession(repertoire,remoteBase,hooks)
+    void session.check().then(() => {
+      if (!session.status().pending) deferPending = false
+      return session.refresh()
+    })
+  } else {
+    repertoireSession = setupRepertoireSession(repertoire,remoteBase,hooks)
+    void repertoireSession.check()
+    void repertoireSession.refresh()
+  }
 }
 
 }
@@ -642,9 +670,16 @@ if (persistentRepertoireEnabled) {
   const catalog = document.querySelector<HTMLElement>('#catalog')!
   catalog.inert = true
   catalog.setAttribute('aria-busy','true')
-  void createPersistentRepertoireLoader(SONG_COLLECTIONS).then(repertoire => {
+  const startup = typeof PACKAGE_REPERTOIRE !== 'undefined' && PACKAGE_REPERTOIRE
+    ? createPersistentPackageRepertoireLoader(new TextEncoder().encode(REPERTOIRE_INITIAL_TEXT), REPERTOIRE_INITIAL_MANIFEST)
+    : createPersistentRepertoireLoader(SONG_COLLECTIONS)
+  void startup.then(repertoire => {
     const remoteBase = typeof REPERTOIRE_BASE_URL === 'string' && REPERTOIRE_BASE_URL || undefined
     startApplication(repertoire,remoteBase)
+  }).catch(error => {
+    console.error('Avvio repertorio non riuscito', error)
+    document.querySelector('#count')!.textContent = 'Repertorio non disponibile. Ricarica l’applicazione.'
+  }).finally(() => {
     catalog.inert = false
     catalog.removeAttribute('aria-busy')
   })

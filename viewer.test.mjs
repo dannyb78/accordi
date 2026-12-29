@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {compileFixture,openOffline} from './pwa-test-fixture.mjs'
 import {loadCollections} from './collections.mjs'
@@ -15,7 +16,7 @@ async function search(page,catalog,term){
   assert.deepEqual(found.sort(),expected.sort())
 }
 
-export async function checkCatalog(page,catalog){
+export async function checkCatalog(page,catalog,root){
   const buttons=page.locator('#results button')
   const rows=await buttons.evaluateAll(nodes=>nodes.map(b=>[b.value,b.innerText]))
   assert.deepEqual(rows.map(([id])=>id).sort(),catalog.map(s=>s.id).sort())
@@ -64,7 +65,7 @@ export async function checkCatalog(page,catalog){
   const byId=new Map(opened)
   for(const song of catalog){
     const {raw,title,overflow}=byId.get(song.id)
-    assert.equal(raw,fs.readFileSync(song.path,'utf8'),song.path)
+    assert.equal(raw,fs.readFileSync(join(root,song.path.slice('songs/'.length)),'utf8'),song.path)
     assert.equal(title,song.title)
     assert.ok(!overflow,'Overflow '+song.path)
   }

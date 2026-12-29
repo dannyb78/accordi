@@ -1,3 +1,4 @@
+import { packageRuntimeFiles } from './repertoire-p04-files.mjs'
 // I02.7b: private real-repertoire test. Run only on a local prepared archive.
 // No application source changes, live GitHub API, LAN exposure or real profile.
 import assert from 'node:assert/strict'
@@ -99,7 +100,7 @@ try{
   assert.ok(Buffer.from(await preflight.arrayBuffer()).equals(r(1).bytes),'HTTP decompression mismatch')
   console.log('HTTP preflight: decoded bytes identical, gzip payload',r(1).gzip.length)
   for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts',
-    'repertoire-sync.ts','repertoire-session.ts','music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
+    'repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts',
     'playlist-store.ts','wake.ts','style.css','index.html','package.json','build-web.mjs'])
     fs.cpSync(path.join(repo,name),path.join(build,name),{recursive:true})
   fs.symlinkSync(path.join(repo,'node_modules'),path.join(build,'node_modules'),process.platform==='win32'?'junction':'dir')

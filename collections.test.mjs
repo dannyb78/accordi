@@ -33,7 +33,8 @@ test('identità, sorgenti e compatibilità della prima raccolta', () => {
   assert.equal(data[0].collectionId,'e30de93f-54af-498e-9038-b7e550426937')
   assert.deepEqual(data,loadCollections('.',{readOnly:true}))
   assert.equal(new Set(data[0].catalog.map(row=>row.id)).size,data[0].catalog.length)
-  for(const row of data[0].catalog)assert.equal(data[0].sources[row.path],fs.readFileSync(row.path,'utf8'))
+  const root=read('collections.json')[0].root
+  for(const row of data[0].catalog)assert.equal(data[0].sources[row.path],fs.readFileSync(join(root,row.path.slice('songs/'.length)),'utf8'))
 
 })
 

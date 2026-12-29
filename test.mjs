@@ -7,8 +7,10 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {readTitle} from './metadata.ts'
 import {parseLine,restore,shift} from './music.ts'
+import {loadCollections} from './collections.mjs'
 
 const paths = JSON.parse(fs.readFileSync('sample.json'))
+const { sources: sampleSources } = loadCollections('.',{readOnly:true})[0]
 for(const [input,up,down] of [
   ['Caug','Daug','Bbaug'],['C+','D+','Bb+'],['F#m+','G#m+','Em+'],['Daug/F#','Eaug/G#','Caug/E'],
   ['D/F#','E/G#','C/E'],['G/B','A/C#','F/A'],['B7/D#','C#7/F','A7/C#'],
@@ -48,7 +50,8 @@ for(const [input,steps,expected] of [
 console.log('D56:',d56Count,'note/trasposizioni verificate')
 let count=0, fallback=0, segments=0, alternative=0
 const sources = paths.map(path=>{
-  const lines=fs.readFileSync(path,'utf8').split(/\r\n?|\n/)
+  assert.ok(Object.hasOwn(sampleSources,path),'Brano campione non presente: '+path)
+  const lines=sampleSources[path].split(/\r\n?|\n/)
   for(const line of lines){
     const result=parseLine(line)
     assert.equal(restore(result.pairs),line)

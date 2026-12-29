@@ -3,7 +3,7 @@ import { win32 } from 'node:path'
 
 function row(entry, idField, seen) {
   const id = entry?.[idField]
-  if (typeof id !== 'string' || !uuid.test(id) || seen.has(id))
+  if (typeof id !== 'string' || id.length !== 36 || !uuid.test(id) || seen.has(id))
     throw Error(idField + ' non valido o duplicato: ' + id)
   seen.add(id)
   if (typeof entry.label !== 'string' || !entry.label.trim())
@@ -31,7 +31,8 @@ export function validateArchiveRegistries(registry, collections) {
       throw Error('Raccolta attiva in pacchetto ritirato: ' + entry.collectionId)
     const root = entry.root
     if (typeof root !== 'string' || !root.trim() || win32.parse(root).root ||
-        root.includes('\\') || root.split('/').includes('..'))
+        root.includes('\\') || /[\u0000-\u001f\u007f:]/.test(root) ||
+        root.split('/').includes('..') || !root.split('/').some(part => part && part !== '.'))
       throw Error('Radice non valida: ' + root)
     const first = root.split('/').find(part => part && part !== '.')
     if (first && /^(dist|dist-web|public|node_modules|\.git)$/i.test(first))
@@ -39,7 +40,6 @@ export function validateArchiveRegistries(registry, collections) {
   }
   return {
     packages: registry.packages.filter(p => p.status === 'active'),
-    collections: registry.packages.flatMap(p => collections.filter(c =>
-      c.packageId === p.packageId && c.status === 'active'))
+    collections: collections.filter(c => c.status === 'active')
   }
 }

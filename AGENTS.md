@@ -65,23 +65,12 @@ Distinguere fatti verificati, ipotesi, proposte e decisioni approvate.
 
 Ricercare il miglior equilibrio tra qualità, velocità, consumo di risorse e autonomia operativa.
 
-### GPT-6.2 Sol – Instant
+### Scelta del modello
 
-Preferire per coordinamento ordinario, documentazione semplice, gestione Issue e PR, verifiche puntuali, analisi circoscritte e modifiche a basso rischio.
-
-### GPT-6.2 Sol – Medium
-
-Preferire per sviluppo applicativo ordinario, analisi tecniche, modifiche a più file, test, pianificazione e raccordi articolati.
-
-Costituisce il livello di riferimento per lo sviluppo non banale.
-
-### GPT-6.2 Sol – High
-
-Preferire per architettura, concorrenza, transazioni, persistenza, integrità dati, rollback, debugging complesso, regressioni difficili e refactoring trasversali.
-
-### Extra High o modelli superiori
-
-Utilizzare selettivamente per problemi particolarmente complessi o revisioni critiche.
+- GPT-6.2 Sol Instant è il riferimento predefinito anche per sviluppo incrementale, test e operazioni GitHub. Suddividere il lavoro in blocchi coerenti e verificabili.
+- Se Instant è insufficiente, consolidare il checkpoint, motivare la richiesta e attendere l’autorizzazione esplicita di Daniele. Vietata ogni escalation autonoma, anche tramite delega o aumento del livello di ragionamento.
+- Proporre Medium o Astra Light per attività complesse o con numerosi file e variabili da gestire contemporaneamente. Riservare High a criticità motivate di architettura, integrità, persistenza, concorrenza, rollback o debugging. Altri livelli avanzati richiedono la stessa autorizzazione preventiva.
+- Non introdurre monitoraggi delle risorse o registri di consumo.
 
 ### Regole generali
 

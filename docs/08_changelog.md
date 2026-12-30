@@ -104,3 +104,9 @@ Completata la sequenza manuale Demo [#51531181700](https://github.com/dannyb78/a
 
 ## 28 dicembre 2026 · Chiusura M03.5
 M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza step, una regressione Ready positiva (#194). Run 52314409321 tentativi 1 e 2 sullo stesso head b256cd0: regressione e rivalidazione positive; preparazione/cache 40→22 s (npm hit in entrambe, Chromium miss→hit), regressione 417→411 s. Cache npm 33 MB, Chromium 308 MB; beneficio circoscritto, campione due run, cache PR non condivisa automaticamente fra PR. Mantenute entrambe solo CI PR; official e repertoire invariati. Nessun deploy.
+
+## 29–30 dicembre 2026 · Riepilogo delle versioni accettate
+
+- v0.8.0 · PR #209, D61 dopo la bonifica D63. Navigazione Pacchetto → Raccolta → Brano, schema 2 e repertorio revisione 7.
+- v0.8.1 · PR #210. Selettori uniformati, countdown di cinque secondi, scala non lineare, notazione IT/INTL, layout adattivo e indicatore di aggiornamento con riavvio manuale.
+- v0.8.2 · PR #211, `14d753a`. Barra in quattro gruppi, selettore Do/C e velocità predefinita per dispositivo. Collaudo di Daniele superato su entrambi i dispositivi (24/24).

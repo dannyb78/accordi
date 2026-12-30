@@ -204,3 +204,10 @@ Daniele approva la sostituzione del requisito permanente RF21 (D49 superata nel 
 
 ## D61 · Ratifica A–G · 28 dicembre 2026
 Daniele ratifica A–G e autorizza P01/P02 limitatamente a progettazione contrattuale e preparazione tecnica. H (v0.8.0) proposta non ratificata. Piano e vincoli in [23_pacchetti.md](23_pacchetti.md). D63 precede implementazione; R1 e modifiche applicative richiedono autorizzazione distinta.
+
+## Raccordo AC00 · 30 dicembre 2026
+
+- D63 completata prima di D61. La v0.8.0 è stata pubblicata e accettata (#185, PR #209). Superato il limite preparatorio P01/P02 del 28 dicembre.
+- D57–D59 e RF16 attuate nelle PR #210 e #211. Per D58 valgono selezione 1–60 px/s, centro 10, default iniziale 15 e conservazione dei valori storici 61–90 fino a modifica esplicita. Il valore esplicito del brano prevale sul default locale anche se coincidente. [Preferenze](18_preferenze.md).
+- D60 resta aperta (#178). La v0.8.2 anticipa solo il default locale della velocità.
+- Per RF15 prevale sulla priorità storica di D25 la [conferma della priorità alta](https://github.com/dannyb78/accordi/issues/164#issuecomment-8170309517). Mandato AC05 limitato a E01. #76 resta a priorità media.

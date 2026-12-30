@@ -3,8 +3,8 @@
 | Priorità | Funzioni |
 |---|---|
 | Essenziale | RF01 catalogo automatico, RF02 ricerca, RF03 ChordPro, RF04 impaginazione originale, RF05 allineamento sillabico, RF06 trasposizione inclusi i bassi, RF07 autoscroll regolabile, RF08 accordi colorati |
-| Alta | RF09 playlist JSON GitHub, RF10 editor playlist, RF11 navigazione, RF12 tonalità condivisa per brano sincronizzata tra dispositivi, RF13 offline, RF14 schermo acceso, RF16 notazione italiana o internazionale (#165) |
-| Media | RF15 editor testuale con salvataggio su GitHub (#164), RF17 modalità scura (#166), [RF22 nascondere accordi](https://github.com/dannyb78/accordi/issues/40), importazione CRD (#76) |
+| Alta | RF09 playlist JSON GitHub, RF10 editor playlist, RF11 navigazione, RF12 tonalità condivisa per brano sincronizzata tra dispositivi, RF13 offline, RF14 schermo acceso, RF15 editor testuale con salvataggio su GitHub (#164), RF16 notazione italiana o internazionale (#165) |
+| Media | RF17 modalità scura (#166), [RF22 nascondere accordi](https://github.com/dannyb78/accordi/issues/40), importazione CRD (#76) |
 | Bassa | RF20 schermo intero (#168), RF19 dimensione caratteri, [RF23 velocità autoscroll e salvataggio preferenze](https://github.com/dannyb78/accordi/issues/67), [Indietro dal lettore web al catalogo](https://github.com/dannyb78/accordi/issues/46), import/export archivio musicale (#95) |
 | Molto bassa | RF18 diagrammi (#167), import/export playlist (#75), accordatore (#77), avviso aggiornamento PWA (#64) |
 
@@ -31,3 +31,7 @@ RF16: priorità alta approvata il 28 dicembre 2026; implementazione dopo M03, pr
 
 ## AC00 · M03.4 · 28 dicembre 2026
 D61 (#185) e RF16 (#165) ad alta priorità dopo M03, versione da ratificare. D56 (#172) completata; nessun nuovo requisito. #132 mantiene la priorità bassa della roadmap vigente.
+
+## Aggiornamento AC00 · 30 dicembre 2026
+
+D61 e RF16 sono completate. RF15 ha [priorità alta](https://github.com/dannyb78/accordi/issues/164#issuecomment-8170309517). AC05 definisce in E01 modifica del CRD, anteprima locale nel lettore, diagnostica degli accordi, gestione dei conflitti e pubblicazione remota separata. Preservare originali, UUID e riferimenti. L’importazione di un singolo CRD (#76) resta distinta a priorità media.

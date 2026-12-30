@@ -200,35 +200,34 @@ article.chords-hidden .line.chord-only{display:none}
 }
 
 
-/* RF UI #151: i comandi seguono la modalità funzionale, non il dispositivo. */
-body.sing-mode .transpose-control,
-body.sing-mode #play,
-body.sing-mode .controls label,
-body.sing-mode #speedReset{display:none}
-
-/* D59: una riga di strumenti, oppure due gruppi stabili. */
+/* Quattro gruppi funzionali, due righe al massimo. */
 #links:has(#wake)~header #readerTop:not(:has(button:not([hidden]))){display:none}
-.reader-tools{display:flex;align-items:end;gap:inherit;min-width:0}
-.controls{width:100%;min-width:0;display:grid;grid-template-columns:auto 76px minmax(0,1fr) 44px 44px;align-items:end}
-.controls label{display:grid;gap:4px;line-height:1;font-size:12px;min-width:0}
+.controls{width:100%;min-width:0;display:grid;grid-template-columns:max-content max-content minmax(0,1fr) max-content;align-items:end}
+.scroll-control,.display-control{display:flex;flex-direction:column;gap:4px;min-width:0}
+.scroll-buttons,.display-buttons{display:flex;align-items:center;gap:3px;min-width:0}
+.controls label{display:block;min-width:0}
 .controls input[type=range]{margin:0;width:100%;min-width:0;height:32px}
 #notation,#play,#speedReset{padding:0 3px;font-variant-numeric:tabular-nums}
-#notation{width:54px;font-size:14px}
-#play{width:76px}
-#speedReset{width:44px}
+#notation{width:54px;font-size:14px;white-space:nowrap;color:#c0d3d1}
+#notation[data-notation=IT] [data-name=IT],
+#notation[data-notation=INTL] [data-name=INTL]{color:#ace6ce;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+#play{width:76px;flex-shrink:0}
+#speedReset{width:44px;flex-shrink:0}
 #play[data-state=waiting]{font-size:20px}
 @media(max-width:900px){
- .controls{grid-template-columns:auto 76px minmax(0,150px) 44px 44px;justify-content:space-between}
- .reader-tools{gap:7px}
+ .scroll-buttons label{max-width:150px}
 }
 @media(max-width:615px){
- .controls{grid-template-columns:76px minmax(0,150px) 44px 44px;row-gap:6px;max-width:380px;margin:auto}
- .reader-tools{grid-column:1/-1;justify-content:space-between}
+ .controls{grid-template-columns:minmax(0,1fr) max-content;row-gap:6px;max-width:400px;margin:auto}
  #reset{padding:0 3px}
+ .display-control{grid-column:2}
 }
+body.sing-mode .transpose-control,
+body.sing-mode .scroll-control,
 body.sing-mode #notation{display:none}
-body.sing-mode .controls{grid-template-columns:auto 44px;justify-content:space-between}
-body.sing-mode .reader-tools{grid-column:auto}
+body.sing-mode .display-control .control-caption{display:none}
+body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:space-between}
+#lists #defaultSpeed{padding:0;accent-color:#086655;height:32px}
 #statusIndicators #updateState[data-state=installing]{color:#acf2d6;opacity:1}
 #updateState[data-state=installing] svg{animation:connection-spin 1.4s linear infinite}
 #statusIndicators #updateState[data-state=ready]{color:#103832;background:#ace6ce;opacity:1;cursor:pointer;border-radius:9px}

@@ -76,7 +76,6 @@ export function setupCrdEditor(options:{
   let busy=false,blocked=false,uncertain=false
   let tab:'text'|'preview'='text'
   let enteredHistory=false
-  let reopening=false
   function dirty(){return !!base && textarea.value!==base.original.text}
   function setTab(value:'text'|'preview'){
     tab=value;dialog.dataset.tab=value
@@ -118,7 +117,7 @@ export function setupCrdEditor(options:{
     finally{busy=false;refresh()}
   }
   async function acceptGit(){
-    if(!pending||busy&&!reopening)return
+    if(!pending)return
     if(base&&dirty()){
       messageDialog('Abbandonare la bozza e aprire il contenuto attuale di GitHub?',()=>{
         const next=pending;pending=undefined

@@ -252,3 +252,5 @@ Al termine del mandato riferire ad AC00, includendo gli aggiornamenti documental
 Non affidare informazioni essenziali esclusivamente alla memoria delle conversazioni.
 
 In caso di sospensione o cambio di chat, riprendere dall'ultimo checkpoint verificato, preservando il lavoro e le autorizzazioni già acquisite.
+
+Per classificazione delle richieste, consultazione/delega e successione dei ruoli applicare [Governo e continuità](docs/25_governo.md). La validazione di Daniele precede la ripresa del governo da parte di un nuovo Master; i mandati già autorizzati restano validi.

@@ -6,7 +6,7 @@
 
 | Tappa | Condizione di uscita |
 |---|---|
-| M01 Avvio | Documentazione e struttura integrate con tutti i CRD invariati |
+| M01 Avvio · completata | 21 dicembre, 168 CRD trasferiti con blob invariati; Issue #1–6, [cronologia](08_changelog.md). Nessun rilascio |
 | v0.1 Prototipo · accettato | [Campione](https://github.com/dannyb78/accordi/issues/1), [parser e trasposizione](https://github.com/dannyb78/accordi/issues/2), [resa multidispositivo](https://github.com/dannyb78/accordi/issues/3) accettati |
 | v0.2 Visualizzatore · chiusa tecnicamente | [Comandi e trasposizione](https://github.com/dannyb78/accordi/issues/10) verificati in Chromium |
 | v0.3 Catalogo · chiusa e accettata | [Ricerca e apertura](https://github.com/dannyb78/accordi/issues/14) completate e [collaudo locale di Daniele](10_catalogo.md) superato. Prima di pubblicare verificare archivio, licenze, diritti e dati personali e chiedere autorizzazione |
@@ -20,20 +20,26 @@
 | v0.8.0 · accettata | D61 (#185, PR #209), pacchetti e raccolte dopo D63 (#12) |
 | v0.8.1 · accettata | PR #210, D57–D59 e RF16 |
 | v0.8.2 · accettata | PR #211, rifiniture lettore e velocità locale. #165, #175 e #177 chiuse |
-| Gestione repertorio · versione da definire | RF15 editor CRD (#164) e conflitti. Importazione singola (#76) distinta. RF21 superato da D63 |
+| M04 Documentazione · completata | PR #212; consolidamento precedente al nuovo riallineamento |
+| v0.8.3 · in corso | RF15 #164, D73, PR #219; progettazione accettata, implementazione e test automatici autorizzati. Importazione #76 distinta. |
+| Playlist con Set · pianificazione da definire | D65 #213, dopo editor; nessuna implementazione autorizzata |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
 ## Backlog vigente
 
-Verifica del 30 dicembre 2026 · 11 Issue aperte.
+Verifica del 31 dicembre 2026 · 15 Issue aperte. Priorità locali, non equivalenti ad autorizzazione.
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
-| Alta | #164 editor CRD | AC05 E01 in corso, versione da definire |
+| Alta | #164 editor CRD | AC05 D73, v0.8.3, PR #219 Draft |
 | Media | #76 importazione singolo CRD | Coordinamento AC01 e AC05, versione da confermare |
 | Media | #166 modalità scura | v0.9 |
+| Media | #213 playlist con Set | D65, dopo editor |
+| Media | #214 timeout playlist-pwa | D67, non bloccante v0.8.3; diagnosi conclusa, facoltà operative da confermare |
+| Bassa | #215 riavvio controllato PWA | D68, valutazione |
+| Molto bassa | #216 Wake Lock Windows background | D70-R01, dopo v1.0 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |
 | Bassa | #132 bozze offline | Evoluzione distinta dal collaudo storico RF12 (M04.4) |
 | Bassa | #168 fullscreen | v0.9 |
@@ -48,7 +54,7 @@ Verifica del 30 dicembre 2026 · 11 Issue aperte.
 ## Dipendenze e verifiche trasversali
 
 - M02 conclusa; #163 chiusa, #137 superata in M03.5. Dettagli nel [piano](20_consolidamento_m02.md). Nessuna anticipazione v0.8 prima di M03.
-- D58 attuata e collaudata. D60 (#178) resta aperta per le impostazioni condivise. Il default della velocità è locale dalla v0.8.2.
+- D58 attuata e collaudata. D60 (#178) resta aperta: D69 autorizza valutazione dei default locali; sincronizzazione rinviata, contratto definitivo e implementazione non autorizzati. Il default della velocità è locale dalla v0.8.2.
 - #41: valutare separazione codice/repertorio, protezione sorgenti, indici, cache e login. Un URL pubblico non equivale ad accesso riservato. D61 non anticipa #41.
 - #98 chiusa in M03.5: mantenere copertura e monitorare benefici e consumo runner. Baseline e misure [storico L31–54](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L31-L54).
 - #75: esportazione singola e completa; importazione da definire. #95 distinta dalle playlist.
@@ -60,7 +66,7 @@ Verifica del 30 dicembre 2026 · 11 Issue aperte.
 - Review UI e I01: [storico L215–279](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L215-L279).
 - D56–D61, RF21 e raccordo: [storico L280–311](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L280-L311).
 
-## M03 – Sequenza operativa
+## M03 – Sequenza operativa storica
 
 M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 audit codice/script/dipendenze completato senza modifiche applicative; M03.7 configurazioni/artefatti verificati, auto-eliminazione branch attivata, esito in STATUS; M03.8 completata e accettata da Daniele (#199 integrata); D62 in decisioni. D63 (#12) precede implementazione D61 (#185), poi RF16 (#165); progettazione D61 parallela; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
 
@@ -69,3 +75,9 @@ M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza s
 
 ### D63 · Checkpoint storico 29 dicembre 2026
 Bonifica tecnicamente accettata e integrata (#202); pubblicazione indipendente positiva, revisione 4. La successiva chiusura di D61 è riportata nelle milestone.
+
+## Riconciliazione 31 dicembre
+D66 #217 integrata e repertorio rev8 pubblicato; #179–181 chiuse senza merge, non riaprono milestone storiche. D71–D72 #218 aperta, D73 #219 Draft. D64–D70: riferimenti nelle Issue pertinenti; D69 #178 valutazione, non implementazione; D70 riserve in [PR #212](https://github.com/dannyb78/accordi/pull/212#issuecomment-8232772975). M01 avvio e M02/M03 consolidamento mantengono ID storici; non attribuire date o dipendenze ulteriori senza evidenza. [Governo](25_governo.md). Nessuna migrazione PMDS.
+
+### Evidenze della linea storica
+Fonti: [cronologia](08_changelog.md), [roadmap storica](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md). v0.6a #43: PR #50/#52/#54, accettazione M01–M03; Preview #57 PR #62, #46 chiusa dopo collaudo Android. v0.6b #55: PR #63/#71/#73/#74/#78/#80/#81, accettazione M01–M04 e Preview collaudata. v0.7 #22/#67: PR #99 e D49, bozze offline #132 distinte. Review UI #136 integrata, pubblicazione distinta. Le sigle M01–M04 ricorrono in piani diversi: qualificarle con il contesto, non fondere gli identificativi. Le date non documentate e le relazioni non dimostrate restano indeterminate.

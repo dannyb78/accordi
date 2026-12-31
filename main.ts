@@ -4,7 +4,8 @@ declare const PREFERENCE_SNAPSHOT:string
 const preferenceSnapshot = typeof PREFERENCE_SNAPSHOT==='string' ? readPreferences(PREFERENCE_SNAPSHOT) : undefined
 import {setupLists, type Place, type AppRelease} from './playlist-ui'
 declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean, LIVE_SHARED_DATA:boolean
-import { readTitle } from './metadata'
+import { renderCrd } from './reader-render'
+import { setupCrdEditor } from './editor-ui'
 import './style.css'
 import { parseLine, displayChord, defaultNotation } from './music'
 import { setupWakeLock } from './wake'
@@ -71,6 +72,7 @@ const back = document.querySelector<HTMLButtonElement>('#back')!
 const wake = document.querySelector<HTMLButtonElement>('#wake')!
 setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
+let crdEditor: ReturnType<typeof setupCrdEditor> | undefined
 let repertoireSession: ReturnType<typeof setupRepertoireSession> | undefined
 let drawRepertoireStatus: (() => void) | undefined
 
@@ -214,75 +216,21 @@ function span(parent:HTMLElement, name:string){
 }
 
 function render(){
-  if (!current) return
-  const resolved = repertoire.resolve(current)
-  if (!resolved) return
-  const {song,raw} = resolved
-  article.replaceChildren()
-  article.classList.toggle('chords-hidden', !chordsVisible)
-  let chorus = false, title = song.title
-  const warnings = new Set<string>()
-  raw.split(/\r\n?|\n/).forEach((source, index) => {
-    if (source.startsWith('#')) return
-    // Artista e tonalità già mostrati nell'intestazione.
-    const tag = source.match(/^\s*\{(artist|key)\s*:([^{}]+)\}\s*$/i)
-    if (tag && tag[2].trim() === song[tag[1].toLowerCase() as 'artist'|'key']) return
-    const heading = readTitle(source)
-    if (heading) {
-      if (heading.incomplete) warnings.add('titolo incompleto, riga ' + (index+1))
-      if (!heading.rest) return
-      source = heading.rest
-    }
-    if (/^\{(end_of_verse|eov|start_of_verse|sov|verse: *|start_of_verse: *label="")\}\s*$/i.test(source)) return
-    const row = span(article,'line' + (chorus ? ' chorus' : ''))
-    if (/^\{(soc|eoc)\}\s*$/i.test(source)) {
-      chorus = source.trim().toLowerCase() === '{soc}'
-      row.remove()
-      return
-    }
-    if (/[\[{]/.test(source.replace(/\[[^\]]*\]|\{[^}]*\}/g,'')))
-      warnings.add('riga incompleta ' + (index+1))
-    let word:HTMLElement | undefined
-    for (const segment of source.split(/(\{[^}]*\})/)) {
-      if (!segment) continue
-      if (/^\{.*\}$/.test(segment)) {
-        const tag = segment.slice(1,-1)
-        const verse = tag.match(/^(verse|start_of_verse|sov)\s*:\s*(.*)$/i)
-        const label = verse ? verse[2].replace(/^label\s*=\s*"([^"]*)"$/i,'$1') :
-          tag.replace(/^(comment|c):/i,'')
-        if (label) span(row,'note').textContent = label
-        word = undefined
-        continue
-      }
-      for (const {chord,text} of parseLine(segment).pairs) {
-        const chunks = text.match(/\s+|\S+/g) || ['']
-        chunks.forEach((chunk,i) => {
-          word ??= span(row,'word')
-          const part = span(word,'part')
-          if (!i && chord) {
-            const b = document.createElement('b')
-            const result = displayChord(chord,steps,notation)
-            if (!result) warnings.add(chord)
-            b.textContent = result ?? chord
-            part.append(b)
-          }
-          const lyric = document.createElement('i')
-          lyric.textContent = chunk
-          part.append(lyric)
-          if (/\s$/.test(chunk)) word = undefined
-        })
-      }
-    }
-    if (row.querySelector('b') && !row.querySelector('.note') &&
-        !Array.from(row.querySelectorAll('i')).some(lyric => lyric.textContent?.trim()))
-      row.classList.add('chord-only')
-  })
-  document.querySelector('h1')!.textContent = title
-  document.querySelector('aside')!.textContent = warnings.size ?
-    'Da verificare (invariati) · ' + [...warnings].join(', ') : ''
+  if(!current)return
+  const resolved=crdEditor?.get(current,repertoire.resolve(current)) ?? repertoire.resolve(current)
+  if(!resolved)return
+  const {song,raw}=resolved
+  const output=renderCrd(article,song,raw,steps,notation,chordsVisible)
+  songHeading.textContent=output.title
+  document.querySelector('aside')!.textContent=output.warnings.length ?
+    'Da verificare (invariati) · '+output.warnings.join(', ') : ''
+  const caption=[...new Set([collectionLabel(current.collectionId),song.artist,song.key]
+    .filter((value):value is string=>!!value))].join(' · ')
+  const label=reader.querySelector('small')!
+  label.textContent=caption;label.hidden=!caption
   refreshTools()
-  reset.textContent = (steps>0?'+':'') + steps
-  reset.setAttribute('aria-label', steps + ' semitoni. Ripristina originale')
+  reset.textContent=(steps>0?'+':'')+steps
+  reset.setAttribute('aria-label',steps+' semitoni. Ripristina originale')
 }
 document.querySelector('#up')!.addEventListener('click',()=>{notice='';steps=Math.min(12,steps+1);render()})
 document.querySelector('#down')!.addEventListener('click',()=>{notice='';steps=Math.max(-12,steps-1);render()})
@@ -311,6 +259,8 @@ function values() {
 function refreshTools() {
   if (!current || !preferenceSnapshot) return
   const admin = !!lists?.active()
+  const editorButton=document.querySelector<HTMLButtonElement>('#editCrd')
+  if(editorButton)editorButton.hidden=!lists?.editorAllowed() || !chordsVisible || !repertoire.resolve(current)
   const changed = changedValues(base,values())
   saveMusic.hidden = !admin
   saveMusic.disabled = saving || !changed || !lists?.ready()
@@ -471,6 +421,24 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
   },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease,
     remoteBase ? renderRepertoireSettings : undefined) : undefined
 
+// D73: editor esclusivamente amministrativo; il brano originale resta nello snapshot.
+if(lists && typeof PLAYLIST_ADMIN!=='undefined' && PLAYLIST_ADMIN && typeof LIVE_SHARED_DATA!=='undefined' && LIVE_SHARED_DATA){
+  crdEditor=setupCrdEditor({
+    repertoire,request:lists.requestCrd,allowed:lists.editorAllowed,notation:()=>notation,
+    onSaved:()=>render()
+  })
+  const modify=document.createElement('button')
+  modify.id='editCrd';modify.type='button';modify.textContent='Modifica'
+  modify.hidden=true
+  bar.append(modify)
+  modify.onclick=()=>{
+    if(!current||!chordsVisible||!lists.editorAllowed())return
+    const resolved=repertoire.resolve(current)
+    if(resolved) {stop();crdEditor?.open(current,resolved)}
+  }
+  chordToggle.addEventListener('click',refreshTools)
+  refreshTools()
+}
 // La demo senza menu mantiene il comando nella barra della vista corrente.
 const statusIndicators = document.querySelector<HTMLElement>('#statusIndicators')!
 if (location.protocol === 'file:') {

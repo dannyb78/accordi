@@ -21,3 +21,19 @@ Baseline main e5c0abf4a938780e0b97c69849bd4e8c58a91f4b. PR #218 e #219 aperte; f
 
 ## Istruzioni comuni ai ruoli
 AC00 applica la classificazione A–D e coordina senza nuovi gate. AC01 preserva CRD e UUID; AC02 presidia contratti e distribuzione; AC03 lettore e test; AC05 editor entro D73. Ogni ruolo verifica fonti e facoltà prima di agire, segnala richieste estranee, conserva checkpoint e distingue esecuzione, verifica, accettazione e pubblicazione. Le specializzazioni previste ma non attivate non ricevono mandati impliciti. Instant secondo politica locale; per il riallineamento PM D45 cambio modello bloccato. Le istruzioni AGENTS della PR #218 non vengono riscritte in questa PR concorrente; raccordo necessario prima dell'integrazione.
+
+## Riconciliazione delle decisioni D64–D73
+Le decisioni restano nelle fonti originali; questo raccordo identifica precedenze e facoltà, non sostituisce il registro.
+| Decisione | Fonte | Stato e limite |
+|---|---|---|
+| D64 | [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8232768400) | v0.8.3 editor testuale; progettazione superata da D73; #76 successiva |
+| D65 | [#213](https://github.com/dannyb78/accordi/issues/213) | Set approvati, contratto/migrazione da ratificare; dopo editor; no implementazione |
+| D66 | [#217](https://github.com/dannyb78/accordi/pull/217#issuecomment-8250130532) | Integrata e distribuita rev8; conteggi snapshot non ricontati indipendentemente |
+| D67 | [#214](https://github.com/dannyb78/accordi/issues/214) | Solo diagnosi autorizzata nella fonte; nessun commento di ratifica operativa rilevato |
+| D68 | [#215](https://github.com/dannyb78/accordi/issues/215) | Attività futura approvata; no implementazione |
+| D69 | [#178](https://github.com/dannyb78/accordi/issues/178#issuecomment-8232769313) | Valutazione default locali ritardo/font; sincronizzazione rinviata; contratto e implementazione non autorizzati |
+| D70 | [#212](https://github.com/dannyb78/accordi/pull/212#issuecomment-8232772975) | R01 post v1.0; R02 bonifica sistematica in app annullata; R03/R04 sync accettata; R05 velocità 1–4 verificata da Daniele; R06 CI conclusa, D67 distinta; R07 recupero storico non collaudato da remoto; R08 redirect rinunciato |
+| D71–72 | [#218](https://github.com/dannyb78/accordi/pull/218), [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250871637) | Ratificate; rischio multi-file accettato; PR non integrata |
+| D73 | [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250983733), [#219](https://github.com/dannyb78/accordi/pull/219) | E01–E02 accettate, E03–E04/E05 automatico autorizzati; esclusioni vigenti |
+
+Audit delle facoltà: verificati direttamente i corpi delle Issue #164, #178, #213–216 e i commenti #164, #178, #212, #214, #217. Le descrizioni storiche #164 e #178 non sono aggiornate ma i commenti successivi espliciti prevalgono. Nessuna modifica alle Issue operative in questo blocco. Nessun mandato nuovo dedotto da priorità o stato PR.

@@ -3,10 +3,10 @@
 Aggiornamento 31 dicembre 2026. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
-- Main e5c0abf4; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
+- Baseline verificata post-merge acaa5228; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
 - Produzione applicativa v0.8.2 invariata. AC05 D73 #164, PR #219 Draft: E01–E02 accettate, E03–E04 ed E05 automatico autorizzati; esclusi merge, pubblicazione e scritture reali CRD per test.
-- D71–D72 ratificate, PR #218 aperta. D67 #214 diagnosi conclusa, facoltà operative da confermare. [Governo e mandati](25_governo.md).
-- PM D45 riallineamento documentale autorizzato; nessuna migrazione PMDS. Le sezioni successive conservano il checkpoint storico del 30 dicembre, non prevalgono su questo quadro.
+- D71–D72 ratificate e integrate (#218, 523aadf0); #220 integrata (acaa5228), CI 52988097810 positiva. D67 #214 diagnosi conclusa; nessuna nuova facoltà operativa autorizzata. [Governo e mandati](25_governo.md).
+- PM D45 riallineamento integrato; audit indipendente accettato da Daniele il 31 dicembre con riserve non bloccanti. Consolidamento finale autorizzato, nessuna migrazione PMDS o pubblicazione applicativa. Le sezioni successive conservano il checkpoint storico del 30 dicembre, non prevalgono su questo quadro.
 
 
 ## Baseline storica 30 dicembre

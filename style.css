@@ -239,3 +239,46 @@ body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:
  #links[hidden]~header nav{display:block}
  #links[hidden]~header #readerTop{margin-bottom:6px}
 }
+
+/* D73 · Editor testuale CRD: sottovista modale, senza mutare il lettore. */
+#crdEditor{width:96vw;max-width:1380px;height:94dvh;max-height:94dvh;padding:12px;
+ border:1px solid #cadbd7;overflow:auto;overscroll-behavior:contain}
+#crdEditor .crd-editor-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#crdEditor h2{flex:1;margin:0;font:700 clamp(19px,3vw,27px) Georgia,serif}
+#crdEditor .crd-primary{background:#086655;color:white}
+#crdEditor .crd-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0}
+#crdEditor .crd-editor-status{font:15px/1.4 system-ui;margin:10px 0;padding:10px;
+ background:#e9f2ee;color:#12353b;border-radius:8px;overflow-wrap:anywhere}
+#crdEditor .crd-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:14px;min-height:60dvh}
+#crdEditor .crd-pane{display:flex;flex-direction:column;min-width:0;min-height:0;
+ border:1px solid #cadbd7;border-radius:10px;padding:8px;background:#fff}
+#crdEditor .crd-pane label{color:#12353b;font:600 14px system-ui;margin-bottom:8px}
+#crdEditor textarea{display:block;width:100%;flex:1;min-height:48dvh;resize:vertical;
+ padding:12px;border:1px solid #aebfbb;border-radius:8px;background:white;color:#162d32;
+ font:16px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+#crdEditor .crd-preview{overflow:auto;max-height:68dvh}
+#crdEditor .crd-preview h3{margin:8px 0;font:700 29px Georgia,serif}
+#crdEditor .crd-preview article{font-size:17px;padding:12px 0;max-width:none;margin:0}
+#crdEditor .crd-preview small{display:block;margin-bottom:10px;letter-spacing:normal}
+#crdEditor .crd-preview aside:not(:empty){font-size:14px}
+#crdEditor .crd-tabs{display:none}
+#crdEditor button{min-height:44px}
+#crdEditor button:disabled{opacity:.52;cursor:default}
+#editCrd{margin-left:auto;background:#ace6ce;color:#103832}
+@media(max-width:1023px){
+ #crdEditor{width:98vw;height:96dvh;max-height:96dvh;padding:10px}
+ #crdEditor .crd-panels{display:block;min-height:0}
+ #crdEditor .crd-tabs{display:flex}
+ #crdEditor .crd-tabs button{flex:1}
+ #crdEditor .crd-tabs button[aria-pressed=true]{background:#086655;color:white}
+ #crdEditor[data-tab=text] .crd-preview{display:none}
+ #crdEditor[data-tab=preview] .crd-pane:not(.crd-preview){display:none}
+ #crdEditor .crd-pane{min-height:56dvh}
+ #crdEditor .crd-preview{max-height:72dvh}
+ #crdEditor textarea{min-height:56dvh}
+}
+@media(max-width:380px){
+ #crdEditor .crd-editor-top{gap:4px}
+ #crdEditor .crd-editor-top button{font-size:14px;padding:0 6px}
+}

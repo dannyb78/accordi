@@ -6,7 +6,7 @@
 
 | Tappa | Condizione di uscita |
 |---|---|
-| M01 Avvio | Documentazione e struttura integrate con tutti i CRD invariati |
+| M01 Avvio · completata | 21 dicembre, 168 CRD trasferiti con blob invariati; Issue #1–6, [cronologia](08_changelog.md). Nessun rilascio |
 | v0.1 Prototipo · accettato | [Campione](https://github.com/dannyb78/accordi/issues/1), [parser e trasposizione](https://github.com/dannyb78/accordi/issues/2), [resa multidispositivo](https://github.com/dannyb78/accordi/issues/3) accettati |
 | v0.2 Visualizzatore · chiusa tecnicamente | [Comandi e trasposizione](https://github.com/dannyb78/accordi/issues/10) verificati in Chromium |
 | v0.3 Catalogo · chiusa e accettata | [Ricerca e apertura](https://github.com/dannyb78/accordi/issues/14) completate e [collaudo locale di Daniele](10_catalogo.md) superato. Prima di pubblicare verificare archivio, licenze, diritti e dati personali e chiedere autorizzazione |
@@ -78,3 +78,6 @@ Bonifica tecnicamente accettata e integrata (#202); pubblicazione indipendente p
 
 ## Riconciliazione 31 dicembre
 D66 #217 integrata e repertorio rev8 pubblicato; #179–181 chiuse senza merge, non riaprono milestone storiche. D71–D72 #218 aperta, D73 #219 Draft. D64–D70: riferimenti nelle Issue pertinenti; D69 #178 valutazione, non implementazione; D70 riserve in [PR #212](https://github.com/dannyb78/accordi/pull/212#issuecomment-8232772975). M01 avvio e M02/M03 consolidamento mantengono ID storici; non attribuire date o dipendenze ulteriori senza evidenza. [Governo](25_governo.md). Nessuna migrazione PMDS.
+
+### Evidenze della linea storica
+Fonti: [cronologia](08_changelog.md), [roadmap storica](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md). v0.6a #43: PR #50/#52/#54, accettazione M01–M03; Preview #57 PR #62, #46 chiusa dopo collaudo Android. v0.6b #55: PR #63/#71/#73/#74/#78/#80/#81, accettazione M01–M04 e Preview collaudata. v0.7 #22/#67: PR #99 e D49, bozze offline #132 distinte. Review UI #136 integrata, pubblicazione distinta. Le sigle M01–M04 ricorrono in piani diversi: qualificarle con il contesto, non fondere gli identificativi. Le date non documentate e le relazioni non dimostrate restano indeterminate.

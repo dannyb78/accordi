@@ -20,20 +20,26 @@
 | v0.8.0 · accettata | D61 (#185, PR #209), pacchetti e raccolte dopo D63 (#12) |
 | v0.8.1 · accettata | PR #210, D57–D59 e RF16 |
 | v0.8.2 · accettata | PR #211, rifiniture lettore e velocità locale. #165, #175 e #177 chiuse |
-| Gestione repertorio · versione da definire | RF15 editor CRD (#164) e conflitti. Importazione singola (#76) distinta. RF21 superato da D63 |
+| M04 Documentazione · completata | PR #212; consolidamento precedente al nuovo riallineamento |
+| v0.8.3 · in corso | RF15 #164, D73, PR #219; progettazione accettata, implementazione e test automatici autorizzati. Importazione #76 distinta. |
+| Playlist con Set · pianificazione da definire | D65 #213, dopo editor; nessuna implementazione autorizzata |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
 ## Backlog vigente
 
-Verifica del 30 dicembre 2026 · 11 Issue aperte.
+Verifica del 31 dicembre 2026 · 15 Issue aperte. Priorità locali, non equivalenti ad autorizzazione.
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
-| Alta | #164 editor CRD | AC05 E01 in corso, versione da definire |
+| Alta | #164 editor CRD | AC05 D73, v0.8.3, PR #219 Draft |
 | Media | #76 importazione singolo CRD | Coordinamento AC01 e AC05, versione da confermare |
 | Media | #166 modalità scura | v0.9 |
+| Media | #213 playlist con Set | D65, dopo editor |
+| Media | #214 timeout playlist-pwa | D67, non bloccante v0.8.3; diagnosi conclusa, facoltà operative da confermare |
+| Bassa | #215 riavvio controllato PWA | D68, valutazione |
+| Molto bassa | #216 Wake Lock Windows background | D70-R01, dopo v1.0 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |
 | Bassa | #132 bozze offline | Evoluzione distinta dal collaudo storico RF12 (M04.4) |
 | Bassa | #168 fullscreen | v0.9 |
@@ -69,3 +75,6 @@ M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza s
 
 ### D63 · Checkpoint storico 29 dicembre 2026
 Bonifica tecnicamente accettata e integrata (#202); pubblicazione indipendente positiva, revisione 4. La successiva chiusura di D61 è riportata nelle milestone.
+
+## Riconciliazione 31 dicembre
+D66 #217 integrata e repertorio rev8 pubblicato; #179–181 chiuse senza merge, non riaprono milestone storiche. D71–D72 #218 aperta, D73 #219 Draft. D64–D70: riferimenti nelle Issue pertinenti; D69 #178 valutazione, non implementazione; D70 riserve in [PR #212](https://github.com/dannyb78/accordi/pull/212#issuecomment-8232772975). M01 avvio e M02/M03 consolidamento mantengono ID storici; non attribuire date o dipendenze ulteriori senza evidenza. [Governo](25_governo.md). Nessuna migrazione PMDS.

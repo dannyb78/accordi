@@ -54,7 +54,7 @@ Verifica del 31 dicembre 2026 · 15 Issue aperte. Priorità locali, non equivale
 ## Dipendenze e verifiche trasversali
 
 - M02 conclusa; #163 chiusa, #137 superata in M03.5. Dettagli nel [piano](20_consolidamento_m02.md). Nessuna anticipazione v0.8 prima di M03.
-- D58 attuata e collaudata. D60 (#178) resta aperta per le impostazioni condivise. Il default della velocità è locale dalla v0.8.2.
+- D58 attuata e collaudata. D60 (#178) resta aperta: D69 autorizza valutazione dei default locali; sincronizzazione rinviata, contratto definitivo e implementazione non autorizzati. Il default della velocità è locale dalla v0.8.2.
 - #41: valutare separazione codice/repertorio, protezione sorgenti, indici, cache e login. Un URL pubblico non equivale ad accesso riservato. D61 non anticipa #41.
 - #98 chiusa in M03.5: mantenere copertura e monitorare benefici e consumo runner. Baseline e misure [storico L31–54](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L31-L54).
 - #75: esportazione singola e completa; importazione da definire. #95 distinta dalle playlist.
@@ -66,7 +66,7 @@ Verifica del 31 dicembre 2026 · 15 Issue aperte. Priorità locali, non equivale
 - Review UI e I01: [storico L215–279](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L215-L279).
 - D56–D61, RF21 e raccordo: [storico L280–311](https://github.com/dannyb78/accordi/blob/370aedc169d4f3985b3bf2bb11fca781e20b987d/docs/06_roadmap.md#L280-L311).
 
-## M03 – Sequenza operativa
+## M03 – Sequenza operativa storica
 
 M03.1 documenti, M03.2 branch e M03.3 PR completate; M03.4 Issue e priorità completata (#195); M03.5 workflow completata (#196); M03.6 audit codice/script/dipendenze completato senza modifiche applicative; M03.7 configurazioni/artefatti verificati, auto-eliminazione branch attivata, esito in STATUS; M03.8 completata e accettata da Daniele (#199 integrata); D62 in decisioni. D63 (#12) precede implementazione D61 (#185), poi RF16 (#165); progettazione D61 parallela; versione da ratificare. #172 chiusa per D56 integrata. #132 mantiene la priorità bassa già documentata. Nessuna cancellazione o implementazione implicita.
 

@@ -55,9 +55,9 @@ Per ogni attività significativa definire:
 
 Raggruppare attività omogenee quando questo riduce iterazioni e consumo di risorse senza aumentare il rischio.
 
-Richiedere conferma ai checkpoint significativi, per decisioni rilevanti e operazioni soggette ad autorizzazione.
+D71: un mandato unitario, più sottoattività autonome, un raccordo conclusivo. Gli specialisti organizzano, accorpano e sequenziano le attività, assumono decisioni tecniche locali, risolvono anomalie circoscritte e proseguono senza conferme intermedie nel perimetro autorizzato.
 
-Evitare conferme intermedie puramente formali.
+Coinvolgere AC00 prima di coinvolgere altri specialisti, per decisioni sostanziali trasversali, variazioni dei requisiti approvati o estensioni del mandato. Restano obbligatorie le autorizzazioni di Daniele per operazioni non già autorizzate.
 
 Distinguere fatti verificati, ipotesi, proposte e decisioni approvate.
 
@@ -95,7 +95,9 @@ Limitare le operazioni manuali richieste a Daniele a quelle necessarie. Fornire 
 
 Consultazione, analisi, ricerca, verifiche in sola lettura e preparazione di bozze sono autonomamente consentite.
 
-Richiedono autorizzazione esplicita, anche cumulativa:
+D71 autorizza gli aggiornamenti documentali minori pertinenti alle sottoattività concluse, inclusi branch, commit e PR necessari, preferibilmente accorpati alla PR del mandato. Non autorizza implicitamente merge, pubblicazione o modifiche strategiche.
+
+Per le altre operazioni richiedono autorizzazione esplicita, anche cumulativa:
 
 - Creazione, modifica o eliminazione di branch.
 - Modifiche ai file e commit.
@@ -233,7 +235,7 @@ Mantenere AGENTS.md indipendente dallo stato contingente delle milestone.
 
 Consolidare progressivamente il lavoro affinché possa essere ripreso da altre chat, modelli o strumenti senza perdita di informazioni.
 
-Al termine delle attività significative riferire ad AC00:
+Al termine del mandato riferire ad AC00, includendo gli aggiornamenti documentali autonomi per eventuale revisione. I checkpoint intermedi restano verificabili ma non richiedono raccordi formali salvo le condizioni D71:
 
 - Obiettivo, perimetro e attività svolte.
 - Stato effettivo del repository.

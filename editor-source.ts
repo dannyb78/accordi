@@ -15,7 +15,7 @@ export function normalizeEditorText(text:string) { return text.replace(/\r\n?|\n
 export function originalCrd(bytes:Uint8Array):OriginalCrd {
   const bom = bytes.length >= 3 && bytes[0]===0xef && bytes[1]===0xbb && bytes[2]===0xbf
   const body = bytes.subarray(bom ? 3 : 0)
-  const raw = new TextDecoder('utf-8',{fatal:true}).decode(body)
+  const raw = new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(body)
   if (raw.includes('\u0000')) throw Error('CRD con byte nullo: modifica non sicura')
   return {bytes:new Uint8Array(bytes),bom,text:normalizeEditorText(raw),lines:linesOf(raw)}
 }
@@ -48,6 +48,17 @@ export function rebuildCrd(base:OriginalCrd,draft:string):Uint8Array {
       matched.set(j,i);i++;j++
     }else if(dp[offset(i+1,j)]>=dp[offset(i,j+1)])i++
     else j++
+  }
+  // Se una riga duplicata ha terminatori diversi e cambia la sua molteplicità,
+  // non è possibile attribuire con certezza il terminatore originale.
+  const groups=new Map<string,Set<string>>()
+  for(const row of before){
+    const group=groups.get(row.text)??new Set<string>()
+    group.add(row.eol);groups.set(row.text,group)
+  }
+  for(const [text,ends] of groups){
+    if(ends.size>1 && before.filter(row=>row.text===text).length!==after.filter(row=>row.text===text).length)
+      throw Error('Righe duplicate con terminatori ambigui: bozza conservata')
   }
   const distribution=new Map<string,number>()
   for(const item of before) if(item.eol) distribution.set(item.eol,(distribution.get(item.eol)??0)+1)

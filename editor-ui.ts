@@ -59,7 +59,7 @@ export function setupCrdEditor(options:{
   right.append(previewTitle,previewMeta,previewWarnings,previewBody)
   panels.append(left,right)
   const actions=document.createElement('div');actions.className='crd-toolbar'
-  const load=button(actions,'Apri versione Git corrente',()=>{void acceptGit()})
+  const load=button(actions,'Apri versione Git corrente',()=>{void reloadGit()})
   const copy=button(actions,'Copia bozza',()=>{
     void navigator.clipboard?.writeText(textarea.value).then(
       ()=>{status.textContent='Bozza copiata negli appunti'},
@@ -87,8 +87,10 @@ export function setupCrdEditor(options:{
     save.disabled=!base||!dirty()||busy||blocked||uncertain||!options.allowed()
     load.hidden=!pending && !blocked
     check.hidden=!uncertain
+    load.disabled=busy||!options.allowed()||uncertain
+    check.disabled=busy||!options.allowed()
     copy.hidden=!base
-    textarea.readOnly=!base||busy
+    textarea.readOnly=!base||busy||uncertain
   }
   function preview(){
     if(!base||!song)return
@@ -103,6 +105,9 @@ export function setupCrdEditor(options:{
     refresh()
   }
   textarea.addEventListener('input',preview)
+  window.addEventListener('online',refresh)
+  window.addEventListener('offline',refresh)
+  dialog.addEventListener('focusin',refresh)
   async function loadGit(ref:SongRef,snapshotRaw:string){
     busy=true;base=undefined;pending=undefined;blocked=false;uncertain=false
     status.textContent='Acquisizione sorgente Git e verifica identità…';refresh()
@@ -115,6 +120,16 @@ export function setupCrdEditor(options:{
       }else await acceptGit()
     }catch(error){status.textContent=error instanceof Error?error.message:'Sorgente Git non disponibile'}
     finally{busy=false;refresh()}
+  }
+  async function reloadGit(){
+    if(busy)return
+    if(pending){await acceptGit();return}
+    if(!base||!options.allowed())return
+    busy=true;refresh()
+    try{pending=await acquireGitCrd(options.request,base.ref,textarea.value)}
+    catch(error){status.textContent=error instanceof Error?error.message:'GitHub non disponibile'}
+    finally{busy=false;refresh()}
+    if(pending)await acceptGit()
   }
   async function acceptGit(){
     if(!pending)return
@@ -157,7 +172,7 @@ export function setupCrdEditor(options:{
     try{
       const remote=await acquireGitCrd(options.request,original.ref,textarea.value)
       const desired=rebuildCrd(original.original,textarea.value)
-      if(remote.path===original.path && sameCrd(remote.bytes,desired)){
+      if(remote.path===original.path && remote.configuration===original.configuration && sameCrd(remote.bytes,desired)){
         uncertain=false;blocked=false;base=remote;textarea.value=remote.original.text
         overlay.set(identity(original.ref),{raw:remote.original.text,gitSha:remote.blobSha,
           revision:JSON.stringify(options.repertoire.identity())})

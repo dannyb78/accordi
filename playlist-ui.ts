@@ -552,5 +552,11 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       onSession()
     }
   }
-  return {show,active,saveMusic,simulation,blocksRepertoireActivation:()=>!!draft || busy,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
+  const editorAllowed=()=>live && active() && navigator.onLine
+  async function requestCrd(endpoint:string,body?:string) {
+    if(!editorAllowed())throw Error('Sessione amministrativa non disponibile')
+    return store.repositoryRequest(endpoint,body)
+  }
+  return {show,active,saveMusic,simulation,requestCrd,editorAllowed,
+    blocksRepertoireActivation:()=>!!draft || busy,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
 }

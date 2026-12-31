@@ -95,7 +95,7 @@ export function setupCrdEditor(options:{
   function preview(){
     if(!base||!song)return
     const values=metadata(song.path,textarea.value)
-    const display={...song,...values}
+    const display={...song,artist:undefined,key:undefined,...values}
     const result=renderCrd(previewBody,display,textarea.value,0,options.notation())
     previewTitle.textContent=result.title
     previewMeta.textContent=[display.artist,display.key].filter(Boolean).join(' · ')
@@ -227,8 +227,8 @@ export function setupCrdEditor(options:{
       overlay.delete(key)
       return resolved
     }
-    if(resolved.raw===data.raw){overlay.delete(key);return resolved}
-    return {...resolved,raw:data.raw,song:{...resolved.song,...metadata(resolved.song.path,data.raw)}}
+    if(resolved.raw.replace(/\r\n?|\n/g,'\n')===data.raw){overlay.delete(key);return resolved}
+    return {...resolved,raw:data.raw,song:{...resolved.song,artist:undefined,key:undefined,...metadata(resolved.song.path,data.raw)}}
   }
   return {open,get,opened:()=>dialog.open,dirty}
 }

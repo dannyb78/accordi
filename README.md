@@ -23,6 +23,7 @@ Per aggiunte e rinomine seguire il [contratto dei dati](docs/03_data_model.md) e
 
 ## Documentazione
 
+- [Governo, ruoli e continuità](docs/25_governo.md).
 - [Stato operativo e checkpoint](docs/STATUS.md).
 - [Bonifica CRD, prompt riutilizzabile e baseline incrementale](docs/24_bonifica_crd.md).
 

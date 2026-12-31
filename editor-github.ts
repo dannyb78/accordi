@@ -1,5 +1,5 @@
 import type { SongRef } from './collections'
-import { originalCrd, rebuildCrd, sameCrd, type OriginalCrd } from './editor-source'
+import { originalCrd, rebuildCrd, sameCrd, type OriginalCrd } from './editor-source.ts'
 
 export type GitRequest = (endpoint:string,body?:string)=>Promise<any>
 export type GitCrd = Readonly<{

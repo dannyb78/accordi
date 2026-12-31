@@ -1,8 +1,15 @@
 # STATUS · Stato operativo AC00
 
-Aggiornamento 30 dicembre 2026. Verificare sempre lo stato live prima di operare.
+Aggiornamento 31 dicembre 2026. Verificare sempre lo stato live prima di operare.
 
-## Baseline
+## Checkpoint corrente
+- Main e5c0abf4; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
+- Produzione applicativa v0.8.2 invariata. AC05 D73 #164, PR #219 Draft: E01–E02 accettate, E03–E04 ed E05 automatico autorizzati; esclusi merge, pubblicazione e scritture reali CRD per test.
+- D71–D72 ratificate, PR #218 aperta. D67 #214 diagnosi conclusa, facoltà operative da confermare. [Governo e mandati](25_governo.md).
+- PM D45 riallineamento documentale autorizzato; nessuna migrazione PMDS. Le sezioni successive conservano il checkpoint storico del 30 dicembre, non prevalgono su questo quadro.
+
+
+## Baseline storica 30 dicembre
 - Produzione v0.8.2 · [PR #211](https://github.com/dannyb78/accordi/pull/211), revisione applicativa `14d753ae12665ace24b7e384365801d66402580d`. [Pubblicazione](https://github.com/dannyb78/accordi/actions/runs/52773231719) riuscita al secondo tentativo. [App ufficiale](https://dannyb78.github.io/accordi/).
 - Main rilevata prima di M04 `f6f75eabd88de46eeb6615bca043ce6f5bb32f25`. Rispetto alla revisione applicativa varia solo preferences.json.
 - Repertoire-data `bc02eb4bc81dbcc1d264d27506e3b6bb9025cd30`, schema 2 revisione 7, due pacchetti, quattro raccolte, 262 brani.
@@ -14,7 +21,7 @@ M02 conclusa tecnicamente e funzionalmente; I08 accettata; riserva #137 superata
 ## M03 · verifica conclusiva
 M03.1 completata (#194 integrata, CI 52306343744 positiva). M03.2–M03.3 completate: 135 → 17 → 6 branch, 129 eliminati con lease SHA e verifica remota; #186/#184/#183/#156 chiuse senza merge. PR #101/#179/#180/#181 preservate. M03.4: #172 chiusa, #165 alta, #98 riallineata alla CI corrente; consolidamento #195 integrato. M03.5 completata (#196); #137/#98 chiuse e 16 Issue aperte riconciliate. M03.6 audit statico completato: 88 file tecnici, 23 Markdown, quattro dipendenze dirette utilizzate, 29 file packaging allineati; nessuna modifica applicativa, conservati strumenti R3, nessuna nuova regressione. M03.7: eliminazione automatica head branch attivata da Daniele e verificata via API; tre residui #195–197 eliminati con lease, sei branch preservati, quattro PR aperte. Tre workflow attivi invariati, due artefatti Pages a scadenza automatica, nessuna Release. #198 integrata (fa60f86), CI 52352962577 positiva, auto-eliminazione confermata. D62 ruleset attivo verificato, salvataggi e propagazione D24 positivi secondo collaudo Daniele; commit playlist/preferenze verificati. Protezioni classiche non leggibili via API (403); tag non verificabili via connettore. M03.8: confronto dalla chiusura M02 fino a #198 limitato a documentazione e CI; successivi due commit dati utente preservati. Sei branch, quattro PR, 16 Issue. M03 accettata da Daniele e #199 integrata; auto-eliminazione verificata. Verifica pipeline repertorio con D62 positiva (vedi collaudo). Nessuna pubblicazione.
 
-## Backlog e ripresa
+## Backlog e ripresa storici (30 dicembre)
 - D63 (#12) e D61 (#185, v0.8.0) concluse. v0.8.1 (#210) e v0.8.2 (#211) accettate. Daniele conferma per v0.8.2 tutte le verifiche su Motorola Edge 60 Neo (12/12) e Samsung Tab S9 FE (12/12). #165, #175 e #177 chiuse.
 - Prossimo checkpoint AC05 · E01, progettazione funzionale dell’[editor CRD #164](https://github.com/dannyb78/accordi/issues/164), priorità alta. Presentare ad AC00 specifiche e criteri di accettazione. Versione e implementazione da autorizzare. [Backlog vigente](06_roadmap.md#backlog-vigente).
 - [Lettore](04_ui_ux.md#v082--rifiniture-lettore) e [velocità locale](18_preferenze.md#v082--default-locale-della-velocità). Aggiornare tutti i client prima di salvare velocità 1–4. D60 (#178) resta aperta. Riavvio automatico da valutare separatamente.

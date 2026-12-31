@@ -37,3 +37,28 @@ Le decisioni restano nelle fonti originali; questo raccordo identifica precedenz
 | D73 | [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250983733), [#219](https://github.com/dannyb78/accordi/pull/219) | E01–E02 accettate, E03–E04/E05 automatico autorizzati; esclusioni vigenti |
 
 Audit delle facoltà: verificati direttamente i corpi delle Issue #164, #178, #213–216 e i commenti #164, #178, #212, #214, #217. Le descrizioni storiche #164 e #178 non sono aggiornate ma i commenti successivi espliciti prevalgono. Nessuna modifica alle Issue operative in questo blocco. Nessun mandato nuovo dedotto da priorità o stato PR.
+
+## Audit documentale finale (autovalutazione AC00, non prova indipendente)
+Protocollo: [PM D45, matrice RA](https://github.com/dannyb78/project-monitor/blob/50ee01b61a5c4ce80b76d50546bbbd8f145fdf1c/docs/metodo/candidato-d44/04-audit-ricostruibilita.md). Fonti alla baseline main e5c0abf4 e candidato PR #220, salvo PR e commenti indicati. P = parziale, V = riscontro documentale presente, NE = prova non eseguita; non sono esiti di certificazione.
+| ID | Esito | Fonte e limite | Severità residua |
+|---|---|---|---|
+| RA01 | P | 00_project, presente documento; incarichi storici AC04/06/07 incompleti | Alta |
+| RA02 | V | AGENTS, #218, D73; Daniele autorità | — |
+| RA03 | P | #164 e #214; D67 operativo non ratificato nella fonte | Critica per atti non autorizzati |
+| RA04 | V | STATUS, #217/#219; esecuzione distinta da accettazione e deploy | — |
+| RA05 | V | 05_decisions, raccordo D64–73 e fonti collegate | — |
+| RA06 | V | 06_roadmap, 08_changelog e storico 370aedc | — |
+| RA07 | P | roadmap e mandati; dipendenze storiche non tutte esplicite | Media |
+| RA08 | P | quadro ruoli; nessun mandato attivo dedotto per ruoli storici | Alta |
+| RA09 | P | #217, STATUS; conteggio snapshot indipendente mancante | Media |
+| RA10 | V | STATUS e presente raccordo | — |
+| RA11 | P | fonti GitHub accessibili; ACL ulteriori non verificate | Alta |
+| RA12 | V | tabella mandati e limiti; D67 bloccato per scritture | — |
+| RA13 | V | divergenze #164/#178, ruoli e checkpoint storici dichiarate | — |
+| RA14 | NE | nessuna nuova successione Master in questo mandato | Critica prima di nuovo governo |
+| RA15 | V | regola esplicita, #217/#219 e D73 distinti | — |
+| RA16 | P | classificazione A–D documentata; RP01–08 non provati indipendentemente | Media |
+| RA17 | NE | prova senza cronologia da affidare a ricostruttore indipendente autorizzato | Alta |
+| RA18 | NE | accettazione prova non disponibile | Alta |
+
+Raccordo AGENTS: confronto diretto con #218 head cbf9cb2. D71, facoltà e continuità compatibili; mancano classificazione A–D esplicita, successione Master con validazione e distinzione consultazione/delega. Presenti qui come integrazione metodologica autorizzata; inserire rinvio in AGENTS dopo coordinamento #218, senza sovrascrivere il suo candidato. Nessuna modifica alle istruzioni delle chat dichiarata eseguita. PMDS e software non verificati: MP01–06 non eseguiti, nessuna migrazione.

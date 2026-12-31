@@ -43,3 +43,8 @@ test('E02: splitting deterministico di righe e fine file',()=>{
   assert.equal(linesOf('').length,0)
   assert.equal(sameCrd(encoder.encode('a'),encoder.encode('b')),false)
 })
+
+test('CP04: blocca eliminazione ambigua di duplicati con EOL diversi',()=>{
+  const base=originalCrd(encoder.encode('A\r\nA\nB'))
+  assert.throws(()=>rebuildCrd(base,'A\nB'),/ambigui/)
+})

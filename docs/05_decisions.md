@@ -211,3 +211,12 @@ Daniele ratifica A–G e autorizza P01/P02 limitatamente a progettazione contrat
 - D57–D59 e RF16 attuate nelle PR #210 e #211. Per D58 valgono selezione 1–60 px/s, centro 10, default iniziale 15 e conservazione dei valori storici 61–90 fino a modifica esplicita. Il valore esplicito del brano prevale sul default locale anche se coincidente. [Preferenze](18_preferenze.md).
 - D60 resta aperta (#178). La v0.8.2 anticipa solo il default locale della velocità.
 - Per RF15 prevale sulla priorità storica di D25 la [conferma della priorità alta](https://github.com/dannyb78/accordi/issues/164#issuecomment-8170309517). Mandato AC05 limitato a E01. #76 resta a priorità media.
+
+
+## D71 · Autonomia operativa specialistica · 31 dicembre 2026
+
+Approvata da Daniele. Mandato unitario, sottoattività autonome, raccordo conclusivo; coordinamento preventivo AC00 per coinvolgimento di altri specialisti, decisioni trasversali o estensioni del mandato. Aggiornamenti documentali minori autorizzati, da rendicontare nel raccordo finale. Regole operative in AGENTS.md. Autorizzazioni di implementazione, integrazione, pubblicazione ed escalation non implicitamente estese.
+
+## D72 · Editor CRD v0.8.3, contratto E02.2 · 31 dicembre 2026
+
+Daniele approva CT01–CT13 e CE01–CE18 + CP01–CP15 (33 criteri), inclusa la riserva di concorrenza multi-file: Contents API con blob SHA e controlli registri prima/dopo, senza garanzia atomica CRD+registri; riesaminare prima di introdurre operazioni sui registri. Conservazione byte, gestione snapshot obsoleto, overlay volatile condizionato alla fattibilità e distinzione salvataggio/distribuzione approvati. AC05 autorizzata a completare E02.3–E02.4 autonomamente con tracciabilità dei criteri originari e riallineamento baseline D66. Issue #164 alta; E03 non autorizzata, #76 fase successiva. Nessun test implementativo eseguito.

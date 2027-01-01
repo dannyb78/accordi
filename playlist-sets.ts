@@ -37,7 +37,7 @@ function validateV2(data: unknown): asserts data is PlaylistDocumentV2 {
       for (const ref of set.songs) {
         fields(ref, ['collectionId','songId'])
         for (const key of [ref.collectionId,ref.songId])
-          if (typeof key !== 'string' || !/^\\S+$/u.test(key) || [...key].length > 128)
+          if (typeof key !== 'string' || !/^\S+$/u.test(key) || [...key].length > 128)
             throw Error('Riferimento non valido')
       }
     }

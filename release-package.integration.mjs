@@ -92,8 +92,14 @@ with ZipFile(sys.argv[1]) as z:
       })
       await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok)})
       const url='http://127.0.0.1:'+server.address().port+'/'
+      const closeServer=()=>new Promise((ok,fail)=>{
+        server.close(error=>error?fail(error):ok())
+        server.closeAllConnections()
+      })
+      const stage=label=>console.log('PK-BROWSER:',variant,label)
       let browser
       try {
+        stage('avvio Chromium')
         browser=await chromium.launch({executablePath:process.env.CHROMIUM || chromium.executablePath(),headless:true})
         const context=await browser.newContext()
         // La sola fixture simula rete repertorio indisponibile, senza chiamate esterne.
@@ -129,6 +135,7 @@ with ZipFile(sys.argv[1]) as z:
             await firstButton(p).waitFor()
           }
         }
+        stage('verifica raccolte online')
         await verifyCollections(page)
         await assertIdentity(page)
         for(const name of ['avvisi.txt','sorgenti.zip']) {
@@ -137,20 +144,27 @@ with ZipFile(sys.argv[1]) as z:
           assert.equal(response.status(),200)
           assert.equal(sha256(await response.body()),release.files[name])
         }
+        stage('chiusura pagina e passaggio offline')
         await page.close()
         await context.setOffline(true)
-        await new Promise(ok=>server.close(ok))
+        stage('arresto server HTTP')
+        await closeServer()
+        stage('server fermo; riapertura offline')
         const offline=await context.newPage()
         const response=await offline.goto(url)
         assert.ok(response?.ok())
         assert.ok(await offline.evaluate(()=>!!navigator.serviceWorker.controller))
         await offline.getByText('Disponibile offline',{exact:true}).waitFor({timeout:20000})
         await assertIdentity(offline)
+        stage('verifica raccolte offline')
         await verifyCollections(offline)
         await firstButton(offline).click()
         assert.equal(await offline.locator('h1').innerText(),firstSong.title)
         console.log('PK-BROWSER OK:',variant,'avvisi e sorgenti online; avvio da worker e brano fallback offline con server fermo')
-      } finally {await browser?.close();if(server.listening)await new Promise(ok=>server.close(ok))}
+      } finally {
+        stage('chiusura risorse')
+        try {await browser?.close()} finally {if(server.listening)await closeServer()}
+      }
     }
   } finally {fs.rmSync(tmp,{recursive:true,force:true})}
 }

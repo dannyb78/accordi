@@ -91,6 +91,7 @@ export function rebuildCrd(base:OriginalCrd,draft:string):Uint8Array {
   }
   // Nessun aggiustamento implicito di spazi, commenti, direttive o BOM.
   const encoded=new TextEncoder().encode(output.map(row=>row.text+row.eol).join(''))
+  if(encoded.length+(base.bom?3:0)>1024*1024)throw Error('CRD troppo grande per la verifica Git')
   const result=new Uint8Array(encoded.length+(base.bom?3:0))
   if(base.bom)result.set([0xef,0xbb,0xbf])
   result.set(encoded,base.bom?3:0)

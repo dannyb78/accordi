@@ -444,6 +444,8 @@ if(lists && typeof PLAYLIST_ADMIN!=='undefined' && PLAYLIST_ADMIN && typeof LIVE
     if(resolved) {stop();crdEditor?.open(current,resolved)}
   }
   chordToggle.addEventListener('click',refreshTools)
+  window.addEventListener('online',refreshTools)
+  window.addEventListener('offline',refreshTools)
   refreshTools()
 }
 // La demo senza menu mantiene il comando nella barra della vista corrente.

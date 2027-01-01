@@ -61,3 +61,8 @@ test('CP04: sostituzione di più righe ambigua con EOL misti è bloccata',()=>{
   const base=originalCrd(encoder.encode('A\r\nB\rC\nD'))
   assert.throws(()=>rebuildCrd(base,'A\nX\nD'),/ambigui/)
 })
+
+test('CP04: limite in byte UTF-8 prima della scrittura, non solo in caratteri',()=>{
+  const base=originalCrd(encoder.encode('A'))
+  assert.throws(()=>rebuildCrd(base,'è'.repeat(600000)),/troppo grande/)
+})

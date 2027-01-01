@@ -73,7 +73,8 @@ export function setupCrdEditor(options:{
   auth.prepend(token);auth.hidden=true
   const connection=document.createElement('p');connection.setAttribute('role','status')
   const copy=button(actions,'Copia bozza',()=>{
-    void navigator.clipboard?.writeText(textarea.value).then(
+    if(!navigator.clipboard){textarea.focus();textarea.select();status.textContent='Seleziona e copia il testo della bozza';return}
+    void navigator.clipboard.writeText(textarea.value).then(
       ()=>{status.textContent='Bozza copiata negli appunti'},
       ()=>{textarea.focus();textarea.select();status.textContent='Seleziona e copia il testo della bozza'}
     )
@@ -151,7 +152,7 @@ export function setupCrdEditor(options:{
       pending=data
       if(data.snapshotDiffers){
         textarea.value=snapshotRaw
-        status.textContent='Il repertorio visualizzato differisce da GitHub. Apri consapevolmente la versione corrente per modificarla.'
+        status.textContent='Il repertorio visualizzato differisce da GitHub (anche nei terminatori di riga). Apri consapevolmente la versione corrente per modificarla.'
       }else await acceptGit()
     }catch(error){blocked=true;status.textContent=error instanceof Error?error.message:'Sorgente Git non disponibile'}
     finally{busy=false;refresh()}
@@ -203,7 +204,7 @@ export function setupCrdEditor(options:{
         status.textContent='Esito non confermato: '+result.message+'. Non ripetere il salvataggio.'
       }
     }catch(error){
-      blocked=true
+      blocked=options.allowed()
       status.textContent=error instanceof Error?error.message:'Salvataggio bloccato; bozza conservata'
     }finally{busy=false;refresh()}
   }

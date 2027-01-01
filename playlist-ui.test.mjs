@@ -103,6 +103,70 @@ async function mock(page) {
   return state
 }
 
+// D65: fixture v2 su API interamente intercettata, senza modificare i casi v1.
+async function checkSets(width) {
+  const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:'block',acceptDownloads:true})
+  page.setDefaultTimeout(5000)
+  page.on('pageerror',err=>{throw err})
+  await page.addInitScript(fake)
+  const state = await mock(page)
+  const original = JSON.parse(snapshot).playlists[0]
+  const ids = Array.from({length:3},()=>crypto.randomUUID())
+  const doc = {version:2,playlists:[{id:original.id,title:'D65 sintetica',sets:[
+    {id:ids[0],title:'Primo',songs:[ref(0),ref(2)]},
+    {id:ids[1],title:'Vuoto',songs:[]},
+    {id:ids[2],title:'Ultimo',songs:[ref(1),ref(0)]}
+  ]}]}
+  state.doc = JSON.stringify(doc)
+  const click = name=>page.getByRole('button',{name,exact:true}).click()
+  const checkText = text=>page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor()
+  try {
+    await page.goto(secure)
+    await click('Impostazioni')
+    await page.fill('#lists input[type=password]',token)
+    await click('Accedi')
+    await checkText('Sessione attiva')
+    await click('Playlist')
+    await click('D65 sintetica · 4')
+    await page.locator('#lists button').filter({hasText:'Prima luce'}).first().click()
+    await values(page,-2,35)
+    await click('Successivo ›')
+    await checkText('3 / 4')
+    await values(page,3,15)
+    await click('Successivo ›')
+    await checkText('4 / 4')
+    await values(page,-2,35)
+    await page.click('#back')
+    await page.locator('[data-set-id="'+ids[2]+'"]').waitFor()
+    assert.equal(await page.evaluate(()=>document.activeElement?.dataset.setId),ids[2])
+    const download = page.waitForEvent('download')
+    await click('Esporta playlist')
+    const file = await download
+    const exported = JSON.parse(fs.readFileSync(await file.path(),'utf8'))
+    assert.deepEqual(exported,doc)
+    assert.equal(state.puts,0)
+    await click('Modifica')
+    const sections = page.locator('#lists section')
+    await sections.nth(0).getByRole('button',{name:'↓',exact:true}).last().click()
+    await sections.nth(1).locator('input').fill('Intermedio')
+    await sections.nth(1).getByRole('button',{name:'Set ↓',exact:true}).click()
+    await click('Nuovo Set')
+    await sections.last().getByRole('button',{name:'Elimina Set',exact:true}).click()
+    await click('Conferma eliminazione')
+    await click('Salva')
+    await click('Conferma salvataggio')
+    await checkText('Salvataggio confermato')
+    const saved = JSON.parse(state.doc)
+    assert.deepEqual(saved.playlists[0].sets.map(s=>s.id),[ids[0],ids[2],ids[1]])
+    assert.deepEqual(saved.playlists[0].sets.map(s=>s.songs),[[ref(0)],[ref(1),ref(0)],[ref(2)]])
+    assert.equal(saved.playlists[0].sets[2].title,'Intermedio')
+    assert.equal(state.puts,1)
+    assert.equal(state.music.puts,0)
+    assert.ok(!(await page.evaluate(()=>JSON.stringify([localStorage,sessionStorage,history.state]))).includes(token))
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  } finally { await page.close() }
+}
+
 async function check(width,mode) {
   const page = await browser.newPage({viewport:{width,height:800},serviceWorkers:mode==='api'?'block':'allow'})
   page.setDefaultTimeout(4000)
@@ -523,6 +587,7 @@ async function checkMusic(width,web) {
 }
 try {
   await embedded()
+  for (const width of [360,768,1280]) { await checkSets(width); console.log(width,'D65 Set API OK') }
   for (const width of [360,768,1280]) {
     await checkMusic(width,false)
     await checkMusic(width,true)

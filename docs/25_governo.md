@@ -104,4 +104,4 @@ Piano e facoltà residue: [D73](AC05_D73_editor_crd.md).
 
 
 ## D73 — Accettazione T05 e facoltà residue
-D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD. Esclusi modifiche applicative, merge e pubblicazione. T06 15/21 PASS, 2 anomalie, 4 non acquisiti; R01–R03 aperte, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).
+D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD (ora conclusa). Esclusi modifiche applicative, merge e pubblicazione. T06 collaudo concluso: 19/21 PASS, 2 anomalie, 0 non acquisiti; proposta AC00 di accettazione funzionale v0.8.3 con riserve non bloccanti, pronuncia Daniele ancora da acquisire; R01–R03 aperte, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).

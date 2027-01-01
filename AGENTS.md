@@ -19,7 +19,7 @@ Utilizzare l'italiano per coordinamento, documentazione, Issue, PR e messaggi di
 Prima di iniziare o riprendere un'attività:
 
 - Consultare README.md, AGENTS.md e docs/STATUS.md se presente nel branch effettivo.
-- Acquisire decisioni, requisiti, roadmap e Issue pertinenti al mandato. Consultare selettivamente le sezioni e i documenti specialistici necessari, secondo l'indice README; ampliare l'analisi quando dipendenze, rischio o divergenze lo richiedono. Non omettere verifiche obbligatorie.
+- Acquisire le decisioni, i requisiti, la roadmap e le Issue pertinenti al mandato, tramite fonti competenti e riferimenti puntuali. Distinguere presa in carico (quadro necessario), prosecuzione (variazioni pertinenti), ripresa (checkpoint e delta) e successione (ricostruzione dalle fonti). Consultare selettivamente le sezioni necessarie; ampliare l'analisi quando dipendenze, rischio o divergenze lo richiedono. Non omettere verifiche obbligatorie.
 - Verificare branch, commit, PR e stato effettivo del repository.
 - Acquisire mandato, autorizzazioni e ultimo checkpoint verificato.
 - Segnalare eventuali divergenze tra documentazione, repository e informazioni ricevute.
@@ -55,9 +55,9 @@ Per ogni attività significativa definire:
 
 Raggruppare attività omogenee quando questo riduce iterazioni e consumo di risorse senza aumentare il rischio.
 
-Richiedere conferma ai checkpoint significativi, per decisioni rilevanti e operazioni soggette ad autorizzazione.
+D71: un mandato unitario, più sottoattività autonome, un raccordo conclusivo. Gli specialisti organizzano, accorpano e sequenziano le attività, assumono decisioni tecniche locali, risolvono anomalie circoscritte e proseguono senza conferme intermedie nel perimetro autorizzato.
 
-Evitare conferme intermedie puramente formali.
+Coordinare preventivamente con AC00 nuove assegnazioni ad altri specialisti, interferenze significative, decisioni sostanziali trasversali, variazioni dei requisiti approvati o estensioni del mandato. Consultazioni tecniche pertinenti, senza assegnazioni o scritture, sono autonome. Per le decisioni riservate interne al mandato rivolgersi direttamente all'autorità competente, informando AC00 se vi sono impatti trasversali. Una domanda non è una nuova assegnazione; sospendere solo l'atto privo di facoltà. Restano obbligatorie le autorizzazioni di Daniele per operazioni non già autorizzate.
 
 Distinguere fatti verificati, ipotesi, proposte e decisioni approvate.
 
@@ -95,7 +95,9 @@ Limitare le operazioni manuali richieste a Daniele a quelle necessarie. Fornire 
 
 Consultazione, analisi, ricerca, verifiche in sola lettura e preparazione di bozze sono autonomamente consentite.
 
-Richiedono autorizzazione esplicita, anche cumulativa:
+D71 autorizza gli aggiornamenti documentali minori pertinenti alle sottoattività concluse, inclusi branch, commit e PR necessari, preferibilmente accorpati alla PR del mandato. Non autorizza implicitamente merge, pubblicazione o modifiche strategiche.
+
+Per le altre operazioni richiedono autorizzazione esplicita, anche cumulativa:
 
 - Creazione, modifica o eliminazione di branch.
 - Modifiche ai file e commit.
@@ -233,7 +235,7 @@ Mantenere AGENTS.md indipendente dallo stato contingente delle milestone.
 
 Consolidare progressivamente il lavoro affinché possa essere ripreso da altre chat, modelli o strumenti senza perdita di informazioni.
 
-Al termine delle attività significative riferire ad AC00:
+Al termine del mandato riferire ad AC00, includendo gli aggiornamenti documentali autonomi per eventuale revisione. I checkpoint intermedi restano verificabili ma non richiedono raccordi formali salvo le condizioni D71:
 
 - Obiettivo, perimetro e attività svolte.
 - Stato effettivo del repository.
@@ -250,3 +252,5 @@ Al termine delle attività significative riferire ad AC00:
 Non affidare informazioni essenziali esclusivamente alla memoria delle conversazioni.
 
 In caso di sospensione o cambio di chat, riprendere dall'ultimo checkpoint verificato, preservando il lavoro e le autorizzazioni già acquisite.
+
+Per classificazione delle richieste, consultazione/delega e successione dei ruoli applicare [Governo e continuità](docs/25_governo.md). La validazione di Daniele precede la ripresa del governo da parte di un nuovo Master; i mandati già autorizzati restano validi.

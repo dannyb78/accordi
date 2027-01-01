@@ -1,8 +1,18 @@
 # STATUS · Stato operativo AC00
 
-Aggiornamento 30 dicembre 2026. Verificare sempre lo stato live prima di operare.
+Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
-## Baseline
+## Checkpoint corrente
+- D67 (1 gennaio 2027): Daniele accetta senza riserve il candidato diagnostico #224, integrato in a2dc99d3b1adb7acb91624c0086faf7aa64d5e74. Autorizzazione operativa #214 commento 8282040847; C01–C07 accettati, T02 non necessario; CI 53151644006 positiva. Il timeout originario resta osservazione esterna al mandato, da rivalutare solo in caso di recidiva; nessuna dichiarazione di causa dimostrata. Mandato AC03 concluso, facoltà operative esaurite. Le precedenti formulazioni di sola lettura sono storiche. #223 in rivalidazione; #219 invariata, nessun merge o pubblicazione autorizzati.
+- Le voci successive del checkpoint precedente sono storiche per D67 e D51; #222 integrata, #219 Ready.
+- Baseline precedente D45: main `2bc44c9023d35fa13e09b3381045852920aa6cda`. PM D51: adozione sperimentale metodologica autorizzata; raccordo documentale di AC00 in candidato separato, senza modifica ai mandati. AC05 #219 Draft verificata al commit `755a6ac31edbd35a0664662d373be6b19a908624`; nessuna accettazione tecnica inferita. Fonti e facoltà nel [governo](25_governo.md#d51--adozione-sperimentale-del-metodo-gestionale-1-gennaio-2027).
+- Baseline verificata post-merge acaa5228; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
+- Produzione applicativa v0.8.2 invariata. AC05 D73 #164, PR #219 Draft: E01–E02 accettate, E03–E04 ed E05 automatico autorizzati; esclusi merge, pubblicazione e scritture reali CRD per test.
+- D71–D72 ratificate e integrate (#218, 523aadf0); #220 integrata (acaa5228), CI 52988097810 positiva. D67 #214 diagnosi conclusa; nessuna nuova facoltà operativa autorizzata. [Governo e mandati](25_governo.md).
+- PM D45 riallineamento integrato; audit indipendente accettato da Daniele il 31 dicembre con riserve non bloccanti. Consolidamento finale autorizzato, nessuna migrazione PMDS o pubblicazione applicativa. Le sezioni successive conservano il checkpoint storico del 30 dicembre, non prevalgono su questo quadro.
+
+
+## Baseline storica 30 dicembre
 - Produzione v0.8.2 · [PR #211](https://github.com/dannyb78/accordi/pull/211), revisione applicativa `14d753ae12665ace24b7e384365801d66402580d`. [Pubblicazione](https://github.com/dannyb78/accordi/actions/runs/52773231719) riuscita al secondo tentativo. [App ufficiale](https://dannyb78.github.io/accordi/).
 - Main rilevata prima di M04 `f6f75eabd88de46eeb6615bca043ce6f5bb32f25`. Rispetto alla revisione applicativa varia solo preferences.json.
 - Repertoire-data `bc02eb4bc81dbcc1d264d27506e3b6bb9025cd30`, schema 2 revisione 7, due pacchetti, quattro raccolte, 262 brani.
@@ -14,7 +24,7 @@ M02 conclusa tecnicamente e funzionalmente; I08 accettata; riserva #137 superata
 ## M03 · verifica conclusiva
 M03.1 completata (#194 integrata, CI 52306343744 positiva). M03.2–M03.3 completate: 135 → 17 → 6 branch, 129 eliminati con lease SHA e verifica remota; #186/#184/#183/#156 chiuse senza merge. PR #101/#179/#180/#181 preservate. M03.4: #172 chiusa, #165 alta, #98 riallineata alla CI corrente; consolidamento #195 integrato. M03.5 completata (#196); #137/#98 chiuse e 16 Issue aperte riconciliate. M03.6 audit statico completato: 88 file tecnici, 23 Markdown, quattro dipendenze dirette utilizzate, 29 file packaging allineati; nessuna modifica applicativa, conservati strumenti R3, nessuna nuova regressione. M03.7: eliminazione automatica head branch attivata da Daniele e verificata via API; tre residui #195–197 eliminati con lease, sei branch preservati, quattro PR aperte. Tre workflow attivi invariati, due artefatti Pages a scadenza automatica, nessuna Release. #198 integrata (fa60f86), CI 52352962577 positiva, auto-eliminazione confermata. D62 ruleset attivo verificato, salvataggi e propagazione D24 positivi secondo collaudo Daniele; commit playlist/preferenze verificati. Protezioni classiche non leggibili via API (403); tag non verificabili via connettore. M03.8: confronto dalla chiusura M02 fino a #198 limitato a documentazione e CI; successivi due commit dati utente preservati. Sei branch, quattro PR, 16 Issue. M03 accettata da Daniele e #199 integrata; auto-eliminazione verificata. Verifica pipeline repertorio con D62 positiva (vedi collaudo). Nessuna pubblicazione.
 
-## Backlog e ripresa
+## Backlog e ripresa storici (30 dicembre)
 - D63 (#12) e D61 (#185, v0.8.0) concluse. v0.8.1 (#210) e v0.8.2 (#211) accettate. Daniele conferma per v0.8.2 tutte le verifiche su Motorola Edge 60 Neo (12/12) e Samsung Tab S9 FE (12/12). #165, #175 e #177 chiuse.
 - Prossimo checkpoint AC05 · E01, progettazione funzionale dell’[editor CRD #164](https://github.com/dannyb78/accordi/issues/164), priorità alta. Presentare ad AC00 specifiche e criteri di accettazione. Versione e implementazione da autorizzare. [Backlog vigente](06_roadmap.md#backlog-vigente).
 - [Lettore](04_ui_ux.md#v082--rifiniture-lettore) e [velocità locale](18_preferenze.md#v082--default-locale-della-velocità). Aggiornare tutti i client prima di salvare velocità 1–4. D60 (#178) resta aperta. Riavvio automatico da valutare separatamente.

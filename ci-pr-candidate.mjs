@@ -33,12 +33,16 @@ export function current(root,c){
   const now=remoteCandidate(root,c.pr)
   need(['base','head','merge'].every(k=>now[k]===c[k]),'Main o candidato PR cambiato: rivalidare')
 }
-function prepare(root,event,manualPR,eventSHA){
+export function prepare(root,event,manualPR,eventSHA){
   need(sha.test(eventSHA),'SHA evento non valido')
   if(event.pull_request){
     const p=event.pull_request
     need(p.base.ref==='main' && prNo.test(String(event.number)), 'PR non valida')
-    const c={pr:String(event.number),base:p.base.sha,head:p.head.sha,merge:eventSHA}
+    // La base del payload può essere storica: vincolare evento e checkout
+    // al merge remoto corrente, senza accettare un head o merge diverso.
+    need(sha.test(p.base.sha)&&sha.test(p.head.sha),'SHA evento PR non validi')
+    const c=remoteCandidate(root,String(event.number))
+    need(c.head===p.head.sha && c.merge===eventSHA,'Head o merge evento cambiato: rivalidare')
     current(root,c)
     return {...c,run:scope(root,c.base,c.head)}
   }

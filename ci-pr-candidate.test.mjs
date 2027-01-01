@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import {git,scope,mergeCheck,current,remoteCandidate} from './ci-pr-candidate.mjs'
+import {git,scope,mergeCheck,current,remoteCandidate,prepare} from './ci-pr-candidate.mjs'
 import {steps,protectedPaths,runRegression} from './ci-regression.mjs'
 function setup(t){
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'accordi-ci-'))
@@ -64,4 +64,25 @@ test('regressione rifiuta archivio non autorizzato prima di eseguire comandi',t=
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
   const file=path.join(dir,'archive.tar.gz');fs.writeFileSync(file,'fixture falsa')
   assert.throws(()=>runRegression(file),/Archivio upstream/)
+})
+
+test('D45 evento con base storica accetta solo il merge remoto corrente',t=>{
+  const {root,base,write,commit}=setup(t)
+  write('main.ts','feature');const head=commit()
+  git(root,'checkout','main');write('docs/a.md','main avanzato');const next=commit()
+  git(root,'push','origin','main')
+  git(root,'merge','--no-ff','feature','-m','merge');const merge=git(root,'rev-parse','HEAD')
+  git(root,'push','origin',head+':refs/pull/42/head',merge+':refs/pull/42/merge')
+  const event={number:42,pull_request:{base:{ref:'main',sha:base},head:{sha:head}}}
+  const expected={pr:'42',base:next,head,merge,run:true}
+  assert.deepEqual(prepare(root,event,'',merge),expected)
+  assert.deepEqual(prepare(root,{...event,pull_request:{...event.pull_request,base:{ref:'main',sha:next}}},'',merge),expected)
+  assert.throws(()=>prepare(root,{...event,pull_request:{...event.pull_request,head:{sha:base}}},'',merge),/Head o merge/)
+  assert.throws(()=>prepare(root,event,'',head),/Head o merge/)
+  git(root,'checkout','--detach',head)
+  assert.throws(()=>prepare(root,event,'',merge),/Checkout/)
+  git(root,'checkout','--detach',merge)
+  git(root,'push','origin',merge+':refs/heads/main')
+  assert.throws(()=>prepare(root,event,'',merge),/Genitori/)
+  assert.throws(()=>current(root,expected),/cambiato/)
 })

@@ -1,0 +1,98 @@
+# 25 · Governo e continuità
+31 dicembre 2026. Adozione locale autorizzata da Daniele. Fonte: [PM D45](https://github.com/dannyb78/project-monitor/blob/50ee01b61a5c4ce80b76d50546bbbd8f145fdf1c/docs/piani/pm00.08-d45.md) e [metodo ratificato](https://github.com/dannyb78/project-monitor/tree/50ee01b61a5c4ce80b76d50546bbbd8f145fdf1c/docs/metodo/candidato-d44). Distinta dalla D45 CI locale. Nessuna migrazione PMDS.
+## Ruoli e facoltà
+Daniele è autorità decisionale e autorizzativa. AC00 coordina priorità, mandati, dipendenze, accettazioni, integrazioni e pubblicazioni; non sostituisce Daniele. AC01 archivio/catalogo e integrità CRD/UUID; AC02 architettura e persistenza/distribuzione; AC03 visualizzatore e relativi test; AC05 editor CRD. AC04 originariamente playlist secondo docs/00_project.md; trasferimento della chat al progetto Project Monitor riferito nel coordinamento, non ancora formalizzato nelle fonti storiche. Nessuna facoltà di scrittura esterna. AC06 interfaccia e AC07 rilascio sono specializzazioni previste in docs/00_project.md, senza mandato attivo acquisito. Non inferire attivazione o cessazione dei ruoli dalla sola chat. Il ruolo non coincide con la chat. Le facoltà derivano da mandati espliciti e disposizioni generali, non dall'assenza di divieti.
+## Classificazione delle richieste
+A: esecuzione interna autorizzata, procedere. B: consultazione pertinente, parere senza nuovi lavori o scritture. C: richiesta estranea, segnalare e indirizzare al ruolo competente, eventuale nota consultiva esplicita. D: nuova assegnazione esplicita di Daniele, registrare revisione e coordinare interferenze senza seconda ratifica. Ambiguità non equivale a D.
+## Mandati e checkpoint
+D71–D72: [PR #218](https://github.com/dannyb78/accordi/pull/218), aperta alla ricognizione; decisioni già ratificate, integrazione distinta. Mandati unitari, autonomia tecnica locale, aggiornamenti documentali minori, unico raccordo finale; coordinamento preventivo per estensioni, modifiche sostanziali, interferenze o deleghe operative. Merge e pubblicazione richiedono facoltà specifiche. Registrare autorità, revisione, risultato, confini, fonti, criteri, dipendenze, condizioni di arresto e prossimo atto. Checkpoint non è accettazione.
+| Ruolo | Mandato/stato al checkpoint | Prossimo atto e limiti |
+|---|---|---|
+| AC00 | PM D45 riallineamento A–D autorizzato | PR documentale, nessun merge/pubblicazione |
+| AC01 | D66 conclusa, #217 integrata, repertorio rev8 | Nessun nuovo intervento autorizzato |
+| AC02 | Consultazione E02.2b conclusa; D61 accettata | Nessuna nuova implementazione acquisita |
+| AC03 | #214 diagnosi conclusa; mandato operativo D67 da ratificare o recuperare integralmente | Nessuna modifica/test finché facoltà non confermate |
+| AC05 | D73 E03–E04/E05 automatico, #164, PR #219 Draft | Sviluppo/test autonomi; esclusi scritture reali CRD, merge, pubblicazione, estensioni |
+Fonti: [D73](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250983733), [#219](https://github.com/dannyb78/accordi/pull/219), [#214](https://github.com/dannyb78/accordi/issues/214), [#217](https://github.com/dannyb78/accordi/pull/217). Stato AC03 da confermare: il mandato troncato non prova facoltà. Nessuna riapertura automatica di attività concluse.
+## Successione
+Specialista: AC00 identifica subentrante e fonti; ricostruire mandato, facoltà, baseline, risultati, dipendenze, rischi, prossimo atto; AC00 verifica punti critici e conferma ripresa entro facoltà vigenti. Master: censire tutti i ruoli e mandati anche sospesi/conclusi, decisioni vigenti/superate, roadmap, evidenze, accessi e interferenze; riconciliare fonti e sottoporre ricostruzione a Daniele prima di riprendere governo operativo. Mandati già validi proseguono. Chat solo supporto. Lacune sostanziali sospendono il blocco interessato.
+## Audit preliminare
+Baseline main e5c0abf4a938780e0b97c69849bd4e8c58a91f4b. PR #218 e #219 aperte; file di questo documento non sovrapposto ai diff rilevati. RA01–03: ruoli/facoltà ricostruiti parzialmente, mancano fonti persistenti complete di alcuni incarichi storici. RA04–10: confrontati STATUS, roadmap corrente e storica 370aedc, docs/00_project.md e docs/08_changelog.md; stati principali riconciliati, incarichi AC04/06/07 da confermare e cronologia completa dei mandati non ricostruita. RA11–13: fonti pubbliche lette, accessi ulteriori non verificati. RA14: validazione di un nuovo Master non oggetto del presente mandato. RA15–16: regole esplicite, non prove indipendenti. RA17–18: esercizi di successione indipendenti non eseguiti. Nessuna certificazione di conformità. Distinguere dato assente, ambiguo, inaccessibile, non interpretato e ricostruito non validato.
+
+## Istruzioni comuni ai ruoli
+AC00 applica la classificazione A–D e coordina senza nuovi gate. AC01 preserva CRD e UUID; AC02 presidia contratti e distribuzione; AC03 lettore e test; AC05 editor entro D73. Ogni ruolo verifica fonti e facoltà prima di agire, segnala richieste estranee, conserva checkpoint e distingue esecuzione, verifica, accettazione e pubblicazione. Le specializzazioni previste ma non attivate non ricevono mandati impliciti. Instant secondo politica locale; per il riallineamento PM D45 cambio modello bloccato. Le istruzioni AGENTS della PR #218 non vengono riscritte in questa PR concorrente; raccordo necessario prima dell'integrazione.
+
+## Riconciliazione delle decisioni D64–D73
+Le decisioni restano nelle fonti originali; questo raccordo identifica precedenze e facoltà, non sostituisce il registro.
+| Decisione | Fonte | Stato e limite |
+|---|---|---|
+| D64 | [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8232768400) | v0.8.3 editor testuale; progettazione superata da D73; #76 successiva |
+| D65 | [#213](https://github.com/dannyb78/accordi/issues/213) | Set approvati, contratto/migrazione da ratificare; dopo editor; no implementazione |
+| D66 | [#217](https://github.com/dannyb78/accordi/pull/217#issuecomment-8250130532) | Integrata e distribuita rev8; conteggi snapshot non ricontati indipendentemente |
+| D67 | [#214](https://github.com/dannyb78/accordi/issues/214) | Solo diagnosi autorizzata nella fonte; nessun commento di ratifica operativa rilevato |
+| D68 | [#215](https://github.com/dannyb78/accordi/issues/215) | Attività futura approvata; no implementazione |
+| D69 | [#178](https://github.com/dannyb78/accordi/issues/178#issuecomment-8232769313) | Valutazione default locali ritardo/font; sincronizzazione rinviata; contratto e implementazione non autorizzati |
+| D70 | [#212](https://github.com/dannyb78/accordi/pull/212#issuecomment-8232772975) | R01 post v1.0; R02 bonifica sistematica in app annullata; R03/R04 sync accettata; R05 velocità 1–4 verificata da Daniele; R06 CI conclusa, D67 distinta; R07 recupero storico non collaudato da remoto; R08 redirect rinunciato |
+| D71–72 | [#218](https://github.com/dannyb78/accordi/pull/218), [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250871637) | Ratificate; rischio multi-file accettato; PR #218 integrata |
+| D73 | [#164](https://github.com/dannyb78/accordi/issues/164#issuecomment-8250983733), [#219](https://github.com/dannyb78/accordi/pull/219) | E01–E02 accettate, E03–E04/E05 automatico autorizzati; esclusioni vigenti |
+
+Audit delle facoltà: verificati direttamente i corpi delle Issue #164, #178, #213–216 e i commenti #164, #178, #212, #214, #217. Le descrizioni storiche #164 e #178 non sono aggiornate ma i commenti successivi espliciti prevalgono. Nessuna modifica alle Issue operative in questo blocco. Nessun mandato nuovo dedotto da priorità o stato PR.
+
+## Audit documentale storico (autovalutazione AC00, prima dell'integrazione)
+Protocollo: [PM D45, matrice RA](https://github.com/dannyb78/project-monitor/blob/50ee01b61a5c4ce80b76d50546bbbd8f145fdf1c/docs/metodo/candidato-d44/04-audit-ricostruibilita.md). Fonti alla baseline main e5c0abf4 e candidato PR #220, salvo PR e commenti indicati. P = parziale, V = riscontro documentale presente, NE = prova non eseguita; non sono esiti di certificazione.
+| ID | Esito | Fonte e limite | Severità residua |
+|---|---|---|---|
+| RA01 | P | 00_project, presente documento; incarichi storici AC04/06/07 incompleti | Alta |
+| RA02 | V | AGENTS, #218, D73; Daniele autorità | — |
+| RA03 | P | #164 e #214; D67 operativo non ratificato nella fonte | Critica per atti non autorizzati |
+| RA04 | V | STATUS, #217/#219; esecuzione distinta da accettazione e deploy | — |
+| RA05 | V | 05_decisions, raccordo D64–73 e fonti collegate | — |
+| RA06 | V | 06_roadmap, 08_changelog e storico 370aedc | — |
+| RA07 | P | roadmap e mandati; dipendenze storiche non tutte esplicite | Media |
+| RA08 | P | quadro ruoli; nessun mandato attivo dedotto per ruoli storici | Alta |
+| RA09 | P | #217, STATUS; conteggio snapshot indipendente mancante | Media |
+| RA10 | V | STATUS e presente raccordo | — |
+| RA11 | P | fonti GitHub accessibili; ACL ulteriori non verificate | Alta |
+| RA12 | V | tabella mandati e limiti; D67 bloccato per scritture | — |
+| RA13 | V | divergenze #164/#178, ruoli e checkpoint storici dichiarate | — |
+| RA14 | NE | nessuna nuova successione Master in questo mandato | Critica prima di nuovo governo |
+| RA15 | V | regola esplicita, #217/#219 e D73 distinti | — |
+| RA16 | P | classificazione A–D documentata; RP01–08 non provati indipendentemente | Media |
+| RA17 | NE | prova senza cronologia da affidare a ricostruttore indipendente autorizzato | Alta |
+| RA18 | NE | accettazione prova non disponibile | Alta |
+
+Raccordo AGENTS: confronto diretto con #218 head cbf9cb2. D71, facoltà e continuità compatibili; mancano classificazione A–D esplicita, successione Master con validazione e distinzione consultazione/delega. Presenti qui come integrazione metodologica autorizzata; inserire rinvio in AGENTS dopo coordinamento #218, senza sovrascrivere il suo candidato. Nessuna modifica alle istruzioni delle chat dichiarata eseguita. PMDS e software non verificati: MP01–06 non eseguiti, nessuna migrazione.
+
+## Verifica storica del candidato prima dell'integrazione
+Alla verifica del 31 dicembre, #218 head cbf9cb2 (AGENTS e decisioni), #219 head 0271d92 (implementazione e docs/AC05_D73_editor_crd.md), #220 head precedente 455835d: nessuna intersezione dei file modificati; base comune e5c0abf4. Il documento AC05 conferma mandato e limiti D73, non accettazione del candidato. README collega questo documento. Raccordo consigliato: integrare #218 solo previa autorizzazione e CI, poi rivalidare #220; inserire rinvio AGENTS in successivo checkpoint coordinato. Nessuna prova indipendente RP/SS/SM o MP eseguita; audit documentale 8 riscontri presenti, 7 parziali, 3 non eseguiti. Le istruzioni delle chat vanno aggiornate da Daniele; nessun cambiamento implicito. Candidato esclusivamente documentale, non ancora integrato.
+
+## Chiusura PM D45 – audit indipendente accettato (31 dicembre 2026)
+Daniele accetta con riserve non bloccanti il rapporto della chat temporanea esterna, autorizza consolidamento documentale unitario e squash merge dopo CI positiva; esclude pubblicazione applicativa, migrazione PMDS e nuove facoltà AC03. Baseline audit acaa52282f7c953d1a2b7a6526296ac42f67156f, precedente e5c0abf4, metodo 50ee01b6. #218 integrata 523aadf0, #220 integrata acaa5228, CI 52988097810 positiva; tree finale identico al candidato validato. Raccordo AGENTS integrato. Rapporto indipendente acquisito da Daniele, non rieseguito da AC00: RA positivi 02/04/06/10/12/13/15; parziali 01/03/05/07/08/09/11/16/17; NE 14/18 al momento dell'audit. SM documentali positivi 03/05/07, parziali 01/02/04/06; RP01–08 simulati positivi. RA18: accettazione successiva esplicita con riserve, non validazione di un nuovo Master (RA14). Modello dichiarato GPT-6, esatta configurazione Instant non attestata; nessuna escalation dichiarata. Nessuna prova fisica, ACL completa, riconto snapshot o successione operativa effettuata. MP01–06 non eseguiti. Il metodo migliora la ricostruibilità; PMDS e software non certificati.
+
+Facoltà correnti: AC03 D67 resta limitata alla diagnosi già conclusa, nessuna implementazione autorizzata. AC04 ruolo storico playlist, trasferimento non formalizzato nelle fonti; AC06/07 previsti, nessun mandato attivo dimostrato: non riattivare per inferenza. AC05 D73 continua entro #164/#219, prossimo atto completamento candidato e regressione, senza merge/pubblicazione o scritture reali CRD di prova. Lacune storiche su revoche, mandati e dipendenze da consolidare progressivamente se rilevanti; non ripetere collaudi accettati per il solo audit. Conteggio rev8 non ricontato indipendentemente. Qualificare sigle milestone nel loro contesto. Nessun trasferimento effettivo del Master; eventuale subentro richiede ricostruzione aggiornata e validazione di Daniele. Nessuna modifica alle istruzioni delle chat dichiarata eseguita.
+
+## D51 – Adozione sperimentale del metodo gestionale (1 gennaio 2027)
+Fonte competente esterna: [PM00 D51](https://github.com/dannyb78/project-monitor/blob/18212acbf6f1fc68c5bc278d5b2f780019e6b901/docs/piani/pm00.10-d51.md), metodo e semantica D50 ratificati per sperimentazione. L'intestazione storica «candidato/non ratificato» nei documenti consegnati resta evidenza del loro stato precedente alla decisione D51. Questo raccordo integra D45, non lo sostituisce retroattivamente; nessuna modifica al PMDS, applicazione o repertorio.
+
+### Profilo locale e fonti competenti
+- Metodo generale: PM D50/D51, principi M01–M12; profilo AC: AGENTS e presente documento; mandato corrente: Issue, decisione o PR pertinente; stato: STATUS e verifica GitHub live; storico decisionale: 05_decisions; pianificazione: 06_roadmap; prove: commit, PR, workflow e rapporti specialistici. Una fonte può coprire più famiglie semantiche, senza creare registri separati.
+- Sei famiglie informative applicabili: organizzazione, mandati, pianificazione, decisioni, evidenze, continuità. Un identificativo conserva il significato nel proprio ambito: D51 PM è distinto dalle decisioni AC, D45 PM dalla CI D45 AC. Riferimenti a fonti e revisioni anziché copie.
+- Consultazione minima: presa in carico = fonti del ruolo e mandato; prosecuzione = delta rilevanti e lavoro acquisito; ripresa = checkpoint con verifica variazioni; successione = ricostruzione autonoma dalle fonti e validazione competente se prevista. Documentare compiutamente, consultare selettivamente. Distinguere accesso, uso e divulgazione.
+
+### Autorità, autonomia e semantica delle facoltà
+Daniele decide e autorizza; AC00 coordina il quadro; gli specialisti operano autonomamente entro mandato e disposizioni vigenti. Autorità, responsabilità ed esecuzione restano distinte, anche se cumulate. Delegare esecuzione non delega automaticamente decisione o subdelega. D71 mantiene autonomia e unico rapporto finale; una disposizione diretta di Daniele efficace nel proprio perimetro non richiede seconda ratifica AC00. Per proposta interna che richiede decisione riservata: rivolgersi a Daniele; coordinare con AC00 solo impatti significativi, interferenze, risorse o nuove assegnazioni. Consultazioni tecniche senza delega sono autonome; una domanda non è incarico. Sospendere il solo atto bloccato per facoltà mancante, revoca, esaurimento o conflitto; preservare il lavoro restante.
+
+Per ogni facoltà rilevante identificare titolare, atto, ambito, fonte, condizioni e validità: permanente, specifica, riservata oppure esclusa. Assenza di divieto non equivale a concessione. Una decisione e una pronuncia di accettazione richiedono autorità e ambito verificabili; non dedurre accettazione o permesso dal solo merge, stato Issue o CI. Un'autorizzazione può esaurirsi; una revoca parziale preserva soltanto il residuo determinabile.
+
+### Stati e osservazioni
+Non collassare in un unico «completato» avanzamento, autorizzazione, operatività, verifica, accettazione e distribuzione. Usare le descrizioni locali vigenti, senza cambiare token PMDS o introdurre colonne obbligatorie. Distinguere fatti dichiarati, osservati, dedotti, ignoti e conflittuali; non applicabile, assente dichiarato e non acquisito non sono sinonimi. L'avanzamento di una PR non conferisce autonomamente facoltà di merge o pubblicazione.
+
+### Checkpoint e controllo di ricostruibilità
+Un checkpoint significativo identifica baseline e mandato, risultati/evidenze, criticità, residui, prossimo atto consentito e facoltà mancanti; omettere campi non applicabili. La verifica documentale minima consiste nel ricostruire per un mandato attivo titolare, risultato, facoltà, esclusioni, dipendenze e prossimo atto; distinguere capacità di lettura dalle prove sul comportamento reale. Il subentro effettivo di un nuovo Master rimane escluso da D51 e soggetto alla validazione di Daniele. Nessuna procedura supplementare obbligatoria di audit continuo.
+
+### Caso operativo AC05 (senza modifica del mandato)
+[Issue #164](https://github.com/dannyb78/accordi/issues/164) e [PR #219](https://github.com/dannyb78/accordi/pull/219): AC05 è titolare del mandato D73; E03–E04 ed E05 automatico autorizzati, candidato in sviluppo, senza facoltà per scritture reali CRD di prova, merge, pubblicazione o ampliamenti. Prossimo atto consentito: completare in autonomia codice e collaudi automatici entro il mandato, poi presentare candidato e rapporto ad AC00; eventuale integrazione richiede autorizzazione distinta. Nessuna attività AC05 interrotta dal raccordo D51. Lo stato PR è verificato live, non equivale a pronuncia di accettazione.
+
+
+## D67 — Chiusura operativa
+D67 (1 gennaio 2027): Daniele accetta senza riserve il candidato diagnostico #224, integrato in a2dc99d3b1adb7acb91624c0086faf7aa64d5e74. Autorizzazione operativa #214 commento 8282040847; C01–C07 accettati, T02 non necessario; CI 53151644006 positiva. Il timeout originario resta osservazione esterna al mandato, da rivalutare solo in caso di recidiva; nessuna dichiarazione di causa dimostrata. Mandato AC03 concluso, facoltà operative esaurite. Le precedenti formulazioni di sola lettura sono storiche. #223 in rivalidazione; #219 invariata, nessun merge o pubblicazione autorizzati.

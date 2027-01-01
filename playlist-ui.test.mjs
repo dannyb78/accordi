@@ -26,7 +26,7 @@ const music = serializePreferences({version:1,preferences:[
 fs.writeFileSync(root+'preferences.json',music)
 fs.writeFileSync(root+'playlists.json',snapshot)
 compileFixture('dist/preferences-simulation',{dataRoot:root,simulation:true})
-compileFixture('dist/preferences-api',{dataRoot:root,api:true})
+compileFixture('dist/preferences-api',{dataRoot:root,api:true,legacyProbe:true})
 const assets = 'dist/preferences-api/dist-web'
 const simulation = 'dist/preferences-simulation/dist-web'
 const resource = path=>fixtureResource(assets,path)
@@ -121,7 +121,31 @@ async function checkSets(width) {
   const click = name=>page.getByRole('button',{name,exact:true}).click()
   const checkText = text=>page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor()
   try {
+    // T19: adattatore v1 reale, trasporto API simulato, nessun PUT su v2.
+    state.doc=snapshot
     await page.goto(secure)
+    await page.waitForFunction(()=>typeof window.d65LegacyStore==='function')
+    await page.evaluate(async({snapshot,token})=>{
+      const legacy=window.d65LegacyStore(JSON.parse(snapshot),false,true)
+      window.d65Legacy=legacy
+      window.d65Original=await legacy.login(token)
+    },{snapshot,token})
+    state.doc=JSON.stringify(doc)
+    state.version++
+    const legacyResult=await page.evaluate(async()=>{
+      const legacy=window.d65Legacy, original=window.d65Original
+      const draft=structuredClone(original.document)
+      draft.playlists[0].title='Non sovrascrivere'
+      const rejects=async fn=>{try{await fn();return false}catch{return true}}
+      const result=[await rejects(()=>legacy.readPublic()),await rejects(()=>legacy.read()),await rejects(()=>legacy.save(draft,original.sha))]
+      legacy.logout()
+      delete window.d65Legacy
+      delete window.d65Original
+      return result
+    })
+    assert.deepEqual(legacyResult,[true,true,true])
+    assert.equal(state.puts,0)
+    assert.deepEqual(JSON.parse(state.doc),doc)
     await click('Impostazioni')
     await page.fill('#lists input[type=password]',token)
     await click('Accedi')

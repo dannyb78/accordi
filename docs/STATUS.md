@@ -3,6 +3,12 @@
 Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
+
+- Produzione: v0.8.3, revisione applicativa 680eef407f2f37b0d4e80db9e25db1f86e3bf7dc, [pubblicazione 53157745854](https://github.com/dannyb78/accordi/actions/runs/53157745854). Repertorio rev11, 6e8b6e6a. D73 accettata senza riserve; #164 e #214 chiuse; #227 integrata in 9df51ea89d5213e665c82773f3bdd668c6f65309.
+- Fase corrente: transizione a v0.8.4 (D65 playlist con Set), progettazione predisposta; conferimento non acquisito nelle fonti ufficiali, implementazione non autorizzata. v0.8 aggregata aperta; #76 da collocare. Daniele approva riallineamento D55 B e versione v0.8.4 il 1 gennaio 2027. R01–R04 future UI.
+- D55 B: ricognizione AC00, fotografia Monitor 17:44:05 alla baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; M03.7 completata, 13 Issue e 0 PR aperte. Monitor mostra v0.8.2, M03 7/8, grafo M02/M03 soltanto, nessun fronte attivo. Causa interpretativa non verificata; nessuna modifica applicativa.
+
+## Checkpoint precedenti (storici)
 - 1 gennaio 2027: #226 integrata in f42aaf0dc0dd73f1ec2f1a967fefe53ca2fe5556, albero identico al candidato; D73 concluso senza riserve, v0.8.3 in produzione, repertorio rev11 6e8b6e6a invariato. R01–R04 migliorie future UI. Daniele autorizza riallineamento roadmap/backlog, integrazione documentale e chiusura #164/#214; D67 causa originaria non dimostrata, rivalutare solo a recidiva. D65 rev.1 predisposto in [governo](25_governo.md), non ancora conferito; nessuna implementazione. Le voci successive incompatibili sono storiche.
 - D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD (ora conclusa). Esclusi modifiche applicative, merge e pubblicazione. T06 collaudo concluso: 19/21 PASS, 2 anomalie, 0 non acquisiti; Daniele accetta T06 e v0.8.3 senza riserve e conferma mantenimento in produzione; R01–R04 aperte come migliorie future esterne all'accettazione, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).
 - Le voci D73 successive sono storiche ove incompatibili con il presente checkpoint.

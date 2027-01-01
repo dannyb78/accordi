@@ -135,7 +135,7 @@ export function readCompatiblePlaylistRevision(text: string, sha: string) {
   return {document:readCompatiblePlaylists(text),sha}
 }
 export function prepareCompatiblePlaylistUpdate(draft: CompatiblePlaylistDocument, base: string, current: string) {
-  if (!/^[a-f0-9]{40}$/.test(base) || !/^[a-f0-9]{40}$/.test(current)) throw Error('SHA del file non valido')
+  if (typeof base !== 'string' || typeof current !== 'string' || !/^[a-f0-9]{40}$/.test(base) || !/^[a-f0-9]{40}$/.test(current)) throw Error('SHA del file non valido')
   if (base !== current) throw Error('Conflitto di revisione')
   let binary = ''
   for (const byte of new TextEncoder().encode(serializeCompatiblePlaylists(draft))) binary += String.fromCharCode(byte)
@@ -145,4 +145,29 @@ export function createPlaylistV2(title: string, newId = () => crypto.randomUUID(
   const list = {id:newId(),title,sets:[{id:newId(),title:'Set 1',songs:[]}]}
   serializeCompatiblePlaylists({version:2,playlists:[list]})
   return list
+}
+
+export function playlistCache(storage: Pick<Storage,'getItem'|'setItem'>, legacyKey: string) {
+  const keys = [legacyKey, legacyKey + ':v2'] as const
+  const activeKey = legacyKey + ':active-version'
+  function read() {
+    const active = storage.getItem(activeKey)
+    const order = active === '1' ? [0,1] : [1,0]
+    for (const i of order) {
+      try {
+        const raw = storage.getItem(keys[i])
+        if (!raw) continue
+        const doc = readCompatiblePlaylists(raw)
+        if (doc.version === i+1) return doc
+      } catch { /* conserva le copie, prova l'altra versione */ }
+    }
+  }
+  function write(doc: CompatiblePlaylistDocument) {
+    storage.setItem(keys[doc.version-1],serializeCompatiblePlaylists(doc))
+    storage.setItem(activeKey,String(doc.version))
+  }
+  function fingerprint() {
+    return JSON.stringify([...keys,activeKey].map(key=>storage.getItem(key)))
+  }
+  return {read,write,fingerprint}
 }

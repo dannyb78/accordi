@@ -8,20 +8,23 @@ import {createServer} from 'node:https'
 import {join} from 'node:path'
 import {chromium} from 'playwright-core'
 import {serializePlaylists} from './playlists.ts'
+import {serializeCompatiblePlaylists} from './playlist-sets.ts'
 
 const tmp = fs.mkdtempSync('.m04-')
 const uuid = n=>'a004a004-0e61-4ba0-9c31-00000000000'+n
 const [east,west,song,list] = [1,2,3,4].map(uuid)
 const refs = [east,west,east].map(collectionId=>({collectionId,songId:song}))
 const snapshot = title=>serializePlaylists({version:1,playlists:[{id:list,title,songs:refs}]})
+const snapshotV2 = title=>serializeCompatiblePlaylists({version:2,playlists:[{id:list,title,sets:[{id:uuid(5),title:'Set 1',songs:refs},{id:uuid(6),title:'Set vuoto',songs:[]}]}]})
 const A = snapshot('Lista M04 A'), B = snapshot('Lista M04 B')
+const A2 = snapshotV2('Lista M04 A'), B2 = snapshotV2('Lista M04 B')
 const token = 'M04-finto-'+crypto.randomUUID()
 const endpoint = 'https://api.github.com/repos/dannyb78/accordi/contents/playlists.json'
 const prefs = endpoint.replace('playlists.json','preferences.json')
 const music = t=>JSON.stringify({version:1,preferences:[{...refs[0],transpose:t,scrollPxPerSecond:35}]})
 let browser,server,served
 try {
-  for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','main.ts','playlist-ui.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
+  for(const name of ['web','metadata.ts','collections.ts','repertoire-loader.ts','repertoire.ts','repertoire-store.ts','repertoire-sync.ts','repertoire-session.ts',...packageRuntimeFiles,'music.ts','main.ts','playlist-ui.ts','playlist-sets.ts','playlists.ts','preferences.ts','playlist-store.ts','wake.ts','style.css','index.html','package.json'])
     fs.cpSync(name,join(tmp,name),{recursive:true})
   // La fixture non consente l'amministrazione se aperta altrove.
   const store = join(tmp,'playlist-store.ts')
@@ -37,7 +40,7 @@ try {
     assert([...files.values()].every(b=>!b.includes(token)))
     return files
   }
-  const versions=[build(A,'m04-a'),build(B,'m04-b',true),build(A,'m04-rollback')]
+  const candidates=[{schema:1,initial:A,versions:[build(A,'m04-a'),build(B,'m04-b',true),build(A,'m04-rollback')]},{schema:2,initial:A2,versions:[build(A2,'m04-v2-a'),build(B2,'m04-v2-b',true),build(A2,'m04-v2-rollback')]}]
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-keyout',join(tmp,'key.pem'),'-out',join(tmp,'cert.pem'),'-days','1','-subj','/CN=127.0.0.1','-addext','subjectAltName=IP:127.0.0.1'],{stdio:'ignore'})
   const mime={js:'text/javascript',html:'text/html',css:'text/css',png:'image/png',webmanifest:'application/manifest+json'}
   server=createServer({key:fs.readFileSync(join(tmp,'key.pem')),cert:fs.readFileSync(join(tmp,'cert.pem'))},(req,res)=>{
@@ -53,10 +56,10 @@ try {
   const der=execFileSync('openssl',['pkey','-pubin','-outform','DER'],{input:pub})
   const pin=createHash('sha256').update(der).digest('base64')
   browser=await chromium.launch({executablePath:process.env.CHROMIUM || '/usr/bin/chromium',args:['--ignore-certificate-errors-spki-list='+pin]})
-  for(const width of [360,768,1280]) {
+  for(const {schema,initial,versions} of candidates) for(const width of [360,768,1280]) {
     served=versions[0]
     const ctx=await browser.newContext({viewport:{width,height:800},serviceWorkers:'allow'})
-    const state={doc:A,version:1,puts:0,gets:0,wrong:false,lost:false,hold:false,error:0}
+    const state={doc:initial,version:1,puts:0,gets:0,wrong:false,lost:false,hold:false,error:0}
     const pref={doc:music(2),n:1,puts:0,gets:0}
     const rev=()=>String(pref.n).padStart(40,'f')
     let release, pending
@@ -100,6 +103,8 @@ try {
       if(body.sha!==sha())return reply({},409)
       if(state.failBefore) return route.abort()
       state.doc=Buffer.from(body.content,'base64').toString();state.version++
+      assert.equal(JSON.parse(state.doc).version,schema)
+      if(schema===2)assert.deepEqual(JSON.parse(state.doc).playlists[0].sets,JSON.parse(initial).playlists[0].sets)
       if(state.hold){pending=true;await new Promise(r=>release=r);return route.abort().catch(()=>{})}
       if(state.lost)return route.abort()
       return reply({content:{path:'playlists.json',sha:sha()},commit:{sha:'a'.repeat(40)}})
@@ -108,7 +113,7 @@ try {
     const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
     const visible=(p,t)=>p.getByText(t,{exact:false}).filter({visible:true}).first().waitFor()
     const login=async p=>{await click(p,'Impostazioni');await p.fill('input[type=password]',token);await click(p,'Accedi')}
-    const edit=async(p,title,newTitle)=>{await click(p,'Playlist');await click(p,title+' · 3');await click(p,'Modifica');await p.fill('#lists input',newTitle)}
+    const edit=async(p,title,newTitle)=>{await click(p,'Playlist');await click(p,title+' · 3');await click(p,'Modifica');await p.locator('#lists input').first().fill(newTitle)}
     const save=async p=>{await click(p,'Salva');await click(p,'Conferma salvataggio')}
     const cacheCheck=async(p,files)=>{
       const observed=await p.evaluate(async secret=>{
@@ -309,6 +314,6 @@ try {
     served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
     await activation(observer,versions[2])
     await ctx.setOffline(true);await reopenOffline(versions[2],'Lista M04 A',/EstA/,'+2');await ctx.close()
-    console.log(width,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
+    console.log(width,'schema v'+schema,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
   }
 } finally {await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})}

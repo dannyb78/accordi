@@ -66,3 +66,9 @@ test('CP04: limite in byte UTF-8 prima della scrittura, non solo in caratteri',(
   const base=originalCrd(encoder.encode('A'))
   assert.throws(()=>rebuildCrd(base,'è'.repeat(600000)),/troppo grande/)
 })
+
+test('CP04: modifiche non contigue, Unicode, duplicati e BOM conservano i byte',()=>{
+  const base=originalCrd(Uint8Array.from([0xef,0xbb,0xbf,...encoder.encode('A\r\n# già  \rRipeti\nB\r\nRipeti\nFine')]))
+  const expected=Uint8Array.from([0xef,0xbb,0xbf,...encoder.encode('A2\r\n# già  \rRipeti\nB2\r\nRipeti\nFine')])
+  assert.deepEqual(rebuildCrd(base,'A2\n# già  \nRipeti\nB2\nRipeti\nFine'),expected)
+})

@@ -110,3 +110,62 @@ Casi critici E02.4: byte/EOL/duplicati e fault injection coperti; due finestre a
 ### Stato e ripresa
 
 PR Draft: non dichiarare completato D73 né Ready finché non siano chiusi i residui automatici. T05/T06 restano separati, soggetti a mandato. Prossimo blocco: U05 e integrazione browser editor/lettore/D21/IndexedDB, completamento casi critici, nuova D45 sul candidato modificato. Modello consigliato Medium per integrazione articolata, previa autorizzazione Daniele; nessuna escalation autonoma. Feedback da includere nel raccordo AC00: evitare ripetuti tentativi Chromium locale quando binario assente; preferire una regressione CI completa manuale se dispatch autonomo indisponibile, riusare evidenze sullo stesso candidato, senza ridurre copertura. Astra non verificato come soluzione.
+
+## Consolidamento del contratto ratificato E02 (riferimento operativo)
+Il contratto E01/E02 è accettato secondo D73; non si tratta di una nuova proposta. Derivazioni CP: AC01-E01/E02→CP01; E02/E03→CP02; E04→CP03; E05→CP04; E06/E08→CP05; E09→CP06; E07/E10→CP08; E10→CP09. AC02-01/02→CP07, 03/07→CP01–02, 04/05→CP03, 05/06→CP08, 07→CP09, 08/09/10→CP10, 11→CP11, 12/13→CP12, 14→CP13, 15/16→CP14, 17/18→CP15, 18→CP04. Le CE01–18 restano invariate.
+
+### Specifiche vincolanti e sequenza
+- CT01–03: identità esclusivamente collectionId + songId; registri Git autorevoli da un commit coerente, percorso confinato, byte e blob SHA originali, confronto esplicito con la copia visualizzata. Se divergono, acquisizione consapevole della sorgente Git corrente, nessun merge.
+- CT04–06: bozza in memoria distinta dallo snapshot; rendering condiviso, trasposizione zero, notazione IT/INTL senza cambiare il sorgente, metadati derivati, warning non bloccanti. Solo testo, accordi, commenti, direttive e metadati CRD modificabili; identità, percorso, registri e raccolta immutabili.
+- CT07–10: unica sessione D21, HTTPS e token volatile, preflight di autorizzazione, percorso, registri e blob; nessun PUT se byte identici. Un PUT esplicito condizionato dal blob SHA, verifica remota dopo la risposta; nessun retry cieco, merge o overwrite. Bozza conservata nei conflitti. Risposta persa o timeout: riconciliazione obbligatoria di byte, blob e commit, senza attribuire al tentativo un commit non provato. R01: nessuna transazione multi-file e nessun rollback automatico; D72 accetta la finestra residua.
+- CT11–13: overlay volatile per SongRef confermato, separato da snapshot, manifest, highWater e IDB; più brani nella stessa sessione, invalidazione a revisione incompatibile/rollback o assorbimento del contenuto e perdita al reload. Commit, pubblicazione, acquisizione e attivazione sono distinti; nessun avvio pipeline ad opera dell'editor; D50/D51/D61/D62 e confini sicuri invariati.
+- R02: conservare BOM, UTF-8, spazi, byte di righe non modificate, terminatori misti e fine file, salvo modifiche intenzionali. Codifica solo delle parti modificate; inserimenti con terminatore coerente/prevalente. Se attribuzione ambigua, blocco e bozza conservata. R03: nessuna sovrascrittura sulla base snapshot obsoleta. R04: overlay senza secondo archivio. R05: confermare solo il contenuto effettivo, non l'avvio o il successo automatico della pipeline.
+
+### Criteri e verifiche E02.4
+| ID | Requisito e livello |
+|---|---|
+| CE01 | SongRef esatto (unitario) |
+| CE02 | Omonimi in raccolte diverse (unitario) |
+| CE03 | UUID e riferimenti invariati (integrazione) |
+| CE04 | Anteprima equivalente a lettore con trasposizione zero e stessa notazione (browser) |
+| CE05 | Anteprima aggiornata durante editing (browser) |
+| CE06 | Metadati derivati dalla bozza (unitario) |
+| CE07 | Accordi sconosciuti conservati (unitario) |
+| CE08 | Warning musicali non bloccanti (browser) |
+| CE09 | IT/INTL senza mutazione CRD (browser) |
+| CE10 | Trasposizione lettore indipendente (browser) |
+| CE11 | Commenti e direttive preservati (unitario) |
+| CE12 | Snapshot verificato immutato durante editing (integrazione) |
+| CE13 | Nessuna scrittura senza Salva (integrazione) |
+| CE14 | Byte non interessati conservati (unitario) |
+| CE15 | Riferimenti e percorsi incoerenti rifiutati (unitario) |
+| CE16 | Bozza conservata in errore (browser) |
+| CE17 | Regressione playlist/preferenze (CI) |
+| CE18 | CRD non eseguibile come HTML/script (browser) |
+| CP01 | Risoluzione Git e coerenza raccolta/pacchetto (integrazione) |
+| CP02 | Ritiro/rinomina/spostamento concorrenti bloccano vecchia destinazione (integrazione) |
+| CP03 | Byte Git e blob separati dallo snapshot (unitario) |
+| CP04 | BOM, EOL misti, spazi e fine file preservati (unitario) |
+| CP05 | Metadati senza aggiornamenti a registri/path (integrazione) |
+| CP06 | Nessun commit per contenuto identico (integrazione) |
+| CP07 | D21 valida, token volatile e credenziali protette (browser) |
+| CP08 | Sovrascrittura concorrente bloccata dal blob SHA (integrazione) |
+| CP09 | Registri ricontrollati prima/dopo PUT, limite multi-file (integrazione) |
+| CP10 | Bozza conservata e riconciliazione senza retry cieco (integrazione) |
+| CP11 | Nessuna scrittura editor su snapshot/IDB (browser) |
+| CP12 | Overlay per SongRef, volatile e invalidabile (browser) |
+| CP13 | Commit sorgente e pubblicazione distinti (remoto) |
+| CP14 | Errori pipeline non compromettono snapshot verificato (integrazione) |
+| CP15 | Attivazione sicura, identità/playlist/preferenze preservate (browser/remoto) |
+
+### UI U01–U11
+U01: Modifica nella barra admin, separato da Salva per tutti; sessione valida, online e modalità Suona. U02: due pannelli da 1024 px, alternate sotto soglia, textarea monospaziato, senza autocorrezione, undo nativo. U03: anteprima locale a ogni modifica, stesso renderer con trasposizione zero e accordi visibili, notazione lettore, metadati e warning; nessun autoscroll o modifica preferenze. U04: conservare SongRef, provenienza, posizione, trasposizione, velocità, notazione, caratteri; arrestare autoscroll/countdown, non riavviare automaticamente. U05: Salva abilitato solo per bozza modificata, sessione valida/rete disponibile e integrità; no-op, acquisizione, divergenza non accettata, errore, conflitto, esito incerto e operazione in corso lo disabilitano. U06: sottovista del lettore, un controllo uscita, Indietro/menu/playlist protetti; Continua o Esci senza salvare, avviso nativo reload/chiusura ove supportato (non garantito su kill OS). U07: offline termina D21 ma mantiene bozza volatile, nuova verifica dopo riaccesso; nessuna apertura offline né persistenza/coda. U08: confronto versione Git/bozza, copia e nuova acquisizione esplicita, senza overwrite. U09: Salva esplicito singolo; rimane aperto, nuova base e messaggio distribuzione in attesa, ritorno con overlay. U10: download possibile, attivazione solo in Libreria secondo confini esistenti; overlay non muta catalogo/ricerca o dati persistenti. U11: minimo 44 px, focus e tastiera, messaggi accessibili, no overflow pagina, compatibilità tastiera Android (T06).
+
+### Collaudo
+T01 unitari Node; T02 GitHub simulato e fault injection; T03 Chromium con IDB reale; T04 regressione D45; T05 GitHub/pipeline reale solo previa autorizzazione; T06 PC/Motorola/Samsung con mandato separato. Critici: LF/CRLF/CR misti, BOM/fine file, duplicati/Unicode/spazi e modifiche non contigue; due finestre admin stesso SongRef; mutazioni registri e main estraneo; PUT con risposta persa, senza scrittura o GET indisponibile; scadenza durante invio/rete/chiusura; overlay multipli, incompatibilità e rollback; navigazione playlist con bozza e pending. Nessuna garanzia transazionale multi-file attribuita alla Contents API.
+
+## Checkpoint successivo — U05 e copertura mirata (1 gennaio 2027)
+Main live 2bc44c902, PR #219 ancora Draft. U05 corretto: validazione conservativa memorizzata per base/testo, Salva disabilitato e messaggio accessibile anche nell'anteprima mobile; la validazione resta obbligatoria prima del PUT. Nessuna modifica alle dipendenze o dati condivisi.
+- T01/T02: 30/30 editor test positivi in locale, type-check strict positivo. Aggiunti test non contigui con Unicode/BOM, doppia base concorrente, avanzamento estraneo main, rinomina e spostamento. CP02 e CP09 esiti specifici; simulazione due sessioni non due finestre reali.
+- T03: estesa fixture editor a 320/1023/1024/1440, integrità U05, warning/metadata e salvataggio non bloccante; nuova fixture editor-pwa.test.mjs con app effettiva schema 2, D21, rete/API esclusivamente simulate, omonimi, lettore in playlist, IT/trasposizione, autoscroll, beforeunload, offline/riaccesso, overlay multipli, verifica record IDB, pipeline fallita, pending e attivazione in Libreria; inserita in test:web, quindi D45. Build della fixture positiva; esecuzione Chromium e nuovi esiti non ancora acquisiti.
+- Restano da verificare le nuove asserzioni browser, eventuali residui (in particolare sessione scaduta durante effettivo PUT/chiusura e accessibilità fisica) e nuova D45 sul merge effettivo. CP13 e parte remota CP15 rinviate, T05/T06 non autorizzate. Nessun CRD reale letto per il collaudo né scritto; nessuna pubblicazione.

@@ -220,3 +220,7 @@ Approvata da Daniele. Mandato unitario, sottoattività autonome, raccordo conclu
 ## D72 · Editor CRD v0.8.3, contratto E02.2 · 31 dicembre 2026
 
 Daniele approva CT01–CT13 e CE01–CE18 + CP01–CP15 (33 criteri), inclusa la riserva di concorrenza multi-file: Contents API con blob SHA e controlli registri prima/dopo, senza garanzia atomica CRD+registri; riesaminare prima di introdurre operazioni sui registri. Conservazione byte, gestione snapshot obsoleto, overlay volatile condizionato alla fattibilità e distinzione salvataggio/distribuzione approvati. AC05 autorizzata a completare E02.3–E02.4 autonomamente con tracciabilità dei criteri originari e riallineamento baseline D66. Issue #164 alta; E03 non autorizzata, #76 fase successiva. Nessun test implementativo eseguito.
+
+
+## Raccordo D73 e D65 · 1 gennaio 2027
+D73: Daniele accetta v0.8.3 senza riserve e conferma produzione; evidenze e pronunce in [D73](AC05_D73_editor_crd.md), #226/#227 integrate. R01–R04 future migliorie UI. D65: Daniele approva v0.8.4 per playlist con Set (#213), v0.8 aggregata aperta, #76 da collocare. Mandato di progettazione rev.1 in [governo](25_governo.md); nessuna implementazione autorizzata. Raccordo PM D55 B, non nuovo requisito.

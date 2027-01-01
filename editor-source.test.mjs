@@ -48,3 +48,16 @@ test('CP04: blocca eliminazione ambigua di duplicati con EOL diversi',()=>{
   const base=originalCrd(encoder.encode('A\r\nA\nB'))
   assert.throws(()=>rebuildCrd(base,'A\nB'),/ambigui/)
 })
+
+test('CP04: più righe adiacenti modificate conservano i rispettivi EOL',()=>{
+  const base=originalCrd(encoder.encode('A\r\nB\rC\nD'))
+  assert.equal(str(rebuildCrd(base,'A\nB2\nC2\nD')),'A\r\nB2\rC2\nD')
+})
+test('CP04: inserimento usa il terminatore prevalente senza cambiare quelli esistenti',()=>{
+  const base=originalCrd(encoder.encode('A\r\nB\nC\r\nD'))
+  assert.equal(str(rebuildCrd(base,'A\nB\nX\nC\nD')),'A\r\nB\nX\r\nC\r\nD')
+})
+test('CP04: sostituzione di più righe ambigua con EOL misti è bloccata',()=>{
+  const base=originalCrd(encoder.encode('A\r\nB\rC\nD'))
+  assert.throws(()=>rebuildCrd(base,'A\nX\nD'),/ambigui/)
+})

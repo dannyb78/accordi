@@ -63,17 +63,30 @@ export function rebuildCrd(base:OriginalCrd,draft:string):Uint8Array {
   const distribution=new Map<string,number>()
   for(const item of before) if(item.eol) distribution.set(item.eol,(distribution.get(item.eol)??0)+1)
   const preferred=[...distribution].sort((a,b)=>b[1]-a[1])[0]?.[0]??'\n'
+  // Nei segmenti sostituiti 1:1, non trattare i terminatori come testo
+  // modificato: a ogni riga corrisponde il terminatore della riga originale.
+  // Se il segmento ha cardinalità diversa e contiene terminatori eterogenei,
+  // non attribuire arbitrariamente l'identità delle righe riscritte.
+  const substitutions=new Map<number,number>()
+  let oldStart=0,newStart=0
+  for(const [newEnd,oldEnd] of [...matched,[m,n] as [number,number]]){
+    const oldCount=oldEnd-oldStart,newCount=newEnd-newStart
+    if(oldCount===newCount){
+      for(let k=0;k<newCount;k++)substitutions.set(newStart+k,oldStart+k)
+    }else if(oldCount&&newCount){
+      const distinct=new Set(before.slice(oldStart,oldEnd).map(row=>row.eol).filter(Boolean))
+      if(distinct.size>1)throw Error('Sostituzione con terminatori ambigui: bozza conservata')
+      for(let k=0;k<Math.min(oldCount,newCount);k++)substitutions.set(newStart+k,oldStart+k)
+    }
+    oldStart=oldEnd+1;newStart=newEnd+1
+  }
+  const matchedBefore=new Set(matched.values())
+  if(before.some((row,index)=>(groups.get(row.text)?.size??0)>1&&!matchedBefore.has(index)))
+    throw Error('Righe duplicate con terminatori ambigui: bozza conservata')
   const output:SourceLine[]=[]
-  let lastOld=-1
   for(let next=0;next<m;next++){
-    const source=matched.get(next)
-    const previous=lastOld
-    if(source!==undefined)lastOld=source
-    const untouched=source!==undefined
-    const eol=after[next].eol
-      ? (untouched ? before[source].eol||preferred
-          : before[Math.min(n-1,Math.max(0,previous+1))]?.eol||preferred)
-      : ''
+    const source=matched.get(next)??substitutions.get(next)
+    const eol=after[next].eol?(source===undefined?preferred:before[source].eol||preferred):''
     output.push({text:after[next].text,eol})
   }
   // Nessun aggiustamento implicito di spazi, commenti, direttive o BOM.

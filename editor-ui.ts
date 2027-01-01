@@ -15,6 +15,7 @@ function button(parent:HTMLElement,label:string,fn:()=>void){
   return element
 }
 function messageDialog(question:string,confirm:()=>void){
+  if(document.querySelector('.crd-confirm[open]'))return
   const dialog=document.createElement('dialog')
   dialog.className='crd-confirm'
   const text=document.createElement('p');text.textContent=question
@@ -27,7 +28,7 @@ function messageDialog(question:string,confirm:()=>void){
 }
 export function setupCrdEditor(options:{
   repertoire:Repertoire;request:GitRequest;allowed:()=>boolean;notation:()=>Notation;
-  onSaved:()=>void
+  onSaved:()=>void;reauthenticate?:(token:string)=>Promise<void>
 }){
   const overlay=new Map<string,Overlay>()
   const dialog=document.createElement('dialog')
@@ -60,6 +61,17 @@ export function setupCrdEditor(options:{
   panels.append(left,right)
   const actions=document.createElement('div');actions.className='crd-toolbar'
   const load=button(actions,'Apri versione Git corrente',()=>{void reloadGit()})
+  const compare=document.createElement('label')
+  compare.textContent='Versione Git corrente (sola lettura)'
+  const remoteText=document.createElement('textarea')
+  remoteText.readOnly=true;remoteText.spellcheck=false
+  compare.append(remoteText);compare.hidden=true
+  const auth=document.createElement('div');auth.className='crd-toolbar'
+  const token=document.createElement('input')
+  token.type='password';token.autocomplete='off';token.setAttribute('aria-label','Token GitHub')
+  const access=button(auth,'Accedi di nuovo',()=>void reauthenticate())
+  auth.prepend(token);auth.hidden=true
+  const connection=document.createElement('p');connection.setAttribute('role','status')
   const copy=button(actions,'Copia bozza',()=>{
     void navigator.clipboard?.writeText(textarea.value).then(
       ()=>{status.textContent='Bozza copiata negli appunti'},
@@ -67,7 +79,7 @@ export function setupCrdEditor(options:{
     )
   })
   const check=button(actions,'Verifica esito',()=>{void verifyPending()})
-  dialog.append(header,status,tools,panels,actions)
+  dialog.append(header,status,tools,panels,actions,compare,connection,auth)
   document.body.append(dialog)
   let base:GitCrd|undefined
   let pending:GitCrd|undefined
@@ -75,7 +87,7 @@ export function setupCrdEditor(options:{
   let song:Song|undefined
   let busy=false,blocked=false,uncertain=false
   let tab:'text'|'preview'='text'
-  let enteredHistory=false
+  let enteredHistory=false, leaving=false
   function dirty(){return !!base && textarea.value!==base.original.text}
   function setTab(value:'text'|'preview'){
     tab=value;dialog.dataset.tab=value
@@ -90,6 +102,14 @@ export function setupCrdEditor(options:{
     load.disabled=busy||!options.allowed()||uncertain
     check.disabled=busy||!options.allowed()
     copy.hidden=!base
+    back.disabled=busy||leaving
+    compare.hidden=!pending
+    remoteText.value=pending?.original.text??''
+    load.textContent=pending?'Apri versione Git corrente':'Rileggi versione Git corrente'
+    const allowed=options.allowed()
+    connection.textContent=allowed?'':navigator.onLine?'Sessione amministrativa non disponibile; la bozza resta locale.':'Offline; la bozza resta locale.'
+    auth.hidden=allowed||!navigator.onLine||!options.reauthenticate
+    token.disabled=access.disabled=busy
     textarea.readOnly=!base||busy||uncertain
   }
   function preview(){
@@ -107,7 +127,21 @@ export function setupCrdEditor(options:{
   textarea.addEventListener('input',preview)
   window.addEventListener('online',refresh)
   window.addEventListener('offline',refresh)
+  document.addEventListener('visibilitychange',refresh)
   dialog.addEventListener('focusin',refresh)
+  async function reauthenticate(){
+    if(!options.reauthenticate||busy||!token.value.trim())return
+    const secret=token.value.trim();token.value=''
+    busy=true;refresh()
+    try{
+      await options.reauthenticate(secret)
+      if(!base&&!pending&&opened&&song){
+        const resolved=options.repertoire.resolve(opened)
+        if(resolved)await loadGit(opened,resolved.raw)
+      }
+    }catch(error){status.textContent=error instanceof Error?error.message:'Accesso non riuscito'}
+    finally{busy=false;refresh()}
+  }
   async function loadGit(ref:SongRef,snapshotRaw:string){
     busy=true;base=undefined;pending=undefined;blocked=false;uncertain=false
     status.textContent='Acquisizione sorgente Git e verifica identità…';refresh()
@@ -116,20 +150,26 @@ export function setupCrdEditor(options:{
       if(!opened||identity(opened)!==identity(ref))return
       pending=data
       if(data.snapshotDiffers){
+        textarea.value=snapshotRaw
         status.textContent='Il repertorio visualizzato differisce da GitHub. Apri consapevolmente la versione corrente per modificarla.'
       }else await acceptGit()
-    }catch(error){status.textContent=error instanceof Error?error.message:'Sorgente Git non disponibile'}
+    }catch(error){blocked=true;status.textContent=error instanceof Error?error.message:'Sorgente Git non disponibile'}
     finally{busy=false;refresh()}
   }
   async function reloadGit(){
     if(busy)return
     if(pending){await acceptGit();return}
-    if(!base||!options.allowed())return
+    if(!options.allowed())return
+    if(!base){
+      const resolved=opened&&options.repertoire.resolve(opened)
+      if(opened&&resolved)await loadGit(opened,resolved.raw)
+      return
+    }
     busy=true;refresh()
     try{pending=await acquireGitCrd(options.request,base.ref,textarea.value)}
     catch(error){status.textContent=error instanceof Error?error.message:'GitHub non disponibile'}
     finally{busy=false;refresh()}
-    if(pending)await acceptGit()
+    if(pending){status.textContent='Confronta la bozza con la versione Git corrente prima di aprirla.';refresh()}
   }
   async function acceptGit(){
     if(!pending)return
@@ -147,12 +187,14 @@ export function setupCrdEditor(options:{
   async function performSave(){
     if(!base||busy||blocked||uncertain||!options.allowed()||!dirty())return
     const selected=base,submitted=textarea.value
+    try{rebuildCrd(selected.original,submitted)}
+    catch(error){status.textContent=error instanceof Error?error.message:'Ricostruzione non sicura';return}
     busy=true;status.textContent='Salvataggio GitHub in corso…';refresh()
     try{
       const result=await saveGitCrd(options.request,selected,submitted)
       if(result.status==='saved'||result.status==='unchanged'){
         base=result.current;textarea.value=result.current.original.text
-        overlay.set(identity(selected.ref),{raw:submitted,gitSha:result.current.blobSha,
+        overlay.set(identity(selected.ref),{raw:new TextDecoder('utf-8',{fatal:true}).decode(result.current.bytes),gitSha:result.current.blobSha,
           revision:JSON.stringify(options.repertoire.identity())})
         options.onSaved()
         status.textContent='Salvato su GitHub. Aggiornamento del repertorio in attesa.'
@@ -166,7 +208,7 @@ export function setupCrdEditor(options:{
     }finally{busy=false;refresh()}
   }
   async function verifyPending(){
-    if(!base||busy)return
+    if(!base||busy||!uncertain||!options.allowed())return
     const original=base
     busy=true;status.textContent='Verifica della sorgente remota…';refresh()
     try{
@@ -174,7 +216,7 @@ export function setupCrdEditor(options:{
       const desired=rebuildCrd(original.original,textarea.value)
       if(remote.path===original.path && remote.configuration===original.configuration && sameCrd(remote.bytes,desired)){
         uncertain=false;blocked=false;base=remote;textarea.value=remote.original.text
-        overlay.set(identity(original.ref),{raw:remote.original.text,gitSha:remote.blobSha,
+        overlay.set(identity(original.ref),{raw:new TextDecoder('utf-8',{fatal:true}).decode(remote.bytes),gitSha:remote.blobSha,
           revision:JSON.stringify(options.repertoire.identity())})
         options.onSaved()
         status.textContent='Contenuto presente su GitHub e verificato; attribuzione del tentativo non determinabile.'
@@ -188,11 +230,17 @@ export function setupCrdEditor(options:{
   function close(){
     if(!dialog.open)return
     dialog.close();base=undefined;pending=undefined;opened=undefined;song=undefined
-    busy=false;blocked=false;uncertain=false;enteredHistory=false
+    busy=false;blocked=false;uncertain=false;enteredHistory=false;leaving=false;token.value='';textarea.value='';remoteText.value=''
+  }
+  function leave(){
+    if(enteredHistory&&history.state?.crdEditor){
+      // Lasciare aperto il dialogo fino al popstate: il lettore sottostante
+      // non deve ripristinare il brano, le preferenze o la posizione.
+      leaving=true;refresh();history.back()
+    }else close()
   }
   function requestClose(){
-    if(busy)return
-    const leave=()=>{const hadHistory=enteredHistory;close();if(hadHistory)history.back()}
+    if(busy||leaving)return
     if(dirty())messageDialog('Le modifiche CRD non salvate andranno perse.',leave)
     else leave()
   }
@@ -200,23 +248,35 @@ export function setupCrdEditor(options:{
   window.addEventListener('popstate',event=>{
     if(!dialog.open)return
     event.stopImmediatePropagation()
+    if(leaving){close();return}
+    if(history.state?.crdEditor)return
     if(busy||dirty()){
       history.pushState({...history.state,crdEditor:true},'',location.href)
       if(!busy)messageDialog('Le modifiche CRD non salvate andranno perse.',()=>{
-        close();history.back()
+        leave()
       })
     }else close()
   },true)
   window.addEventListener('beforeunload',event=>{
-    if(dialog.open && dirty()){event.preventDefault();event.returnValue=true}
+    if(dialog.open && (dirty()||busy)){event.preventDefault();event.returnValue=true}
   })
   function open(ref:SongRef,resolved:{song:Song;raw:string}){
     if(dialog.open||!options.allowed())return
     opened={...ref};song=resolved.song;textarea.value=''
     dialog.showModal();setTab('text')
-    history.pushState({...history.state,crdEditor:true},'',location.href)
-    enteredHistory=true
+    try{
+      history.pushState({...history.state,crdEditor:true},'',location.href)
+      enteredHistory=true
+    }catch{enteredHistory=false}
     void loadGit(ref,resolved.raw)
+  }
+  function reconcile(){
+    const revision=JSON.stringify(options.repertoire.identity())
+    for(const [key,data] of overlay)if(data.revision!==revision)overlay.delete(key)
+  }
+  function hasOverlay(ref:SongRef){
+    reconcile()
+    return overlay.has(identity(ref))
   }
   function get(ref:SongRef,resolved:{song:Song;raw:string}|undefined){
     if(!resolved)return undefined
@@ -227,8 +287,8 @@ export function setupCrdEditor(options:{
       overlay.delete(key)
       return resolved
     }
-    if(resolved.raw.replace(/\r\n?|\n/g,'\n')===data.raw){overlay.delete(key);return resolved}
+    if(resolved.raw===data.raw){overlay.delete(key);return resolved}
     return {...resolved,raw:data.raw,song:{...resolved.song,artist:undefined,key:undefined,...metadata(resolved.song.path,data.raw)}}
   }
-  return {open,get,opened:()=>dialog.open,dirty}
+  return {open,get,hasOverlay,reconcile,refresh,opened:()=>dialog.open,dirty}
 }

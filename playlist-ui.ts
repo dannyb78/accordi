@@ -314,7 +314,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     } else element(panel,'p','Sola lettura. Accesso disponibile solo nella versione HTTPS autorizzata online.')
   }
   function login(value:string) {
-    run(async()=>{
+    return run(async()=>{
       const remote = await store.login(value)
       data = remote.document
       sha = remote.sha
@@ -552,11 +552,16 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       onSession()
     }
   }
-  const editorAllowed=()=>live && active() && navigator.onLine
+  const editorAllowed=()=>live && active() && !busy && navigator.onLine
+  async function reauthenticateCrd(value:string) {
+    if(!live||!navigator.onLine||busy||!store.allowed)throw Error('Accesso non disponibile')
+    await login(value)
+    if(!editorAllowed())throw Error('Accesso non riuscito')
+  }
   async function requestCrd(endpoint:string,body?:string) {
     if(!editorAllowed())throw Error('Sessione amministrativa non disponibile')
     return store.repositoryRequest(endpoint,body)
   }
-  return {show,active,saveMusic,simulation,requestCrd,editorAllowed,
+  return {show,active,saveMusic,simulation,requestCrd,editorAllowed,reauthenticateCrd,
     blocksRepertoireActivation:()=>!!draft || busy,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
 }

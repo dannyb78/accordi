@@ -220,6 +220,8 @@ function render(){
   const resolved=crdEditor?.get(current,repertoire.resolve(current)) ?? repertoire.resolve(current)
   if(!resolved)return
   const {song,raw}=resolved
+  const overlayNotice=document.querySelector<HTMLElement>('#crdOverlayStatus')
+  if(overlayNotice)overlayNotice.hidden=!crdEditor?.hasOverlay(current)
   const output=renderCrd(article,song,raw,steps,notation,chordsVisible)
   songHeading.textContent=output.title
   document.querySelector('aside')!.textContent=output.warnings.length ?
@@ -417,6 +419,7 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
       }
     }
     refreshTools()
+    crdEditor?.refresh()
     if (!catalog.hidden) void repertoireSession?.check()
   },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease,
     remoteBase ? renderRepertoireSettings : undefined) : undefined
@@ -424,16 +427,20 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
 // D73: editor esclusivamente amministrativo; il brano originale resta nello snapshot.
 if(lists && typeof PLAYLIST_ADMIN!=='undefined' && PLAYLIST_ADMIN && typeof LIVE_SHARED_DATA!=='undefined' && LIVE_SHARED_DATA){
   crdEditor=setupCrdEditor({
-    repertoire,request:lists.requestCrd,allowed:lists.editorAllowed,notation:()=>notation,
+    repertoire,request:lists.requestCrd,allowed:lists.editorAllowed,reauthenticate:lists.reauthenticateCrd,notation:()=>notation,
     onSaved:()=>render()
   })
+  const overlayNotice=document.createElement('p')
+  overlayNotice.id='crdOverlayStatus';overlayNotice.hidden=true;overlayNotice.setAttribute('role','status')
+  overlayNotice.textContent='Sorgente GitHub verificata · distribuzione del repertorio in attesa'
+  reader.querySelector('article')!.before(overlayNotice)
   const modify=document.createElement('button')
   modify.id='editCrd';modify.type='button';modify.textContent='Modifica'
   modify.hidden=true
   bar.append(modify)
   modify.onclick=()=>{
     if(!current||!chordsVisible||!lists.editorAllowed())return
-    const resolved=repertoire.resolve(current)
+    const resolved=crdEditor?.get(current,repertoire.resolve(current))
     if(resolved) {stop();crdEditor?.open(current,resolved)}
   }
   chordToggle.addEventListener('click',refreshTools)
@@ -550,6 +557,7 @@ function safeRepertoireBoundary() {
 }
 
 function rebuildRepertoireLibrary() {
+  crdEditor?.reconcile()
   const selected = view.collection.collectionId
   view.position = scrollY
   const focused = document.activeElement instanceof HTMLButtonElement &&

@@ -82,7 +82,7 @@ export async function acquireGitCrd(request:GitRequest,ref:SongRef,snapshotRaw:s
   const original=originalCrd(git.bytes)
   const configuration=[p.sha,c.sha,s.sha,registry.sha].join('/')
   return {ref:{...ref},path,blobSha:git.sha,bytes:git.bytes,original,commit,configuration,
-    sourceRevision:commit,snapshotDiffers:original.text!==snapshotRaw.replace(/\r\n?|\n/g,'\n')}
+    sourceRevision:commit,snapshotDiffers:new TextDecoder('utf-8',{fatal:true}).decode(git.bytes)!==snapshotRaw}
 }
 export type GitSaveResult =
   | {status:'saved';current:GitCrd}

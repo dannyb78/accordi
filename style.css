@@ -282,3 +282,8 @@ body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:
  #crdEditor .crd-editor-top{gap:4px}
  #crdEditor .crd-editor-top button{font-size:14px;padding:0 6px}
 }
+
+#crdEditor .crd-toolbar input[type=password]{max-width:100%;min-width:0;font:16px system-ui}
+#crdEditor label:has(>textarea[readonly]){display:block;margin:10px 0}
+#crdEditor label>textarea[readonly]{min-height:12em;height:12em}
+#crdOverlayStatus{font:14px/1.4 system-ui;color:inherit;margin:4px 0}

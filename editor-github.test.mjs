@@ -36,15 +36,16 @@ function remote(){
     }
     if(failReadAfter&&puts)throw Error('GET non disponibile')
     const config=files()
-    const value=name===file?body:bytes(JSON.stringify(config[name]))
+    const songPath=rows[0][1]&&root+'/'+rows[0][1].slice('songs/'.length)
+    const value=name===songPath?body:bytes(JSON.stringify(config[name]))
     if(!value)throw Error('404')
-    return {type:'file',path:name,encoding:'base64',sha:name===file?sha:hash(registriesChanged?'f':'c'),
+    return {type:'file',path:name,encoding:'base64',sha:name===songPath?sha:hash(registriesChanged?'f':'c'),
       size:value.length,content:content(value)}
   }
   return {request,puts:()=>puts,change:()=>{body=bytes('{title: Concorrente}\r\n[C]Ciao\r\n');sha=hash('e')},
     retire:()=>{rows=[[ref.songId,null]]},lost:()=>{failResponse=true},
     changeRegistries:()=>{registriesChanged=true},path:next=>{rows=[[ref.songId,next]]},
-    noWrite:()=>{failBefore=true},noReadAfter:()=>{failReadAfter=true},driftAfter:()=>{driftAfter=true}}
+    noWrite:()=>{failBefore=true},noReadAfter:()=>{failReadAfter=true},driftAfter:()=>{driftAfter=true},advanceHead:()=>{head=hash('f')}}
 }
 test('E02 CP01: SongRef recupera path Git e byte originali',async()=>{
   const mock=remote()
@@ -127,3 +128,25 @@ test('CP10: mutazione concorrente registri dopo PUT resta incerta',async()=>{
   assert.equal(result.status,'uncertain')
   assert.equal(mock.puts(),1)
 })
+
+test('CP08: due sessioni sulla stessa base, solo la prima salva',async()=>{
+  const mock=remote()
+  const a=await acquireGitCrd(mock.request,ref,''), b=await acquireGitCrd(mock.request,ref,'')
+  assert.equal((await saveGitCrd(mock.request,a,'{title: Prima}')).status,'saved')
+  await assert.rejects(saveGitCrd(mock.request,b,'{title: Seconda}'),/Conflitto/)
+  assert.equal(mock.puts(),1)
+})
+test('CP09: avanzamento main estraneo non impedisce un PUT valido',async()=>{
+  const mock=remote(),data=await acquireGitCrd(mock.request,ref,'')
+  mock.advanceHead()
+  assert.equal((await saveGitCrd(mock.request,data,'{title: Cambio}')).status,'saved')
+  assert.equal(mock.puts(),1)
+})
+for(const next of ['songs/Rinominato.crd','songs/sottocartella/Brano.crd']){
+  test('CP02: destinazione concorrente '+next+' impedisce il PUT',async()=>{
+    const mock=remote(),data=await acquireGitCrd(mock.request,ref,'')
+    mock.path(next)
+    await assert.rejects(saveGitCrd(mock.request,data,'{title: Cambio}'),/Conflitto/)
+    assert.equal(mock.puts(),0)
+  })
+}

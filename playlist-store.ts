@@ -146,5 +146,32 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
     } catch (e) { logout(); throw e }
   }
 
-  return {login,logout,remaining,...playlists,allowed,music}
+  // Lo stesso proprietario D21 autorizza anche l'editor, senza esporre il PAT.
+  // Destinazioni rigorosamente limitate a letture di registri e CRD esistenti.
+  async function repositoryRequest(endpoint:string,body?:string) {
+    const readConfig=/^contents\/(packages\.json|collections\.json|repertoire-scope\.json)\?ref=[a-f0-9]{40}$/
+    const readSong=/^contents\/songs\/(?:[^/?]+\/)*[^/?]+\.(?:crd|CRD)\?ref=[a-f0-9]{40}$/
+    const readRegistry=/^contents\/songs\/(?:[^/?]+\/)+song-ids\.json\?ref=[a-f0-9]{40}$/
+    const writeSong=/^contents\/songs\/(?:[^/?]+\/)*[^/?]+\.(?:crd|CRD)$/
+    const decoded=(()=>{try{return decodeURIComponent(endpoint)}catch{return ''}})()
+    if (!decoded || decoded.includes('\\') || decoded.split('/').includes('..') ||
+        (body===undefined
+          ? !(endpoint==='git/ref/heads/main'||readConfig.test(decoded)||readRegistry.test(decoded)||readSong.test(decoded))
+          : !writeSong.test(decoded)))
+      throw Error('Percorso amministrativo non autorizzato')
+    if(body!==undefined){
+      let update:any
+      try{update=JSON.parse(body)}catch{throw Error('Richiesta CRD non valida')}
+      if(!update||typeof update!=='object'||Array.isArray(update)||
+          Object.keys(update).sort().join(',')!=='branch,content,message,sha'||
+          update.branch!==branch||typeof update.sha!=='string'||!(/^[a-f0-9]{40}$/.test(update.sha))||
+          typeof update.message!=='string'||!update.message.trim()||
+          typeof update.content!=='string'||update.content.length>Math.ceil(1024*1024/3)*4||
+          update.content.length%4!==0||!(/^[A-Za-z0-9+/]*={0,2}$/.test(update.content)))
+        throw Error('Richiesta CRD non valida')
+      try{if(atob(update.content).length>1024*1024)throw Error()}catch{throw Error('Richiesta CRD non valida')}
+    }
+    return request(api+'/repos/'+repository+'/'+endpoint,body)
+  }
+  return {login,logout,remaining,...playlists,allowed,music,repositoryRequest}
 }

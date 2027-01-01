@@ -70,7 +70,7 @@ export function setupCrdEditor(options:{
   const token=document.createElement('input')
   token.type='password';token.autocomplete='off';token.setAttribute('aria-label','Token GitHub')
   const access=button(auth,'Accedi di nuovo',()=>void reauthenticate())
-  auth.prepend(token);auth.hidden=true
+  auth.hidden=true
   const connection=document.createElement('p');connection.setAttribute('role','status')
   const copy=button(actions,'Copia bozza',()=>{
     if(!navigator.clipboard){textarea.focus();textarea.select();status.textContent='Seleziona e copia il testo della bozza';return}
@@ -109,7 +109,10 @@ export function setupCrdEditor(options:{
     load.textContent=pending?'Apri versione Git corrente':'Rileggi versione Git corrente'
     const allowed=options.allowed()
     connection.textContent=allowed?'':navigator.onLine?'Sessione amministrativa non disponibile; la bozza resta locale.':'Offline; la bozza resta locale.'
-    auth.hidden=allowed||!navigator.onLine||!options.reauthenticate
+    auth.hidden=!dialog.open||allowed||!navigator.onLine||!options.reauthenticate
+    // Non esporre campi credenziali fuori dalla riattivazione esplicita dell'editor.
+    if(auth.hidden){token.value='';token.remove()}
+    else if(!token.isConnected)auth.prepend(token)
     token.disabled=access.disabled=busy
     textarea.readOnly=!base||busy||uncertain
   }
@@ -231,7 +234,7 @@ export function setupCrdEditor(options:{
   function close(){
     if(!dialog.open)return
     dialog.close();base=undefined;pending=undefined;opened=undefined;song=undefined
-    busy=false;blocked=false;uncertain=false;enteredHistory=false;leaving=false;token.value='';textarea.value='';remoteText.value=''
+    busy=false;blocked=false;uncertain=false;enteredHistory=false;leaving=false;token.value='';token.remove();auth.hidden=true;textarea.value='';remoteText.value=''
   }
   function leave(){
     if(enteredHistory&&history.state?.crdEditor){

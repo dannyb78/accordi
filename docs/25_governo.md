@@ -4,7 +4,17 @@
 Daniele è autorità decisionale e autorizzativa. AC00 coordina priorità, mandati, dipendenze, accettazioni, integrazioni e pubblicazioni; non sostituisce Daniele. AC01 archivio/catalogo e integrità CRD/UUID; AC02 architettura e persistenza/distribuzione; AC03 visualizzatore e relativi test; AC05 editor CRD. AC04 originariamente playlist secondo docs/00_project.md; trasferimento della chat al progetto Project Monitor riferito nel coordinamento, non ancora formalizzato nelle fonti storiche. Nessuna facoltà di scrittura esterna. AC06 interfaccia e AC07 rilascio sono specializzazioni previste in docs/00_project.md, senza mandato attivo acquisito. Non inferire attivazione o cessazione dei ruoli dalla sola chat. Il ruolo non coincide con la chat. Le facoltà derivano da mandati espliciti e disposizioni generali, non dall'assenza di divieti.
 ## Classificazione delle richieste
 A: esecuzione interna autorizzata, procedere. B: consultazione pertinente, parere senza nuovi lavori o scritture. C: richiesta estranea, segnalare e indirizzare al ruolo competente, eventuale nota consultiva esplicita. D: nuova assegnazione esplicita di Daniele, registrare revisione e coordinare interferenze senza seconda ratifica. Ambiguità non equivale a D.
-## Mandati e checkpoint
+## Mandati e checkpoint vigenti
+
+| Ruolo | Stato | Prossimo atto |
+|---|---|---|
+| AC00 | D55 B riallineamento autorizzato | Verifica e rapporto PM00 |
+| AC01 | D66 conclusa | Nessun nuovo mandato acquisito |
+| AC02 | D61 conclusa; D65 rev.1 predisposta, v0.8.4 | Conferimento da riconciliare; nessuna implementazione |
+| AC03 | D67 conclusa | Consultazione D65 ove pertinente |
+| AC05 | D73 conclusa senza riserve | Nessun nuovo mandato; R01–R04 future UI |
+
+## Mandati e checkpoint storici
 D71–D72: [PR #218](https://github.com/dannyb78/accordi/pull/218), aperta alla ricognizione; decisioni già ratificate, integrazione distinta. Mandati unitari, autonomia tecnica locale, aggiornamenti documentali minori, unico raccordo finale; coordinamento preventivo per estensioni, modifiche sostanziali, interferenze o deleghe operative. Merge e pubblicazione richiedono facoltà specifiche. Registrare autorità, revisione, risultato, confini, fonti, criteri, dipendenze, condizioni di arresto e prossimo atto. Checkpoint non è accettazione.
 | Ruolo | Mandato/stato al checkpoint | Prossimo atto e limiti |
 |---|---|---|
@@ -22,7 +32,7 @@ Baseline main e5c0abf4a938780e0b97c69849bd4e8c58a91f4b. PR #218 e #219 aperte; f
 ## Istruzioni comuni ai ruoli
 AC00 applica la classificazione A–D e coordina senza nuovi gate. AC01 preserva CRD e UUID; AC02 presidia contratti e distribuzione; AC03 lettore e test; AC05 editor entro D73. Ogni ruolo verifica fonti e facoltà prima di agire, segnala richieste estranee, conserva checkpoint e distingue esecuzione, verifica, accettazione e pubblicazione. Le specializzazioni previste ma non attivate non ricevono mandati impliciti. Instant secondo politica locale; per il riallineamento PM D45 cambio modello bloccato. Le istruzioni AGENTS della PR #218 non vengono riscritte in questa PR concorrente; raccordo necessario prima dell'integrazione.
 
-## Riconciliazione delle decisioni D64–D73
+## Riconciliazione storica delle decisioni D64–D73
 Le decisioni restano nelle fonti originali; questo raccordo identifica precedenze e facoltà, non sostituisce il registro.
 | Decisione | Fonte | Stato e limite |
 |---|---|---|
@@ -90,7 +100,7 @@ Non collassare in un unico «completato» avanzamento, autorizzazione, operativi
 ### Checkpoint e controllo di ricostruibilità
 Un checkpoint significativo identifica baseline e mandato, risultati/evidenze, criticità, residui, prossimo atto consentito e facoltà mancanti; omettere campi non applicabili. La verifica documentale minima consiste nel ricostruire per un mandato attivo titolare, risultato, facoltà, esclusioni, dipendenze e prossimo atto; distinguere capacità di lettura dalle prove sul comportamento reale. Il subentro effettivo di un nuovo Master rimane escluso da D51 e soggetto alla validazione di Daniele. Nessuna procedura supplementare obbligatoria di audit continuo.
 
-### Caso operativo AC05 (senza modifica del mandato)
+### Caso operativo storico AC05 (senza modifica del mandato)
 [Issue #164](https://github.com/dannyb78/accordi/issues/164) e [PR #219](https://github.com/dannyb78/accordi/pull/219): AC05 è titolare del mandato D73; E03–E04 ed E05 automatico autorizzati, candidato in sviluppo, senza facoltà per scritture reali CRD di prova, merge, pubblicazione o ampliamenti. Prossimo atto consentito: completare in autonomia codice e collaudi automatici entro il mandato, poi presentare candidato e rapporto ad AC00; eventuale integrazione richiede autorizzazione distinta. Nessuna attività AC05 interrotta dal raccordo D51. Lo stato PR è verificato live, non equivale a pronuncia di accettazione.
 
 
@@ -110,3 +120,7 @@ D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al co
 ## D65 — Mandato di progettazione predisposto (rev.1, 1 gennaio 2027)
 Conferente AC00, destinatario AC02; Daniele autorizza la predisposizione, non l'avvio operativo né l'implementazione. Issue #213, requisito approvato 30 dicembre 2026; dipendenza v0.8.3 soddisfatta. Risultato: candidato di contratto e piano verificabile per Playlist → Set → Brani, da sottoporre a Daniele tramite AC00. Perimetro: creazione, rinomina, eliminazione e ordinamento Set; spostamento continuo Su/Giù fra Set; compatibilità con playlist esistenti, migrazione reversibile, preservazione UUID, riferimenti, ordine e duplicati, persistenza condivisa e offline, conflitti, import/export esistente e rollback. Valutare set vuoti, limiti, navigazione e comportamento lettore. Nessun nuovo requisito implicito.
 Criteri: contratto versionato proposto con esempi sintetici, strategia migrazione e rollback senza perdita, matrice casi limite e regressioni D45, impatti UI/persistenza/distribuzione, piano implementativo e criteri di accettazione. Consultare AC03 ove pertinente senza assegnazioni operative; AC02 organizza autonomamente le analisi dopo conferimento. Facoltà previste: sola lettura, analisi, bozze, consultazioni; eventuali scritture documentali D71 solo dopo avvio e nei limiti applicabili. Esclusi codice, migrazioni reali, CRD, playlist reali, merge, pubblicazione, dipendenze e ampliamenti. Arresto del solo atto interessato per conflitti di contratto, integrità non dimostrabile, decisioni riservate o facoltà mancanti. Fonti: README, AGENTS, STATUS, governo, #213, docs/03_data_model.md, 17_playlist.md, 18_preferenze.md, 23_pacchetti.md, codice e test pertinenti; verificare baseline live. Modello Instant; Medium per complessità motivata, High per integrità/rollback solo previa autorizzazione. Unico rapporto conclusivo AC02→AC00. Stato: mandato predisposto, da conferire; nessuna implementazione autorizzata.
+
+
+## D55 B — Raccordo 1 gennaio 2027
+Daniele approva riallineamento documentale, integrazione previa verifica e mantenimento aperto di v0.8 aggregata; D65 assegnata alla versione v0.8.4, senza autorizzare implementazione. #76 da collocare. D73 conclusa, #164/#214 chiuse, #227 integrata. Le facoltà storiche esaurite non si riattivano. Fotografia Monitor 17:44:05 baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; distinguere difetti delle fonti da interpretazione e UI. Nessuna migrazione PMDS.

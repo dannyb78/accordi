@@ -1,0 +1,431 @@
+# D65 rev.1 — Playlist con Set
+
+**Data della ratifica:** 1 gennaio 2027  
+**Autorità:** Daniele  
+**Repository:** https://github.com/dannyb78/accordi  
+**Baseline progettuale:** `9df51ea89d5213e665c82773f3bdd668c6f65309`  
+**Issue:** #213  
+**Destinatario:** AC00  
+**Esito:** D65-A–G approvate integralmente, senza riserve.
+
+## 1. Decisioni approvate
+
+| ID | Decisione |
+|---|---|
+| D65-A | Documento unico v2, UUID permanenti dei Set, SongRef invariato. |
+| D65-B | Migrazione delle playlist esistenti in un unico Set iniziale denominato Set 1. |
+| D65-C | Set vuoti ammessi; eliminazione Set non vuoti con conferma esplicita. |
+| D65-D | Spostamento continuo Su/Giù secondo la semantica descritta. |
+| D65-E | Navigazione continua del lettore attraverso i Set. |
+| D65-F | Client compatibile prima della migrazione reale, backup e rollback controllato. |
+| D65-G | Piano P01–P07 e matrice T01–T27 come base implementativa. |
+
+## 2. Contratto architetturale
+
+### 2.1 Principio generale
+
+L'introduzione dei Set deve riguardare esclusivamente il dominio delle playlist. Non richiede modifiche al modello del repertorio D61.
+
+```text
+Attuale · schema 1          Proposto · schema 2
+Playlist                   Playlist
+├ Brano A                  ├ Set 1
+├ Brano B                  │ ├ Brano A
+├ Brano A                  │ └ Brano B
+└ Brano C                  └ Set 2
+                             ├ Brano A
+                             └ Brano C
+```
+
+Identità dei brani, ripetizioni e ordine esplicito conservati.
+
+La gerarchia rimane distinta da Pacchetto → Raccolta → Brano. Un Set può contenere riferimenti a brani appartenenti a qualsiasi raccolta disponibile, come già avviene per le playlist.
+
+### 2.2 Modello dati
+
+Mantenere `playlists.json` come unico documento condiviso, introducendo `version: 2`.
+
+```typescript
+type PlaylistSet = {
+  id: string
+  title: string
+  songs: SongRef[]
+}
+
+type Playlist = {
+  id: string
+  title: string
+  sets: PlaylistSet[]
+}
+
+type PlaylistDocument = {
+  version: 2
+  playlists: Playlist[]
+}
+```
+
+Il contratto `SongRef` resta invariato:
+
+```typescript
+type SongRef = {
+  collectionId: string
+  songId: string
+}
+```
+
+| Elemento | Regola |
+|---|---|
+| UUID playlist | Permanenti, invariati |
+| UUID Set | Nuovi, permanenti e univoci nel documento |
+| Titoli | Stesse regole delle playlist attuali |
+| Ordine playlist | Posizione nell'array |
+| Ordine Set | Posizione nell'array |
+| Ordine brani | Posizione nell'array del Set |
+| Duplicati musicali | Ammessi, anche nello stesso Set |
+| Riferimenti indisponibili | Conservati senza sostituzioni |
+| Limite documento | 512 KiB UTF-8, come attualmente |
+| Campi sconosciuti | Rifiutati dal validatore |
+
+Non propongo UUID aggiuntivi per le singole occorrenze dei brani: la loro posizione nel Set è sufficiente, purché il contesto di navigazione sia stabile.
+
+### 2.3 Esempio sintetico
+
+```json
+{
+  "version": 2,
+  "playlists": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "title": "Celebrazione",
+      "sets": [
+        {
+          "id": "00000000-0000-4000-8000-000000000002",
+          "title": "Ingresso",
+          "songs": [
+            {"collectionId": "c1", "songId": "a"},
+            {"collectionId": "c1", "songId": "b"}
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-000000000003",
+          "title": "Finale",
+          "songs": [
+            {"collectionId": "c2", "songId": "c"},
+            {"collectionId": "c1", "songId": "a"}
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Gli identificativi sono esclusivamente sintetici. Il brano A compare intenzionalmente due volte.
+
+## 3. Semantica delle operazioni
+
+### 3.1 Gestione dei Set
+
+| Operazione | Comportamento |
+|---|---|
+| Creazione playlist | Creazione con un Set iniziale vuoto |
+| Creazione Set | Inserimento in fondo alla playlist |
+| Rinomina Set | Modifica del titolo, UUID invariato |
+| Ordinamento Set | Spostamento dell'intero Set, brani compresi |
+| Eliminazione Set vuoto | Rimozione esplicita |
+| Eliminazione Set non vuoto | Conferma con indicazione del numero di brani rimossi |
+| Eliminazione ultimo Set | Consentita, playlist conservata |
+| Inserimento brano | Nel Set selezionato |
+
+L'eliminazione di un Set non vuoto deve essere consapevole e non comportare la cancellazione dei CRD.
+
+### 3.2 Spostamento continuo dei brani
+
+Lo spostamento Su/Giù opera all'interno del Set e attraverso i suoi confini.
+
+Esempio dimostrativo originale: Set 1 = A, B, C; Set 2 = D, E; Set 3 = F. Spostando C verso il basso, Set 1 = A, B e Set 2 = C, D, E. Partendo invece dalla situazione iniziale, spostando D verso l'alto, Set 1 = A, B, C, D e Set 2 = E.
+
+Regole:
+
+- All'interno del Set, scambio con l'occorrenza adiacente.
+- In fondo al Set, Giù trasferisce il brano all'inizio del Set successivo.
+- In cima al Set, Su trasferisce il brano alla fine del Set precedente.
+- Un Set vuoto può ricevere un brano.
+- Nessun attraversamento ciclico tra primo e ultimo Set.
+- Nessuna eliminazione automatica dei Set rimasti vuoti.
+
+Questa soluzione rispetta il comportamento richiesto senza introdurre trascinamento, selezione multipla o ulteriori comandi di trasferimento.
+
+## 4. Migrazione e rollback
+
+### 4.1 Migrazione da v1 a v2
+
+Ogni playlist esistente viene convertita in una playlist con un unico Set iniziale, denominato convenzionalmente «Set 1».
+
+Esempio: Playlist P (A · B · A · C) → Playlist P → Set 1 (A · B · A · C). Stesso UUID playlist, stessi quattro riferimenti, stesso ordine, nuovo UUID del Set.
+
+La migrazione deve verificare:
+
+- Identico numero di playlist.
+- Identici UUID e titoli delle playlist.
+- Identico ordine delle playlist.
+- Identica sequenza dei SongRef, comprese ripetizioni e voci indisponibili.
+- UUID dei Set assegnati una sola volta nella migrazione persistente.
+- Nessuna modifica a preferenze, CRD o registri.
+
+Una playlist v1 vuota produce un Set iniziale vuoto.
+
+### 4.2 Strategia di attivazione
+
+Riprendere il principio già applicato con successo in D61: **prima il client compatibile, poi il nuovo formato dati.**
+
+| Fase | Attività |
+|---|---|
+| M1 | Implementare lettura v1 e v2 nel nuovo client |
+| M2 | Collaudare entrambi i formati con fixture sintetiche |
+| M3 | Pubblicare il client compatibile, previa autorizzazione |
+| M4 | Verificare l'aggiornamento dei dispositivi |
+| M5 | Acquisire backup e SHA corrente di `playlists.json` |
+| M6 | Migrare il documento reale con autorizzazione specifica |
+| M7 | Verificare propagazione, identità, ordine e offline |
+
+Prima della migrazione persistente, il client compatibile deve leggere v1 senza riscriverlo automaticamente. Le operazioni tradizionali possono continuare a utilizzare v1; le nuove operazioni sui Set restano indisponibili fino all'attivazione esplicita di v2.
+
+Questo evita che una semplice apertura dell'app provochi una migrazione non autorizzata.
+
+### 4.3 Rollback
+
+| Scenario | Procedura |
+|---|---|
+| Problema prima della migrazione | Ripristino applicativo ordinario |
+| Problema subito dopo la migrazione, senza ulteriori modifiche | Ripristino autorizzato del documento v1 originale |
+| Problema dopo modifiche ai Set | Conservare prima il documento v2 corrente |
+| Necessità di tornare a un client v1 | Conversione esplicita mediante concatenazione ordinata dei Set, previa accettazione della perdita della struttura |
+| Conflitto durante il ripristino | Arresto, nessuna sovrascrittura |
+
+**Riserva fondamentale:** una playlist v2 con più Set non è rappresentabile integralmente in v1. È reversibile mediante conservazione del documento v2, non mediante semplice conversione inversa.
+
+Per questo raccomando di mantenere un client compatibile con entrambi i formati come prima opzione di recupero.
+
+Non introdurre un secondo documento sincronizzato permanentemente: produrrebbe due fonti concorrenti e aumenterebbe il rischio di divergenza.
+
+## 5. Persistenza condivisa e offline
+
+L'architettura attuale è riutilizzabile.
+
+| Componente | Intervento previsto |
+|---|---|
+| `playlists.ts` | Validazione, serializzazione, migrazione e operazioni pure v2 |
+| `playlists.schema.json` | Definizione formale dei formati supportati |
+| `playlist-store.ts` | Compatibilità con il nuovo documento, stesso trasporto |
+| `playlist-ui.ts` | Gestione Set, navigazione e copia locale |
+| `preferences.ts` | Nessuna modifica contrattuale |
+| Repertorio D61 | Nessuna modifica contrattuale |
+
+### 5.1 Salvataggio
+
+Restano validi D21, D24 e D62:
+
+- Sessione amministrativa unica, volatile, massimo otto ore.
+- GET autenticata e SHA del blob iniziale.
+- Salvataggio esplicito dell'intero documento.
+- PUT condizionato allo SHA.
+- Nessun merge automatico, retry cieco o coda offline.
+- Conservazione della bozza in caso di errore.
+- Riconciliazione mediante rilettura in caso di risposta persa.
+
+La granularità del conflitto resta l'intero `playlists.json`, non il singolo Set. È una limitazione accettabile per il modello amministrativo attuale.
+
+### 5.2 Cache e aggiornamento
+
+Il codice vigente in `playlist-ui.ts` utilizza copie pubbliche validate in localStorage, snapshot incorporato e applicazione differita degli aggiornamenti.
+
+Occorre mantenere questo comportamento, introducendo una separazione delle copie persistenti incompatibili per versione, senza cancellare preventivamente quelle precedenti.
+
+Un client v1 non può leggere v2: deve conservare l'ultima copia v1 valida, non sostituirla con una playlist vuota. Non deve poter sovrascrivere il documento remoto v2.
+
+Il client v2 deve funzionare offline con l'ultima copia valida disponibile. La migrazione di una copia locale non costituisce autorizzazione alla migrazione remota.
+
+## 6. Impatto sul lettore e sull'interfaccia
+
+### 6.1 Contesto di navigazione
+
+Attualmente `Place`, in `playlist-ui.ts`, identifica la posizione mediante playlist e indice.
+
+Propongo di estendere il contesto con:
+
+```typescript
+type PlaylistPosition = {
+  playlistId: string
+  setId: string
+  index: number
+}
+```
+
+L'indice identifica l'occorrenza nel Set, non il brano in assoluto. Questo permette di distinguere due ripetizioni dello stesso SongRef.
+
+La navigazione durante l'esecuzione deve utilizzare una sequenza stabile, evitando che un aggiornamento remoto modifichi improvvisamente il brano precedente o successivo.
+
+### 6.2 Navigazione musicale
+
+- Precedente e Successivo attraversano i confini dei Set.
+- I Set vuoti vengono saltati durante la lettura.
+- Le voci indisponibili mantengono il comportamento vigente.
+- Ogni apertura applica le preferenze del SongRef, senza accumulare trasposizioni o avviare automaticamente l'autoscroll.
+- Indietro riporta alla playlist mantenendo il contesto del Set.
+
+La navigazione continua nel lettore è distinta dal riordino continuo Su/Giù.
+
+### 6.3 Interfaccia indicativa
+
+```text
+‹ Playlist                         Modifica
+Celebrazione
+3 Set · 6 brani
+Ingresso                           2 brani
+  1. Brano A
+  2. Brano B
+Offertorio                         1 brano
+  1. Brano C
+Finale                             3 brani
+  1. Brano D
+  2. Brano A
+  3. Brano E
+```
+
+Schema indicativo della consultazione, non specifica grafica definitiva.
+
+Non è necessario introdurre una schermata separata per ogni Set. La visualizzazione raggruppata nella playlist riduce i passaggi durante l'esecuzione musicale.
+
+La progettazione grafica definitiva rimane di competenza AC03.
+
+### 6.4 Importazione ed esportazione
+
+| Funzione | Formato |
+|---|---|
+| Esporta singola playlist | Documento v2 con una playlist e tutti i suoi Set |
+| Esporta tutte | Documento v2 completo |
+| Esporta bozza | Documento v2 validato, senza credenziali |
+| Lettura di documenti v1 | Compatibilità e conversione controllata |
+
+L'importazione interattiva non risulta implementata nella baseline. Non propongo di anticiparla dentro D65.
+
+Il contratto v2 potrà essere utilizzato successivamente per recuperare le playlist provenienti dal precedente software, senza perdere la suddivisione in Set. Tale recupero rimane un'attività distinta dalla migrazione delle playlist già presenti in Chords Viewer.
+
+## 7. Casi limite
+
+| Caso | Comportamento atteso |
+|---|---|
+| Playlist senza Set | Valida, consultabile, modificabile |
+| Set senza brani | Valido |
+| Titoli identici | Ammessi, identità tramite UUID |
+| UUID Set duplicato | Documento rifiutato |
+| Brano ripetuto nello stesso Set | Tutte le occorrenze conservate |
+| Brano ripetuto in Set differenti | Tutte le occorrenze conservate |
+| Raccolta indisponibile | SongRef conservato |
+| Spostamento verso Set vuoto | Trasferimento consentito |
+| Spostamento oltre estremità playlist | Comando disabilitato |
+| Eliminazione Set con brani | Conferma esplicita |
+| Documento oltre 512 KiB | Salvataggio bloccato, nessun troncamento |
+| Aggiornamento durante lettura | Differito al confine sicuro |
+| Aggiornamento durante modifica | Bozza conservata, conflitto gestito |
+| Documento remoto invalido | Ultima copia valida conservata |
+| Versione futura sconosciuta | Nessuna scrittura o conversione implicita |
+| Rollback repertorio | Playlist invariate, riferimenti rivalutati |
+| Modifica CRD | SongRef invariato, contenuto aggiornato tramite repertorio |
+
+## 8. Piano implementativo P01–P07
+
+| ID | Blocco | Attività |
+|---|---|---|
+| P01 | Contratto dati | Schema v2, validatori, compatibilità v1, invarianti e fixture. |
+| P02 | Migrazione e rollback | Conversioni controllate, verifica delle identità, backup e procedure. |
+| P03 | Persistenza e sincronizzazione | Store, cache, conflitti, isolamento versioni e attivazione. |
+| P04 | Editor e gestione Set | Creazione, rinomina, eliminazione, ordinamento e spostamento continuo. |
+| P05 | Lettore e navigazione | Contesto Set, ripetizioni, cronologia, confini e preferenze. |
+| P06 | Regressione integrata D45 | Candidato unitario, API simulate, browser, offline e packaging. |
+| P07 | Distribuzione e migrazione reale | Client compatibile, attivazione dati e collaudo sui dispositivi. |
+
+Raccomandata una PR implementativa unitaria per P01–P06, con sottoattività autonome secondo D71. P07 deve mantenere autorizzazioni distinte per pubblicazione e migrazione reale.
+
+## 9. Matrice di accettazione T01–T27
+
+| ID | Verifica | Tipo |
+|---|---|---|
+| T01 | Lettura valida v1 e v2 | Unitario |
+| T02 | Rifiuto strutture e versioni invalide | Unitario |
+| T03 | Migrazione con UUID playlist invariati | Unitario |
+| T04 | Conservazione ordine e duplicati | Unitario |
+| T05 | Conservazione riferimenti obsoleti | Unitario |
+| T06 | Migrazione ripetuta senza duplicazioni | Unitario |
+| T07 | Rollback con backup integro | Integrazione |
+| T08 | Creazione, rinomina ed eliminazione Set | Browser |
+| T09 | Ordinamento Set con contenuto invariato | Browser |
+| T10 | Su/Giù all'interno del Set | Unitario/browser |
+| T11 | Su/Giù attraverso i confini | Unitario/browser |
+| T12 | Trasferimento verso Set vuoti | Unitario/browser |
+| T13 | Navigazione lettore tra Set | Browser |
+| T14 | Ripetizioni e cronologia corrette | Browser |
+| T15 | Preferenze e autoscroll invariati | Regressione |
+| T16 | Salvataggio remoto con SHA corretto | API simulata |
+| T17 | Conflitto tra due amministrazioni | API simulata |
+| T18 | Timeout, perdita risposta e logout | API simulata |
+| T19 | Client v1 davanti a documento v2 | Compatibilità |
+| T20 | Client v2 davanti a documento v1 | Compatibilità |
+| T21 | Offline, riapertura e aggiornamento | PWA reale locale |
+| T22 | Aggiornamento differito durante lettura | PWA |
+| T23 | Esportazione singola e completa | Unitario/browser |
+| T24 | Assenza credenziali persistenti | Sicurezza |
+| T25 | Isolamento CRD, repertorio e preferenze | Regressione |
+| T26 | Packaging e ricostruzione I03 | CI D45 |
+| T27 | Collaudo Motorola e Samsung | Manuale reale |
+
+Nessun test implementativo eseguito nel mandato di progettazione.
+
+## 10. Regressione D45
+
+La baseline contiene già le suite necessarie per estendere il collaudo senza introdurre nuove infrastrutture.
+
+| Suite | Adeguamento |
+|---|---|
+| `playlists.test.mjs` | Schema, migrazione, invarianti e operazioni Set |
+| `playlist-ui.test.mjs` | Editor, navigazione, esportazione |
+| `playlist-pwa.test.mjs` | Compatibilità, concorrenza, cache e rollback |
+| `shared-data-pwa.test.mjs` | Indipendenza playlist/preferenze |
+| Suite repertorio P02–P04 | Conservazione contratti D61 |
+| Suite editor CRD | Conservazione D73 |
+| Suite release | Packaging e ricostruzione |
+
+Comando conclusivo vigente:
+
+```bash
+npm run test:ci -- ARCHIVIO_UPSTREAM
+```
+
+Mantenere Node 24, Chromium e archivio upstream verificato I03.
+
+Verificare le tre dimensioni già adottate: 360, 768 e 1280 px.
+
+La PR deve rimanere Draft durante lo sviluppo e diventare Ready soltanto sul candidato completo. La CI deve verificare il candidato effettivo di integrazione e rivalidarlo al termine.
+
+Non propongo modifiche ai workflow, riduzioni di copertura o nuovi servizi.
+
+## 11. Evidenze, limiti e continuità
+
+Fonti tecniche della progettazione: README, AGENTS, STATUS, governo, Issue #213, documenti 03, 17, 18 e 23, moduli playlist, lettore, persistenza, test e CI della baseline indicata.
+
+Rischi residui: compatibilità dei client precedenti, perdita della struttura dei Set in un eventuale downgrade v1, gestione della cronologia con occorrenze ripetute e isolamento delle copie locali. Non costituiscono impedimenti alla progettazione, ma richiedono verifiche specifiche prima della migrazione.
+
+Limiti del lavoro progettuale: analisi statica e progettuale. Nessuna consultazione diretta di AC03 effettuata; il raccordo UI resta da acquisire. Nessun test esecutivo, nessuna verifica sui dati reali delle playlist e nessuna modifica documentale remota.
+
+Impatto sulla roadmap: D65 può essere predisposta come prossimo blocco funzionale dopo v0.8.3, senza anticipare importazione, multiutenza o altre evoluzioni.
+
+Modello consigliato: Instant per ratifica e consolidamento. Rivalutare Medium durante l'integrazione UI e High soltanto qualora emergano criticità concrete di migrazione, integrità o rollback, previa autorizzazione esplicita.
+
+## 12. Nota di consegna ad AC00 (successiva alla ratifica)
+
+La presente trascrizione raccoglie il contenuto progettuale approvato D65-A–G. Le rappresentazioni interattive sono convertite in esempi testuali; i riferimenti allo stato di proposta sono raccordati alla ratifica intervenuta. Nessuna nuova decisione progettuale.
+
+Daniele ha autorizzato il consolidamento documentale e l'implementazione unitaria P01–P06, come comunicato da AC00. AC02 attende il raccordo con la baseline documentale consolidata prima di iniziare l'implementazione, senza necessità di una nuova autorizzazione di Daniele. P07, merge applicativo, pubblicazione e migrazione reale restano esclusi dal presente atto.
+
+Nessuna modifica GitHub o implementazione effettuata per questa consegna.

@@ -429,3 +429,17 @@ La presente trascrizione raccoglie il contenuto progettuale approvato D65-A–G.
 Daniele ha autorizzato il consolidamento documentale e l'implementazione unitaria P01–P06, come comunicato da AC00. AC02 attende il raccordo con la baseline documentale consolidata prima di iniziare l'implementazione, senza necessità di una nuova autorizzazione di Daniele. P07, merge applicativo, pubblicazione e migrazione reale restano esclusi dal presente atto.
 
 Nessuna modifica GitHub o implementazione effettuata per questa consegna.
+
+### Evidenza esecutiva AC02 — 1 gennaio 2027
+
+Candidato verificato: `c0a284937e77da1f2fd26fc7489d0247f7121b8d`, PR #230 Draft. Trasferimento manuale tramite connettore, identità verificata con `git hash-object` sui cinque file:
+
+- playlist-sets.ts: `89700479621d4e59ed11ea59a337921a2e27f5d8`
+- playlists.ts: `397582977483dee0c3349f16d718ee8c09491088`
+- collections.ts: `1935b17fcdbd10e6d9671bacdbb7035d107bf0ff`
+- metadata.ts: `ce3bfb443b9ae01a3bd3bb1af33525e695b8802f`
+- playlists.test.mjs: `eaffa2b0c59083d00206a756bafe654af4da859b`
+
+Node 22.16.0: `node --experimental-strip-types --test playlists.test.mjs`: 8 PASS, 0 FAIL, 0 skip, 0 cancelled (670.890909 ms). Suite originale della head, quattro test v1 e quattro D65. TypeScript 5.8.3: `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions playlist-sets.ts playlists.ts collections.ts metadata.ts`: exit 0, nessuna diagnostica. Configurazione locale esplicita, non build applicativa. Nessuna correzione ulteriore necessaria per questo nucleo.
+
+Evidenze unitarie positive per T01–T06 (copertura v2 invalidi da ampliare), componenti pure di T08–T12, T16–T17 (solo preparazione SHA), T19–T20 (lettura/rifiuto), T07 e T21 (solo backup/cache sintetici). Non equivalgono a verifiche integrate, browser, API o PWA. T13–T15, T18, T22–T26 restano da verificare. TypeScript applicativo e regressione D45 Node 24/Chromium non eseguiti. Nessun blocco P01–P06 dichiarato concluso. Nessun dato reale modificato; P07 escluso. Prossimo blocco: verifica statica store/UI e collaudo integrato.

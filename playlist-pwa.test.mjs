@@ -178,7 +178,27 @@ try {
         throw error
       }
     }
-    const activation=(observer,files)=>observer.waitForFunction(async({url,revision})=>{const r=await navigator.serviceWorker.getRegistration(url);const keys=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&keys.length===1&&keys[0].endsWith('|'+revision)},{url,revision:JSON.parse(files.get('sw.js').toString().match(/^const revision = (.+)$/m)[1])})
+    // waitForFunction non attende il booleano di una callback async: la Promise
+    // è truthy anche se si risolve a false. Eseguire ogni sonda e attenderne
+    // esplicitamente il risultato, senza riaprire o ricaricare il client.
+    const cacheName=files=>'accordi-v05-'+url+'|'+JSON.parse(files.get('sw.js').toString().match(/^const revision = (.+)$/m)[1])
+    const waitWorkerState=async(page,files,{previous,timeout=30000}={})=>{
+      const expected=[cacheName(files),...(previous?[cacheName(previous)]:[])], waiting=previous?'installed':null
+      const deadline=performance.now()+timeout
+      let observed
+      do {
+        observed=await page.evaluate(async url=>{
+          const r=await navigator.serviceWorker.getRegistration(url)
+          const keys=await caches.keys()
+          return {active:r?.active?.state??null,waiting:r?.waiting?.state??null,installing:r?.installing?.state??null,keys}
+        },url)
+        if(observed.active==='activated'&&observed.waiting===waiting&&observed.installing===null&&
+          observed.keys.length===expected.length&&expected.every(key=>observed.keys.includes(key)))return
+        if(performance.now()>=deadline)break
+        await new Promise(resolve=>setTimeout(resolve,50))
+      } while(performance.now()<deadline)
+      assert.fail('Timeout worker '+JSON.stringify({schema,width,waiting,expected,observed}))
+    }
     const p=await open(),q=await open()
     state.wrong=true;await login(p);await visible(p,'Account non amministratore');state.wrong=false
     await login(p);await visible(p,'Sessione attiva');await login(q);await visible(q,'Sessione attiva')
@@ -305,15 +325,16 @@ try {
     }
     served=versions[1]
     await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()})
-    await p.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting)
+    await waitWorkerState(p,versions[1],{previous:versions[0],timeout:6000})
     assert.equal(await p.textContent('article'),reading)
     const observer=await ctx.newPage();await observer.goto(origin+'/observer')
     await q.close();await p.close()
-    await activation(observer,versions[1])
+    await waitWorkerState(observer,versions[1])
     await ctx.setOffline(true)
     const b=await reopenOffline(versions[1],'Lista M04 B',/EstB/,'+4','35')
-    served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
-    await activation(observer,versions[2])
+    served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()})
+    await waitWorkerState(b,versions[2],{previous:versions[1]});await b.close()
+    await waitWorkerState(observer,versions[2])
     await ctx.setOffline(true);await reopenOffline(versions[2],'Lista M04 A',/EstA/,'+2');await ctx.close()
     console.log(width,'schema v'+schema,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
   }

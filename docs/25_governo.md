@@ -96,3 +96,8 @@ Un checkpoint significativo identifica baseline e mandato, risultati/evidenze, c
 
 ## D67 — Chiusura operativa
 D67 (1 gennaio 2027): Daniele accetta senza riserve il candidato diagnostico #224, integrato in a2dc99d3b1adb7acb91624c0086faf7aa64d5e74. Autorizzazione operativa #214 commento 8282040847; C01–C07 accettati, T02 non necessario; CI 53151644006 positiva. Il timeout originario resta osservazione esterna al mandato, da rivalutare solo in caso di recidiva; nessuna dichiarazione di causa dimostrata. Mandato AC03 concluso, facoltà operative esaurite. Le precedenti formulazioni di sola lettura sono storiche. #223 in rivalidazione; #219 invariata, nessun merge o pubblicazione autorizzati.
+
+
+## D73 — Accettazione automatica e integrazione
+D73 — 1 gennaio 2027: Daniele accetta senza riserve E03/E04/E05 automatico e autorizza squash #219, eseguito in 14be5ba9505f12f41774aa034ab7f9873a8235fe. CI 53155299647 positiva, 30/30 editor, browser/PWA e rivalidazione D45 positive; albero identico al candidato 9d1a1981. Mandato implementativo concluso; T05/T06 non autorizzati, nessuna scrittura CRD reale o pubblicazione. D45 #223 integrata in ee12aa1f, D67 #224 integrata in a2dc99d3. Repertorio cfb7eaa3 invariato.
+Piano e facoltà residue: [D73](AC05_D73_editor_crd.md).

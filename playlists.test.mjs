@@ -94,3 +94,46 @@ test('due editor simulati, SHA originale e contenuto UTF-8/base64', () => {
   assert.throws(()=>readPlaylistRevision('{}',sha))
   assert.throws(()=>preparePlaylistUpdate({version:2,playlists:[]},sha,sha))
 })
+
+import { readCompatiblePlaylists, serializeCompatiblePlaylists, migratePlaylists,
+  preparePlaylistDowngrade, addSet, renameSet, removeSet, moveSet, moveSetSong } from './playlist-sets.ts'
+
+test('D65 T01–T07: compatibilità, migrazione e backup sintetico', () => {
+  const legacy = {version:1,playlists:[{...createPlaylist('Prova'),songs:[a,missing,a,stale,b]},createPlaylist('Vuota')]}
+  const original = serializePlaylists(legacy)
+  assert.deepEqual(readCompatiblePlaylists(original),legacy)
+  const v2 = migratePlaylists(legacy)
+  assert.deepEqual(readCompatiblePlaylists(serializeCompatiblePlaylists(v2)),v2)
+  assert.deepEqual(v2.playlists.map(p=>p.id),legacy.playlists.map(p=>p.id))
+  assert.deepEqual(v2.playlists[0].sets[0].songs,legacy.playlists[0].songs)
+  assert.deepEqual(v2.playlists[1].sets[0].songs,[])
+  assert.deepEqual(migratePlaylists(v2),v2)
+  const rollback = preparePlaylistDowngrade(v2)
+  assert.deepEqual(rollback.document,legacy)
+  assert.deepEqual(readCompatiblePlaylists(rollback.backup),v2)
+  assert.equal(serializePlaylists(legacy),original)
+  assert.throws(()=>readPlaylists(rollback.backup))
+  for (const bad of [{...v2,version:3},{...v2,extra:true},
+    {...v2,playlists:[{...v2.playlists[0],sets:[v2.playlists[0].sets[0],v2.playlists[0].sets[0]]}]}])
+    assert.throws(()=>readCompatiblePlaylists(JSON.stringify(bad)))
+})
+test('D65 T08–T12: operazioni pure, confini e Set vuoti', () => {
+  const base = migratePlaylists({version:1,playlists:[{...createPlaylist('Prova'),songs:[a,b,a]}]})
+  const p = base.playlists[0].id, s = base.playlists[0].sets[0].id
+  const t = crypto.randomUUID()
+  let doc = addSet(base,p,'Secondo',t)
+  doc = renameSet(doc,p,t,'Finale')
+  doc = moveSetSong(doc,p,s,0,1)
+  assert.deepEqual(doc.playlists[0].sets[0].songs,[b,a,a])
+  doc = moveSetSong(doc,p,s,2,1)
+  assert.deepEqual(doc.playlists[0].sets[1].songs,[a])
+  doc = moveSetSong(doc,p,t,0,-1)
+  assert.deepEqual(doc.playlists[0].sets[0].songs,[b,a,a])
+  doc = moveSet(doc,p,t,-1)
+  assert.equal(doc.playlists[0].sets[0].id,t)
+  assert.throws(()=>removeSet(doc,p,s))
+  doc = removeSet(doc,p,s,true)
+  doc = removeSet(doc,p,t)
+  assert.deepEqual(doc.playlists[0].sets,[])
+  assert.deepEqual(base.playlists[0].sets[0].songs,[a,b,a])
+})

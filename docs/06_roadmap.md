@@ -21,23 +21,21 @@
 | v0.8.1 · accettata | PR #210, D57–D59 e RF16 |
 | v0.8.2 · accettata | PR #211, rifiniture lettore e velocità locale. #165, #175 e #177 chiuse |
 | M04 Documentazione · completata | PR #212; consolidamento precedente al nuovo riallineamento |
-| v0.8.3 · in corso | RF15 #164, D73, PR #219; progettazione accettata, implementazione e test automatici autorizzati. Importazione #76 distinta. |
-| Playlist con Set · pianificazione da definire | D65 #213, dopo editor; nessuna implementazione autorizzata |
-| v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate |
+| v0.8.3 · accettata | D73, #219 e #226 integrate; T05/T06 accettati senza riserve, produzione confermata. Importazione #76 distinta. |
+| Playlist con Set · mandato di progettazione predisposto | D65 #213, dopo editor; nessuna implementazione autorizzata |
+| v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate; migliorie R01–R04 D73 da accorpare a future revisioni UI, senza milestone correttiva obbligatoria |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
 
 ## Backlog vigente
 
-Verifica del 31 dicembre 2026 · 15 Issue aperte. Priorità locali, non equivalenti ad autorizzazione.
+Riallineamento 1 gennaio 2027 · 13 Issue attese dopo chiusura autorizzata #164 e #214. Priorità locali, non equivalenti ad autorizzazione.
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
-| Alta | #164 editor CRD | AC05 D73, v0.8.3, PR #219 Draft |
 | Media | #76 importazione singolo CRD | Coordinamento AC01 e AC05, versione da confermare |
 | Media | #166 modalità scura | v0.9 |
-| Media | #213 playlist con Set | D65, dopo editor |
-| Media | #214 timeout playlist-pwa | D67, non bloccante v0.8.3; diagnosi conclusa, facoltà operative da confermare |
+| Media | #213 playlist con Set | D65, dipendenza editor soddisfatta; mandato predisposto |
 | Bassa | #215 riavvio controllato PWA | D68, valutazione |
 | Molto bassa | #216 Wake Lock Windows background | D70-R01, dopo v1.0 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |

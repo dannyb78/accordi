@@ -3,7 +3,7 @@
 Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
-- D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD. Esclusi modifiche applicative, merge e pubblicazione. T06 15/21 PASS, 2 anomalie, 4 non acquisiti; R01–R03 aperte, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).
+- D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD (ora conclusa). Esclusi modifiche applicative, merge e pubblicazione. T06 collaudo concluso: 19/21 PASS, 2 anomalie, 0 non acquisiti; proposta AC00 di accettazione funzionale v0.8.3 con riserve non bloccanti, pronuncia Daniele ancora da acquisire; R01–R03 aperte, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).
 - Le voci D73 successive sono storiche ove incompatibili con il presente checkpoint.
 - D73 — 1 gennaio 2027: Daniele accetta senza riserve E03/E04/E05 automatico e autorizza squash #219, eseguito in 14be5ba9505f12f41774aa034ab7f9873a8235fe. CI 53155299647 positiva, 30/30 editor, browser/PWA e rivalidazione D45 positive; albero identico al candidato 9d1a1981. Mandato implementativo concluso; T05/T06 non autorizzati, nessuna scrittura CRD reale o pubblicazione. D45 #223 integrata in ee12aa1f, D67 #224 integrata in a2dc99d3. Repertorio cfb7eaa3 invariato.
 - Piano T05/T06 in [documento D73](AC05_D73_editor_crd.md), da autorizzare. Le voci successive sono storiche ove incompatibili con questo checkpoint.

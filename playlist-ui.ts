@@ -4,7 +4,7 @@ import {defaultNotation,storeNotation} from './music'
 import {saveReaderValues,readPreferences,serializePreferences,defaultSpeed,storeDefaultSpeed,speedAt,positionAt,type PreferencesDocument,type ReaderValues} from './preferences'
 import {compatiblePlaylistStore} from './playlist-store'
 import {createPlaylist} from './playlists'
-import {readCompatiblePlaylists as readPlaylists, serializeCompatiblePlaylists as serializePlaylists, playlistCache, createPlaylistV2, moveSetSong, type CompatiblePlaylistDocument as PlaylistDocument} from './playlist-sets'
+import {readCompatiblePlaylists as readPlaylists, serializeCompatiblePlaylists as serializePlaylists, playlistCache, createPlaylistV2, moveSetSong, migratePlaylists, type CompatiblePlaylistDocument as PlaylistDocument} from './playlist-sets'
 
 export type AppRelease = {version?:string,buildId?:string,revision?:string,dataRevision?:string,builtAt?:string}
 export type Place = {page:'settings'|'lists'|'list', id?:string, setId?:string, index?:number}
@@ -40,7 +40,7 @@ function ask(question:string, label:string, accept:()=>void) {
 
 function download(data:PlaylistDocument) {
   const file = document.createElement('a')
-  file.href = URL.createObjectURL(new Blob([serializePlaylists(data)],{type:'application/json'}))
+  file.href = URL.createObjectURL(new Blob([serializePlaylists(migratePlaylists(data))],{type:'application/json'}))
   file.download = 'playlists.json'
   file.click()
   setTimeout(()=>URL.revokeObjectURL(file.href),1000)
@@ -152,6 +152,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
 
   let sha = '', message = '', busy = false
   let draft:Draft|undefined, place:Place|undefined
+  let returnSet: {playlistId:string,setId:string}|undefined
   let editing = false, needsCheck = false
   let comparison:typeof data|undefined
   const panel = document.querySelector<HTMLElement>('#lists')!
@@ -466,7 +467,9 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if ('sets' in list) {
       let offset=0
       for (const set of list.sets) {
-        element(panel,'h3',set.title+' · '+set.songs.length+' brani')
+        const heading = element(panel,'h3',set.title+' · '+set.songs.length+' brani')
+        heading.dataset.setId = set.id
+        heading.tabIndex = -1
         for (const [index,ref] of set.songs.entries()) {
           offset++
           const resolved=repertoire.resolve(ref)
@@ -543,6 +546,8 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if (editing && draft && !busy) message = 'Bozza conservata fino alla chiusura o ricarica'
     editing = false
     highlight(!next ? 'library' : next.page==='settings' ? 'settings' : 'playlists')
+    if (next?.index!==undefined && next.id && next.setId) returnSet = {playlistId:next.id,setId:next.setId}
+    else if (next?.page!=='list' || next.id!==returnSet?.playlistId) returnSet = undefined
     place = next
     if (pending && next?.index===undefined && !busy && !draft && !active()) {
       if (pendingVersion===cachedVersion()) applyPublic(pending)
@@ -552,7 +557,14 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     sequence.hidden = true
     sequence.replaceChildren()
     draw()
-    if (!next || next.index===undefined) return
+    if (!next || next.index===undefined) {
+      if (next?.page==='list' && returnSet) {
+        const heading = Array.from(panel.querySelectorAll<HTMLElement>('[data-set-id]')).find(h=>h.dataset.setId===returnSet?.setId)
+        heading?.focus({preventScroll:true})
+        heading?.scrollIntoView({block:'start'})
+      }
+      return
+    }
     const list = data.playlists.find(l=>l.id===next.id)
     const rows = !list ? [] : 'sets' in list
       ? list.sets.flatMap(set=>set.songs.map((ref,index)=>({ref,index,setId:set.id})))

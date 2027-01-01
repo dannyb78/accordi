@@ -224,3 +224,28 @@ Su PC, Motorola Edge 60 Neo e Samsung Tab S9 FE: accesso admin e assenza Modific
 
 ### Accettazione e rollback
 T05 positivo solo con evidenza commit reale, distribuzione e ripristino byte-identico, integrità riferimenti e dati. T06 positivo solo con tutti i controlli applicabili sui tre dispositivi; anomalie documentate e valutate da Daniele. Arrestare su divergenza SHA/registri, perdita dati, errore pipeline o esito incerto; conservare ultimo snapshot verificato, non attivare candidato incoerente. Ripristino applicativo tramite procedura ufficiale su revisione v0.8.2 verificata, previa autorizzazione specifica; nessuna riscrittura Git. Se ripristino CRD confligge, fermarsi e riconciliare. Accettazione funzionale e rilascio definitivo riservati a Daniele. Modello Instant; escalation solo autorizzata per criticità motivate.
+
+## AC00 — T05 accettato e T06 in corso (1 gennaio 2027)
+La precedente sezione di piano è storica per le facoltà ormai esercitate. #225 integrata in 680eef407f2f37b0d4e80db9e25db1f86e3bf7dc; v0.8.3 candidata pubblicata con autorizzazione di Daniele, [run 53157745854](https://github.com/dannyb78/accordi/actions/runs/53157745854) build e deploy positivi, regressione D45 e verifica artefatto positive. Build official-53157745854-1, repertorio iniziale schema 2 rev8 cfb7eaa3f6704a8596ecf22f41e04dcea8e62085. Release.json pubblico non acquisito direttamente; distribuzione confermata da log e uso reale dichiarato.
+
+### T05 — Evidenze e pronuncia
+Daniele autorizza modifica temporanea e ripristino del solo Abbracciami, collectionId e30de93f-54af-498e-9038-b7e550426937, songId 4c8d164a-c580-46d9-97ba-6bbc48f6d023, path songs/coro palazzaccio/coro palazzaccio/Abbracciami.crd, blob originale 4a296125e2917cfccf6fe21f8801eb5107082c83 (1484 byte). Primo salvataggio bc1a81fdff70259d6762cd7bd5e2fd449d671add, rev9: omissione manuale del # confermata da Daniele, non difetto accertato. Secondo salvataggio fd62972c1e714427bd532beb38db1d4ec281f49a, blob b49fb7758e647ae1aabadb335cd1010c297370c1, rev10 a6e82b20794ae39b9c905d695f6fe9381a174cd8: commento # TEST T05 v0.8.3 presente, diff limitato al CRD. Daniele conferma acquisizione, invisibilità nel lettore e presenza nell'editor. Ripristino autorizzato mediante riuso del blob originale, nuovo commit 23fcc2b48be671cf1409b8962e7f6c240a11eda1, aggiornamento condizionato non forzato; albero Git identico alla baseline 680eef40. Repertoire-data finale 6e8b6e6afc9654d3f91a29c7ff1c04d38886b04f, schema 2 rev11, snapshots/11/repertoire.json, hash dichiarato dal manifest 46d507d2931bbdbbf8390a63f737c957b74c88f9d66661e22507e2b0833e175e, 367070 byte. Confronto JSON rev8/rev11: pacchetti e raccolte identici, differenze solo repertoireRevision e sourceRevision. Run/log pipeline repertorio non acquisiti; risultato persistente verificato, hash finale non ricalcolato indipendentemente. Daniele conferma rev11 acquisita e commento assente nell'editor. Nessuna ulteriore scrittura necessaria.
+Pronuncia Daniele, 1 gennaio 2027: T05 accettato senza riserve. Facoltà specifiche di scrittura e distribuzione T05 esercitate ed esaurite. No-op remoto e offline fisico non attestati separatamente; non inferire prove ulteriori dalla pronuncia. T06 resta distinto.
+
+### T06 — Evidenze manuali dichiarate da Daniele
+| Controllo | PC | Motorola Edge 60 Neo | Samsung Tab S9 FE |
+|---|---|---|---|
+| Accesso admin e visibilità Modifica | PASS | PASS | PASS |
+| Apertura libreria/playlist | PASS | PASS | PASS |
+| Anteprima e stato lettore | PASS | PASS | PASS |
+| Annullamento e protezione bozza | PASS | PASS | PASS |
+| Offline e nuovo accesso | Non acquisito | Non acquisito | Non acquisito |
+| Layout, tastiera e accessibilità | Non acquisito | Anomalia | Anomalia |
+| Aggiornamento repertorio e ritorno lettore | PASS | PASS | PASS |
+15 PASS, 2 anomalie, 4 non acquisiti. Proseguire solo quattro controlli residui e chiarire manifestazione su Motorola; bozze temporanee senza salvataggio reale. Nessuna accettazione T06 o definitiva v0.8.3 ancora pronunciata.
+
+### Osservazioni funzionali aperte (R01–R03 locali al collaudo T06, non omonime riserve architetturali precedenti)
+- R01: Salva esce dall'area visibile con tastiera virtuale su tablet; anomalia layout dichiarata anche su Motorola, dettaglio da acquisire. Proposta priorità media, AC05.
+- R02: pulsanti Aggiorna repertorio e Ripristina repertorio precedente troppo vicini; separazione richiesta da Daniele. Proposta priorità media, AC03.
+- R03: conferma preventiva presente nel percorso ordinario di rollback.onclick in main.ts, ramo state.pending chiama requestRollback senza la stessa conferma; verificare semantica del ramo e garantire conferma uniforme per ripristini effettivi. Proposta priorità alta, AC03 con consultazione AC02.
+Priorità, assegnazioni e accorpamento eventuale v0.8.4 sono proposte, non mandati o roadmap approvata. Nessuna modifica applicativa, merge o pubblicazione autorizzata nel presente consolidamento.

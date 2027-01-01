@@ -3,6 +3,8 @@
 Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
+- D67 (1 gennaio 2027): Daniele accetta senza riserve il candidato diagnostico #224, integrato in a2dc99d3b1adb7acb91624c0086faf7aa64d5e74. Autorizzazione operativa #214 commento 8282040847; C01–C07 accettati, T02 non necessario; CI 53151644006 positiva. Il timeout originario resta osservazione esterna al mandato, da rivalutare solo in caso di recidiva; nessuna dichiarazione di causa dimostrata. Mandato AC03 concluso, facoltà operative esaurite. Le precedenti formulazioni di sola lettura sono storiche. #223 in rivalidazione; #219 invariata, nessun merge o pubblicazione autorizzati.
+- Le voci successive del checkpoint precedente sono storiche per D67 e D51; #222 integrata, #219 Ready.
 - Baseline precedente D45: main `2bc44c9023d35fa13e09b3381045852920aa6cda`. PM D51: adozione sperimentale metodologica autorizzata; raccordo documentale di AC00 in candidato separato, senza modifica ai mandati. AC05 #219 Draft verificata al commit `755a6ac31edbd35a0664662d373be6b19a908624`; nessuna accettazione tecnica inferita. Fonti e facoltà nel [governo](25_governo.md#d51--adozione-sperimentale-del-metodo-gestionale-1-gennaio-2027).
 - Baseline verificata post-merge acaa5228; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
 - Produzione applicativa v0.8.2 invariata. AC05 D73 #164, PR #219 Draft: E01–E02 accettate, E03–E04 ed E05 automatico autorizzati; esclusi merge, pubblicazione e scritture reali CRD per test.

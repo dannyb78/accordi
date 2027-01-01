@@ -148,3 +148,23 @@ test('D65: SHA, UTF-8 e conflitto v2',()=>{
  assert.throws(()=>prepareCompatiblePlaylistUpdate(doc,sha,next),/Conflitto/)
  assert.throws(()=>prepareCompatiblePlaylistUpdate(doc,undefined,undefined),/SHA/)
 })
+
+import {playlistCache} from './playlist-sets.ts'
+test('D65: cache separate, fallback e rollback esplicito',()=>{
+ const map=new Map()
+ const cache=playlistCache({getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},'legacy')
+ const v1={version:1,playlists:[createPlaylist('Prova')]}
+ const v2=migratePlaylists(v1)
+ cache.write(v1)
+ const before=cache.fingerprint()
+ cache.write(v2)
+ assert.notEqual(cache.fingerprint(),before)
+ assert.deepEqual(cache.read(),v2)
+ assert.deepEqual(readPlaylists(map.get('legacy')),v1)
+ map.set('legacy:v2','invalid')
+ assert.deepEqual(cache.read(),v1)
+ cache.write(v2)
+ cache.write(v1)
+ assert.deepEqual(cache.read(),v1)
+ assert.deepEqual(readCompatiblePlaylists(map.get('legacy:v2')),v2)
+})

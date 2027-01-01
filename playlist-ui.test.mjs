@@ -196,9 +196,10 @@ async function checkSets(width) {
     state.doc=JSON.stringify(changed)
     state.version++
     const response=page.waitForResponse(r=>r.url().endsWith('/contents/playlists.json?ref=main') && !r.request().headers().authorization)
-    await page.evaluate(()=>{const now=Date.now();Date.now=()=>now+301000;window.dispatchEvent(new Event('online'))})
+    await page.evaluate(()=>{window.d65SyncEvents=[];window.addEventListener('accordi:data-sync',e=>window.d65SyncEvents.push(e.detail.state));const now=Date.now();Date.now=()=>now+301000;window.dispatchEvent(new Event('online'))})
     await response
-    await page.waitForFunction(()=>document.querySelector('#connectionState')?.dataset.state!=='syncing')
+    await page.waitForFunction(()=>window.d65SyncEvents.length>=2)
+    assert.deepEqual(await page.evaluate(()=>window.d65SyncEvents.slice(-2)),['syncing','syncing'])
     await click('Successivo ›')
     await checkText('2 / 4')
     await values(page,3,15)

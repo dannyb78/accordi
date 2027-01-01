@@ -92,3 +92,7 @@ Un checkpoint significativo identifica baseline e mandato, risultati/evidenze, c
 
 ### Caso operativo AC05 (senza modifica del mandato)
 [Issue #164](https://github.com/dannyb78/accordi/issues/164) e [PR #219](https://github.com/dannyb78/accordi/pull/219): AC05 è titolare del mandato D73; E03–E04 ed E05 automatico autorizzati, candidato in sviluppo, senza facoltà per scritture reali CRD di prova, merge, pubblicazione o ampliamenti. Prossimo atto consentito: completare in autonomia codice e collaudi automatici entro il mandato, poi presentare candidato e rapporto ad AC00; eventuale integrazione richiede autorizzazione distinta. Nessuna attività AC05 interrotta dal raccordo D51. Lo stato PR è verificato live, non equivale a pronuncia di accettazione.
+
+
+## D67 — Chiusura operativa
+D67 (1 gennaio 2027): Daniele accetta senza riserve il candidato diagnostico #224, integrato in a2dc99d3b1adb7acb91624c0086faf7aa64d5e74. Autorizzazione operativa #214 commento 8282040847; C01–C07 accettati, T02 non necessario; CI 53151644006 positiva. Il timeout originario resta osservazione esterna al mandato, da rivalutare solo in caso di recidiva; nessuna dichiarazione di causa dimostrata. Mandato AC03 concluso, facoltà operative esaurite. Le precedenti formulazioni di sola lettura sono storiche. #223 in rivalidazione; #219 invariata, nessun merge o pubblicazione autorizzati.

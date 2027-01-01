@@ -25,8 +25,9 @@ try {
   return {type:'file',path:name,sha:name===path?blob:'c'.repeat(40),encoding:'base64',size:bytes.length,content:btoa(String.fromCharCode(...bytes))}
  }
  history.replaceState({chordsViewerSong:ref},'')
- window.addEventListener('popstate',()=>underlyingPops++)
  const editor=setupCrdEditor({repertoire:{resolve:()=>resolved,identity:()=>({revision,sha256:String(revision)})},request,allowed:()=>allowed,reauthenticate:async()=>{allowed=true},notation:()=> 'INTL',onSaved:()=>{}})
+ // Come main.ts: il listener del lettore viene registrato dopo quello dell'editor.
+ window.addEventListener('popstate',()=>underlyingPops++)
  Object.assign(window,{openEditor:()=>editor.open(ref,resolved),overlay:()=>editor.get(ref,resolved).raw,advance:()=>{revision++;editor.reconcile()},rollback:()=>{revision--;editor.reconcile()},puts:()=>puts,underlyingPops:()=>underlyingPops,expire:()=>{allowed=false;editor.refresh()},conflict:()=>{remote='{title: Concorrente}';blob='f'.repeat(40)},lose:()=>{lost=true},other:()=>editor.get({...ref,collectionId:'33333333-3333-3333-3333-333333333333'},resolved).raw})
  `)
  await build({root:dir,configFile:false,build:{outDir:'dist'}})

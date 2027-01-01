@@ -141,7 +141,7 @@ try {
         await click(p,'Playlist')
         phase='snapshot'
         await click(p,title+' · 3')
-        await p.getByRole('button',{name:/^1\\. Omonimo/}).click()
+        await p.getByRole('button',{name:/^1\. Omonimo/}).click()
         assert.match(await p.textContent('article'),body)
         assert.equal(await p.textContent('#reset'),transpose)
         if(speed!==undefined)assert.equal(await p.textContent('#speedReset'),speed)

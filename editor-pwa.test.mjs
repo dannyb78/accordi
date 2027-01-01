@@ -33,6 +33,7 @@ registries.set('repertoire-scope.json',JSON.stringify({version:1,collections:ini
 const originalRegistries=[...registries]
 const first=encoded(initial)
 let published=first, pipelineFailure=false, puts=0, head='a'.repeat(40), browser
+let holdPut=false, releasePut, putFinished
 try {
   for(const name of applicationFiles){
     fs.mkdirSync(join(tmp,name,'..'),{recursive:true})
@@ -57,6 +58,10 @@ try {
       const now=performance.now.bind(performance)
       Object.defineProperty(performance,'now',{value:()=>now()+offset})
       window.advanceSync=()=>{offset+=301000;window.dispatchEvent(new Event('online'))}
+      let wallOffset=0
+      const wallNow=Date.now.bind(Date)
+      Date.now=()=>wallNow()+wallOffset
+      window.expireSession=()=>{wallOffset+=9*60*60*1000}
     })
     await ctx.route('**/*',async route=>{
       const req=route.request(),url=new URL(req.url())
@@ -93,6 +98,13 @@ try {
         if(body.sha!==sha(raw))return reply({},409)
         puts++;const saved=Buffer.from(body.content,'base64').toString('utf8')
         docs.set(path,saved);head=sha(head+saved)
+        if(holdPut){
+          await new Promise(resolve=>{releasePut=resolve})
+          try {await reply({content:{path,sha:sha(saved)},commit:{sha:head}})}
+          catch(error){if(!/abort|cancel|closed|intercept|target/i.test(String(error)))throw error}
+          finally {putFinished?.()}
+          return
+        }
         return reply({content:{path,sha:sha(saved)},commit:{sha:head}})
       }
       assert.equal(req.method(),'GET')
@@ -223,7 +235,45 @@ try {
     assert.equal(puts,2)
     assert.deepEqual(errors,[])
     assert.ok(!JSON.stringify(await page.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage),history.state])).includes(token))
+    // Scadenza D21 mentre un PUT già ricevuto dal server è ancora in corso.
+    const waitPut=async count=>{
+      for(let i=0;i<150;i++){if(puts===count&&releasePut)return;await new Promise(r=>setTimeout(r,100))}
+      throw Error('PUT sospeso non raggiunto')
+    }
+    await page.locator('#editCrd').click()
+    await click('Apri versione Git corrente')
+    const expiryDraft='{title: Scadenza durante PUT}'
+    await editor.locator('#crdText').fill(expiryDraft)
+    holdPut=true;releasePut=undefined
+    await save.click();await waitPut(3)
+    await page.evaluate(()=>window.expireSession())
+    await editor.getByLabel('Token GitHub').waitFor()
+    const finished=new Promise(resolve=>{putFinished=resolve})
+    releasePut();await finished;holdPut=false
+    await status.filter({hasText:'Esito non confermato'}).waitFor()
+    assert.equal(await editor.locator('#crdText').inputValue(),expiryDraft)
+    assert.ok(await save.isDisabled())
+    await editor.getByLabel('Token GitHub').fill(token)
+    await click('Accedi di nuovo')
+    await click('Verifica esito')
+    await status.filter({hasText:'Contenuto presente'}).waitFor()
+    assert.equal(puts,3)
+    // Chiusura forzata della pagina: nessuna coda persistente, né replay.
+    await editor.locator('#crdText').fill('{title: Chiusura durante PUT}')
+    holdPut=true;releasePut=undefined
+    await save.click();await waitPut(4)
+    assert.equal(await page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true}))),true)
+    const closedResponse=new Promise(resolve=>{putFinished=resolve})
+    await page.close({runBeforeUnload:false})
+    releasePut();await closedResponse;holdPut=false
+    const reopened=await ctx.newPage()
+    await reopened.goto(origin+'/')
+    await reopened.waitForSelector('#package:visible')
+    assert.ok(await reopened.locator('#editCrd').isHidden())
+    assert.equal(puts,4)
+    assert.ok(!JSON.stringify(await reopened.evaluate(()=>[Object.entries(localStorage),Object.entries(sessionStorage),history.state])).includes('Chiusura durante PUT'))
+    assert.deepEqual([...registries],originalRegistries)
     await ctx.close()
-    console.log('EDITOR PWA D21 / IDB / PLAYLIST OK')
+    console.log('EDITOR PWA D21 / IDB / PLAYLIST / PUT EXPIRY / CLOSE OK')
   }
 }finally{await browser?.close();fs.rmSync(tmp,{recursive:true,force:true})}

@@ -6,7 +6,7 @@ import {createServer} from 'node:http'
 import assert from 'node:assert/strict'
 import {loadCollections} from './collections.mjs'
 
-export function compileFixture(root,{dataRoot=root,simulation=false,api=false,releaseId=''}={}){
+export function compileFixture(root,{dataRoot=root,simulation=false,api=false,releaseId='',legacyProbe=false}={}){
   fs.mkdirSync(root,{recursive:true})
   const collections=loadCollections(dataRoot,{readOnly:dataRoot==='.'})
   const read=(name,empty)=>fs.existsSync(dataRoot+'/'+name)?fs.readFileSync(dataRoot+'/'+name,'utf8'):JSON.stringify(empty)
@@ -23,6 +23,9 @@ export function compileFixture(root,{dataRoot=root,simulation=false,api=false,re
     const code=fs.readFileSync(file,'utf8')
     assert.ok(code.includes('enabled && location.protocol'))
     fs.writeFileSync(file,code.replace('enabled && location.protocol',"enabled && location.origin==='https://m03.invalid' && location.protocol"))
+  }
+  if(legacyProbe) {
+    fs.appendFileSync(root+'/main.ts', '\nimport {playlistStore as legacyProbeStore} from "./playlist-store"\nObject.assign(window,{d65LegacyStore:legacyProbeStore})\n')
   }
   fs.writeFileSync(root+'/build-input.json',JSON.stringify({collections,
     playlistSnapshot:read('playlists.json',{version:1,playlists:[]}),

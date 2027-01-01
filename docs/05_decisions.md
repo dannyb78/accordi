@@ -224,3 +224,7 @@ Daniele approva CT01–CT13 e CE01–CE18 + CP01–CP15 (33 criteri), inclusa la
 
 ## Raccordo D73 e D65 · 1 gennaio 2027
 D73: Daniele accetta v0.8.3 senza riserve e conferma produzione; evidenze e pronunce in [D73](AC05_D73_editor_crd.md), #226/#227 integrate. R01–R04 future migliorie UI. D65: Daniele approva v0.8.4 per playlist con Set (#213), v0.8 aggregata aperta, #76 da collocare. Mandato di progettazione rev.1 in [governo](25_governo.md); nessuna implementazione autorizzata. Raccordo PM D55 B, non nuovo requisito.
+
+
+## D65 rev.1 — Ratifica e autorizzazione implementativa · 1 gennaio 2027
+Daniele approva integralmente D65-A–G senza riserve, contratto, piano P01–P07 e matrice T01–T27 nel [documento integrale](AC02_D65_playlist_set.md). Autorizza consolidamento documentale e AC02 P01–P06 (branch, commit, PR, test, documentazione), autonomia D71 e consultazione AC03. Esclusi merge applicativo, pubblicazione, migrazione reale, modifiche playlist utente e ampliamenti. [Mandato vigente](25_governo.md). Supera lo stato autorizzativo precedente; nessun test implementativo ancora eseguito.

@@ -8,9 +8,9 @@ A: esecuzione interna autorizzata, procedere. B: consultazione pertinente, parer
 
 | Ruolo | Stato | Prossimo atto |
 |---|---|---|
-| AC00 | D55 B riallineamento autorizzato | Verifica e rapporto PM00 |
+| AC00 | D55 B locale concluso; D65 consolidamento | Raccordo AC02 |
 | AC01 | D66 conclusa | Nessun nuovo mandato acquisito |
-| AC02 | D61 conclusa; D65 rev.1 predisposta, v0.8.4 | Conferimento da riconciliare; nessuna implementazione |
+| AC02 | D61 conclusa; D65 rev.1 progettazione accettata, v0.8.4 | P01–P06 autorizzati; avvio dopo raccordo baseline |
 | AC03 | D67 conclusa | Consultazione D65 ove pertinente |
 | AC05 | D73 conclusa senza riserve | Nessun nuovo mandato; R01–R04 future UI |
 
@@ -117,10 +117,15 @@ Piano e facoltà residue: [D73](AC05_D73_editor_crd.md).
 D73 — 1 gennaio 2027: Daniele accetta T05 senza riserve e autorizza AC00 al consolidamento documentale (branch, commit, PR), prosecuzione T06 senza ulteriori scritture CRD (ora conclusa). Esclusi modifiche applicative, merge e pubblicazione. T06 collaudo concluso: 19/21 PASS, 2 anomalie, 0 non acquisiti; Daniele accetta T06 e v0.8.3 senza riserve e conferma mantenimento in produzione; R01–R04 aperte come migliorie future esterne all'accettazione, nessun mandato correttivo. Evidenze e residui nel [documento D73](AC05_D73_editor_crd.md).
 
 
-## D65 — Mandato di progettazione predisposto (rev.1, 1 gennaio 2027)
+## D65 — Mandato di progettazione storico (superato dal mandato implementativo) (rev.1, 1 gennaio 2027)
 Conferente AC00, destinatario AC02; Daniele autorizza la predisposizione, non l'avvio operativo né l'implementazione. Issue #213, requisito approvato 30 dicembre 2026; dipendenza v0.8.3 soddisfatta. Risultato: candidato di contratto e piano verificabile per Playlist → Set → Brani, da sottoporre a Daniele tramite AC00. Perimetro: creazione, rinomina, eliminazione e ordinamento Set; spostamento continuo Su/Giù fra Set; compatibilità con playlist esistenti, migrazione reversibile, preservazione UUID, riferimenti, ordine e duplicati, persistenza condivisa e offline, conflitti, import/export esistente e rollback. Valutare set vuoti, limiti, navigazione e comportamento lettore. Nessun nuovo requisito implicito.
 Criteri: contratto versionato proposto con esempi sintetici, strategia migrazione e rollback senza perdita, matrice casi limite e regressioni D45, impatti UI/persistenza/distribuzione, piano implementativo e criteri di accettazione. Consultare AC03 ove pertinente senza assegnazioni operative; AC02 organizza autonomamente le analisi dopo conferimento. Facoltà previste: sola lettura, analisi, bozze, consultazioni; eventuali scritture documentali D71 solo dopo avvio e nei limiti applicabili. Esclusi codice, migrazioni reali, CRD, playlist reali, merge, pubblicazione, dipendenze e ampliamenti. Arresto del solo atto interessato per conflitti di contratto, integrità non dimostrabile, decisioni riservate o facoltà mancanti. Fonti: README, AGENTS, STATUS, governo, #213, docs/03_data_model.md, 17_playlist.md, 18_preferenze.md, 23_pacchetti.md, codice e test pertinenti; verificare baseline live. Modello Instant; Medium per complessità motivata, High per integrità/rollback solo previa autorizzazione. Unico rapporto conclusivo AC02→AC00. Stato: mandato predisposto, da conferire; nessuna implementazione autorizzata.
 
 
 ## D55 B — Raccordo 1 gennaio 2027
 Daniele approva riallineamento documentale, integrazione previa verifica e mantenimento aperto di v0.8 aggregata; D65 assegnata alla versione v0.8.4, senza autorizzare implementazione. #76 da collocare. D73 conclusa, #164/#214 chiuse, #227 integrata. Le facoltà storiche esaurite non si riattivano. Fotografia Monitor 17:44:05 baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; distinguere difetti delle fonti da interpretazione e UI. Nessuna migrazione PMDS.
+
+
+## D65 — Mandato implementativo rev.1 (1 gennaio 2027)
+Autorità Daniele; conferente AC00; destinatario AC02; #213, v0.8.4. Progettazione D65-A–G conclusa e accettata senza riserve. Contratto integrale vincolante: [D65 rev.1](AC02_D65_playlist_set.md). Baseline progettuale 9df51ea89d5213e665c82773f3bdd668c6f65309; baseline preconsolidamento 703e574697fb02df06a54b2738714d0499f59258; avvio dalla baseline risultante dall'integrazione documentale, da verificare live.
+Risultato: candidato unitario P01–P06, PR Draft durante sviluppo e Ready solo sul candidato completo, matrice T01–T26 riconciliata con evidenze effettive e T27/P07 riservati al collaudo reale. Daniele autorizza branch, commit, PR applicativa, implementazione, test e documentazione; autonomia D71, consultazione AC03 senza delega operativa. Preservare D21/D24/D62, D61, D73, UUID, SongRef, ordine, duplicati, riferimenti indisponibili, dati e copie locali; fixture sintetiche. D45 integrale, nessuna riduzione copertura. Client compatibile v1/v2 prima di migrazione persistente; nessuna conversione remota implicita. Esclusi merge applicativo, pubblicazione, migrazione reale, scritture playlist utente/CRD, ampliamenti, nuovi servizi o dipendenze non autorizzate. Recupero playlist precedenti separato. Arresto del solo atto interessato per conflitti, integrità o rollback non dimostrabili, incompatibilità, facoltà mancanti; coordinamento AC00 per impatti trasversali. Fonti README, AGENTS, STATUS, governo, #213, contratto D65, docs/03_data_model.md, 17_playlist.md, 18_preferenze.md, 23_pacchetti.md, codice/test pertinenti. Unico rapporto conclusivo AC02→AC00 con candidato, matrice, evidenze, limiti e residui P07. Instant; Medium per complessità motivata, High per criticità concrete integrità/concorrenza/rollback solo previa autorizzazione. Mandato autorizzato, avvio dopo raccordo baseline; nessun ulteriore gate Daniele.

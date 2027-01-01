@@ -1,5 +1,5 @@
 import type { SongRef } from './collections'
-import { readPlaylists, serializePlaylists, type PlaylistDocument } from './playlists'
+import { readPlaylists, serializePlaylists, type PlaylistDocument } from './playlists.ts'
 
 export type PlaylistSet = { id: string, title: string, songs: SongRef[] }
 export type PlaylistV2 = { id: string, title: string, sets: PlaylistSet[] }
@@ -128,4 +128,21 @@ export function moveSetSong(data: PlaylistDocumentV2, playlistId: string, setId:
       else target.songs.push(song)
     }
   })
+}
+
+export function readCompatiblePlaylistRevision(text: string, sha: string) {
+  if (typeof sha !== 'string' || !/^[a-f0-9]{40}$/.test(sha)) throw Error('SHA del file non valido')
+  return {document:readCompatiblePlaylists(text),sha}
+}
+export function prepareCompatiblePlaylistUpdate(draft: CompatiblePlaylistDocument, base: string, current: string) {
+  if (!/^[a-f0-9]{40}$/.test(base) || !/^[a-f0-9]{40}$/.test(current)) throw Error('SHA del file non valido')
+  if (base !== current) throw Error('Conflitto di revisione')
+  let binary = ''
+  for (const byte of new TextEncoder().encode(serializeCompatiblePlaylists(draft))) binary += String.fromCharCode(byte)
+  return {branch:'main',sha:base,message:'Aggiorna playlist',content:btoa(binary)}
+}
+export function createPlaylistV2(title: string, newId = () => crypto.randomUUID()): PlaylistV2 {
+  const list = {id:newId(),title,sets:[{id:newId(),title:'Set 1',songs:[]}]}
+  serializeCompatiblePlaylists({version:2,playlists:[list]})
+  return list
 }

@@ -50,6 +50,9 @@ export function setupCrdEditor(options:{
   const textarea=document.createElement('textarea')
   textarea.id='crdText';textarea.spellcheck=false;textarea.autocapitalize='off'
   textarea.autocomplete='off';textarea.setAttribute('autocorrect','off')
+  const integrity=document.createElement('p')
+  integrity.id='crdIntegrity';integrity.setAttribute('role','status')
+  textarea.setAttribute('aria-describedby',integrity.id)
   left.append(editLabel,textarea)
   const right=document.createElement('div');right.className='crd-pane crd-preview'
   const previewTitle=document.createElement('h3')
@@ -80,7 +83,7 @@ export function setupCrdEditor(options:{
     )
   })
   const check=button(actions,'Verifica esito',()=>{void verifyPending()})
-  dialog.append(header,status,tools,panels,actions,compare,connection,auth)
+  dialog.append(header,status,integrity,tools,panels,actions,compare,connection,auth)
   document.body.append(dialog)
   let base:GitCrd|undefined
   let pending:GitCrd|undefined
@@ -96,8 +99,24 @@ export function setupCrdEditor(options:{
     previewTab.setAttribute('aria-pressed',String(value==='preview'))
   }
   setTab('text')
+  // La verifica conservativa può essere costosa: ripeterla solo se cambia
+  // la base o il testo, non a ogni evento di focus/rete.
+  let checked:{base:GitCrd;text:string;error:string}|undefined
+  function integrityError(){
+    if(!base||!dirty()){checked=undefined;return ''}
+    if(checked?.base===base&&checked.text===textarea.value)return checked.error
+    let error=''
+    try{rebuildCrd(base.original,textarea.value)}
+    catch(cause){error=cause instanceof Error?cause.message:'Ricostruzione non sicura'}
+    checked={base,text:textarea.value,error}
+    return error
+  }
   function refresh(){
-    save.disabled=!base||!dirty()||busy||blocked||uncertain||!options.allowed()
+    const error=integrityError()
+    integrity.hidden=!error
+    if(integrity.textContent!==error)integrity.textContent=error
+    textarea.setAttribute('aria-invalid',String(!!error))
+    save.disabled=!base||!dirty()||!!error||busy||blocked||uncertain||!options.allowed()
     load.hidden=!pending && !blocked
     check.hidden=!uncertain
     load.disabled=busy||!options.allowed()||uncertain
@@ -191,8 +210,7 @@ export function setupCrdEditor(options:{
   async function performSave(){
     if(!base||busy||blocked||uncertain||!options.allowed()||!dirty())return
     const selected=base,submitted=textarea.value
-    try{rebuildCrd(selected.original,submitted)}
-    catch(error){status.textContent=error instanceof Error?error.message:'Ricostruzione non sicura';return}
+    if(integrityError()){refresh();return}
     busy=true;status.textContent='Salvataggio GitHub in corso…';refresh()
     try{
       const result=await saveGitCrd(options.request,selected,submitted)
@@ -233,7 +251,7 @@ export function setupCrdEditor(options:{
   }
   function close(){
     if(!dialog.open)return
-    dialog.close();base=undefined;pending=undefined;opened=undefined;song=undefined
+    dialog.close();base=undefined;pending=undefined;opened=undefined;song=undefined;checked=undefined
     busy=false;blocked=false;uncertain=false;enteredHistory=false;leaving=false;token.value='';token.remove();auth.hidden=true;textarea.value='';remoteText.value=''
   }
   function leave(){

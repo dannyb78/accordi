@@ -126,6 +126,52 @@ try {
       assert.equal(Object.keys(observed).length,1)
       assert.deepEqual(Object.values(observed)[0],Object.fromEntries([...files].filter(([n])=>n!=='sw.js').map(([n,b])=>[n,createHash('sha256').update(b).digest('hex')])))
     }
+    // D67 T01: osservazioni della fixture, senza retry né modifiche al ciclo del worker.
+    const reopenOffline=async(files,title,body,transpose,speed)=>{
+      const p=await ctx.newPage(), events=[]
+      const record=(kind,value)=>{if(events.length<80)events.push({kind,value:String(value).replaceAll(token,'[omesso]').slice(0,300)})}
+      p.on('pageerror',e=>record('pageerror',e.message))
+      p.on('console',m=>{if(m.type()==='error')record('console-error',m.text())})
+      p.on('requestfailed',req=>record('requestfailed',new URL(req.url()).pathname+' '+req.failure()?.errorText))
+      p.on('response',res=>{if(res.status()>=400)record('http',res.status()+' '+new URL(res.url()).pathname)})
+      let phase='goto'
+      try {
+        assert((await p.goto(url)).fromServiceWorker())
+        phase='navigation'
+        await click(p,'Playlist')
+        phase='snapshot'
+        await click(p,title+' · 3')
+        await p.getByRole('button',{name:/^1\\. Omonimo/}).click()
+        assert.match(await p.textContent('article'),body)
+        assert.equal(await p.textContent('#reset'),transpose)
+        if(speed!==undefined)assert.equal(await p.textContent('#speedReset'),speed)
+        phase='cache'
+        await cacheCheck(p,files)
+        return p
+      } catch(error) {
+        const observed=await p.evaluate(async()=>{
+          const reg=await navigator.serviceWorker.getRegistration()
+          const worker=w=>w?{url:w.scriptURL,state:w.state}:null
+          const el=id=>document.getElementById(id)
+          const cacheNames=await caches.keys()
+          return {readyState:document.readyState,online:navigator.onLine,
+            scripts:[...document.scripts].map(s=>s.getAttribute('src')).filter(Boolean),
+            controller:worker(navigator.serviceWorker.controller),active:worker(reg?.active),
+            waiting:worker(reg?.waiting),installing:worker(reg?.installing),cacheNames,
+            navigationHidden:el('links')?.hidden,playlistHandler:typeof el('playlists')?.onclick,
+            playlistCurrent:el('playlists')?.getAttribute('aria-current'),
+            catalogBusy:el('catalog')?.getAttribute('aria-busy'),catalogCount:el('count')?.textContent,
+            connection:el('connectionState')?.dataset.state,listsHidden:el('lists')?.hidden,
+            listsText:el('lists')?.textContent?.slice(0,1500),
+            buttons:[...document.querySelectorAll('#lists button')].map(b=>b.textContent)}
+        }).catch(e=>({diagnosticError:String(e)}))
+        const integrity=await cacheCheck(p,files).then(()=> 'OK',e=>String(e))
+        const expected={revision:JSON.parse(files.get('sw.js').toString().match(/^const revision = (.+)$/m)[1]),
+          scripts:[...files.keys()].filter(n=>n.startsWith('assets/')&&n.endsWith('.js'))}
+        console.error('D67',JSON.stringify({width,phase,expected,observed,integrity,events}).replaceAll(token,'[omesso]'))
+        throw error
+      }
+    }
     const activation=(observer,files)=>observer.waitForFunction(async({url,revision})=>{const r=await navigator.serviceWorker.getRegistration(url);const keys=await caches.keys();return r?.active?.state==='activated'&&!r.waiting&&!r.installing&&keys.length===1&&keys[0].endsWith('|'+revision)},{url,revision:JSON.parse(files.get('sw.js').toString().match(/^const revision = (.+)$/m)[1])})
     const p=await open(),q=await open()
     state.wrong=true;await login(p);await visible(p,'Account non amministratore');state.wrong=false
@@ -259,10 +305,10 @@ try {
     await q.close();await p.close()
     await activation(observer,versions[1])
     await ctx.setOffline(true)
-    const b=await ctx.newPage();assert((await b.goto(url)).fromServiceWorker());await click(b,'Playlist');await click(b,'Lista M04 B · 3');await b.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await b.textContent('article'),/EstB/);assert.equal(await b.textContent('#reset'),'+4');assert.equal(await b.textContent('#speedReset'),'35');await cacheCheck(b,versions[1])
+    const b=await reopenOffline(versions[1],'Lista M04 B',/EstB/,'+4','35')
     served=versions[2];await ctx.setOffline(false);await b.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update()});await b.waitForFunction(async()=>!!(await navigator.serviceWorker.getRegistration())?.waiting);await b.close()
     await activation(observer,versions[2])
-    await ctx.setOffline(true);const r=await ctx.newPage();assert((await r.goto(url)).fromServiceWorker());await click(r,'Playlist');await click(r,'Lista M04 A · 3');await r.getByRole('button',{name:/^1\. Omonimo/}).click();assert.match(await r.textContent('article'),/EstA/);assert.equal(await r.textContent('#reset'),'+2');await cacheCheck(r,versions[2]);await ctx.close()
+    await ctx.setOffline(true);await reopenOffline(versions[2],'Lista M04 A',/EstA/,'+2');await ctx.close()
     console.log(width,'API+worker, concorrenza, scadenza, snapshot e rollback OK')
   }
 } finally {await browser?.close();server?.close();fs.rmSync(tmp,{recursive:true,force:true})}

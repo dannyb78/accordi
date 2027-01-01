@@ -7,7 +7,7 @@ import {createPlaylist} from './playlists'
 import {readCompatiblePlaylists as readPlaylists, serializeCompatiblePlaylists as serializePlaylists, playlistCache, createPlaylistV2, moveSetSong, type CompatiblePlaylistDocument as PlaylistDocument} from './playlist-sets'
 
 export type AppRelease = {version?:string,buildId?:string,revision?:string,dataRevision?:string,builtAt?:string}
-export type Place = {page:'settings'|'lists'|'list', id?:string, index?:number}
+export type Place = {page:'settings'|'lists'|'list', id?:string, setId?:string, index?:number}
 type Draft = {data:PlaylistDocument, base:string, id:string}
 
 function element<K extends keyof HTMLElementTagNameMap>(parent:Element, tag:K, text='') {
@@ -67,7 +67,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     window.dispatchEvent(new CustomEvent('accordi:data-sync',{detail:{state}}))
   if (live) syncIndicator('syncing')
   const keys = {lists:cacheKey+':playlists',music:cacheKey+':preferences'}
-  const cache = playlistCache(localStorage,keys.lists)
+  const cache = playlistCache({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},keys.lists)
   function cachedVersion() {
     try { return JSON.stringify([cache.fingerprint(),localStorage.getItem(keys.music)]) }
     catch { return '' }
@@ -409,7 +409,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     }
     function change(fn:()=>void) {
       if (!active()) return
-      fn()
+      try { fn() } catch(e) { message=e instanceof Error?e.message:'Operazione non valida'; draw(); return }
       comparison = undefined
       message = ''
       draw()
@@ -462,13 +462,15 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       element(panel,'h2',list.title)
       if (active() && !draft) action(panel,'Modifica',()=>begin(id))
     }
+    action(panel,'Esporta playlist',()=>download('sets' in list?{version:2,playlists:[list]}:{version:1,playlists:[list]}))
     if ('sets' in list) {
       let offset=0
       for (const set of list.sets) {
         element(panel,'h3',set.title+' · '+set.songs.length+' brani')
-        for (const ref of set.songs) {
-          const index=offset++, resolved=repertoire.resolve(ref)
-          action(bar(panel),resolved?[resolved.song.title,label(ref),resolved.song.path].join(' · '):'Non disponibile · '+ref.songId,()=>visit({page:'list',id,index})).disabled=!resolved
+        for (const [index,ref] of set.songs.entries()) {
+          offset++
+          const resolved=repertoire.resolve(ref)
+          action(bar(panel),resolved?[resolved.song.title,label(ref),resolved.song.path].join(' · '):'Non disponibile · '+ref.songId,()=>visit({page:'list',id,setId:set.id,index})).disabled=!resolved
         }
       }
       if(!offset)element(panel,'p','Playlist vuota')
@@ -552,9 +554,11 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     draw()
     if (!next || next.index===undefined) return
     const list = data.playlists.find(l=>l.id===next.id)
-    const index = next.index
-    const songs = list ? ('sets' in list ? list.sets.flatMap(s=>s.songs) : list.songs) : []
-    const ref = songs[index]
+    const rows = !list ? [] : 'sets' in list
+      ? list.sets.flatMap(set=>set.songs.map((ref,index)=>({ref,index,setId:set.id})))
+      : list.songs.map((ref,index)=>({ref,index,setId:undefined}))
+    const index = rows.findIndex(row=>row.index===next.index && row.setId===next.setId)
+    const ref = rows[index]?.ref
     if (!list || !ref || !repertoire.resolve(ref) ||
         (expected && (expected.collectionId!==ref.collectionId || expected.songId!==ref.songId))) {
       message = 'Brano non più disponibile in questa posizione'
@@ -564,11 +568,11 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     sequence.hidden = false
     const step = (delta:number,title:string)=>{
       let i = index+delta
-      while (songs[i] && !repertoire.resolve(songs[i])) i+=delta
-      action(sequence,title,()=>visit({page:'list',id:list.id,index:i},true)).disabled = !songs[i]
+      while (rows[i] && !repertoire.resolve(rows[i].ref)) i+=delta
+      action(sequence,title,()=>visit({page:'list',id:list.id,setId:rows[i].setId,index:rows[i].index},true)).disabled = !rows[i]
     }
     step(-1,'‹ Precedente')
-    element(sequence,'span',(index+1)+' / '+list.songs.length)
+    element(sequence,'span',(index+1)+' / '+rows.length)
     step(1,'Successivo ›')
     return ref
   }

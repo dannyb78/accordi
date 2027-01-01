@@ -47,3 +47,66 @@ Correzioni circoscritte: preservazione dei terminatori in sostituzioni di righe 
 
 ### Condizione di ripresa
 PR resta Draft. Per collaudo automatico intermedio usare *Test automatici PR* su GitHub Actions, dispatch manuale da main con parametro `pr_number=219`: il workflow acquisisce e rivalida il merge effettivo, senza deploy. L'avvio autonomo via browser non è disponibile; necessario intervento dell'utente oppure ripristino delle capacità. Dopo acquisizione risultati e matrice originale, correggere eventuali anomalie, dichiarare Ready soltanto sul candidato completo e verificare D45 finale, poi rapporto AC00. Nessuna scrittura reale CRD, merge o pubblicazione autorizzata.
+
+## Riconciliazione E02.2c/E02.4 e CI D45 — 1 gennaio 2027
+
+Daniele ha fornito i rapporti originali E02.2c e D71–D72 (E02.3/E02.4); superata la precedente riserva di reperibilità dei criteri. Restano vigenti D72 e D73. R01: rischio multi-file accettato; R02: byte conservativi e blocco ambiguità; R03: Git autorevole con scelta esplicita; R04: overlay volatile; R05: distribuzione distinta dal commit.
+
+CI manuale [53124123069](https://github.com/dannyb78/accordi/actions/runs/53124123069): regressione completa e rivalidazione positive, base 2bc44c9023d35fa13e09b3381045852920aa6cda, head cd51a34bd291bde1a2f64c2156897c885a693454, merge fb99c990a0b417bff69d6b96277e0f7d10088979. T01–T04 eseguiti nel workflow, inclusi Chromium, regressioni IndexedDB esistenti, packaging e release candidate. GitHub simulato per editor; nessuna scrittura CRD reale. Run 53119078337: fixture popstate non allineata al main, corretta in 40380e5. Run 53121236821: campo password editor presente fuori contesto, corretto in cd51a34. Entrambi superati nel terzo run.
+
+### Matrice individuale: evidenza diretta (D), indiretta/parziale (P), residua (R)
+
+D significa prova specifica positiva, non accettazione funzionale. P non equivale a copertura completa. R richiede verifica dedicata o autorizzazione.
+
+| ID | Stato | Evidenza / residuo |
+|---|---|---|
+| CE01 | D | editor-github: SongRef e path |
+| CE02 | P | P04 omonimie; manca apertura editor su omonimi |
+| CE03 | P | PUT solo CRD, registri e regressioni; verifica reale rinviata |
+| CE04 | P | renderer condiviso, preview D; confronto esplicito lettore/preview mancante |
+| CE05 | D | browser: fill e preview aggiornata |
+| CE06 | P | metadata riusato; manca asserzione titolo/artist/key preview |
+| CE07 | P | regressione parser; prova editor accordo sconosciuto mancante |
+| CE08 | P | warning esistenti; manca salvataggio con warning |
+| CE09 | P | fixture INTL fissa; manca IT/INTL editor |
+| CE10 | P | preview zero nel codice; manca prova lettore trasposto |
+| CE11 | D | editor-source: commenti e direttive |
+| CE12 | P | isolamento nel codice, regressioni snapshot; manca verifica editor/IDB integrata |
+| CE13 | D | mock no-op e nessun PUT prima del salvataggio |
+| CE14 | D | editor-source: EOL, ambiguità, byte |
+| CE15 | D | path traversal, UTF-8 invalido |
+| CE16 | D | browser: conflitto, esito incerto, sessione |
+| CE17 | D | regressioni playlist/preferenze D45 |
+| CE18 | D | browser: img inerte |
+| CP01 | D | mock registri e risoluzione |
+| CP02 | P | ritiro e mutazione registri; rinomina/spostamento espliciti da aggiungere |
+| CP03 | D | Git bytes/blob e divergenza EOL |
+| CP04 | D | 12 prove sorgente |
+| CP05 | D | PUT CRD e metadati, rifiuto path/registri cambiati |
+| CP06 | D | nessun PUT invariato |
+| CP07 | P | store D21 effettivo con fetch simulato, browser riaccesso simulato; manca integrazione editor/D21 browser completa |
+| CP08 | D | conflitto SHA simulato |
+| CP09 | D | mutazione registri pre/post PUT |
+| CP10 | D | fault injection e browser riconciliazione |
+| CP11 | P | nessuna API IDB nell'editor; fixture editor non usa IDB reale |
+| CP12 | P | browser isolamento e invalidazione/rollback; più overlay contemporanei da provare |
+| CP13 | R | distinzione nel codice; prova remota T05 non autorizzata |
+| CP14 | P | regressioni pipeline/snapshot; manca scenario integrato editor |
+| CP15 | P | regressioni P04/IDB; manca editor aperto con pending reale |
+| U01 | P | integrazione main e D21; prova accesso effettivo editor mancante |
+| U02 | P | browser 320/1440 e tab; manca verifica esplicita overflow/soglia |
+| U03 | P | preview e rendering inerte; warning/notazione da completare |
+| U04 | P | back protetto nella fixture; ripristino stato lettore reale da verificare |
+| U05 | P | conflitto, scadenza, successo, incerto; errore integrità deve disabilitare Salva già prima del click |
+| U06 | P | back e annullamento provati; navigazione playlist/menu integrata da verificare |
+| U07 | P | store offline e browser scadenza; perdita rete con bozza aperta da provare |
+| U08 | D | confronto remoto, bozza conservata, riacquisizione |
+| U09 | D | singolo PUT, conferma e overlay |
+| U10 | P | overlay e rollback nella fixture; pending reale con editor aperto da provare |
+| U11 | R | accessibilità/tastiera virtuale e dispositivi fisici non certificati |
+
+Casi critici E02.4: byte/EOL/duplicati e fault injection coperti; due finestre amministrative, avanzamento estraneo main, scadenza durante PUT/chiusura accidentale, overlay multipli e navigazione playlist con pending richiedono prove specifiche. La CI positiva non prova automaticamente ogni requisito. In particolare U05: refresh non verifica la ricostruibilità della bozza, mentre performSave la verifica prima del PUT; manca il blocco preventivo del pulsante richiesto dal contratto. Nessun PUT invalido dimostrato.
+
+### Stato e ripresa
+
+PR Draft: non dichiarare completato D73 né Ready finché non siano chiusi i residui automatici. T05/T06 restano separati, soggetti a mandato. Prossimo blocco: U05 e integrazione browser editor/lettore/D21/IndexedDB, completamento casi critici, nuova D45 sul candidato modificato. Modello consigliato Medium per integrazione articolata, previa autorizzazione Daniele; nessuna escalation autonoma. Feedback da includere nel raccordo AC00: evitare ripetuti tentativi Chromium locale quando binario assente; preferire una regressione CI completa manuale se dispatch autonomo indisponibile, riusare evidenze sullo stesso candidato, senza ridurre copertura. Astra non verificato come soluzione.

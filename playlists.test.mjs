@@ -137,3 +137,14 @@ test('D65 T08–T12: operazioni pure, confini e Set vuoti', () => {
   assert.deepEqual(doc.playlists[0].sets,[])
   assert.deepEqual(base.playlists[0].sets[0].songs,[a,b,a])
 })
+
+import {readCompatiblePlaylistRevision,prepareCompatiblePlaylistUpdate,createPlaylistV2} from './playlist-sets.ts'
+test('D65: SHA, UTF-8 e conflitto v2',()=>{
+ const doc={version:2,playlists:[createPlaylistV2('È già sera')]}
+ const sha='a'.repeat(40), next='b'.repeat(40)
+ const update=prepareCompatiblePlaylistUpdate(doc,sha,sha)
+ assert.equal(update.sha,sha)
+ assert.deepEqual(readCompatiblePlaylistRevision(Buffer.from(update.content,'base64').toString('utf8'),next),{document:doc,sha:next})
+ assert.throws(()=>prepareCompatiblePlaylistUpdate(doc,sha,next),/Conflitto/)
+ assert.throws(()=>prepareCompatiblePlaylistUpdate(doc,undefined,undefined),/SHA/)
+})

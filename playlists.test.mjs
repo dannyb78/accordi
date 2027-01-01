@@ -168,3 +168,34 @@ test('D65: cache separate, fallback e rollback esplicito',()=>{
  assert.deepEqual(cache.read(),v1)
  assert.deepEqual(readCompatiblePlaylists(map.get('legacy:v2')),v2)
 })
+
+test('D65 T02: validazione chiusa v2, UUID globali e limite UTF-8',()=>{
+  const doc={version:2,playlists:[createPlaylistV2('Prova'),createPlaylistV2('Prova')]}
+  const p=doc.playlists[0], s=p.sets[0]
+  for(const bad of [
+    {...doc,version:3},{...doc,extra:true},{...doc,playlists:[p,p]},
+    {...doc,playlists:[p,{...doc.playlists[1],sets:[s]}]},
+    ...[{id:'x'},{title:' '},{sets:null},{extra:true}].map(x=>({...doc,playlists:[{...p,...x}]})),
+    ...[{id:'x'},{title:' '},{title:'a'.repeat(201)},{songs:null},{extra:true},
+      {songs:[{...a,extra:true}]},{songs:[{...a,songId:' '}]},{songs:[null]}].map(x=>({...doc,playlists:[{...p,sets:[{...s,...x}]}]}))
+  ]){
+    assert.throws(()=>readCompatiblePlaylists(JSON.stringify(bad)))
+    assert.throws(()=>serializeCompatiblePlaylists(bad))
+  }
+  assert.throws(()=>readCompatiblePlaylists(' '.repeat(524288)+JSON.stringify(doc)),/512/)
+  s.songs=Array(6000).fill(a)
+  assert.throws(()=>serializeCompatiblePlaylists(doc),/512/)
+})
+test('D65 T07: backup multi-Set preserva struttura non rappresentabile in v1',()=>{
+  const doc={version:2,playlists:[createPlaylistV2('Prova')]}
+  const p=doc.playlists[0]
+  p.sets[0].songs=[a,missing,a]
+  p.sets.push({id:crypto.randomUUID(),title:'Vuoto',songs:[]},{id:crypto.randomUUID(),title:'Finale',songs:[stale,b]})
+  const original=serializeCompatiblePlaylists(doc)
+  const rollback=preparePlaylistDowngrade(doc)
+  assert.equal(rollback.backup,original)
+  assert.deepEqual(readCompatiblePlaylists(rollback.backup),doc)
+  assert.deepEqual(rollback.document.playlists[0].songs,[a,missing,a,stale,b])
+  assert.equal(rollback.document.playlists[0].id,p.id)
+  assert.equal(serializeCompatiblePlaylists(doc),original)
+})

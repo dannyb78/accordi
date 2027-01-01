@@ -19,7 +19,7 @@ Utilizzare l'italiano per coordinamento, documentazione, Issue, PR e messaggi di
 Prima di iniziare o riprendere un'attività:
 
 - Consultare README.md, AGENTS.md e docs/STATUS.md se presente nel branch effettivo.
-- Acquisire decisioni, requisiti, roadmap e Issue pertinenti al mandato. Consultare selettivamente le sezioni e i documenti specialistici necessari, secondo l'indice README; ampliare l'analisi quando dipendenze, rischio o divergenze lo richiedono. Non omettere verifiche obbligatorie.
+- Acquisire le decisioni, i requisiti, la roadmap e le Issue pertinenti al mandato, tramite fonti competenti e riferimenti puntuali. Distinguere presa in carico (quadro necessario), prosecuzione (variazioni pertinenti), ripresa (checkpoint e delta) e successione (ricostruzione dalle fonti). Consultare selettivamente le sezioni necessarie; ampliare l'analisi quando dipendenze, rischio o divergenze lo richiedono. Non omettere verifiche obbligatorie.
 - Verificare branch, commit, PR e stato effettivo del repository.
 - Acquisire mandato, autorizzazioni e ultimo checkpoint verificato.
 - Segnalare eventuali divergenze tra documentazione, repository e informazioni ricevute.
@@ -57,7 +57,7 @@ Raggruppare attività omogenee quando questo riduce iterazioni e consumo di riso
 
 D71: un mandato unitario, più sottoattività autonome, un raccordo conclusivo. Gli specialisti organizzano, accorpano e sequenziano le attività, assumono decisioni tecniche locali, risolvono anomalie circoscritte e proseguono senza conferme intermedie nel perimetro autorizzato.
 
-Coinvolgere AC00 prima di coinvolgere altri specialisti, per decisioni sostanziali trasversali, variazioni dei requisiti approvati o estensioni del mandato. Restano obbligatorie le autorizzazioni di Daniele per operazioni non già autorizzate.
+Coordinare preventivamente con AC00 nuove assegnazioni ad altri specialisti, interferenze significative, decisioni sostanziali trasversali, variazioni dei requisiti approvati o estensioni del mandato. Consultazioni tecniche pertinenti, senza assegnazioni o scritture, sono autonome. Per le decisioni riservate interne al mandato rivolgersi direttamente all'autorità competente, informando AC00 se vi sono impatti trasversali. Una domanda non è una nuova assegnazione; sospendere solo l'atto privo di facoltà. Restano obbligatorie le autorizzazioni di Daniele per operazioni non già autorizzate.
 
 Distinguere fatti verificati, ipotesi, proposte e decisioni approvate.
 

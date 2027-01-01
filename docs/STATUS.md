@@ -1,8 +1,9 @@
 # STATUS · Stato operativo AC00
 
-Aggiornamento 31 dicembre 2026. Verificare sempre lo stato live prima di operare.
+Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
+- Baseline precedente D45: main `2bc44c9023d35fa13e09b3381045852920aa6cda`. PM D51: adozione sperimentale metodologica autorizzata; raccordo documentale di AC00 in candidato separato, senza modifica ai mandati. AC05 #219 Draft verificata al commit `755a6ac31edbd35a0664662d373be6b19a908624`; nessuna accettazione tecnica inferita. Fonti e facoltà nel [governo](25_governo.md#d51--adozione-sperimentale-del-metodo-gestionale-1-gennaio-2027).
 - Baseline verificata post-merge acaa5228; repertorio cfb7eaa3, schema 2 revisione 8, D66 #217 integrata, pipeline [52937210247](https://github.com/dannyb78/accordi/actions/runs/52937210247) positiva. 264 brani attesi, conteggio candidato AC01; non ricontati indipendentemente sullo snapshot. PR #179–181 chiuse senza merge.
 - Produzione applicativa v0.8.2 invariata. AC05 D73 #164, PR #219 Draft: E01–E02 accettate, E03–E04 ed E05 automatico autorizzati; esclusi merge, pubblicazione e scritture reali CRD per test.
 - D71–D72 ratificate e integrate (#218, 523aadf0); #220 integrata (acaa5228), CI 52988097810 positiva. D67 #214 diagnosi conclusa; nessuna nuova facoltà operativa autorizzata. [Governo e mandati](25_governo.md).

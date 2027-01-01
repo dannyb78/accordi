@@ -111,6 +111,7 @@ try {
     })
     const open=async()=>{const p=await ctx.newPage();p.setDefaultTimeout(6000);p.on('dialog',d=>d.accept());p.on('console',m=>{assert(!m.text().includes(token));});await p.goto(url);await p.waitForFunction(()=>['online','offline-ready'].includes(document.querySelector('#connectionState').dataset.state));await p.reload();await p.waitForFunction(()=>!!navigator.serviceWorker.controller);return p}
     const click=(p,name)=>p.getByRole('button',{name,exact:true}).click()
+    const songButton=(p,index=1)=>schema===1?p.getByRole('button',{name:new RegExp('^'+index+'[.] Omonimo')}):p.locator('#lists').getByRole('button',{name:/^Omonimo ·/}).nth(index-1)
     const visible=(p,t)=>p.getByText(t,{exact:false}).filter({visible:true}).first().waitFor()
     const login=async p=>{await click(p,'Impostazioni');await p.fill('input[type=password]',token);await click(p,'Accedi')}
     const edit=async(p,title,newTitle)=>{await click(p,'Playlist');await click(p,title+' · 3');await click(p,'Modifica');await p.locator('#lists input').first().fill(newTitle)}
@@ -146,7 +147,7 @@ try {
         await click(p,'Playlist')
         phase='snapshot'
         await click(p,title+' · 3')
-        await p.getByRole('button',{name:/^1\. Omonimo/}).click()
+        await songButton(p).click()
         assert.match(await p.textContent('article'),body)
         assert.equal(await p.textContent('#reset'),transpose)
         if(speed!==undefined)assert.equal(await p.textContent('#speedReset'),speed)
@@ -184,7 +185,7 @@ try {
     const songAt=async(page,index=1)=>{
       await click(page,'Playlist')
       await click(page,'Lista M04 A · 3')
-      await page.getByRole('button',{name:new RegExp('^'+index+'[.] Omonimo')}).click()
+      await songButton(page,index).click()
     }
     const send=async page=>{
       await page.evaluate(()=>{const b=document.querySelector('#saveMusic');b.click();b.click()})
@@ -274,7 +275,7 @@ try {
     assert(pending);const beforeLogout=state.gets;await click(p,'Impostazioni');await click(p,'Logout');release();await visible(p,'Sessione inattiva');assert.equal(state.puts,4);assert.equal(state.gets,beforeLogout)
     await click(p,'Playlist');await visible(p,'Bozza non salvata');await cacheCheck(p,versions[0])
     await p.reload();await click(p,'Impostazioni');await visible(p,'Sessione inattiva')
-    await click(p,'Playlist');await click(p,'Lista M04 A · 3');await p.getByRole('button',{name:/^1\. Omonimo/}).click();await p.click('#up')
+    await click(p,'Playlist');await click(p,'Lista M04 A · 3');await songButton(p).click();await p.click('#up')
     assert.equal(await p.locator('.brand:visible').count(),0,'#65')
     assert.match(await p.textContent('article'),/EstA/)
     await click(p,'Successivo ›');assert.match(await p.textContent('article'),/Ovest/)

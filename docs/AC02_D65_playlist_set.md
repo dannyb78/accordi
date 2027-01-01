@@ -463,3 +463,39 @@ Head dbef153af688d0a49d9b292b36b1fe8f361b7cf1: transcript Daniele positivo per n
 ### D45 — completamento incrementale Windows
 
 Transcript Daniele, head a7f4a620af3ff8a2806940393ce897f037d41dd2: shared-data-pwa 3/3; release Node 13/13 e Python 5/5; gruppo pipeline/registri/recovery 70 pass, 3 skip POSIX (R2 symlink, P05-T05, PIPE04), zero fail; Pages/legacy recovery Python 13/13; I056 preflight OK; packaging I03 legacy/client-v1/client-v2, 11 file identici per ricostruzione, ZIP senza dati musicali, browser online/offline con server fermo OK per tutte e tre le configurazioni. Warning Vite dimensione chunk non bloccante. Tutti i 14 blocchi D45 acquisiti incrementalmente; manca esecuzione integrale sulla head definitiva e runner Linux per skip POSIX. Schema 2 del repertorio nel packaging non equivale a prova specifica di snapshot playlist v2. Riconciliazione T01–T26 ancora necessaria; P07/T27 esclusi. Nessun merge, pubblicazione o migrazione reale.
+
+
+### Riconciliazione T01–T26 prima della regressione finale
+
+Evidenze incrementali precedenti conservate. Nuove fixture non ancora eseguite: f223805 (T02/T07), 76ca086 (T08/T10/T23), 20d6733 e 18c1b56 (T14/T22), 1030117 e 0a4bc73 (T19). Revisione statica dei percorsi e delle asserzioni, non equivalente a collaudo.
+
+| ID | Evidenza acquisita / residuo |
+|---|---|
+| T01 | Unitario v1/v2 positivo |
+| T02 | Negativi unitari positivi precedenti; estensione v2 da eseguire |
+| T03 | UUID playlist conservati, unitario positivo |
+| T04 | Ordine e duplicati, unitario positivo |
+| T05 | Riferimenti obsoleti, unitario positivo |
+| T06 | Idempotenza v2, unitario positivo |
+| T07 | Backup/cache sintetici positivi; multi-Set da eseguire |
+| T08 | Browser positivo parziale; eliminazione non vuota da eseguire |
+| T09 | Browser riordino Set positivo |
+| T10 | Unitario positivo; browser interno da eseguire |
+| T11 | Unitario/browser positivo |
+| T12 | Unitario/browser positivo |
+| T13 | Browser attraversamento Set positivo |
+| T14 | Ripetizioni positive; cronologia v2 estesa da eseguire |
+| T15 | Preferenze e regressione browser positive |
+| T16 | API simulata positiva |
+| T17 | Concorrenza API/PWA v1/v2 positiva |
+| T18 | Risposta persa, scadenza, logout PWA positivi |
+| T19 | Rifiuto unitario e cache v1 positivi; adattatore v1 su remoto v2 da eseguire; non build storico integrale |
+| T20 | Client compatibile v1 positivo |
+| T21 | PWA locale v1/v2 positiva |
+| T22 | Worker differito positivo; refresh pubblico durante lettura da eseguire in browser API simulata |
+| T23 | Singola v2 positiva; completa/bozza da eseguire |
+| T24 | Controlli token/cache positivi |
+| T25 | Regressioni domini positive incrementalmente |
+| T26 | I03 packaging positivo incrementale; D45 finale e Linux residui |
+
+T27/P07 esclusi. PR Draft fino a verifica del candidato. Nessuna autorizzazione di merge, pubblicazione o migrazione reale. Raccordo grafico AC03 non acquisito. Nessuna modifica applicativa in questo blocco. Eseguire comando D45 ufficiale su Windows con archivio I03 verificato; acquisire exit code e integrità percorsi protetti. Tre skip POSIX da verificare su Linux.

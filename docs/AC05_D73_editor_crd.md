@@ -185,3 +185,23 @@ Ripresa: eseguire il solo `node release-package.integration.mjs ARCHIVIO_UPSTREA
 
 ## Esito D45 dopo correzione timeout — 1 gennaio 2027
 Autorizzazione diretta Daniele: intervento circoscritto sul test condiviso release-package.integration.mjs. Commit 24b024a1360d2c9756bf8e786fb07310c7b46d70: chiusura connessioni HTTP e diagnostica delle fasi, nessuna modifica applicativa, workflow, timeout o copertura. Run 53135650427, job 164541765561: regressione completa positiva, base eaffcf24610426849f370cf62a35d782027ce185, head 24b024a1360d2c9756bf8e786fb07310c7b46d70, merge 47f19f4aa3cca1029c63418017e598a946c18e0e, rivalidazione finale positiva. EDITOR BROWSER OK, EDITOR PWA D21 / IDB / PLAYLIST OK, PK-BROWSER OK per legacy, client-v1 e client-v2. Timeout non riprodotto; causa originaria non dimostrata univocamente. Nuove evidenze dirette per U05, CP02 e scenari integrati editor/IDB/overlay; non equivalgono a collaudo remoto o fisico. Residui automatici da riconciliare: scadenza durante PUT e chiusura accidentale; T05/T06 e CP13/parte remota CP15 non autorizzati. PR resta Draft fino a chiusura dei residui automatici. Nessun merge/pubblicazione.
+
+
+## Riconciliazione conclusiva E05 automatico — 1 gennaio 2027
+Run [53138604663](https://github.com/dannyb78/accordi/actions/runs/53138604663), job 164551055128: base eaffcf24610426849f370cf62a35d782027ce185, head f6753063d7c2d7d0136ca8a0cc25caeacf76175b, merge 932fad3ebcc92a33c5186319b19241b470d45a49. EDITOR BROWSER OK, EDITOR PWA D21 / IDB / PLAYLIST / PUT EXPIRY / CLOSE OK, tre PK-BROWSER OK, CI REGRESSION OK e rivalidazione positiva. Durata regressione circa 12 minuti. Test scadenza D21 durante PUT ricevuto dal server simulato: esito incerto, bozza conservata, riaccesso e verifica senza nuovo PUT. Chiusura forzata pagina durante PUT: guardia beforeunload, riapertura senza sessione né replay o bozza in storage. Non equivale a kill OS fisico né garanzia di annullamento della scrittura remota.
+### Matrice finale per ambito
+| Criteri | Evidenza automatica | Limite residuo |
+|---|---|---|
+| CE01–03 | Risoluzione Git e omonimi PWA, registri immutati e navigazione playlist | Identità reale in T05 |
+| CE04–10 | Preview browser, equivalenza lettore zero, metadata, warning non bloccanti, IT e trasposizione indipendente | Verifica visiva fisica T06 |
+| CE11–16 | Byte conservativi, IDB invariato, PUT esplicito, integrità e conflitti | Nessuna scrittura reale |
+| CE17–18 | D45 playlist/preferenze e rendering inerte | Nessuno automatico noto |
+| CP01–06 | Registri pinned, rinomina/spostamento concorrenti, byte/blob, metadata, no-op | T05 reale |
+| CP07–10 | D21 reale con fetch simulato, SHA, pre/postflight, esito incerto, scadenza e chiusura | R01 non atomicità multi-file |
+| CP11–12 | IDB reale, overlay multipli, invalidazione e rollback simulati | Nessuna persistenza overlay |
+| CP13 | Distinzione commit/distribuzione nel codice e simulazione | T05 remoto non autorizzato |
+| CP14–15 | Pipeline fallita, pending, attivazione sicura, regressioni playlist/preferenze | Parte remota CP15 rinviata |
+| U01–05 | Accesso D21/Canta, quattro viewport, preview, stato lettore, integrità | Verifica fisica T06 |
+| U06–10 | Back, beforeunload, offline, conflitto, singolo PUT, overlay/pending | Kill OS non garantito |
+| U11 | Controlli accessibili nel codice, viewport e overflow in Chromium | Focus, ergonomia touch e tastiera virtuale su dispositivi da collaudare T06 |
+E03/E04 implementati; E05 automatico positivo sul candidato sopra. La matrice distingue evidenza automatica da accettazione: T05/T06, CP13 remoto, parte remota CP15 e verifica fisica U11 restano esplicitamente fuori dalle facoltà D73. Nessuna dichiarazione di accettazione tecnica/funzionale da AC00 o Daniele. Passaggio Ready per revisione, con nuova CI automatica sul candidato comprensivo di questo aggiornamento solo documentale. Nessun merge, pubblicazione o scrittura CRD reale. Feedback AC00: Chromium locale assente anche nei tentativi precedenti; evitare ripetizioni, usare CI unica e riutilizzare evidenze. Correzione test condiviso autorizzata direttamente da Daniele; timeout non riprodotto nelle due regressioni successive, causa originaria non provata univocamente.

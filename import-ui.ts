@@ -20,6 +20,7 @@ function field(parent:HTMLElement,label:string,input:HTMLElement){
 export function setupCrdImport(options:{
   anchor:HTMLElement;repertoire:Repertoire;selected:()=>string;
   allowed:()=>boolean;request:GitRequest;reauthenticate?:(token:string)=>Promise<void>;
+  displayCollection?:(id:string)=>string|undefined;
   notation:()=>Notation;inLibrary:()=>boolean
 }) {
   const entry=action(options.anchor,'Importa brano',()=>open())
@@ -58,6 +59,7 @@ export function setupCrdImport(options:{
   const submit=action(buttons,'Importa e distribuisci',()=>void importSelected())
   submit.className='crd-import-submit'
   const check=action(buttons,'Verifica esito',()=>void verifyUncertain())
+  const availability=action(buttons,'Verifica disponibilità',()=>verifyAvailability())
   const auth=document.createElement('div');auth.className='crd-import-auth'
   const password=document.createElement('input');password.type='password'
   password.autocomplete='off';password.setAttribute('aria-label','Token GitHub importazione')
@@ -86,6 +88,7 @@ export function setupCrdImport(options:{
     submit.disabled=busy||!allowed||!verified||!rights.checked||
       (!!verified.warnings.length&&!acknowledge.checked)||uncertain||finished
     check.hidden=!uncertain;check.disabled=busy||!allowed
+    availability.hidden=!finished;availability.disabled=busy
     duplicates.hidden=!verified?.warnings.length
     auth.hidden=allowed||!navigator.onLine||!options.reauthenticate
     if(auth.hidden){password.value='';password.remove()}
@@ -115,7 +118,7 @@ export function setupCrdImport(options:{
     select.value='';filename.value='';sourceName.textContent=''
     target.replaceChildren()
     const rows=options.repertoire.collections()
-    for(const item of rows)target.add(new Option(item.label,item.collectionId))
+    for(const item of rows)target.add(new Option(options.displayCollection?.(item.collectionId)??item.label,item.collectionId))
     target.value=options.selected()
     if(!target.value&&rows.length)target.value=rows[0].collectionId
     rights.checked=acknowledge.checked=false;preview.hidden=true
@@ -233,13 +236,21 @@ export function setupCrdImport(options:{
   window.addEventListener('online',refresh)
   window.addEventListener('offline',refresh)
   document.addEventListener('visibilitychange',refresh)
+  function available(){
+    if(!verified)return false
+    const collection=options.repertoire.collections().find(x=>x.collectionId===verified?.inventory.collectionId)
+    return !!collection?.catalog.some(song=>song.path==='songs/'+verified?.name)
+  }
+  function verifyAvailability(){
+    if(!finished)return
+    describe(available()?
+      'Disponibile nel repertorio aggiornato. UUID assegnato dalla pipeline.':
+      'Distribuzione non confermata nel repertorio attivo. Verifica gli aggiornamenti nelle Impostazioni, senza ripetere il PUT.')
+  }
   function reconcile(){
     refresh()
-    if(!finished||!verified||!dialog.open)return
-    const collection=options.repertoire.collections().find(x=>x.collectionId===verified?.inventory.collectionId)
-    if(collection?.catalog.some(song=>song.path==='songs/'+verified.name)){
+    if(finished&&dialog.open&&available())
       describe('Disponibile nel repertorio aggiornato. UUID assegnato dalla pipeline.')
-    }
   }
   return {refresh,reconcile,opened:()=>dialog.open}
 }

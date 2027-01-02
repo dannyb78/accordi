@@ -13,7 +13,7 @@ const sha=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('
 const b64=b=>Buffer.from(b).toString('base64')
 const source=(raw='{title: Nuovo}\r\n[C]Testo originale\r\n',name='Nuovo.cho')=>inspectImport(encode(raw),name)
 function remote(){
-  let head='a'.repeat(40),putCount=0,lost=false,drift=false,truncated=false
+  let head='a'.repeat(40),putCount=0,lost=false,drift=false,truncated=false,raceDuplicate=false
   const files=new Map()
   const register=new Map([[root+'/song-ids.json',[]],[otherRoot+'/song-ids.json',[]]])
   const config={
@@ -53,6 +53,7 @@ function remote(){
       assert.equal(value.sha,undefined,'Create-only non trasporta SHA')
       if(files.has(path))throw Error('Collisione remota')
       files.set(path,Uint8Array.from(Buffer.from(value.content,'base64')))
+      if(raceDuplicate)files.set(root+'/AltroConcorrente.crd',files.get(path))
       head='c'.repeat(40)
       if(drift)register.get(root+'/song-ids.json').push([other,'songs/Altro.crd'])
       if(lost)throw Error('Risposta persa')
@@ -63,7 +64,7 @@ function remote(){
   }
   return {request,files,register,config,putCount:()=>putCount,
     add:(path,raw)=>files.set(path,encode(raw)),lost:()=>lost=true,
-    drift:()=>drift=true,truncated:()=>truncated=true,
+    drift:()=>drift=true,truncated:()=>truncated=true,race:()=>raceDuplicate=true,
     change:()=>{head='d'.repeat(40)},removeRegistry:()=>register.delete(root+'/song-ids.json')}
 }
 test('IM01–03: nomi canonici, estensioni, separatori e riservati Windows',()=>{
@@ -163,4 +164,13 @@ test('D05: avanzamento main estraneo ammesso dopo nuova verifica coerente',async
   m.change()
   const result=await createImport(m.request,check)
   assert.equal(result.status,'created')
+})
+
+test('D05: duplicato concorrente su altro percorso rilevato postflight',async()=>{
+  const m=remote(),file=source(),check=await checkImport(m.request,file,ref,'Nuovo.crd')
+  m.race()
+  const result=await createImport(m.request,check)
+  assert.equal(result.status,'uncertain')
+  assert.match(result.reason,/Duplicato|duplicato|Collisione/)
+  assert.equal(m.putCount(),1)
 })

@@ -14,7 +14,7 @@ Daniele ha approvato esplicitamente tutte le opzioni A del rapporto progettuale 
 | D04 | CRD, CHO, CHOPRO e CHORDPRO |
 | D05 | Accettazione del rischio residuo di concorrenza con controlli e arresto |
 
-Il rapporto integrale sottostante è conservato senza riscrittura per tracciabilità. Le decisioni sopra prevalgono sulle formulazioni propositive, alternative e richieste di approvazione storiche: in particolare §4.1 (estensioni approvate), §4.4 (blocco obbligatorio), §4.8 (rischio accettato), §5 (alternativa A), §10 e §11 (decisioni acquisite). P01–P04 conclusi; nessun test eseguito, nessun parere specialistico esterno acquisito. I01–I06 non autorizzati; I07 riservato. Nessuna nuova progettazione. Autorizzazione Daniele del 2 gennaio 2027 limitata a consolidamento integrale, branch e PR documentale, senza merge o pubblicazione. Raccordo con [governo](25_governo.md) e [STATUS](STATUS.md).
+Il rapporto integrale sottostante è conservato senza riscrittura per tracciabilità. Le decisioni sopra prevalgono sulle formulazioni propositive, alternative e richieste di approvazione storiche: in particolare §4.1 (estensioni approvate), §4.4 (blocco obbligatorio), §4.8 (rischio accettato), §5 (alternativa A), §10 e §11 (decisioni acquisite). P01–P04 conclusi; nessun test eseguito, nessun parere specialistico esterno acquisito. I01–I06 autorizzati da Daniele nel successivo raccordo conclusivo AC00 in fondo al documento; I07 riservato. Nessuna nuova progettazione. Autorizzazione Daniele del 2 gennaio 2027 limitata a consolidamento integrale, branch e PR documentale, senza merge o pubblicazione. Raccordo con [governo](25_governo.md) e [STATUS](STATUS.md).
 
 ## Rapporto progettuale originale (storico, da leggere con le decisioni vigenti sopra)
 
@@ -569,3 +569,38 @@ Conferma decisioni progettuali
 **Stato del mandato: decisione necessaria.** P01–P04 sono stati sviluppati come proposta unitaria. Restano da acquisire le decisioni riservate D01–D05 e la valutazione trasversale AC00, prima del consolidamento definitivo del contratto.
 
 Instant rimane sufficiente per il raccordo progettuale. Nessuna escalation autonoma, implementazione o modifica al repository.
+
+## Raccordo conclusivo AC00 e prescrizioni vigenti — 2 gennaio 2027
+
+Autorità Daniele: approvazione cumulativa del recepimento integrale dei pareri AC01–AC03 e della valutazione AC00; autorizzati consolidamento nella PR #245, commit e squash merge previa verifica del candidato, conferimento I01–I06 ad AC05. Head consultata dai tre specialisti: 46e962c38bda8125cc14349f6ca1b5b89c21adb2. Pareri favorevoli, consultazioni concluse, nessun test eseguito. Le precisazioni seguenti prevalgono sulle formulazioni storiche, senza riaprire D01–D05 o cambiare IM/CA/T/I.
+
+### AC01 — Archivio e catalogo
+- Destinazione risolta per collectionId da packages.json, collections.json e repertoire-scope.json alla stessa revisione autorevole di main: pacchetto e raccolta attivi e inclusione nello scope. Nessuna lista statica; snapshot locale solo suggerimento. CA09–10/T04.
+- P01: nome canonico .crd prima dei controlli; rifiutare separatori, caratteri di controllo e vietati, segmenti . e .., nomi riservati Windows anche con estensione (CON, NUL ecc.), spazi/punti terminali ambigui, directory/symlink/oggetti incompatibili. Nessuna rinomina, traslitterazione o normalizzazione silenziosa. Distinguere nome originale, canonico, percorso logico e fisico. IM02–03, CA10–11/T01,T04–05.
+- P02: confronto byte originali prima di decodifica/trasformazione; BOM/EOL/spazi diversi non sono byte-identici. Ammesso hash blob Git calcolato correttamente. Nessun fuzzy o deduplicazione semantica. D03 blocco inderogabile stessa raccolta; omonimi diversi e copie in altra raccolta con avviso e consenso. IM08, CA04,06,12/T02–03,T05.
+- P03: inventario ricorsivo completo dei CRD su main, inclusi non registrati/non distribuiti o dopo pipeline fallita; esclusi file solo in PR o storia salvo vincoli registro. Lettura incompleta blocca; presenza di CRD non registrato non è da sola incoerenza. CA11–12,18–19,21–22/T05,T10–11.
+- P04: percorso libero con UUID ritirato (null) ammesso con nuovo UUID; percorso assente ma associato a UUID attivo blocca per incoerenza. Nessun UUID client, riattivazione o riferimento provvisorio; riconciliazione amministrativa separata. CA18–20,22,27/T04,T10,T14.
+- P05: collisione esatta concorrente rifiutata; duplicato su nome differente, cambio radice/scope o registro incompatibile rilevati con arresto e riconciliazione. PUT incerto senza retry cieco. Postcommit arresto delle ulteriori operazioni client, non garanzia di arresto pipeline. CA11–12,16–19/T05,T08–10.
+- Arresto per inventario/registri non acquisibili coerentemente, destinazione non autorizzata, percorso insicuro, collisione, duplicato, rischio UUID, divergenza non riconciliata, esito incerto, diritti non confermati. Limite: esame statico, nessuna scansione sistematica musicale o prova dinamica.
+
+### AC02 — Architettura
+1. Create-only GitHub dedicato senza SHA, distinto da aggiornamento D73 con SHA obbligatorio.
+2. Sessione D21 e confinamento rigoroso delle nuove letture/scritture.
+3. Preflight su revisione Git coerente, inventario completo e registri autorevoli.
+4. Postflight su commit, percorso, byte, configurazione e collisioni.
+5. Riconciliazione esiti incerti senza retry cieco o rollback automatico.
+6. UUID esclusivamente dalla pipeline vigente.
+7. Disponibilità solo dopo acquisizione dello snapshot attivo verificato.
+8. Stato importazione raccordato al confine sicuro di attivazione.
+CA09–12,15–24,27–28; T04–05,07–11,14–17. Esplicitare scenari concorrenti, esiti PUT incerti, inventario completo e confine sicuro. T08/T09 sintetici non sostituiscono T16 reale. Permessi/ruleset/variabile live non verificati direttamente; nessun test. Nessuna soluzione transazionale alternativa.
+
+### AC03 — UI e lettore
+- Importa brano sotto selettori Pacchetto/Raccolta, nessuna nuova navigazione principale o modifica barra lettore. Visibilità aggiornata per login/logout/scadenza/connettività. Selettore nativo singolo file, nome originale/finale e destinazione espliciti; filtro estensioni non sostituisce validazione.
+- Anteprima condivisa metadata/renderCrd a trasposizione zero e notazione corrente, sola lettura, nessun comando modifica/preferenze/autoscroll/playlist, nessuna alterazione byte. Conferma diritti non preselezionata riferita a file e destinazione, comando inequivocabile Importa e distribuisci.
+- Errori comprensibili per codifica, limiti, percorso occupato, duplicato bloccato, omonimo, sessione scaduta con file conservato, PUT incerto; avvisi musicali distinti dagli errori bloccanti, niente credenziali/dettagli superflui. Stati §4.9 distinti, niente percentuali fittizie, nuovi monitor o promesse temporali; apertura solo dopo SongRef definitivo.
+- UI01 invalidare verifiche/conferma al cambio file/nome/destinazione (CA09–14/T04–06); UI02 proteggere da uscita accidentale con file acquisito e operazione non conclusa, non dirty() D73 (CA24–25/T12); UI03 preservare raccolta, filtro e posizione Libreria (CA25–26/T12–13); UI04 impedire invii multipli, distinguere esito incerto da errore definitivo (CA16–17/T08–09); UI05 accessibilità errori, conferme e stati (CA26/T13); UI06 preservare D73 (CA27/T14).
+- Una schermata dedicata con sezioni progressive, senza wizard a quattro schermate. T13 automatico 360/768/1280 px; controlli coerenti con 44 px, etichette accessibili, focus iniziale/ordine/ritorno, Indietro, annunci errori/stati, niente overflow orizzontale/sovrapposizioni/comandi irraggiungibili. PC, Motorola Edge 60 Neo, Samsung Tab S9 FE verticale/orizzontale nella fase reale riservata I07. Nessun test ergonomico empirico ancora svolto.
+
+### Valutazione trasversale AC00 e matrice
+D03/CA12 impongono blocco inderogabile dei duplicati rilevati, non una garanzia atomica assoluta: D05 accetta finestra non transazionale su registri, collisioni case-insensitive e duplicati su percorsi differenti; create-only protegge il percorso esatto, da verificare realmente in T16. Postflight rileva divergenza e arresta ulteriori operazioni client, non garantisce di fermare la distribuzione automatica D01 già attivata. Nessun retry cieco, cancellazione o rollback automatico. Rischio UUID attivo su percorso assente bloccante. Nessuna riapertura D01–D05.
+Integrare nei gruppi esistenti: T01 canonicalizzazione estensione; T02 byte/BOM/EOL; T03 omonimi/metadati e renderer; T04 registri incoerenti, nomi riservati, radici e scope; T05 inventario incompleto, CRD non distribuiti, collisioni case-insensitive; T06 conferma invalidata al cambio e annullamento; T07 D21 e rete; T08 concorrenti stesso percorso e percorsi diversi byte-identici, invii multipli; T09 PUT incerto e verifica byte/percorso; T10 UUID ritirati, percorso attivo assente, riferimenti preservati; T11 pipeline ritardata/fallita, CRD non registrati, snapshot e confine sicuro; T12 protezione file e navigazione; T13 accessibilità/viewport; T14 separazione create/update e regressione D73; T15 D45 obbligatoria. T16/T17 e parte fisica T13 riservati I07. Nessun nuovo ID CA/T, nessuna prova dichiarata superata. Nessuna modifica strutturale dati, servizi, dipendenze o pipeline necessaria.

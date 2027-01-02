@@ -168,7 +168,7 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
       title=metadata('songs/'+entry.path.split('/').pop(),raw).title
       titleCache.set(titleKey,title)
     }
-    if(lower(title)===lower(file.title)){
+    if(lower(title)===lower(metadata('songs/'+name,file.text).title)){
       warnings.push((inventory.entries.includes(entry)?'Titolo già presente nella raccolta: ':'Titolo presente in un’altra raccolta: ')+title)
       break
     }
@@ -186,8 +186,9 @@ export type ImportOutcome=
 export async function createImport(request:GitRequest,check:ImportCheck):Promise<ImportOutcome> {
   // La conferma è collegata al candidato precedentemente verificato.
   const again=await checkImport(request,check.file,check.inventory.collectionId,check.name,check.inventory)
-  if(again.path!==check.path||again.sha!==check.sha)
-    return fail('Candidato modificato: conferma annullata')
+  if(again.path!==check.path||again.sha!==check.sha||
+    JSON.stringify([...again.warnings].sort())!==JSON.stringify([...check.warnings].sort()))
+    return fail('Candidato o avvisi modificati: nuova verifica e conferma necessarie')
   let answer:any,issue=''
   try{
     answer=await request('contents/'+encoded(check.path),JSON.stringify({

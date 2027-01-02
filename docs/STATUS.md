@@ -4,6 +4,9 @@ Aggiornamento 2 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
 
+- **#76/v0.8.5 (2 gennaio 2027):** AC05 P01–P04 conclusi secondo rapporto consegnato, cinque decisioni locali D01–D05 approvate da Daniele. Contratto sintetico acquisito; rapporto integrale IM01–IM09, CA01–CA28, T01–T17 da reperire come fonte prima di qualunque implementazione. Raccordi consultivi AC01–AC03 non ancora acquisiti. Mandato I01–I06 predisposto in [governo](25_governo.md#76--raccordo-progettazione-conclusa-e-mandato-implementativo-proposto-2-gennaio-2027), **non autorizzato**, I07 riservato. v0.8 aggregata resta aperta, produzione v0.8.4 invariata.
+
+
 - Produzione: v0.8.4, revisione applicativa cf0122abbc453f6990b04ea71622c580d8ec9d66, [pubblicazione 53227001687](https://github.com/dannyb78/accordi/actions/runs/53227001687). Repertorio rev12, c2f887b0. D73 accettata senza riserve; #164 e #214 chiuse; #227 integrata in 9df51ea89d5213e665c82773f3bdd668c6f65309.
 - Fase corrente: v0.8.4 D65 accettata funzionalmente senza riserve bloccanti; P01–P07 e M1–M7 conclusi. Playlist v2 in produzione; [evidenze e limiti](AC02_D65_playlist_set.md). v0.8 aggregata aperta fino ad accettazione v0.8.5 (#76), pianificazione approvata da Daniele. 12 Issue aperte, 0 PR alla baseline 0570efd3. Mandato progettuale predisposto in [governo](25_governo.md#76--proposta-di-mandato-progettuale-v085-rev1-2-gennaio-2027), non conferito; nessun mandato implementativo. Altre priorità invariate.
 - D55 B: ricognizione AC00, fotografia Monitor 17:44:05 alla baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; M03.7 completata, 13 Issue e 0 PR aperte. Monitor mostra v0.8.2, M03 7/8, grafo M02/M03 soltanto, nessun fronte attivo. Causa interpretativa non verificata; nessuna modifica applicativa.

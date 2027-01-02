@@ -257,3 +257,7 @@ A01–A05 accettate, #237 integrata in 9ed07ecf; Daniele autorizza distribuzione
 ## #76 — Collocazione v0.8.5 (2 gennaio 2027)
 
 Daniele approva importazione singolo CRD #76 in v0.8.5 e successiva chiusura aggregata v0.8 dopo accettazione. Autorizzati riallineamento documentale, branch, commit, PR e integrazione documentale e predisposizione mandato progettuale. Nessuna implementazione autorizzata; altre priorità da ratificare. [Roadmap](06_roadmap.md).
+
+## #76 rev.1 — decisioni locali di importazione v0.8.5 (2 gennaio 2027)
+
+Rapporto conclusivo AC05 acquisito da AC00; progettazione P01–P04 conclusa e Daniele ha approvato cinque decisioni **locali** D01–D05 (non numeri del registro generale): D01 creazione diretta su main e distribuzione automatica; D02 anteprima di sola lettura e modifica successiva mediante editor D73; D03 blocco duplicati byte-identici nella stessa raccolta; D04 formati CRD, CHO, CHOPRO, CHORDPRO; D05 rischio residuo di concorrenza accettato con verifiche/arresto, senza retry né rollback automatici. Questa accettazione progettuale **non autorizza** sviluppo, scritture reali, integrazione o pubblicazione. [Raccordo e mandato predisposto](25_governo.md#76--raccordo-progettazione-conclusa-e-mandato-implementativo-proposto-2-gennaio-2027).

@@ -162,7 +162,6 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
   // Destinazioni rigorosamente limitate a letture di registri e CRD esistenti.
   async function repositoryRequest(endpoint:string,body?:string) {
     const readTree=/^git\/trees\/[a-f0-9]{40}\?recursive=1$/
-    const readBlob=/^git\/blobs\/[a-f0-9]{40}$/
     const readConfig=/^contents\/(packages\.json|collections\.json|repertoire-scope\.json)\?ref=[a-f0-9]{40}$/
     const readSong=/^contents\/songs\/(?:[^/?]+\/)*[^/?]+\.(?:crd|CRD)\?ref=[a-f0-9]{40}$/
     const readRegistry=/^contents\/songs\/(?:[^/?]+\/)+song-ids\.json\?ref=[a-f0-9]{40}$/
@@ -170,7 +169,7 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
     const decoded=(()=>{try{return decodeURIComponent(endpoint)}catch{return ''}})()
     if (!decoded || decoded.includes('\\') || decoded.split('/').includes('..') ||
         (body===undefined
-          ? !(endpoint==='git/ref/heads/main'||readTree.test(decoded)||readBlob.test(decoded)||readConfig.test(decoded)||readRegistry.test(decoded)||readSong.test(decoded))
+          ? !(endpoint==='git/ref/heads/main'||readTree.test(decoded)||readConfig.test(decoded)||readRegistry.test(decoded)||readSong.test(decoded))
           : !writeSong.test(decoded)))
       throw Error('Percorso amministrativo non autorizzato')
     if(body!==undefined){

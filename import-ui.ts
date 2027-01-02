@@ -60,6 +60,7 @@ export function setupCrdImport(options:{
   submit.className='crd-import-submit'
   const check=action(buttons,'Verifica esito',()=>void verifyUncertain())
   const availability=action(buttons,'Verifica disponibilità',()=>verifyAvailability())
+  const next=action(buttons,'Nuova importazione',()=>{reset();refresh();select.focus()})
   const auth=document.createElement('div');auth.className='crd-import-auth'
   const password=document.createElement('input');password.type='password'
   password.autocomplete='off';password.setAttribute('aria-label','Token GitHub importazione')
@@ -72,6 +73,7 @@ export function setupCrdImport(options:{
   let outcome:ImportOutcome|undefined
   let busy=false,uncertain=false,finished=false,entered=false,leaving=false
   let pendingConfirmation=false
+  let priorIds=new Set<string>()
   const describe=(message:string)=>{notice.textContent=message}
   function invalidate(){
     if(busy||uncertain)return
@@ -89,6 +91,7 @@ export function setupCrdImport(options:{
       (!!verified.warnings.length&&!acknowledge.checked)||uncertain||finished
     check.hidden=!uncertain;check.disabled=busy||!allowed
     availability.hidden=!finished;availability.disabled=busy
+    next.hidden=!finished;next.disabled=busy||!allowed
     duplicates.hidden=!verified?.warnings.length
     auth.hidden=allowed||!navigator.onLine||!options.reauthenticate
     if(auth.hidden){password.value='';password.remove()}
@@ -114,7 +117,7 @@ export function setupCrdImport(options:{
   }
   function reset(){
     selected=undefined;verified=undefined;outcome=undefined;busy=false
-    uncertain=false;finished=false;pendingConfirmation=false;leaving=false
+    uncertain=false;finished=false;pendingConfirmation=false;leaving=false;priorIds.clear()
     select.value='';filename.value='';sourceName.textContent=''
     target.replaceChildren()
     const rows=options.repertoire.collections()
@@ -126,12 +129,12 @@ export function setupCrdImport(options:{
   }
   function open(){
     if(!options.allowed()||!options.inLibrary()||dialog.open)return
-    if(!uncertain)reset();dialog.showModal()
+    if(!uncertain&&!finished)reset();dialog.showModal()
     if(history.state?.crdImport!==true){
       try{history.pushState({...history.state,crdImport:true},'');entered=true}
       catch{entered=false}
     }
-    refresh();(uncertain?check:select).focus()
+    refresh();if(finished)verifyAvailability();(uncertain?check:finished?availability:select).focus()
   }
   select.onchange=async()=>{
     if(busy||finished||uncertain)return
@@ -176,6 +179,8 @@ export function setupCrdImport(options:{
     if(!verified||busy||uncertain||finished||!options.allowed()||!rights.checked||
        (!!verified.warnings.length&&!acknowledge.checked))return
     const before=verified
+    priorIds=new Set(options.repertoire.collections().find(x=>x.collectionId===before.inventory.collectionId)?.catalog
+      .filter(song=>song.path==='songs/'+before.name).map(song=>song.id)??[])
     busy=true;describe('Creazione GitHub in corso. Non chiudere la schermata.');refresh()
     try{
       const answer=await createImport(options.request,before)
@@ -210,7 +215,7 @@ export function setupCrdImport(options:{
     finally{busy=false;refresh()}
   }
   function closeNow(){
-    leaving=true;dialog.close();if(!uncertain){selected=undefined;verified=undefined;outcome=undefined}
+    leaving=true;dialog.close();if(!uncertain&&!finished){selected=undefined;verified=undefined;outcome=undefined}
     if(entered){entered=false;try{history.replaceState(null,'')}catch{}}
     leaving=false;refresh();entry.focus({preventScroll:true})
   }
@@ -240,17 +245,17 @@ export function setupCrdImport(options:{
   function available(){
     if(!verified)return false
     const collection=options.repertoire.collections().find(x=>x.collectionId===verified?.inventory.collectionId)
-    return !!collection?.catalog.some(song=>song.path==='songs/'+verified?.name)
+    return !!collection?.catalog.some(song=>song.path==='songs/'+verified?.name&&!!song.id&&!priorIds.has(song.id))
   }
   function verifyAvailability(){
     if(!finished)return
     describe(available()?
       'Disponibile nel repertorio aggiornato. UUID assegnato dalla pipeline.':
-      'Distribuzione non confermata nel repertorio attivo. Verifica gli aggiornamenti nelle Impostazioni, senza ripetere il PUT.')
+      'Distribuzione non confermata nel repertorio attivo. Torna alla Libreria per consentire l’attivazione sicura dello snapshot; verifica gli aggiornamenti senza ripetere il PUT.')
   }
   function reconcile(){
     refresh()
-    if(finished&&dialog.open&&available())
+    if(finished&&available())
       describe('Disponibile nel repertorio aggiornato. UUID assegnato dalla pipeline.')
   }
   return {refresh,reconcile,opened:()=>dialog.open}

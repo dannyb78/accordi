@@ -17,13 +17,14 @@
 | v0.7 RF12/RF23 · accettate | D24, D36, D49; dati condivisi indipendenti, #22/#67 chiuse. [Specifiche](18_preferenze.md); bozze offline #132 fuori perimetro. |
 | M02 Consolidamento architetturale · accettata; riserva #137 superata | [Piano M02](20_consolidamento_m02.md); stato in STATUS. Prima di v0.8. |
 | M03 Pulizia generale · accettata | Documenti, branch, PR, Issue, workflow, codice, configurazioni e verifica finale; prima dello sviluppo funzionale. |
-| v0.8 Repertorio ed evoluzioni · aperta | Include v0.8.0–v0.8.4; nessuna chiusura aggregata deliberata. #76 resta da collocare. |
+| v0.8 Repertorio ed evoluzioni · aperta | Include v0.8.0–v0.8.5; chiusura aggregata dopo completamento e accettazione v0.8.5, approvata da Daniele il 2 gennaio 2027. |
 | v0.8.0 · accettata | D61 (#185, PR #209), pacchetti e raccolte dopo D63 (#12) |
 | v0.8.1 · accettata | PR #210, D57–D59 e RF16 |
 | v0.8.2 · accettata | PR #211, rifiniture lettore e velocità locale. #165, #175 e #177 chiuse |
 | M04 Documentazione · completata | PR #212; consolidamento precedente al nuovo riallineamento |
 | v0.8.3 · accettata | D73, #219 e #226 integrate; T05/T06 accettati senza riserve, produzione confermata. Importazione #76 distinta. |
 | v0.8.4 Playlist con Set · accettata | D65 #213, #230; P01–P07 conclusi, playlist v2 in produzione. [Contratto ed evidenze](AC02_D65_playlist_set.md) |
+| v0.8.5 Importazione singolo CRD · pianificata | #76, progettazione funzionale e tecnica da conferire; implementazione non autorizzata. |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate; migliorie R01–R04 D73 da accorpare a future revisioni UI, senza milestone correttiva obbligatoria |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |
@@ -45,13 +46,12 @@ M03 comprende le otto attività sopra; tutte concluse. M02 e le sue fasi restano
 
 ## Backlog vigente
 
-Riallineamento 1 gennaio 2027 · 13 Issue aperte verificate; #164 e #214 chiuse. Priorità locali, non equivalenti ad autorizzazione.
+Riallineamento 2 gennaio 2027 · 12 Issue aperte verificate; #164, #214 e #213 chiuse. Priorità locali, non equivalenti ad autorizzazione.
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
-| Media | #76 importazione singolo CRD | Coordinamento AC01 e AC05, versione da confermare |
+| Media | #76 importazione singolo CRD | v0.8.5; coordinamento AC01, AC02 e AC05 |
 | Media | #166 modalità scura | v0.9 |
-| Media | #213 playlist con Set | D65 conclusa e accettata; chiusura autorizzata |
 | Bassa | #215 riavvio controllato PWA | D68, valutazione |
 | Molto bassa | #216 Wake Lock Windows background | D70-R01, dopo v1.0 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |

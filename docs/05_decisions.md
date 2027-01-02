@@ -253,3 +253,7 @@ Daniele conferma equivalenza dei due CRD e approva mandato AC01 rev.1 A01–A05,
 ## AC01 — Allineamento CRD equivalenti concluso (2 gennaio 2027)
 
 A01–A05 accettate, #237 integrata in 9ed07ecf; Daniele autorizza distribuzione CRD completo, pipeline automatica 53291937014 PASS, repertorio rev.12 verificato. Mandato concluso, facoltà specifiche esaurite. [Evidenze](25_governo.md#ac01--chiusura-allineamento-crd-equivalenti-2-gennaio-2027). Nessuna pubblicazione applicativa.
+
+## #76 — Collocazione v0.8.5 (2 gennaio 2027)
+
+Daniele approva importazione singolo CRD #76 in v0.8.5 e successiva chiusura aggregata v0.8 dopo accettazione. Autorizzati riallineamento documentale, branch, commit, PR e integrazione documentale e predisposizione mandato progettuale. Nessuna implementazione autorizzata; altre priorità da ratificare. [Roadmap](06_roadmap.md).

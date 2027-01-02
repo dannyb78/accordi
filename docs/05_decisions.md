@@ -241,3 +241,7 @@ Daniele accetta M4 senza riserve e autorizza M5/M6, concluse in abafad8381663e92
 ## D65 — Accettazione funzionale definitiva · 2 gennaio 2027
 
 Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve bloccanti, mantenimento in produzione; P07/M7/T27 conclusi. Limiti T19/T22/T26 preservati. Nessun nuovo mandato implementativo. Daniele autorizza consolidamento, integrazione documentale e chiusura #213. Quattro aree future da valutare in [roadmap](06_roadmap.md), nessuna implementazione autorizzata.
+
+## Recupero playlist storiche e CI — 2 gennaio 2027
+
+Daniele approva il candidato v2 (6 playlist, 22 Set, 172 inserimenti), esclusione test OK, conservazione UUID e sequenza Natale 2026, associazione Santo (come fuoco vivo) per Cresime 2025/2026 e Il Signore ci ha salvato all'UUID originario. Importazione autorizzata ed eseguita; collaudo 6/6 positivo. Per futuri caricamenti CI automatiche normali, senza skip ci né avvii manuali aggiuntivi; regola in AGENTS.md. Allineamento archivistico distinto e subordinato alla verifica dei diritti. [Evidenze](AC02_D65_playlist_set.md#recupero-playlist-storiche-r01r07--2-gennaio-2027).

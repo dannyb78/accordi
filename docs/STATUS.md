@@ -59,3 +59,7 @@ PR #202 integrata, commit 8897b7550f2ff2c98b7327f011f1f952e7959773. Tree identic
 
 
 - 2 gennaio 2027: Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve bloccanti, mantenimento in produzione; P07/M7/T27 conclusi. Limiti T19/T22/T26 preservati. Nessun nuovo mandato implementativo. Collaudo 22/22 e V01–V09 9/9; ripristino byte-identico verificato in 23d634b5. [Evidenze](AC02_D65_playlist_set.md).
+
+## Recupero playlist storiche — concluso (2 gennaio 2027)
+
+R01–R07 concluse; Daniele attesta collaudo funzionale 6/6 positivo. Configurazione v2 importata in dd28d19e4dc9fdf81896605a372b85fc657d360e: 6 playlist, 22 Set, 172 inserimenti; test OK esclusa. [Evidenze e rollback](AC02_D65_playlist_set.md#recupero-playlist-storiche-r01r07--2-gennaio-2027). Nessuna nuova pubblicazione. Allineamento CRD Il Signore ci ha salvato separato, da coordinare con AC01 previa verifica diritti.

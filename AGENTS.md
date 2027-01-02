@@ -254,3 +254,7 @@ Non affidare informazioni essenziali esclusivamente alla memoria delle conversaz
 In caso di sospensione o cambio di chat, riprendere dall'ultimo checkpoint verificato, preservando il lavoro e le autorizzazioni già acquisite.
 
 Per classificazione delle richieste, consultazione/delega e successione dei ruoli applicare [Governo e continuità](docs/25_governo.md). La validazione di Daniele precede la ripresa del governo da parte di un nuovo Master; i mandati già autorizzati restano validi.
+
+### CI automatiche — disposizione del 2 gennaio 2027
+
+Per i caricamenti e aggiornamenti ordinari lasciare operare le CI automatiche secondo i trigger vigenti. Non usare `[skip ci]` e non avviare manualmente CI aggiuntive per tali caricamenti. L'assenza di run quando i trigger non si applicano non è un errore. Restano distinti i collaudi e le pubblicazioni esplicitamente autorizzati; nessuna modifica implicita ai workflow.

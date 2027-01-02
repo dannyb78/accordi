@@ -4,6 +4,7 @@ import {metadata} from './metadata'
 import {originalCrd} from './editor-source'
 import type {GitRequest} from './editor-github'
 
+const titleCache=new Map<string,string>() // Cache esclusivamente volatile per blob immutabili.
 const SHA=/^[a-f0-9]{40}$/
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const EXT=/\.(crd|cho|chopro|chordpro)$/i
@@ -152,14 +153,21 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
   // I titoli nei CRD possono non corrispondere al nome: lettura dei blob Git
   // identificati dall'inventario completo, inclusi i file non registrati.
   for(const entry of inventory.entries){
-    const response=await request('git/blobs/'+entry.sha)
-    if(response?.sha!==entry.sha||response.encoding!=='base64'||
-      typeof response.content!=='string'||response.size!==entry.size)
-      return fail('Inventario titoli Git incompleto')
-    let raw:string
-    try {raw=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(response.content.replace(/\s/g,'')),char=>char.charCodeAt(0)))}
-    catch{return fail('Titolo di un CRD remoto non acquisibile')}
-    const title=metadata('songs/'+entry.path.split('/').pop(),raw).title
+    let title=titleCache.get(entry.sha)
+    if(title===undefined){
+      const response=await request('git/blobs/'+entry.sha)
+      if(response?.sha!==entry.sha||response.encoding!=='base64'||
+        typeof response.content!=='string'||response.size!==entry.size)
+        return fail('Inventario titoli Git incompleto')
+      let raw:string
+      try {
+        const bytes=Uint8Array.from(atob(response.content.replace(/\s/g,'')),char=>char.charCodeAt(0))
+        if(bytes.length!==entry.size)return fail('Dimensione blob Git non coerente')
+        raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+      }catch{return fail('Titolo di un CRD remoto non acquisibile')}
+      title=metadata('songs/'+entry.path.split('/').pop(),raw).title
+      titleCache.set(entry.sha,title)
+    }
     if(lower(title)===lower(file.title)){
       warnings.push('Titolo già presente nella raccolta: '+title)
       break

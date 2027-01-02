@@ -1,10 +1,10 @@
 // #76 v0.8.5 — Sottovista importazione singola; dati esclusivamente in memoria.
-import {metadata,type Song} from './metadata'
-import {renderCrd} from './reader-render'
+import {metadata,type Song} from './metadata.ts'
+import {renderCrd} from './reader-render.ts'
 import type {Notation} from './music'
 import type {GitRequest} from './editor-github'
 import {canonicalImportName,inspectImport,checkImport,createImport,verifyImport,
-  type ImportFile,type ImportCheck,type ImportOutcome} from './import-crd'
+  type ImportFile,type ImportCheck,type ImportOutcome} from './import-crd.ts'
 
 type Collection={collectionId:string;label:string;catalog:readonly Song[]}
 type Repertoire={collections():readonly Collection[]}

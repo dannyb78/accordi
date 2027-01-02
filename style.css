@@ -299,7 +299,7 @@ body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:
 #crdImport *{box-sizing:border-box}
 #crdImport h2{margin:0 0 12px;font:700 clamp(21px,3vw,28px) Georgia,serif}
 #crdImport label{display:flex;flex-direction:column;gap:6px;margin:12px 0;
- font:600 15px/1.45 system-ui;min-width:0}
+ font:600 15px/1.45 system-ui;min-width:0;color:inherit}
 #crdImport input:not([type=checkbox]),#crdImport select{min-height:44px;
  max-width:100%;width:100%;font:16px/1.4 system-ui;padding:8px}
 #crdImport .crd-import-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}

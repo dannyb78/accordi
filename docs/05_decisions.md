@@ -228,3 +228,7 @@ D73: Daniele accetta v0.8.3 senza riserve e conferma produzione; evidenze e pron
 
 ## D65 rev.1 — Ratifica e autorizzazione implementativa · 1 gennaio 2027
 Daniele approva integralmente D65-A–G senza riserve, contratto, piano P01–P07 e matrice T01–T27 nel [documento integrale](AC02_D65_playlist_set.md). Autorizza consolidamento documentale e AC02 P01–P06 (branch, commit, PR, test, documentazione), autonomia D71 e consultazione AC03. Esclusi merge applicativo, pubblicazione, migrazione reale, modifiche playlist utente e ampliamenti. [Mandato vigente](25_governo.md). Supera lo stato autorizzativo precedente; nessun test implementativo ancora eseguito.
+
+
+## D65 — Accettazione tecnica e integrazione · 2 gennaio 2027
+Daniele accetta P01–P06 con limiti T19/T22/T26, autorizza squash #230 (integrata in 96e44d00c1aa12e57cad797ec15974ebc0c1a917) e preparazione P07 AC00. A01 conclusa, F01–F03 differite. Pubblicazione, migrazione e dati utente esclusi. [Evidenze e piano](AC02_D65_playlist_set.md).

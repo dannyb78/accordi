@@ -6,6 +6,7 @@ import {setupLists, type Place, type AppRelease} from './playlist-ui'
 declare const PLAYLIST_SNAPSHOT:string, PLAYLIST_SIMULATION:boolean, PLAYLIST_ADMIN:boolean, LIVE_SHARED_DATA:boolean
 import { renderCrd } from './reader-render'
 import { setupCrdEditor } from './editor-ui'
+import { setupCrdImport } from './import-ui'
 import './style.css'
 import { parseLine, displayChord, defaultNotation } from './music'
 import { setupWakeLock } from './wake'
@@ -73,6 +74,7 @@ const wake = document.querySelector<HTMLButtonElement>('#wake')!
 setupWakeLock(wake,document.querySelector<HTMLElement>('#wakeState')!)
 let current: SongRef | undefined
 let crdEditor: ReturnType<typeof setupCrdEditor> | undefined
+let crdImport: ReturnType<typeof setupCrdImport> | undefined
 let repertoireSession: ReturnType<typeof setupRepertoireSession> | undefined
 let drawRepertoireStatus: (() => void) | undefined
 
@@ -420,12 +422,20 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
     }
     refreshTools()
     crdEditor?.refresh()
+    crdImport?.refresh()
     if (!catalog.hidden) void repertoireSession?.check()
   },typeof LIVE_SHARED_DATA !== 'undefined' && LIVE_SHARED_DATA,appRelease,
     remoteBase ? renderRepertoireSettings : undefined) : undefined
 
 // D73: editor esclusivamente amministrativo; il brano originale resta nello snapshot.
 if(lists && typeof PLAYLIST_ADMIN!=='undefined' && PLAYLIST_ADMIN && typeof LIVE_SHARED_DATA!=='undefined' && LIVE_SHARED_DATA){
+  crdImport=setupCrdImport({
+    anchor:collectionField.parentElement!,repertoire,selected:()=>view.collection.collectionId,
+    allowed:lists.editorAllowed,reauthenticate:lists.reauthenticateCrd,notation:()=>notation,
+    inLibrary:()=>!catalog.hidden,
+    request:(endpoint,body)=>body===undefined?lists.requestCrd(endpoint):lists.requestImport(endpoint,body)
+  })
+  collectionField.after(document.querySelector('#importCrd')!)
   crdEditor=setupCrdEditor({
     repertoire,request:lists.requestCrd,allowed:lists.editorAllowed,reauthenticate:lists.reauthenticateCrd,notation:()=>notation,
     onSaved:()=>render()
@@ -560,6 +570,7 @@ function safeRepertoireBoundary() {
 
 function rebuildRepertoireLibrary() {
   crdEditor?.reconcile()
+  crdImport?.reconcile()
   const selected = view.collection.collectionId
   view.position = scrollY
   const focused = document.activeElement instanceof HTMLButtonElement &&
@@ -626,6 +637,7 @@ function showCatalog(activate = true) {
   header.hidden = reader.hidden = true
   if (!lists) document.querySelector('#catalogTop')!.append(statusIndicators,wake)
   catalog.hidden = false
+  crdImport?.refresh()
   scrollTo(0,view.position)
   const ref = current
   opening++

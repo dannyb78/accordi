@@ -153,7 +153,7 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
     warnings.push('Nome presente in un’altra raccolta')
   // I titoli nei CRD possono non corrispondere al nome: lettura dei blob Git
   // identificati dall'inventario completo, inclusi i file non registrati.
-  for(const entry of inventory.entries){
+  for(const entry of [...inventory.entries,...inventory.others]){
     let title=titleCache.get(entry.sha)
     if(title===undefined){
       const response=await request('git/blobs/'+entry.sha)
@@ -170,7 +170,7 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
       titleCache.set(entry.sha,title)
     }
     if(lower(title)===lower(file.title)){
-      warnings.push('Titolo già presente nella raccolta: '+title)
+      warnings.push((inventory.entries.includes(entry)?'Titolo già presente nella raccolta: ':'Titolo presente in un’altra raccolta: ')+title)
       break
     }
   }

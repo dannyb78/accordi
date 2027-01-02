@@ -265,3 +265,7 @@ Rapporto conclusivo AC05 acquisito da AC00; progettazione P01–P04 conclusa e D
 ## #241 — Scarica PDF (2 gennaio 2027)
 
 Daniele approva il requisito e la priorità alta, autorizzando Issue e consolidamento documentale. Milestone da ratificare; nessuna implementazione autorizzata. [Requisito](01_requirements.md#scarica-pdf-del-brano--241-2-gennaio-2027), [roadmap](06_roadmap.md).
+
+## #243 — Chatbot GPT integrato (2 gennaio 2027)
+
+Daniele approva il requisito, priorità bassa e pianificazione post v1.0; richieste sottoposte alla sua decisione, nessun intervento autonomo. Autorizzati Issue e consolidamento documentale, non implementazione, servizi o spese. [Requisito](01_requirements.md#chatbot-gpt-integrato--243-2-gennaio-2027).

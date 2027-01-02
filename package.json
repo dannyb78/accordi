@@ -22,6 +22,6 @@
     "test:ci": "node ci-regression.mjs",
     "test:repertoire:p02": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions repertoire-loader-v2.ts && node --test repertoire-p02.test.mjs",
     "test:repertoire:p03": "tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions repertoire-session-v2.ts && node --test repertoire-p03.test.mjs && node repertoire-p03-browser.test.mjs",
-    "test:editor": "node --test editor-source.test.mjs editor-github.test.mjs editor-admin.test.mjs import-crd.test.mjs"
+    "test:editor": "node --test editor-source.test.mjs editor-github.test.mjs editor-admin.test.mjs import-crd.test.mjs import-admin.test.mjs"
   }
 }

@@ -8,7 +8,7 @@ A: esecuzione interna autorizzata, procedere. B: consultazione pertinente, parer
 
 | Ruolo | Stato | Prossimo atto |
 |---|---|---|
-| AC00 | D65 P01–P06 integrati; preparazione P07 autorizzata | Piano e decisione pubblicazione |
+| AC00 | D65 M3 pubblicazione conclusa; P07 aperto | Acquisizione M4, M6 esclusa |
 | AC01 | D66 conclusa | Nessun nuovo mandato acquisito |
 | AC02 | D61 conclusa; D65 P01–P06 conclusi e accettati tecnicamente | Nessun nuovo mandato |
 | AC03 | D67 conclusa | Consultazione D65 ove pertinente |
@@ -133,3 +133,7 @@ Risultato: candidato unitario P01–P06, PR Draft durante sviluppo e Ready solo 
 
 ## D65 — Raccordo P07, 2 gennaio 2027
 Daniele accetta P01–P06 con limiti T19/T22/T26 e autorizza squash #230, eseguito in 96e44d00c1aa12e57cad797ec15974ebc0c1a917 con albero identico al candidato. Mandato AC02 concluso. AC00 autorizzato a preparare P07, verifica dati, piano backup/rollback/pubblicazione/collaudo e consolidamento documentale con integrazione. Esclusi pubblicazione, migrazione reale e modifiche dati utente. [Piano e checkpoint](AC02_D65_playlist_set.md). Prossimo atto dopo preparazione: decisione Daniele sulla pubblicazione M3. Instant.
+
+
+## D65 M3 — 2 gennaio 2027
+Daniele autorizza pubblicazione v0.8.4, eseguita con run 53227001687 dalla revisione cf0122abbc453f6990b04ea71622c580d8ec9d66. M3 conclusa, M4 da acquisire, M6 non autorizzata. [Evidenze](AC02_D65_playlist_set.md).

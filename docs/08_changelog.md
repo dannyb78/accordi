@@ -114,3 +114,7 @@ M03.5 accettata da Daniele: #196 integrata (89414e1). D45: sei run Draft senza s
 
 ## 1 gennaio 2027 · v0.8.3
 Editor CRD D73, #219 integrata, [pubblicazione ufficiale](https://github.com/dannyb78/accordi/actions/runs/53157745854), revisione applicativa 680eef407f2f37b0d4e80db9e25db1f86e3bf7dc. T05/T06 accettati senza riserve da Daniele; repertorio ripristinato byte-identico e rev11 acquisita. #226/#227 consolidano chiusura; R01–R04 future UI. [Evidenze](AC05_D73_editor_crd.md).
+
+
+## v0.8.4 — 2 gennaio 2027
+Pubblicazione ufficiale [53227001687](https://github.com/dannyb78/accordi/actions/runs/53227001687), revisione cf0122abbc453f6990b04ea71622c580d8ec9d66. Client compatibile playlist v1/v2 (D65); dati reali ancora v1, repertorio rev11 e preferenze invariati. P07/M4–M7 e accettazione funzionale aperti.

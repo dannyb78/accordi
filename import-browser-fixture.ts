@@ -61,6 +61,7 @@ const api=setupCrdImport({
 Object.assign(window,{testImport:{
   login:()=>{admin=true;api.refresh()},logout:()=>{admin=false;api.refresh()},
   lost:()=>{lost=true},puts:()=>puts,exists:()=>docs.has(root+'/Nuovo.crd'),
+  stale:()=>{catalog=[{id:'55555555-5555-4555-8555-555555555555',path:'songs/Nuovo.crd',title:'Vecchio'}];api.reconcile()},
   snapshot:()=>{catalog=[{id:'44444444-4444-4444-4444-444444444444',
      path:'songs/Nuovo.crd',title:'Nuovo'}];api.reconcile()}
 }})

@@ -1,6 +1,8 @@
 import { playlistTarget, preparePlaylistUpdate, readPlaylistRevision, serializePlaylists,
   type PlaylistDocument } from './playlists'
 
+import {readCompatiblePlaylistRevision, serializeCompatiblePlaylists, prepareCompatiblePlaylistUpdate, type CompatiblePlaylistDocument} from './playlist-sets'
+
 import {preferencesTarget, preparePreferencesUpdate, readPreferencesRevision, serializePreferences,
   type PreferencesDocument} from './preferences'
 const {repository, branch} = playlistTarget
@@ -15,6 +17,14 @@ const errors: Record<number,string> = {
 
 // Un solo proprietario. Una GET del file pubblico da sola non identifica l’amministratore.
 export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, enabled: boolean, preferences?:PreferencesDocument) {
+  return createStore(snapshot,simulation,enabled,preferences,readPlaylistRevision,serializePlaylists,preparePlaylistUpdate)
+}
+
+export function compatiblePlaylistStore(snapshot: CompatiblePlaylistDocument, simulation: boolean, enabled: boolean, preferences?:PreferencesDocument) {
+  return createStore(snapshot,simulation,enabled,preferences,readCompatiblePlaylistRevision,serializeCompatiblePlaylists,prepareCompatiblePlaylistUpdate)
+}
+
+function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulation:boolean, enabled:boolean, preferences:PreferencesDocument|undefined, decode:(text:string,sha:string)=>{document:T,sha:string}, serialize:(data:T)=>string, prepare:(data:T,base:string,current:string)=>unknown) {
   let token = '', deadline = 0, cooldown = 0
   let controller: AbortController | undefined
   const allowed = enabled && location.protocol === 'https:' && window === window.top
@@ -104,6 +114,8 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
     async function save(draft:T, base:string) {
       const current = await read()
       const text = serialize(draft)
+      if (path===playlistTarget.path && (current.document as CompatiblePlaylistDocument).version !== (draft as CompatiblePlaylistDocument).version)
+        throw Error('Cambio formato non autorizzato')
       if (path===playlistTarget.path && serialize(current.document) === text) return current
       const update = prepare(draft,base,current.sha)
       if (simulation) {
@@ -129,7 +141,7 @@ export function playlistStore(snapshot: PlaylistDocument, simulation: boolean, e
     }
     return {read,save,readPublic}
   }
-  const playlists = documentStore(snapshot,playlistTarget.path,readPlaylistRevision,serializePlaylists,preparePlaylistUpdate)
+  const playlists = documentStore(snapshot,playlistTarget.path,decode,serialize,prepare)
   const music = preferences && documentStore(preferences,preferencesTarget.path,readPreferencesRevision,
     serializePreferences,preparePreferencesUpdate)
 

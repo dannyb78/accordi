@@ -429,3 +429,100 @@ La presente trascrizione raccoglie il contenuto progettuale approvato D65-A–G.
 Daniele ha autorizzato il consolidamento documentale e l'implementazione unitaria P01–P06, come comunicato da AC00. AC02 attende il raccordo con la baseline documentale consolidata prima di iniziare l'implementazione, senza necessità di una nuova autorizzazione di Daniele. P07, merge applicativo, pubblicazione e migrazione reale restano esclusi dal presente atto.
 
 Nessuna modifica GitHub o implementazione effettuata per questa consegna.
+
+### Evidenza esecutiva AC02 — 1 gennaio 2027
+
+Candidato verificato: `c0a284937e77da1f2fd26fc7489d0247f7121b8d`, PR #230 Draft. Trasferimento manuale tramite connettore, identità verificata con `git hash-object` sui cinque file:
+
+- playlist-sets.ts: `89700479621d4e59ed11ea59a337921a2e27f5d8`
+- playlists.ts: `397582977483dee0c3349f16d718ee8c09491088`
+- collections.ts: `1935b17fcdbd10e6d9671bacdbb7035d107bf0ff`
+- metadata.ts: `ce3bfb443b9ae01a3bd3bb1af33525e695b8802f`
+- playlists.test.mjs: `eaffa2b0c59083d00206a756bafe654af4da859b`
+
+Node 22.16.0: `node --experimental-strip-types --test playlists.test.mjs`: 8 PASS, 0 FAIL, 0 skip, 0 cancelled (670.890909 ms). Suite originale della head, quattro test v1 e quattro D65. TypeScript 5.8.3: `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --allowImportingTsExtensions playlist-sets.ts playlists.ts collections.ts metadata.ts`: exit 0, nessuna diagnostica. Configurazione locale esplicita, non build applicativa. Nessuna correzione ulteriore necessaria per questo nucleo.
+
+Evidenze unitarie positive per T01–T06 (copertura v2 invalidi da ampliare), componenti pure di T08–T12, T16–T17 (solo preparazione SHA), T19–T20 (lettura/rifiuto), T07 e T21 (solo backup/cache sintetici). Non equivalgono a verifiche integrate, browser, API o PWA. T13–T15, T18, T22–T26 restano da verificare. TypeScript applicativo e regressione D45 Node 24/Chromium non eseguiti. Nessun blocco P01–P06 dichiarato concluso. Nessun dato reale modificato; P07 escluso. Prossimo blocco: verifica statica store/UI e collaudo integrato.
+
+
+### Evidenza acquisita da Daniele — TypeScript applicativo, 1 gennaio 2027
+
+Clone Windows della head `22ed081f4c8aba66224261adce1863c402c975ae`, Node v24.22.3, `npm ci` riuscito (20 pacchetti installati, 0 vulnerabilità riportate). Daniele ha trasmesso il transcript PowerShell dei tre comandi `npx tsc --noEmit --target es2022 --moduleResolution bundler --module esnext --strict --skipLibCheck --allowImportingTsExtensions` rispettivamente su `playlist-store.ts`, `playlist-ui.ts`, `main.ts`: nessuna diagnostica, ritorno al prompt. Codici di uscita non acquisiti esplicitamente. Evidenza positiva acquisita, non esecuzione diretta AC02. Nessuna correzione TypeScript necessaria sulla base del transcript. Restano test comportamentali, browser, API, PWA e regressione D45; nessun criterio integrato dichiarato concluso. PR Draft, esclusioni invariate.
+
+
+### Evidenze Windows acquisite da Daniele — build e browser, 1 gennaio 2027
+
+Head `c745cf325492bcb844ee385f3f1f33e64cdd2879`: `npm run build:web` positivo (TypeScript e Vite, 31 moduli); `node playlist-ui.test.mjs` exit 1 per omissione playlist-sets.ts nella fixture. Correzioni 4bb6fab e 3cf182b: inclusione del modulo nella fixture PWA e nella ricostruzione ufficiale. Head `3cf182bef4976b96acc8b4c803cf9d8386df175c`: Node 24.22.3, Edge Chromium, entrambe le fixture compilate, `node playlist-ui.test.mjs` exit 0. Transcript Daniele: anteprima senza finestre native OK; D65 Set API, preferenze PWA/API, simulation, api e pwa OK a 360/768/1280. Evidenza acquisita, non esecuzione diretta AC02. Copertura positiva dei casi effettivamente esercitati dalla suite; non equivale a completamento T01–T26. Restano estensioni v2 PWA, conflitti/rollback e regressione D45 integrale con archivio I03. Nessun dato reale, merge o pubblicazione. PR Draft.
+
+
+### Regressione D45 Windows — evidenze incrementali 1 gennaio 2027
+
+Head dbef153af688d0a49d9b292b36b1fe8f361b7cf1: transcript Daniele positivo per npm test, test:web (P04-B01 risolto, 13/13), test:repertoire-sync, repertoire-store, repertoire-recovery, multi-web, playlist-ui. playlist-pwa v1 positivo a 360/768/1280; v2 interrotto per selettore v1 nella fixture. Correzione esclusivamente test ce1c89a95815233612de63cf03b267581a28b5d8: transcript Daniele `node playlist-pwa.test.mjs` exit 0, sei esecuzioni positive v1/v2 a 360/768/1280. Concorrenza, scadenza, logout, risposta persa, worker, snapshot e rollback applicativo sintetico; conservazione Set verificata nei PUT v2. Non equivale a rollback reale dei dati utente o copertura integrale T01–T26. Restano shared-data-pwa e blocchi release/packaging D45, verifica finale integrale e riconciliazione criteri. Nessun merge o pubblicazione.
+
+
+### D45 — completamento incrementale Windows
+
+Transcript Daniele, head a7f4a620af3ff8a2806940393ce897f037d41dd2: shared-data-pwa 3/3; release Node 13/13 e Python 5/5; gruppo pipeline/registri/recovery 70 pass, 3 skip POSIX (R2 symlink, P05-T05, PIPE04), zero fail; Pages/legacy recovery Python 13/13; I056 preflight OK; packaging I03 legacy/client-v1/client-v2, 11 file identici per ricostruzione, ZIP senza dati musicali, browser online/offline con server fermo OK per tutte e tre le configurazioni. Warning Vite dimensione chunk non bloccante. Tutti i 14 blocchi D45 acquisiti incrementalmente; manca esecuzione integrale sulla head definitiva e runner Linux per skip POSIX. Schema 2 del repertorio nel packaging non equivale a prova specifica di snapshot playlist v2. Riconciliazione T01–T26 ancora necessaria; P07/T27 esclusi. Nessun merge, pubblicazione o migrazione reale.
+
+
+### Riconciliazione T01–T26 prima della regressione finale
+
+Evidenze incrementali precedenti conservate. Nuove fixture non ancora eseguite: f223805 (T02/T07), 76ca086 (T08/T10/T23), 20d6733 e 18c1b56 (T14/T22), 1030117 e 0a4bc73 (T19). Revisione statica dei percorsi e delle asserzioni, non equivalente a collaudo.
+
+| ID | Evidenza acquisita / residuo |
+|---|---|
+| T01 | Unitario v1/v2 positivo |
+| T02 | Negativi unitari positivi precedenti; estensione v2 da eseguire |
+| T03 | UUID playlist conservati, unitario positivo |
+| T04 | Ordine e duplicati, unitario positivo |
+| T05 | Riferimenti obsoleti, unitario positivo |
+| T06 | Idempotenza v2, unitario positivo |
+| T07 | Backup/cache sintetici positivi; multi-Set da eseguire |
+| T08 | Browser positivo parziale; eliminazione non vuota da eseguire |
+| T09 | Browser riordino Set positivo |
+| T10 | Unitario positivo; browser interno da eseguire |
+| T11 | Unitario/browser positivo |
+| T12 | Unitario/browser positivo |
+| T13 | Browser attraversamento Set positivo |
+| T14 | Ripetizioni positive; cronologia v2 estesa da eseguire |
+| T15 | Preferenze e regressione browser positive |
+| T16 | API simulata positiva |
+| T17 | Concorrenza API/PWA v1/v2 positiva |
+| T18 | Risposta persa, scadenza, logout PWA positivi |
+| T19 | Rifiuto unitario e cache v1 positivi; adattatore v1 su remoto v2 da eseguire; non build storico integrale |
+| T20 | Client compatibile v1 positivo |
+| T21 | PWA locale v1/v2 positiva |
+| T22 | Worker differito positivo; refresh pubblico durante lettura da eseguire in browser API simulata |
+| T23 | Singola v2 positiva; completa/bozza da eseguire |
+| T24 | Controlli token/cache positivi |
+| T25 | Regressioni domini positive incrementalmente |
+| T26 | I03 packaging positivo incrementale; D45 finale e Linux residui |
+
+T27/P07 esclusi. PR Draft fino a verifica del candidato. Nessuna autorizzazione di merge, pubblicazione o migrazione reale. Raccordo grafico AC03 non acquisito. Nessuna modifica applicativa in questo blocco. Eseguire comando D45 ufficiale su Windows con archivio I03 verificato; acquisire exit code e integrità percorsi protetti. Tre skip POSIX da verificare su Linux.
+
+### Evidenze acquisite 1 gennaio 2027 — Windows
+Head 56e642b: D45 inizialmente arrestata per CHROMIUM non impostato; ripresa con Edge: npm test positivo (P02 12/12, unitari 106/106, editor 30/30), test:web positivo, sync unitari 30/30 e IDB positivi; repertoire-sync-ui arrestato alla riga 112 (fromServiceWorker falso), riesecuzione isolata RS01–RS07 positiva, causa intermittente non dimostrata. T02/T07 estesi positivi. Playlist UI inizialmente arrestata su aspettativa cronologia errata; ba9b27a corregge esclusivamente fixture rispettando replaceState. Su tale head, transcript Daniele: node playlist-ui.test.mjs exit 0, 16 blocchi positivi incluse nuove verifiche T08/T10/T14/T19/T22/T23 a 360/768/1280. T19 adattatore legacy, non build storica; T22 refresh API simulato, worker differito acquisito separatamente. Matrice precedente aggiornata da queste evidenze; resta D45 integrale sul candidato e CI Linux. Nessun merge, pubblicazione o migrazione.
+
+### Checkpoint P06 — regressione Windows e CI ufficiale
+1 gennaio 2027, head 8651fb4d: D45 exit 1, primi sei blocchi positivi, inclusi RS01–RS07 (precedente intermittenza non riprodotta), P03, DB01–64 e multi-web. Settimo blocco: embedded playlist-ui.test.mjs, timeout 4000 ms su Simula accesso nell'iframe; stessa suite positiva isolatamente su ba9b27a, codice applicativo invariato. Causa non dimostrata; nessuna modifica o attenuazione delle asserzioni. Blocchi 8–14 non raggiunti in questa esecuzione, evidenze incrementali precedenti conservate. D45 finale non accettata. Workflow test-pr.yml supporta dispatch manuale con pr_number=230 anche in Draft, regressione integrale Ubuntu e rivalidazione base/head/merge. Baseline 5e13b13a invariata al controllo, PR mergeable. Prossimo atto: dispatch ufficiale sul candidato, acquisizione esito e riconciliazione riserve; nessun ulteriore collaudo Windows ridondante. T27/P07, merge e pubblicazione esclusi. Consultazione AC03 non acquisita.
+
+### Checkpoint P06 — D45 Windows positiva, Linux negativa
+Windows transcript 1 gennaio 2027, head 8651fb4d: CI REGRESSION OK, exit 0, 14/14 blocchi, gruppo pipeline 70/73 con tre skip POSIX; packaging e ricostruzione tre varianti positivi. Intermittenze precedenti non riprodotte, possibile contesa locale PM non dimostrata. CI manuale 53202461299 job 164752540100, head PR e7ec6ab, base 5e13b13a, merge corrente eb5609b3: primi sette blocchi positivi, playlist-pwa v1 tre risoluzioni positive; v2 360 fase snapshot/rollback fallisce, riga 317 reopenOffline, atteso Lista M04 A, osservato B, worker waiting e due cache (integrity 2 !== 1), timeout 30000 ms. Blocchi successivi e rivalidazione non eseguiti. Non attribuire a carico Windows; causa non determinata. Nessuna correzione applicativa o riduzione test. P06 sospesa limitatamente a diagnosi integrità rollback; richiedere High a Daniele prima di intervento. PR Draft, nessun merge/pubblicazione/migrazione. Consultazione AC03 non acquisita.
+
+### Diagnosi e correzione circoscritta rollback PWA — 1 gennaio 2027
+
+Daniele ha autorizzato High esclusivamente per la diagnosi e correzione dell'anomalia CI 53202461299, con PR Draft ed esclusioni P07/T27, merge, pubblicazione e migrazione reale confermate. Ripresa dalla head e477e4ab0b0124ddbe8c2cd8a63785115ecb32c5, base 5e13b13abc3859ddce9b5a36efba633b7cb5f53f.
+
+**Causa tecnica dimostrata nella fixture.** Il codice originario di `playlist-pwa.test.mjs` attendeva tre condizioni asincrone del service worker tramite `waitForFunction(async ...)`: l'implementazione della versione bloccata Playwright 1.66.1 verifica la truthiness del risultato immediato (Promise), non il booleano risolto. Prova diretta con Chromium: `waitForFunction(async()=>false,undefined,{timeout:1000})` risolve `false` in 31 ms, senza continuare il polling. Anche la barriera `activation` poteva quindi terminare mentre il worker precedente era attivo e il rollback ancora waiting. Il log CI mostra esattamente B e due cache (B e rollback A), active activated/waiting installed, non una perdita di dati o una sostituzione di snapshot errata a worker A attivo.
+
+**Riproduzione controllata:** prova circoscritta con `web/sw.js` originale, due build sintetiche, stesso URL e scope, un client B controllato ancora aperto. Worker A waiting, due cache; vecchia barriera terminata con false; riapertura prematura offline servita dal worker B. Chiusi i client B e osservata l'attivazione effettiva da una pagina fuori scope: active activated, waiting/installing null, unica cache A; riapertura offline servita dal worker A. Riproduzione diretta del meccanismo e del sintomo CI, non replica temporale esatta della singola corsa storica. Nessuna evidenza che richieda una modifica del worker o dell'applicazione.
+
+**Correzione:** solo `playlist-pwa.test.mjs` (blob locale verificato `3c40e33e82b7378edb3fccf8e1df8f8f00a65c16`). Polling esplicito, sonda `page.evaluate` realmente attesa; prima di chiudere i client verifica active activated, waiting installed, installing assente e precisamente entrambe le cache attese; a client chiusi verifica active activated, nessun worker waiting/installing e unica cache della revisione prevista. Timeout preesistenti (6000 ms per attesa iniziale; 30000 ms per rollback/attivazione), nessun retry della navigazione, nessun aumento dei timeout o attenuazione delle asserzioni di snapshot, chiavi/cache, byte hash, segreti, concorrenza, preferenze, rollback, v1/v2 o tre viewport. Nessun cambiamento a `web/sw.js`, `web/offline.js`, applicazione, workflow, dipendenze o dati.
+
+**Verifica diretta AC02:** Linux locale separato dal runner ufficiale, Node 24.24.0, `npm ci` riuscito, Playwright 1.66.1 (versione del lock), Chromium 158.0.8127.0 (binario temporaneo, non quello della CI 161.0.8219.4), `node --check playlist-pwa.test.mjs` e `git diff --check` positivi. `CHROMIUM=<binario locale> node playlist-pwa.test.mjs`: 6/6 PASS (v1/v2 a 360/768/1280 px), exit 0, incluso il caso CI v2 360 precedentemente fallito. Percorsi protetti puliti. D45 Windows integrale precedente conservata, nessuna nuova ripetizione Windows richiesta. Non equivale alla CI D45 ufficiale sul candidato aggiornato; T21/T22, rollback e integrità confermati nella suite mirata, T25/T26 e chiusura P06 subordinati al nuovo esito integrale Linux e alla rivalidazione del candidato.
+
+**Rischio trasversale da segnalare ad AC00:** sono presenti callback asincrone `waitForFunction` anche in fixture preesistenti (ad es. repertoire-sync-ui, pwa-test-fixture, release-update). Non corrette nel presente mandato; la causa delle precedenti intermittenze Windows e D67 non si considera dimostrata per tali suite. Nessuna riduzione della copertura D45 né modifica dei workflow. Rientro a Instant consigliato: diagnosi e correzione D65 concluse; prossimo atto consentito, nuova CI ufficiale integrale Draft con `pr_number=230`, verifica del candidato effettivo e rapporto conclusivo solo se positivo. Esclusioni e riserve T19/AC03 restano invariate.
+
+### Raccordo AC03 e completamento A01 — 2 gennaio 2027
+
+AC00 ha comunicato il raccordo consultivo favorevole AC03 sulla head 083e1e8c3dbb2067cc75d60810b600388095d0a0 e disposto A01 nel mandato vigente; F01–F03 differite. CI 53205756613 positiva sul precedente candidato (14/14 D45, 73/73 pipeline, PWA 6/6); riserve T19/T22/T26 come nella descrizione PR. A01: commit 43fddfc e 2ef1131, nomi contestuali per Set e occorrenze, sezioni nominate mediante aria-labelledby, aggiornamento alla rinomina, simboli e operazioni invariati. Verifiche browser mirate integrate nelle tre risoluzioni della suite esistente; esecuzione non ancora acquisita. PR Draft fino a nuova D45 ufficiale e rivalidazione. Nessuna ripetizione Windows, modifica dati, merge, pubblicazione o P07/T27. Instant.

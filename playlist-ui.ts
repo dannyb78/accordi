@@ -2,11 +2,12 @@ import type {SongRef} from './collections.js'
 import type {createRepertoireLoader} from './repertoire-loader.ts'
 import {defaultNotation,storeNotation} from './music'
 import {saveReaderValues,readPreferences,serializePreferences,defaultSpeed,storeDefaultSpeed,speedAt,positionAt,type PreferencesDocument,type ReaderValues} from './preferences'
-import {playlistStore} from './playlist-store'
-import {createPlaylist, playlistRows, readPlaylists, serializePlaylists, type PlaylistDocument} from './playlists'
+import {compatiblePlaylistStore} from './playlist-store'
+import {createPlaylist} from './playlists'
+import {readCompatiblePlaylists as readPlaylists, serializeCompatiblePlaylists as serializePlaylists, playlistCache, createPlaylistV2, moveSetSong, migratePlaylists, type CompatiblePlaylistDocument as PlaylistDocument} from './playlist-sets'
 
 export type AppRelease = {version?:string,buildId?:string,revision?:string,dataRevision?:string,builtAt?:string}
-export type Place = {page:'settings'|'lists'|'list', id?:string, index?:number}
+export type Place = {page:'settings'|'lists'|'list', id?:string, setId?:string, index?:number}
 type Draft = {data:PlaylistDocument, base:string, id:string}
 
 function element<K extends keyof HTMLElementTagNameMap>(parent:Element, tag:K, text='') {
@@ -39,7 +40,7 @@ function ask(question:string, label:string, accept:()=>void) {
 
 function download(data:PlaylistDocument) {
   const file = document.createElement('a')
-  file.href = URL.createObjectURL(new Blob([serializePlaylists(data)],{type:'application/json'}))
+  file.href = URL.createObjectURL(new Blob([serializePlaylists(migratePlaylists(data))],{type:'application/json'}))
   file.download = 'playlists.json'
   file.click()
   setTimeout(()=>URL.revokeObjectURL(file.href),1000)
@@ -54,7 +55,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     release:AppRelease={},
     repertoireSettings?: (panel: HTMLElement, confirm: typeof ask) => void) {
   let data = readPlaylists(snapshot)
-  const store = playlistStore(data,simulation,enabled,preferences)
+  const store = compatiblePlaylistStore(data,simulation,enabled,preferences)
   let musicSha = ''
   let musicData = preferences
   // Il flag è presente solo nella nuova Preview. HTML, demo e rollback a snapshot ne sono esclusi.
@@ -66,14 +67,15 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     window.dispatchEvent(new CustomEvent('accordi:data-sync',{detail:{state}}))
   if (live) syncIndicator('syncing')
   const keys = {lists:cacheKey+':playlists',music:cacheKey+':preferences'}
+  const cache = playlistCache({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},keys.lists)
   function cachedVersion() {
-    try { return JSON.stringify([localStorage.getItem(keys.lists),localStorage.getItem(keys.music)]) }
+    try { return JSON.stringify([cache.fingerprint(),localStorage.getItem(keys.music)]) }
     catch { return '' }
   }
   if (live) {
     try {
-      const raw = localStorage.getItem(keys.lists)
-      if (raw) { data = readPlaylists(raw); syncStatus = 'Ultima copia locale' }
+      const raw = cache.read()
+      if (raw) { data = raw; syncStatus = 'Ultima copia locale' }
     } catch { syncStatus = 'Copia playlist non disponibile · snapshot iniziale' }
     try {
       const raw = localStorage.getItem(keys.music)
@@ -84,7 +86,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if (!live || !musicData) return
     try {
       // Soltanto JSON musicali validati, mai SHA amministrativi, token o risposte API.
-      if (which!=='music') localStorage.setItem(keys.lists,serializePlaylists(data))
+      if (which!=='music') cache.write(data)
       if (which!=='lists') localStorage.setItem(keys.music,serializePreferences(musicData))
       syncStatus = 'Dati condivisi aggiornati · copia locale disponibile'
     } catch { syncStatus = 'Dati in memoria · copia locale non disponibile' }
@@ -150,6 +152,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
 
   let sha = '', message = '', busy = false
   let draft:Draft|undefined, place:Place|undefined
+  let returnSet: {playlistId:string,setId:string}|undefined
   let editing = false, needsCheck = false
   let comparison:typeof data|undefined
   const panel = document.querySelector<HTMLElement>('#lists')!
@@ -332,9 +335,8 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if (!active() || draft) return
     const copy = structuredClone(data)
     if (!id) {
-      const item = createPlaylist('Nuova playlist')
-      id = item.id
-      copy.playlists.push(item)
+      if (copy.version===1) { const item=createPlaylist('Nuova playlist'); id=item.id; copy.playlists.push(item) }
+      else { const item=createPlaylistV2('Nuova playlist'); id=item.id; copy.playlists.push(item) }
     }
     editing = true
     needsCheck = false
@@ -408,11 +410,53 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     }
     function change(fn:()=>void) {
       if (!active()) return
-      fn()
+      try { fn() } catch(e) { message=e instanceof Error?e.message:'Operazione non valida'; draw(); return }
       comparison = undefined
       message = ''
       draw()
     }
+    if ('sets' in list) {
+      const sets = list.sets
+      action(panel,'Nuovo Set',()=>change(()=>sets.push({id:crypto.randomUUID(),title:'Nuovo Set',songs:[]})))
+      for (const [si,set] of sets.entries()) {
+        const section=element(panel,'section')
+        const heading=element(section,'h3')
+        heading.hidden=true
+        heading.id='editor-set-'+set.id
+        section.setAttribute('aria-labelledby',heading.id)
+        const context=()=> 'Set '+(si+1)+' · '+set.title
+        const names: Array<()=>void> = []
+        const named=(button:HTMLButtonElement,description:()=>string)=>{
+          const update=()=>button.setAttribute('aria-label',description())
+          names.push(update)
+          update()
+          return button
+        }
+        const updateHeading=()=>{heading.textContent=context()}
+        updateHeading()
+        const name=element(element(section,'label','Nome Set'),'input')
+        name.value=set.title
+        name.setAttribute('aria-label','Nome Set '+(si+1))
+        name.oninput=()=>{set.title=name.value; comparison=undefined; updateHeading(); names.forEach(update=>update())}
+        named(action(section,'Set ↑',()=>change(()=>{[sets[si-1],sets[si]]=[sets[si],sets[si-1]]})),()=> 'Sposta in alto '+context()).disabled=si===0
+        named(action(section,'Set ↓',()=>change(()=>{[sets[si+1],sets[si]]=[sets[si],sets[si+1]]})),()=> 'Sposta in basso '+context()).disabled=si===sets.length-1
+        named(action(section,'Elimina Set',()=>ask('Eliminare il Set e '+set.songs.length+' riferimenti?', 'Conferma eliminazione',()=>change(()=>sets.splice(si,1)))),()=> 'Elimina '+context())
+        named(action(section,'Aggiungi brano',()=>change(()=>set.songs.push(choices[select.selectedIndex]))),()=> 'Aggiungi brano a '+context()).disabled=!choices.length
+        for (const [i,ref] of set.songs.entries()) {
+          const row=bar(section)
+          const title=repertoire.resolve(ref)?.song.title ?? 'Non disponibile · '+ref.songId
+          element(row,'span',title)
+          const occurrence=()=> 'brano '+(i+1)+' · '+title+' · '+context()
+          for (const delta of [-1,1] as const) {
+            named(action(row,delta===-1?'↑':'↓',()=>change(()=>{
+              if(edit.data.version!==2)return
+              edit.data=moveSetSong(edit.data,list.id,set.id,i,delta)
+            })),()=> (delta===-1?'Sposta in alto ':'Sposta in basso ')+occurrence()).disabled=delta===-1?si===0&&i===0:si===sets.length-1&&i===set.songs.length-1
+          }
+          named(action(row,'Rimuovi',()=>change(()=>set.songs.splice(i,1))),()=> 'Rimuovi '+occurrence())
+        }
+      }
+    } else {
     action(panel,'Aggiungi brano',()=>change(()=>{
       list.songs.push(choices[select.selectedIndex])
     })).disabled = !choices.length
@@ -420,9 +464,10 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       const [ref] = list.songs.splice(index,1)
       if (delta) list.songs.splice(index+delta,0,ref)
     }))
+    }
     action(panel,'Elimina playlist',()=>{
       ask('Eliminare questa playlist al prossimo salvataggio?', 'Conferma eliminazione',()=>{
-        change(()=>edit.data.playlists.splice(edit.data.playlists.indexOf(list),1))
+        change(()=>{const i=edit.data.playlists.findIndex(p=>p.id===list.id); if(i>=0)edit.data.playlists.splice(i,1)})
         scrollTo(0,0)
       })
     })
@@ -435,8 +480,24 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       element(panel,'h2',list.title)
       if (active() && !draft) action(panel,'Modifica',()=>begin(id))
     }
+    action(panel,'Esporta playlist',()=>download('sets' in list?{version:2,playlists:[list]}:{version:1,playlists:[list]}))
+    if ('sets' in list) {
+      let offset=0
+      for (const set of list.sets) {
+        const heading = element(panel,'h3',set.title+' · '+set.songs.length+' brani')
+        heading.dataset.setId = set.id
+        heading.tabIndex = -1
+        for (const [index,ref] of set.songs.entries()) {
+          offset++
+          const resolved=repertoire.resolve(ref)
+          action(bar(panel),resolved?[resolved.song.title,label(ref),resolved.song.path].join(' · '):'Non disponibile · '+ref.songId,()=>visit({page:'list',id,setId:set.id,index})).disabled=!resolved
+        }
+      }
+      if(!offset)element(panel,'p','Playlist vuota')
+      return
+    }
     if (!list.songs.length) element(panel,'p','Playlist vuota')
-    for (const {index,ref,resolved} of playlistRows(list,r=>repertoire.resolve(r))) {
+    for (const {index,ref,resolved} of list.songs.map((ref,index)=>({ref,index,resolved:repertoire.resolve(ref)}))) {
       const row = bar(panel)
       const title = (index+1)+'. '+(resolved ?
         [resolved.song.title,label(ref),resolved.song.path].join(' · ') :
@@ -449,7 +510,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
         const down = action(row,'↓',()=>move(index,1))
         down.setAttribute('aria-label','Sposta in basso il brano '+(index+1))
         down.disabled = index===list.songs.length-1
-        action(row,'Rimuovi',()=>move(index,0))
+        action(row,'Rimuovi',()=>move(index,0)).setAttribute('aria-label','Rimuovi brano '+title)
       } else {
         action(row,title,()=>visit({page:'list',id,index})).disabled = !resolved
       }
@@ -492,7 +553,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       titles.add(title)
     }
     for (const item of data.playlists) {
-      const button = action(bar(panel),item.title+' · '+item.songs.length,()=>visit({page:'list',id:item.id}))
+      const button = action(bar(panel),item.title+' · '+('sets' in item?item.sets.reduce((n,s)=>n+s.songs.length,0):item.songs.length),()=>visit({page:'list',id:item.id}))
       if (duplicates.has(item.title))
         element(button,'span',item.id).className = 'detail'
     }
@@ -502,6 +563,8 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if (editing && draft && !busy) message = 'Bozza conservata fino alla chiusura o ricarica'
     editing = false
     highlight(!next ? 'library' : next.page==='settings' ? 'settings' : 'playlists')
+    if (next?.index!==undefined && next.id && next.setId) returnSet = {playlistId:next.id,setId:next.setId}
+    else if (next?.page!=='list' || next.id!==returnSet?.playlistId) returnSet = undefined
     place = next
     if (pending && next?.index===undefined && !busy && !draft && !active()) {
       if (pendingVersion===cachedVersion()) applyPublic(pending)
@@ -511,10 +574,20 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     sequence.hidden = true
     sequence.replaceChildren()
     draw()
-    if (!next || next.index===undefined) return
+    if (!next || next.index===undefined) {
+      if (next?.page==='list' && returnSet) {
+        const heading = Array.from(panel.querySelectorAll<HTMLElement>('[data-set-id]')).find(h=>h.dataset.setId===returnSet?.setId)
+        heading?.focus({preventScroll:true})
+        heading?.scrollIntoView({block:'start'})
+      }
+      return
+    }
     const list = data.playlists.find(l=>l.id===next.id)
-    const index = next.index
-    const ref = list?.songs[index]
+    const rows = !list ? [] : 'sets' in list
+      ? list.sets.flatMap(set=>set.songs.map((ref,index)=>({ref,index,setId:set.id})))
+      : list.songs.map((ref,index)=>({ref,index,setId:undefined}))
+    const index = rows.findIndex(row=>row.index===next.index && row.setId===next.setId)
+    const ref = rows[index]?.ref
     if (!list || !ref || !repertoire.resolve(ref) ||
         (expected && (expected.collectionId!==ref.collectionId || expected.songId!==ref.songId))) {
       message = 'Brano non più disponibile in questa posizione'
@@ -522,14 +595,13 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     }
     panel.hidden = true
     sequence.hidden = false
-    const songs = list.songs
     const step = (delta:number,title:string)=>{
       let i = index+delta
-      while (songs[i] && !repertoire.resolve(songs[i])) i+=delta
-      action(sequence,title,()=>visit({page:'list',id:list.id,index:i},true)).disabled = !songs[i]
+      while (rows[i] && !repertoire.resolve(rows[i].ref)) i+=delta
+      action(sequence,title,()=>visit({page:'list',id:list.id,setId:rows[i].setId,index:rows[i].index},true)).disabled = !rows[i]
     }
     step(-1,'‹ Precedente')
-    element(sequence,'span',(index+1)+' / '+list.songs.length)
+    element(sequence,'span',(index+1)+' / '+rows.length)
     step(1,'Successivo ›')
     return ref
   }

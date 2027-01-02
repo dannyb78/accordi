@@ -40,7 +40,7 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
     return Math.max(0,deadline-Date.now())
   }
 
-  async function request(url:string, body?:string) {
+  async function request(url:string, body?:string, create=false) {
     if (!allowed || !token || !remaining()) throw Error('Sessione non attiva')
     if (!navigator.onLine) throw Error('Offline. Nessun invio in coda')
     if (Date.now() < cooldown) throw Error('Attendi fino alle ' + new Date(cooldown).toLocaleTimeString())
@@ -55,7 +55,7 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
           ...(body ? {'Content-Type':'application/json'} : {})}
       })
       if (controller !== handle || !remaining()) throw Error()
-      if (response.status !== 200) {
+      if (response.status !== 200 && !(create && response.status===201)) {
         const status = response.status
         if (status === 401) logout()
         if (status === 429 || status === 403) {
@@ -161,6 +161,7 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
   // Lo stesso proprietario D21 autorizza anche l'editor, senza esporre il PAT.
   // Destinazioni rigorosamente limitate a letture di registri e CRD esistenti.
   async function repositoryRequest(endpoint:string,body?:string) {
+    const readTree=/^git\/trees\/[a-f0-9]{40}\?recursive=1$/
     const readConfig=/^contents\/(packages\.json|collections\.json|repertoire-scope\.json)\?ref=[a-f0-9]{40}$/
     const readSong=/^contents\/songs\/(?:[^/?]+\/)*[^/?]+\.(?:crd|CRD)\?ref=[a-f0-9]{40}$/
     const readRegistry=/^contents\/songs\/(?:[^/?]+\/)+song-ids\.json\?ref=[a-f0-9]{40}$/
@@ -168,7 +169,7 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
     const decoded=(()=>{try{return decodeURIComponent(endpoint)}catch{return ''}})()
     if (!decoded || decoded.includes('\\') || decoded.split('/').includes('..') ||
         (body===undefined
-          ? !(endpoint==='git/ref/heads/main'||readConfig.test(decoded)||readRegistry.test(decoded)||readSong.test(decoded))
+          ? !(endpoint==='git/ref/heads/main'||readTree.test(decoded)||readConfig.test(decoded)||readRegistry.test(decoded)||readSong.test(decoded))
           : !writeSong.test(decoded)))
       throw Error('Percorso amministrativo non autorizzato')
     if(body!==undefined){
@@ -185,5 +186,24 @@ function createStore<T extends CompatiblePlaylistDocument>(snapshot:T, simulatio
     }
     return request(api+'/repos/'+repository+'/'+endpoint,body)
   }
-  return {login,logout,remaining,...playlists,allowed,music,repositoryRequest}
+  // #76: create-only separato: lo SHA resta obbligatorio per l'editor D73.
+  async function repositoryCreate(endpoint:string,body:string) {
+    const decoded=(()=>{try{return decodeURIComponent(endpoint)}catch{return ''}})()
+    if(!/^contents\/songs\/(?:[^/?]+\/)+[^/?]+\.crd$/i.test(decoded)||
+      decoded.includes('\\')||decoded.split('/').some(s=>s==='.'||s==='..'||!s)||
+      /[\u0000-\u001f\u007f]/.test(decoded)||decoded.includes('?'))
+      throw Error('Percorso di importazione non autorizzato')
+    let value:any
+    try {value=JSON.parse(body)}catch{throw Error('Richiesta di creazione non valida')}
+    if(!value||typeof value!=='object'||Array.isArray(value)||
+      Object.keys(value).sort().join(',')!=='branch,content,message'||
+      value.branch!==branch||typeof value.message!=='string'||!value.message.trim()||
+      typeof value.content!=='string'||value.content.length>Math.ceil(1024*1024/3)*4||
+      value.content.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(value.content))
+      throw Error('Richiesta di creazione non valida')
+    try{if(atob(value.content).length>1024*1024)throw Error()}
+    catch{throw Error('Richiesta di creazione non valida')}
+    return request(api+'/repos/'+repository+'/'+endpoint,body,true)
+  }
+  return {login,logout,remaining,...playlists,allowed,music,repositoryRequest,repositoryCreate}
 }

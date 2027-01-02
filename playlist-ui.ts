@@ -634,6 +634,10 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
     if(!editorAllowed())throw Error('Sessione amministrativa non disponibile')
     return store.repositoryRequest(endpoint,body)
   }
-  return {show,active,saveMusic,simulation,requestCrd,editorAllowed,reauthenticateCrd,
+  async function requestImport(endpoint:string,body:string) {
+    if(!editorAllowed())throw Error('Sessione amministrativa non disponibile')
+    return store.repositoryCreate(endpoint,body)
+  }
+  return {show,active,saveMusic,simulation,requestCrd,requestImport,editorAllowed,reauthenticateCrd,
     blocksRepertoireActivation:()=>!!draft || busy,preferences:()=>musicData,ready:()=>!!musicSha && !busy}
 }

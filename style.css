@@ -287,3 +287,41 @@ body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:
 #crdEditor label:has(>textarea[readonly]){display:block;margin:10px 0}
 #crdEditor label>textarea[readonly]{min-height:12em;height:12em}
 #crdOverlayStatus{font:14px/1.4 system-ui;color:inherit;margin:4px 0}
+
+/* #76 Importazione singola — una sola sottovista, senza navigazione aggiuntiva. */
+#importCrd{display:block;min-height:44px;margin:6px 0 8px;padding:7px 14px;
+ background:#ace6ce;color:#103832;border:1px solid #639888;border-radius:8px;font-weight:700}
+#importCrd[hidden]{display:none}
+#crdImport{box-sizing:border-box;width:min(96vw,920px);max-width:96vw;
+ max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;
+ padding:clamp(12px,2vw,24px);border:1px solid #cadbd7;border-radius:12px;
+ background:white;color:#163439}
+#crdImport *{box-sizing:border-box}
+#crdImport h2{margin:0 0 12px;font:700 clamp(21px,3vw,28px) Georgia,serif}
+#crdImport label{display:flex;flex-direction:column;gap:6px;margin:12px 0;
+ font:600 15px/1.45 system-ui;min-width:0;color:inherit}
+#crdImport input:not([type=checkbox]),#crdImport select{min-height:44px;
+ max-width:100%;width:100%;font:16px/1.4 system-ui;padding:8px}
+#crdImport .crd-import-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#crdImport button{min-height:44px;padding:8px 14px;max-width:100%}
+#crdImport button:disabled{opacity:.55}
+#crdImport .crd-import-submit{background:#086655;color:white}
+#crdImport .crd-import-preview{padding:10px 12px;border:1px solid #cadbd7;
+ border-radius:9px;min-width:0;max-height:37dvh;overflow:auto}
+#crdImport .crd-import-preview article{margin:0;padding:4px 0;font-size:17px}
+#crdImport .crd-import-preview h3{margin:0;font:700 23px Georgia,serif}
+#crdImport .crd-import-preview p{font-size:14px}
+#crdImport .crd-import-notice{margin:12px 0;padding:10px;border-radius:8px;
+ background:#e9f2ee;overflow-wrap:anywhere;line-height:1.45}
+#crdImport .crd-import-confirm label,#crdImport label:has(>input[type=checkbox]){
+ flex-direction:row;align-items:flex-start;font-weight:400}
+#crdImport input[type=checkbox]{width:22px;height:22px;flex-shrink:0;accent-color:#086655}
+#crdImport .crd-import-auth{display:flex;gap:9px;flex-wrap:wrap}
+#crdImport .crd-import-auth input{flex:1;min-width:160px}
+@media(max-width:600px){
+ #crdImport{width:98vw;max-width:98vw;max-height:96dvh;padding:12px}
+ #crdImport .crd-import-preview{max-height:30dvh}
+ #crdImport .crd-import-actions button{flex:1 1 155px}
+}
+
+#crdImport [hidden]{display:none!important}

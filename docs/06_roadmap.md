@@ -27,7 +27,7 @@
 | v0.8.5 Importazione singolo CRD · pianificata | #76, progettazione conclusa; preparazione implementativa in corso, implementazione non autorizzata. |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate; migliorie R01–R04 D73 da accorpare a future revisioni UI, senza milestone correttiva obbligatoria |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
-| Evoluzioni | Multiutente, ruoli e accesso riservato |
+| Evoluzioni | Multiutente, ruoli e accesso riservato; chatbot GPT #243 post v1.0 |
 
 ## Gerarchia M03 e stato delle sottoattività
 
@@ -46,13 +46,14 @@ M03 comprende le otto attività sopra; tutte concluse. M02 e le sue fasi restano
 
 ## Backlog vigente
 
-Riallineamento 2 gennaio 2027 · 13 Issue aperte (inclusa #241); #164, #214 e #213 chiuse. Priorità locali, non equivalenti ad autorizzazione.
+Riallineamento 2 gennaio 2027 · 14 Issue aperte (incluse #241 e #243); #164, #214 e #213 chiuse. Priorità locali, non equivalenti ad autorizzazione.
 
 | Priorità | Issue | Dipendenza / milestone |
 |---|---|---|
 | Alta | #241 Scarica PDF del brano | Milestone da ratificare; nessun mandato implementativo |
 | Media | #76 importazione singolo CRD | v0.8.5; coordinamento AC01, AC02 e AC05 |
 | Media | #166 modalità scura | v0.9 |
+| Bassa | #243 chatbot GPT integrato | Post v1.0; raccolta richieste per Daniele |
 | Bassa | #215 riavvio controllato PWA | D68, valutazione |
 | Molto bassa | #216 Wake Lock Windows background | D70-R01, dopo v1.0 |
 | Bassa | #178 impostazioni condivise | Dopo #177, D60, milestone da definire |

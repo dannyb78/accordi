@@ -39,3 +39,7 @@ D61 e RF16 sono completate. RF15 ha [priorità alta](https://github.com/dannyb78
 ## Scarica PDF del brano — #241 (2 gennaio 2027)
 
 Requisito approvato da Daniele: comando Scarica PDF nella schermata brano; in modalità Suona esporta testo e accordi, in modalità Canta solo testo. Priorità alta, milestone da ratificare. Preservare CRD e dati esistenti; rispettare LICENSING.md. Tonalità, notazione, impaginazione e disponibilità offline da definire in progettazione. [Issue #241](https://github.com/dannyb78/accordi/issues/241). Nessun mandato implementativo.
+
+## Chatbot GPT integrato — #243 (2 gennaio 2027)
+
+Requisito approvato da Daniele: interfaccia GPT per raccogliere segnalazioni di problemi e richieste funzionali da sottoporre a Daniele. Nessun intervento autonomo. Priorità bassa, post v1.0. In progettazione valutare riservatezza, autenticazione, sicurezza, raggruppamento e costi. [Issue #243](https://github.com/dannyb78/accordi/issues/243). Nessuna implementazione, servizio o spesa autorizzati.

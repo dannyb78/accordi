@@ -74,7 +74,7 @@ export function setupCrdImport(options:{
   let pendingConfirmation=false
   const describe=(message:string)=>{notice.textContent=message}
   function invalidate(){
-    if(busy)return
+    if(busy||uncertain)return
     verified=undefined;outcome=undefined;uncertain=false
     rights.checked=false;acknowledge.checked=false
     describe(selected?'File selezionato. Verifica nuovamente file, nome e raccolta.':'Seleziona un file locale.')
@@ -84,7 +84,7 @@ export function setupCrdImport(options:{
     entry.hidden=!options.allowed()||!options.inLibrary()
     if(!dialog.open)return
     const allowed=options.allowed()
-    verify.disabled=busy||!selected||!allowed||finished
+    verify.disabled=busy||!selected||!allowed||finished||uncertain
     submit.disabled=busy||!allowed||!verified||!rights.checked||
       (!!verified.warnings.length&&!acknowledge.checked)||uncertain||finished
     check.hidden=!uncertain;check.disabled=busy||!allowed
@@ -95,11 +95,11 @@ export function setupCrdImport(options:{
     else if(!password.isConnected)auth.prepend(password)
     login.disabled=busy
     exit.disabled=busy
-    select.disabled=busy||finished
-    filename.disabled=busy||finished
-    target.disabled=busy||finished
-    rights.disabled=busy||finished
-    acknowledge.disabled=busy||finished
+    select.disabled=busy||finished||uncertain
+    filename.disabled=busy||finished||uncertain
+    target.disabled=busy||finished||uncertain
+    rights.disabled=busy||finished||uncertain
+    acknowledge.disabled=busy||finished||uncertain
   }
   function showPreview(){
     preview.hidden=!selected
@@ -126,18 +126,19 @@ export function setupCrdImport(options:{
   }
   function open(){
     if(!options.allowed()||!options.inLibrary()||dialog.open)return
-    reset();dialog.showModal()
+    if(!uncertain)reset();dialog.showModal()
     if(history.state?.crdImport!==true){
       try{history.pushState({...history.state,crdImport:true},'');entered=true}
       catch{entered=false}
     }
-    refresh();select.focus()
+    refresh();(uncertain?check:select).focus()
   }
   select.onchange=async()=>{
-    if(busy||finished)return
+    if(busy||finished||uncertain)return
     selected=undefined;invalidate()
     const file=select.files?.[0]
     if(!file){sourceName.textContent='';preview.hidden=true;return}
+    busy=true;refresh()
     try {
       if(file.size>1024*1024)throw Error('Dimensione superiore a 1 MiB')
       const bytes=new Uint8Array(await file.arrayBuffer())
@@ -146,7 +147,7 @@ export function setupCrdImport(options:{
       sourceName.textContent='File originale: '+file.name+' · '+bytes.length+' byte'
       showPreview();describe('Contenuto acquisito soltanto in memoria. Scegli la destinazione e verifica.')
     }catch(error){preview.hidden=true;sourceName.textContent='';describe(error instanceof Error?error.message:'File non valido')}
-    refresh()
+    busy=false;refresh()
   }
   filename.addEventListener('input',()=>{
     invalidate()
@@ -156,7 +157,7 @@ export function setupCrdImport(options:{
   rights.addEventListener('change',refresh)
   acknowledge.addEventListener('change',refresh)
   async function verifySelected(){
-    if(busy||!selected||!options.allowed()||!target.value||finished)return
+    if(busy||!selected||!options.allowed()||!target.value||finished||uncertain)return
     busy=true;verified=undefined
     describe('Verifica registri e inventario Git completo…');refresh()
     try {
@@ -187,7 +188,7 @@ export function setupCrdImport(options:{
         describe('Esito non confermato: '+answer.reason+'. Non ripetere l’importazione.')
       }
     }catch(error){
-      verified=undefined
+      verified=undefined;rights.checked=false;acknowledge.checked=false
       describe(error instanceof Error?error.message:'Importazione non riuscita; ripetere la verifica prima di tentare.')
     }finally{busy=false;refresh()}
   }
@@ -204,12 +205,12 @@ export function setupCrdImport(options:{
     if(!options.reauthenticate||!password.value.trim()||busy)return
     const value=password.value.trim();password.value=''
     busy=true;refresh()
-    try{await options.reauthenticate(value);describe('Sessione ripristinata. Verifica prima di importare.')}
+    try{await options.reauthenticate(value);describe(uncertain?'Sessione ripristinata. Verifica l’esito remoto; non ripetere il PUT.':'Sessione ripristinata. Verifica prima di importare.')}
     catch(error){describe(error instanceof Error?error.message:'Accesso non riuscito')}
     finally{busy=false;refresh()}
   }
   function closeNow(){
-    leaving=true;dialog.close();selected=undefined;verified=undefined;outcome=undefined
+    leaving=true;dialog.close();if(!uncertain){selected=undefined;verified=undefined;outcome=undefined}
     if(entered){entered=false;try{history.replaceState(null,'')}catch{}}
     leaving=false;refresh();entry.focus({preventScroll:true})
   }
@@ -217,7 +218,7 @@ export function setupCrdImport(options:{
     if(busy||leaving)return
     if(selected&&!finished&&!pendingConfirmation){
       pendingConfirmation=true
-      const ok=window.confirm('Abbandonare il file selezionato senza importarlo?')
+      const ok=window.confirm(uncertain?'Esito remoto incerto. Tornare alla Libreria mantenendo il blocco e la verifica in questa sessione?':'Abbandonare il file selezionato senza importarlo?')
       pendingConfirmation=false
       if(!ok)return
     }

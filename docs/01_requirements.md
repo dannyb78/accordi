@@ -35,3 +35,7 @@ D61 (#185) e RF16 (#165) ad alta priorità dopo M03, versione da ratificare. D56
 ## Aggiornamento AC00 · 30 dicembre 2026
 
 D61 e RF16 sono completate. RF15 ha [priorità alta](https://github.com/dannyb78/accordi/issues/164#issuecomment-8170309517). AC05 definisce in E01 modifica del CRD, anteprima locale nel lettore, diagnostica degli accordi, gestione dei conflitti e pubblicazione remota separata. Preservare originali, UUID e riferimenti. L’importazione di un singolo CRD (#76) resta distinta a priorità media.
+
+## Scarica PDF del brano — #241 (2 gennaio 2027)
+
+Requisito approvato da Daniele: comando Scarica PDF nella schermata brano; in modalità Suona esporta testo e accordi, in modalità Canta solo testo. Priorità alta, milestone da ratificare. Preservare CRD e dati esistenti; rispettare LICENSING.md. Tonalità, notazione, impaginazione e disponibilità offline da definire in progettazione. [Issue #241](https://github.com/dannyb78/accordi/issues/241). Nessun mandato implementativo.

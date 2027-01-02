@@ -1,11 +1,11 @@
 # STATUS · Stato operativo AC00
 
-Aggiornamento 1 gennaio 2027. Verificare sempre lo stato live prima di operare.
+Aggiornamento 2 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
 
 - Produzione: v0.8.3, revisione applicativa 680eef407f2f37b0d4e80db9e25db1f86e3bf7dc, [pubblicazione 53157745854](https://github.com/dannyb78/accordi/actions/runs/53157745854). Repertorio rev11, 6e8b6e6a. D73 accettata senza riserve; #164 e #214 chiuse; #227 integrata in 9df51ea89d5213e665c82773f3bdd668c6f65309.
-- Fase corrente: transizione a v0.8.4 (D65 playlist con Set), progettazione conclusa e accettata senza riserve; AC02 P01–P06 autorizzata, avvio dopo raccordo baseline documentale; [contratto D65](AC02_D65_playlist_set.md), [mandato](25_governo.md); P07 escluso. v0.8 aggregata aperta; #76 da collocare. Daniele approva riallineamento D55 B e versione v0.8.4 il 1 gennaio 2027. R01–R04 future UI.
+- Fase corrente: transizione a v0.8.4 (D65 playlist con Set), progettazione conclusa e accettata senza riserve; AC02 P01–P06 conclusa, accettata tecnicamente con limiti e #230 integrata in 96e44d00c1aa12e57cad797ec15974ebc0c1a917; AC00 preparazione P07 autorizzata, pubblicazione e migrazione escluse; [contratto e piano](AC02_D65_playlist_set.md), [governo](25_governo.md). v0.8 aggregata aperta; #76 da collocare. Daniele approva riallineamento D55 B e versione v0.8.4 il 1 gennaio 2027. R01–R04 future UI.
 - D55 B: ricognizione AC00, fotografia Monitor 17:44:05 alla baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; M03.7 completata, 13 Issue e 0 PR aperte. Monitor mostra v0.8.2, M03 7/8, grafo M02/M03 soltanto, nessun fronte attivo. Causa interpretativa non verificata; nessuna modifica applicativa.
 
 ## Checkpoint precedenti (storici)

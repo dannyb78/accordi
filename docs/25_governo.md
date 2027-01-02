@@ -8,9 +8,9 @@ A: esecuzione interna autorizzata, procedere. B: consultazione pertinente, parer
 
 | Ruolo | Stato | Prossimo atto |
 |---|---|---|
-| AC00 | D55 B locale concluso; D65 consolidamento | Raccordo AC02 |
+| AC00 | D65 P01–P06 integrati; preparazione P07 autorizzata | Piano e decisione pubblicazione |
 | AC01 | D66 conclusa | Nessun nuovo mandato acquisito |
-| AC02 | D61 conclusa; D65 rev.1 progettazione accettata, v0.8.4 | P01–P06 autorizzati; avvio dopo raccordo baseline |
+| AC02 | D61 conclusa; D65 P01–P06 conclusi e accettati tecnicamente | Nessun nuovo mandato |
 | AC03 | D67 conclusa | Consultazione D65 ove pertinente |
 | AC05 | D73 conclusa senza riserve | Nessun nuovo mandato; R01–R04 future UI |
 
@@ -129,3 +129,7 @@ Daniele approva riallineamento documentale, integrazione previa verifica e mante
 ## D65 — Mandato implementativo rev.1 (1 gennaio 2027)
 Autorità Daniele; conferente AC00; destinatario AC02; #213, v0.8.4. Progettazione D65-A–G conclusa e accettata senza riserve. Contratto integrale vincolante: [D65 rev.1](AC02_D65_playlist_set.md). Baseline progettuale 9df51ea89d5213e665c82773f3bdd668c6f65309; baseline preconsolidamento 703e574697fb02df06a54b2738714d0499f59258; avvio dalla baseline risultante dall'integrazione documentale, da verificare live.
 Risultato: candidato unitario P01–P06, PR Draft durante sviluppo e Ready solo sul candidato completo, matrice T01–T26 riconciliata con evidenze effettive e T27/P07 riservati al collaudo reale. Daniele autorizza branch, commit, PR applicativa, implementazione, test e documentazione; autonomia D71, consultazione AC03 senza delega operativa. Preservare D21/D24/D62, D61, D73, UUID, SongRef, ordine, duplicati, riferimenti indisponibili, dati e copie locali; fixture sintetiche. D45 integrale, nessuna riduzione copertura. Client compatibile v1/v2 prima di migrazione persistente; nessuna conversione remota implicita. Esclusi merge applicativo, pubblicazione, migrazione reale, scritture playlist utente/CRD, ampliamenti, nuovi servizi o dipendenze non autorizzate. Recupero playlist precedenti separato. Arresto del solo atto interessato per conflitti, integrità o rollback non dimostrabili, incompatibilità, facoltà mancanti; coordinamento AC00 per impatti trasversali. Fonti README, AGENTS, STATUS, governo, #213, contratto D65, docs/03_data_model.md, 17_playlist.md, 18_preferenze.md, 23_pacchetti.md, codice/test pertinenti. Unico rapporto conclusivo AC02→AC00 con candidato, matrice, evidenze, limiti e residui P07. Instant; Medium per complessità motivata, High per criticità concrete integrità/concorrenza/rollback solo previa autorizzazione. Mandato autorizzato, avvio dopo raccordo baseline; nessun ulteriore gate Daniele.
+
+
+## D65 — Raccordo P07, 2 gennaio 2027
+Daniele accetta P01–P06 con limiti T19/T22/T26 e autorizza squash #230, eseguito in 96e44d00c1aa12e57cad797ec15974ebc0c1a917 con albero identico al candidato. Mandato AC02 concluso. AC00 autorizzato a preparare P07, verifica dati, piano backup/rollback/pubblicazione/collaudo e consolidamento documentale con integrazione. Esclusi pubblicazione, migrazione reale e modifiche dati utente. [Piano e checkpoint](AC02_D65_playlist_set.md). Prossimo atto dopo preparazione: decisione Daniele sulla pubblicazione M3. Instant.

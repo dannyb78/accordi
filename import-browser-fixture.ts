@@ -17,7 +17,7 @@ const sha=async(data:Uint8Array)=>{
 }
 const bytes=(path:string)=>docs.get(path)??encoder.encode(JSON.stringify(payload[path]))
 const b64=(value:Uint8Array)=>btoa(String.fromCharCode(...value))
-let head='a'.repeat(40),puts=0,admin=false
+let head='a'.repeat(40),puts=0,admin=false,lost=false
 let catalog:{id:string;path:string;title:string}[]=[]
 const request=async(endpoint:string,body?:string):Promise<any>=>{
   if(endpoint==='git/ref/heads/main')return {object:{sha:head}}
@@ -43,6 +43,7 @@ const request=async(endpoint:string,body?:string):Promise<any>=>{
     if(docs.has(path))throw Error('Conflitto')
     docs.set(path,Uint8Array.from(atob(value.content),x=>x.charCodeAt(0)))
     head='c'.repeat(40)
+    if(lost)throw Error('Risposta persa')
     return {content:{path,sha:await sha(docs.get(path)!)},commit:{sha:head}}
   }
   if(!(path in payload)&&!docs.has(path))throw Error('404')
@@ -59,7 +60,7 @@ const api=setupCrdImport({
 })
 Object.assign(window,{testImport:{
   login:()=>{admin=true;api.refresh()},logout:()=>{admin=false;api.refresh()},
-  puts:()=>puts,exists:()=>docs.has(root+'/Nuovo.crd'),
+  lost:()=>{lost=true},puts:()=>puts,exists:()=>docs.has(root+'/Nuovo.crd'),
   snapshot:()=>{catalog=[{id:'44444444-4444-4444-4444-444444444444',
      path:'songs/Nuovo.crd',title:'Nuovo'}];api.reconcile()}
 }})

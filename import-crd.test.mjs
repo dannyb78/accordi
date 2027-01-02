@@ -174,3 +174,10 @@ test('D05: duplicato concorrente su altro percorso rilevato postflight',async()=
   assert.match(result.reason,/Duplicato|duplicato|Collisione/)
   assert.equal(m.putCount(),1)
 })
+
+test('CA12/14: nuovi omonimi concorrenti invalidano il consenso, nessun PUT',async()=>{
+  const m=remote(),check=await checkImport(m.request,source(),ref,'Nuovo.crd')
+  m.add(root+'/Concorrente.crd','{title: Nuovo}\n[D]Altro')
+  await assert.rejects(createImport(m.request,check),/avvisi modificati/)
+  assert.equal(m.putCount(),0)
+})

@@ -249,3 +249,7 @@ Daniele approva il candidato v2 (6 playlist, 22 Set, 172 inserimenti), esclusion
 ## Allineamento CRD equivalenti — 2 gennaio 2027
 
 Daniele conferma equivalenza dei due CRD e approva mandato AC01 rev.1 A01–A05, inclusa eliminazione duplicato e modifiche circoscritte al registro, subordinate alla verifica preventiva dei diritti. Preservare UUID originario e riferimenti. Nessun merge operativo o pubblicazione. [Mandato](25_governo.md#ac01--allineamento-crd-equivalenti-mandato-rev1-2-gennaio-2027).
+
+## AC01 — Allineamento CRD equivalenti concluso (2 gennaio 2027)
+
+A01–A05 accettate, #237 integrata in 9ed07ecf; Daniele autorizza distribuzione CRD completo, pipeline automatica 53291937014 PASS, repertorio rev.12 verificato. Mandato concluso, facoltà specifiche esaurite. [Evidenze](25_governo.md#ac01--chiusura-allineamento-crd-equivalenti-2-gennaio-2027). Nessuna pubblicazione applicativa.

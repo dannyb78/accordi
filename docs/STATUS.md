@@ -67,3 +67,7 @@ R01–R07 concluse; Daniele attesta collaudo funzionale 6/6 positivo. Configuraz
 ## AC01 — Allineamento CRD equivalenti (2 gennaio 2027)
 
 Mandato rev.1 A01–A05 approvato da Daniele, da avviare; [perimetro e facoltà](25_governo.md#ac01--allineamento-crd-equivalenti-mandato-rev1-2-gennaio-2027). A03 subordinata a verifica preventiva diritti A02. UUID originario e riferimenti preservati; merge operativo e pubblicazione esclusi. Recupero playlist resta concluso.
+
+## AC01 — Allineamento CRD equivalenti concluso (2 gennaio 2027)
+
+A01–A05 accettate, #237 integrata in 9ed07ecf; Daniele autorizza distribuzione CRD completo, pipeline automatica 53291937014 PASS, repertorio rev.12 verificato. Mandato concluso, facoltà specifiche esaurite. [Evidenze](25_governo.md#ac01--chiusura-allineamento-crd-equivalenti-2-gennaio-2027). Nessuna pubblicazione applicativa.

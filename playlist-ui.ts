@@ -420,23 +420,40 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
       action(panel,'Nuovo Set',()=>change(()=>sets.push({id:crypto.randomUUID(),title:'Nuovo Set',songs:[]})))
       for (const [si,set] of sets.entries()) {
         const section=element(panel,'section')
+        const heading=element(section,'h3')
+        heading.hidden=true
+        heading.id='editor-set-'+set.id
+        section.setAttribute('aria-labelledby',heading.id)
+        const context=()=> 'Set '+(si+1)+' · '+set.title
+        const names: Array<()=>void> = []
+        const named=(button:HTMLButtonElement,description:()=>string)=>{
+          const update=()=>button.setAttribute('aria-label',description())
+          names.push(update)
+          update()
+          return button
+        }
+        const updateHeading=()=>{heading.textContent=context()}
+        updateHeading()
         const name=element(element(section,'label','Nome Set'),'input')
         name.value=set.title
-        name.oninput=()=>{set.title=name.value; comparison=undefined}
-        action(section,'Set ↑',()=>change(()=>{[sets[si-1],sets[si]]=[sets[si],sets[si-1]]})).disabled=si===0
-        action(section,'Set ↓',()=>change(()=>{[sets[si+1],sets[si]]=[sets[si],sets[si+1]]})).disabled=si===sets.length-1
-        action(section,'Elimina Set',()=>ask('Eliminare il Set e '+set.songs.length+' riferimenti?', 'Conferma eliminazione',()=>change(()=>sets.splice(si,1))))
-        action(section,'Aggiungi brano',()=>change(()=>set.songs.push(choices[select.selectedIndex]))).disabled=!choices.length
+        name.setAttribute('aria-label','Nome Set '+(si+1))
+        name.oninput=()=>{set.title=name.value; comparison=undefined; updateHeading(); names.forEach(update=>update())}
+        named(action(section,'Set ↑',()=>change(()=>{[sets[si-1],sets[si]]=[sets[si],sets[si-1]]})),()=> 'Sposta in alto '+context()).disabled=si===0
+        named(action(section,'Set ↓',()=>change(()=>{[sets[si+1],sets[si]]=[sets[si],sets[si+1]]})),()=> 'Sposta in basso '+context()).disabled=si===sets.length-1
+        named(action(section,'Elimina Set',()=>ask('Eliminare il Set e '+set.songs.length+' riferimenti?', 'Conferma eliminazione',()=>change(()=>sets.splice(si,1)))),()=> 'Elimina '+context())
+        named(action(section,'Aggiungi brano',()=>change(()=>set.songs.push(choices[select.selectedIndex]))),()=> 'Aggiungi brano a '+context()).disabled=!choices.length
         for (const [i,ref] of set.songs.entries()) {
           const row=bar(section)
-          element(row,'span',repertoire.resolve(ref)?.song.title ?? 'Non disponibile · '+ref.songId)
+          const title=repertoire.resolve(ref)?.song.title ?? 'Non disponibile · '+ref.songId
+          element(row,'span',title)
+          const occurrence=()=> 'brano '+(i+1)+' · '+title+' · '+context()
           for (const delta of [-1,1] as const) {
-            action(row,delta===-1?'↑':'↓',()=>change(()=>{
+            named(action(row,delta===-1?'↑':'↓',()=>change(()=>{
               if(edit.data.version!==2)return
               edit.data=moveSetSong(edit.data,list.id,set.id,i,delta)
-            })).disabled=delta===-1?si===0&&i===0:si===sets.length-1&&i===set.songs.length-1
+            })),()=> (delta===-1?'Sposta in alto ':'Sposta in basso ')+occurrence()).disabled=delta===-1?si===0&&i===0:si===sets.length-1&&i===set.songs.length-1
           }
-          action(row,'Rimuovi',()=>change(()=>set.songs.splice(i,1)))
+          named(action(row,'Rimuovi',()=>change(()=>set.songs.splice(i,1))),()=> 'Rimuovi '+occurrence())
         }
       }
     } else {
@@ -493,7 +510,7 @@ export function setupLists(repertoire:PlaylistRepertoire, snapshot:string, simul
         const down = action(row,'↓',()=>move(index,1))
         down.setAttribute('aria-label','Sposta in basso il brano '+(index+1))
         down.disabled = index===list.songs.length-1
-        action(row,'Rimuovi',()=>move(index,0))
+        action(row,'Rimuovi',()=>move(index,0)).setAttribute('aria-label','Rimuovi brano '+title)
       } else {
         action(row,title,()=>visit({page:'list',id,index})).disabled = !resolved
       }

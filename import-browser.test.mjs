@@ -45,6 +45,8 @@ try{
   assert.equal(await page.evaluate(()=>window.testImport.puts()),1)
   assert.equal(await page.evaluate(()=>window.testImport.exists()),true)
   assert.ok(await modal.getByRole('button',{name:'Importa e distribuisci'}).isDisabled())
+  await modal.getByRole('button',{name:'Verifica disponibilità'}).click()
+  await modal.getByText('Distribuzione non confermata',{exact:false}).waitFor()
   await page.evaluate(()=>window.testImport.snapshot())
   await modal.getByText('Disponibile nel repertorio aggiornato',{exact:false}).waitFor()
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'nessun overflow su '+width)

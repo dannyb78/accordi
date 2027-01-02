@@ -146,3 +146,7 @@ Daniele accetta M4 e autorizza backup e migrazione, eseguiti. M7/T27 residui; ne
 ## D65 — Chiusura (2 gennaio 2027)
 
 Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve bloccanti, mantenimento in produzione; P07/M7/T27 conclusi. Limiti T19/T22/T26 preservati. Nessun nuovo mandato implementativo. Facoltà specifiche di collaudo esaurite; consolidamento documentale e chiusura #213 autorizzati. [Evidenze](AC02_D65_playlist_set.md).
+
+## Recupero playlist storiche — chiusura (2 gennaio 2027)
+
+Daniele ha autorizzato R01–R04 in sola lettura, approvato il candidato e autorizzato R05–R07 limitatamente a playlists.json, backup e ripristino condizionato alla concorrenza. Importazione eseguita, collaudo 6/6 positivo dichiarato da Daniele. Facoltà specifiche esaurite; consolidamento documentale e relativa integrazione autorizzati. Nessun mandato archivistico o pubblicazione impliciti. [Evidenze](AC02_D65_playlist_set.md#recupero-playlist-storiche-r01r07--2-gennaio-2027).

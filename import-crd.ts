@@ -49,7 +49,7 @@ type Package={packageId:string;status:string;label?:string}
 type Registry=[string,string|null][]
 export type Inventory=Readonly<{
   commit:string;collectionId:string;root:string;label:string;configuration:string;
-  entries:readonly TreeEntry[];registered:readonly [string,string|null][];
+  entries:readonly TreeEntry[];others:readonly TreeEntry[];registered:readonly [string,string|null][];
 }>
 function readFile(data:any,path:string):{sha:string;bytes:Uint8Array} {
   if(data?.type!=='file'||data.path!==path||data.encoding!=='base64'||!SHA.test(data.sha)||
@@ -73,10 +73,9 @@ export async function acquireImportInventory(request:GitRequest,collectionId:str
   const head=await request('git/ref/heads/main')
   const commit=head?.object?.sha
   if(typeof commit!=='string'||!SHA.test(commit))return fail('Revisione main non verificabile')
-  const [p,c,s]=await Promise.all([
-    documentAt(request,'packages.json',commit),
-    documentAt(request,'collections.json',commit),
-    documentAt(request,'repertoire-scope.json',commit)])
+  const p=await documentAt(request,'packages.json',commit)
+  const c=await documentAt(request,'collections.json',commit)
+  const s=await documentAt(request,'repertoire-scope.json',commit)
   const packages=p.doc?.packages as Package[],collections=c.doc as Collection[],scope=s.doc?.collections as string[]
   if(p.doc?.version!==1||!Array.isArray(packages)||!Array.isArray(collections)||
     s.doc?.version!==1||!Array.isArray(scope)||
@@ -120,8 +119,11 @@ export async function acquireImportInventory(request:GitRequest,collectionId:str
     if(!safePath(path)||!path.startsWith(collection.root+'/')||!byPath.has(path))
       return fail('UUID attivo associato a percorso assente o non sicuro')
   }
+  const others=all.filter(x=>active.some(root=>root!==collection.root&&x.path.startsWith(root+'/')&&/\.crd$/i.test(x.path)))
+  if(others.some(x=>x.type!=='blob'||x.mode!=='100644'||!Number.isInteger(x.size)))
+    return fail('Inventario di altre raccolte non sicuro')
   return {commit,collectionId,root:collection.root,label:collection.label??collectionId,
-    configuration:[p.sha,c.sha,s.sha,registry.sha].join('/'),entries:crds,registered:rows}
+    configuration:[p.sha,c.sha,s.sha,registry.sha].join('/'),entries:crds,others,registered:rows}
 }
 export type ImportCheck=Readonly<{
   inventory:Inventory;name:string;path:string;sha:string;warnings:readonly string[];file:ImportFile
@@ -144,6 +146,25 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
       lower(inventory.root+'/'+logical.slice('songs/'.length))===lower(path)))
     return fail('Percorso già assegnato a un UUID')
   const warnings:string[]=[]
+  if(inventory.others.some(x=>x.sha===hash))warnings.push('Copia byte-identica in un’altra raccolta')
+  if(inventory.others.some(x=>lower(x.path.split('/').pop()??'')===lower(name)))
+    warnings.push('Nome presente in un’altra raccolta')
+  // I titoli nei CRD possono non corrispondere al nome: lettura dei blob Git
+  // identificati dall'inventario completo, inclusi i file non registrati.
+  for(const entry of inventory.entries){
+    const response=await request('git/blobs/'+entry.sha)
+    if(response?.sha!==entry.sha||response.encoding!=='base64'||
+      typeof response.content!=='string'||response.size!==entry.size)
+      return fail('Inventario titoli Git incompleto')
+    let raw:string
+    try {raw=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(response.content.replace(/\s/g,'')),char=>char.charCodeAt(0)))}
+    catch{return fail('Titolo di un CRD remoto non acquisibile')}
+    const title=metadata('songs/'+entry.path.split('/').pop(),raw).title
+    if(lower(title)===lower(file.title)){
+      warnings.push('Titolo già presente nella raccolta: '+title)
+      break
+    }
+  }
   return {inventory,name,path,sha:hash,warnings,file}
 }
 function base64(bytes:Uint8Array):string {

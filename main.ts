@@ -431,6 +431,7 @@ const lists = typeof PLAYLIST_SNAPSHOT === 'string' ? setupLists({collections:re
 if(lists && typeof PLAYLIST_ADMIN!=='undefined' && PLAYLIST_ADMIN && typeof LIVE_SHARED_DATA!=='undefined' && LIVE_SHARED_DATA){
   crdImport=setupCrdImport({
     anchor:collectionField.parentElement!,repertoire,selected:()=>view.collection.collectionId,
+    displayCollection:collectionLabel,
     allowed:lists.editorAllowed,reauthenticate:lists.reauthenticateCrd,notation:()=>notation,
     inLibrary:()=>!catalog.hidden,
     request:(endpoint,body)=>body===undefined?lists.requestCrd(endpoint):lists.requestImport(endpoint,body)

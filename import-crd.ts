@@ -157,15 +157,13 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
     const titleKey=entry.sha+'/'+entry.path.split('/').pop()
     let title=titleCache.get(titleKey)
     if(title===undefined){
-      const response=await request('git/blobs/'+entry.sha)
-      if(response?.sha!==entry.sha||response.encoding!=='base64'||
-        typeof response.content!=='string'||response.size!==entry.size)
-        return fail('Inventario titoli Git incompleto')
       let raw:string
       try {
-        const bytes=Uint8Array.from(atob(response.content.replace(/\s/g,'')),char=>char.charCodeAt(0))
-        if(bytes.length!==entry.size)return fail('Dimensione blob Git non coerente')
-        raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
+        const response=readFile(
+          await request('contents/'+encoded(entry.path)+'?ref='+inventory.commit),entry.path)
+        if(response.sha!==entry.sha||response.bytes.length!==entry.size)
+          return fail('Inventario titoli Git incoerente')
+        raw=new TextDecoder('utf-8',{fatal:true}).decode(response.bytes)
       }catch{return fail('Titolo di un CRD remoto non acquisibile')}
       title=metadata('songs/'+entry.path.split('/').pop(),raw).title
       titleCache.set(titleKey,title)

@@ -236,3 +236,8 @@ Daniele accetta P01–P06 con limiti T19/T22/T26, autorizza squash #230 (integra
 
 ## D65 — M4–M6 · 2 gennaio 2027
 Daniele accetta M4 senza riserve e autorizza M5/M6, concluse in abafad8381663e92a5ee004c7924b4dbc8e77ed3. [Evidenze](AC02_D65_playlist_set.md). M7/T27 e accettazione finale aperti.
+
+
+## D65 — Accettazione funzionale definitiva · 2 gennaio 2027
+
+Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve bloccanti, mantenimento in produzione; P07/M7/T27 conclusi. Limiti T19/T22/T26 preservati. Nessun nuovo mandato implementativo. Daniele autorizza consolidamento, integrazione documentale e chiusura #213. Quattro aree future da valutare in [roadmap](06_roadmap.md), nessuna implementazione autorizzata.

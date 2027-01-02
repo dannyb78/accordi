@@ -1,7 +1,7 @@
 // #76 v0.8.5 — Importazione singola; nessuna scrittura finché l'utente non conferma.
 // La verifica usa soltanto una revisione Git coerente e l'inventario ricorsivo completo.
-import {metadata} from './metadata'
-import {originalCrd} from './editor-source'
+import {metadata} from './metadata.ts'
+import {originalCrd} from './editor-source.ts'
 import type {GitRequest} from './editor-github'
 
 const titleCache=new Map<string,string>() // Cache esclusivamente volatile per blob immutabili.

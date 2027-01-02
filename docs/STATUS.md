@@ -63,3 +63,7 @@ PR #202 integrata, commit 8897b7550f2ff2c98b7327f011f1f952e7959773. Tree identic
 ## Recupero playlist storiche — concluso (2 gennaio 2027)
 
 R01–R07 concluse; Daniele attesta collaudo funzionale 6/6 positivo. Configurazione v2 importata in dd28d19e4dc9fdf81896605a372b85fc657d360e: 6 playlist, 22 Set, 172 inserimenti; test OK esclusa. [Evidenze e rollback](AC02_D65_playlist_set.md#recupero-playlist-storiche-r01r07--2-gennaio-2027). Nessuna nuova pubblicazione. Allineamento CRD Il Signore ci ha salvato separato, da coordinare con AC01 previa verifica diritti.
+
+## AC01 — Allineamento CRD equivalenti (2 gennaio 2027)
+
+Mandato rev.1 A01–A05 approvato da Daniele, da avviare; [perimetro e facoltà](25_governo.md#ac01--allineamento-crd-equivalenti-mandato-rev1-2-gennaio-2027). A03 subordinata a verifica preventiva diritti A02. UUID originario e riferimenti preservati; merge operativo e pubblicazione esclusi. Recupero playlist resta concluso.

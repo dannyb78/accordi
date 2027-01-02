@@ -29,6 +29,7 @@ export function canonicalImportName(name:string):string {
 }
 export type ImportFile=Readonly<{sourceName:string;bytes:Uint8Array;text:string;title:string;artist?:string;key?:string}>
 export function inspectImport(bytes:Uint8Array,sourceName:string):ImportFile {
+  if(!EXT.test(sourceName))return fail('Formato non supportato: CRD, CHO, CHOPRO o CHORDPRO')
   canonicalImportName(sourceName)
   if(bytes.length===0||bytes.length>1024*1024)return fail('File vuoto o superiore a 1 MiB')
   const original=originalCrd(bytes)

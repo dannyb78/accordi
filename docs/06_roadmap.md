@@ -23,7 +23,7 @@
 | v0.8.2 · accettata | PR #211, rifiniture lettore e velocità locale. #165, #175 e #177 chiuse |
 | M04 Documentazione · completata | PR #212; consolidamento precedente al nuovo riallineamento |
 | v0.8.3 · accettata | D73, #219 e #226 integrate; T05/T06 accettati senza riserve, produzione confermata. Importazione #76 distinta. |
-| v0.8.4 Playlist con Set · P01–P06 accettati tecnicamente e integrati | D65 #213, #230; P07 M3 pubblicata, M4 da acquisire; migrazione esclusa. [Contratto](AC02_D65_playlist_set.md) |
+| v0.8.4 Playlist con Set · P01–P06 accettati tecnicamente e integrati | D65 #213, #230; P07 M1–M6 concluse, playlist v2; M7/T27 residui. [Contratto](AC02_D65_playlist_set.md) |
 | v0.9 Interfaccia | Modalità scura (#166), fullscreen (#168), diagrammi (#167); collaudo multidispositivo. RF19 caratteri e RF22 solo testo già completate; migliorie R01–R04 D73 da accorpare a future revisioni UI, senza milestone correttiva obbligatoria |
 | v1.0 Consolidamento | Import/export playlist (#75), import/export archivio musicale (#95), regressione e collaudo reale |
 | Evoluzioni | Multiutente, ruoli e accesso riservato |

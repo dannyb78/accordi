@@ -323,3 +323,5 @@ body.sing-mode .controls{grid-template-columns:auto max-content;justify-content:
  #crdImport .crd-import-preview{max-height:30dvh}
  #crdImport .crd-import-actions button{flex:1 1 155px}
 }
+
+#crdImport [hidden]{display:none!important}

@@ -245,3 +245,7 @@ Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve blocca
 ## Recupero playlist storiche e CI — 2 gennaio 2027
 
 Daniele approva il candidato v2 (6 playlist, 22 Set, 172 inserimenti), esclusione test OK, conservazione UUID e sequenza Natale 2026, associazione Santo (come fuoco vivo) per Cresime 2025/2026 e Il Signore ci ha salvato all'UUID originario. Importazione autorizzata ed eseguita; collaudo 6/6 positivo. Per futuri caricamenti CI automatiche normali, senza skip ci né avvii manuali aggiuntivi; regola in AGENTS.md. Allineamento archivistico distinto e subordinato alla verifica dei diritti. [Evidenze](AC02_D65_playlist_set.md#recupero-playlist-storiche-r01r07--2-gennaio-2027).
+
+## Allineamento CRD equivalenti — 2 gennaio 2027
+
+Daniele conferma equivalenza dei due CRD e approva mandato AC01 rev.1 A01–A05, inclusa eliminazione duplicato e modifiche circoscritte al registro, subordinate alla verifica preventiva dei diritti. Preservare UUID originario e riferimenti. Nessun merge operativo o pubblicazione. [Mandato](25_governo.md#ac01--allineamento-crd-equivalenti-mandato-rev1-2-gennaio-2027).

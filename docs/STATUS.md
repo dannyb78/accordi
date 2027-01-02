@@ -4,7 +4,7 @@ Aggiornamento 2 gennaio 2027. Verificare sempre lo stato live prima di operare.
 
 ## Checkpoint corrente
 
-- **#76/v0.8.5 (2 gennaio 2027):** AC05 P01–P04 conclusi secondo rapporto consegnato, cinque decisioni locali D01–D05 approvate da Daniele. Contratto sintetico acquisito; rapporto integrale IM01–IM09, CA01–CA28, T01–T17 da reperire come fonte prima di qualunque implementazione. Raccordi consultivi AC01–AC03 non ancora acquisiti. Mandato I01–I06 predisposto in [governo](25_governo.md#76--raccordo-progettazione-conclusa-e-mandato-implementativo-proposto-2-gennaio-2027), **non autorizzato**, I07 riservato. v0.8 aggregata resta aperta, produzione v0.8.4 invariata.
+- **#76/v0.8.5 (2 gennaio 2027):** AC05 P01–P04 conclusi secondo rapporto consegnato, cinque decisioni locali D01–D05 approvate da Daniele. Contratto integrale recuperato e consolidato in [AC05 #76 rev.1](AC05_76_importazione_crd.md), IM01–IM09, CA01–CA28, T01–T17 e I01–I07 preservati; verifica documentale AC05 positiva, integrazione soggetta ad AC00. Raccordi consultivi AC01–AC03 non ancora acquisiti. Mandato I01–I06 predisposto in [governo](25_governo.md#76--raccordo-progettazione-conclusa-e-mandato-implementativo-proposto-2-gennaio-2027), **non autorizzato**, I07 riservato. v0.8 aggregata resta aperta, produzione v0.8.4 invariata.
 
 
 - Produzione: v0.8.4, revisione applicativa cf0122abbc453f6990b04ea71622c580d8ec9d66, [pubblicazione 53227001687](https://github.com/dannyb78/accordi/actions/runs/53227001687). Repertorio rev12, c2f887b0. D73 accettata senza riserve; #164 e #214 chiuse; #227 integrata in 9df51ea89d5213e665c82773f3bdd668c6f65309.

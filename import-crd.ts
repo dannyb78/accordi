@@ -214,7 +214,7 @@ export async function createImport(request:GitRequest,check:ImportCheck):Promise
     reason:present?'Contenuto presente, attribuzione del commit non confermata':issue||'Creazione non verificabile',
     present:!!present}
 }
-export async function verifyImport(request:GitRequest,check:ImportCheck):Promise<ImportOutcome> {
+export async function verifyImport(request:GitRequest,check:ImportCheck):Promise<Extract<ImportOutcome,{status:'uncertain'}>> {
   try {
     const current=await acquireImportInventory(request,check.inventory.collectionId)
     const found=current.entries.find(x=>x.path===check.path)

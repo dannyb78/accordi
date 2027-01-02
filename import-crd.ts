@@ -203,6 +203,10 @@ export async function createImport(request:GitRequest,check:ImportCheck):Promise
   if(remote.root!==check.inventory.root||
     remote.configuration!==check.inventory.configuration)
     return {status:'uncertain',path:check.path,reason:'Registri cambiati dopo la creazione',present:!!present}
+  if(remote.entries.some(x=>x.path!==check.path &&
+      (lower(x.path)===lower(check.path)||x.sha===check.sha)))
+    return {status:'uncertain',path:check.path,
+      reason:'Collisione o duplicato concorrente rilevato dopo il commit',present:!!present}
   if(answer?.content?.path===check.path&&answer?.content?.sha===check.sha&&
     SHA.test(answer?.commit?.sha)&&present)
     return {status:'created',path:check.path,sha:check.sha,commit:answer.commit.sha}

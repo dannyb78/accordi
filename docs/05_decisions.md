@@ -232,3 +232,7 @@ Daniele approva integralmente D65-A–G senza riserve, contratto, piano P01–P0
 
 ## D65 — Accettazione tecnica e integrazione · 2 gennaio 2027
 Daniele accetta P01–P06 con limiti T19/T22/T26, autorizza squash #230 (integrata in 96e44d00c1aa12e57cad797ec15974ebc0c1a917) e preparazione P07 AC00. A01 conclusa, F01–F03 differite. Pubblicazione, migrazione e dati utente esclusi. [Evidenze e piano](AC02_D65_playlist_set.md).
+
+
+## D65 — M4–M6 · 2 gennaio 2027
+Daniele accetta M4 senza riserve e autorizza M5/M6, concluse in abafad8381663e92a5ee004c7924b4dbc8e77ed3. [Evidenze](AC02_D65_playlist_set.md). M7/T27 e accettazione finale aperti.

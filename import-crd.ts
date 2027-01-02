@@ -154,7 +154,8 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
   // I titoli nei CRD possono non corrispondere al nome: lettura dei blob Git
   // identificati dall'inventario completo, inclusi i file non registrati.
   for(const entry of [...inventory.entries,...inventory.others]){
-    let title=titleCache.get(entry.sha)
+    const titleKey=entry.sha+'/'+entry.path.split('/').pop()
+    let title=titleCache.get(titleKey)
     if(title===undefined){
       const response=await request('git/blobs/'+entry.sha)
       if(response?.sha!==entry.sha||response.encoding!=='base64'||
@@ -167,7 +168,7 @@ export async function checkImport(request:GitRequest,file:ImportFile,collectionI
         raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
       }catch{return fail('Titolo di un CRD remoto non acquisibile')}
       title=metadata('songs/'+entry.path.split('/').pop(),raw).title
-      titleCache.set(entry.sha,title)
+      titleCache.set(titleKey,title)
     }
     if(lower(title)===lower(file.title)){
       warnings.push((inventory.entries.includes(entry)?'Titolo già presente nella raccolta: ':'Titolo presente in un’altra raccolta: ')+title)

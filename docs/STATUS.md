@@ -5,7 +5,7 @@ Aggiornamento 2 gennaio 2027. Verificare sempre lo stato live prima di operare.
 ## Checkpoint corrente
 
 - Produzione: v0.8.4, revisione applicativa cf0122abbc453f6990b04ea71622c580d8ec9d66, [pubblicazione 53227001687](https://github.com/dannyb78/accordi/actions/runs/53227001687). Repertorio rev11, 6e8b6e6a. D73 accettata senza riserve; #164 e #214 chiuse; #227 integrata in 9df51ea89d5213e665c82773f3bdd668c6f65309.
-- Fase corrente: transizione a v0.8.4 (D65 playlist con Set), progettazione conclusa e accettata senza riserve; AC02 P01–P06 conclusa, accettata tecnicamente con limiti e #230 integrata in 96e44d00c1aa12e57cad797ec15974ebc0c1a917; M3 pubblicazione conclusa, M4 accettato senza riserve, M5/M6 concluse; playlist v2, M7/T27 da acquisire; [contratto e piano](AC02_D65_playlist_set.md), [governo](25_governo.md). v0.8 aggregata aperta; #76 da collocare. Daniele approva riallineamento D55 B e versione v0.8.4 il 1 gennaio 2027. R01–R04 future UI.
+- Fase corrente: v0.8.4 D65 accettata funzionalmente senza riserve bloccanti; P01–P07 e M1–M7 conclusi. Playlist v2 in produzione; [evidenze e limiti](AC02_D65_playlist_set.md). v0.8 aggregata aperta; #76 da collocare. Evoluzioni future da valutare, nessun mandato implementativo.
 - D55 B: ricognizione AC00, fotografia Monitor 17:44:05 alla baseline 9df51ea89d5213e665c82773f3bdd668c6f65309; M03.7 completata, 13 Issue e 0 PR aperte. Monitor mostra v0.8.2, M03 7/8, grafo M02/M03 soltanto, nessun fronte attivo. Causa interpretativa non verificata; nessuna modifica applicativa.
 
 ## Checkpoint precedenti (storici)
@@ -56,3 +56,6 @@ A–G ratificate da Daniele; H versione v0.8.0 proposta. P01/P02 autorizzati sol
 
 ### D63 · Accettazione tecnica e integrazione · 29 dicembre 2026
 PR #202 integrata, commit 8897b7550f2ff2c98b7327f011f1f952e7959773. Tree identico al candidato 2eabeae4950e89ecf0f74900f88af0ce16b4621d; 175 CRD, 17 corretti, registri e dati condivisi invariati. CI 52409061249 tentativo 2 positiva; Chromium reale 450/450 riportati da Daniele. Baseline audit accepted in docs/24_bonifica_crd_baseline.json. Pubblicazione verificata: run 52415092183 positiva, revisione 4 schema 1, sourceRevision 8897b7550f2ff2c98b7327f011f1f952e7959773, repertoire-data 52e9a76ab29d87cdf7205148ccc3ccedd46cee44. D61 P01/P02 riconciliazione ancora necessaria; nessuna autorizzazione implementativa implicita.
+
+
+- 2 gennaio 2027: Daniele, 2 gennaio 2027: accettazione funzionale D65/v0.8.4 senza riserve bloccanti, mantenimento in produzione; P07/M7/T27 conclusi. Limiti T19/T22/T26 preservati. Nessun nuovo mandato implementativo. Collaudo 22/22 e V01–V09 9/9; ripristino byte-identico verificato in 23d634b5. [Evidenze](AC02_D65_playlist_set.md).
